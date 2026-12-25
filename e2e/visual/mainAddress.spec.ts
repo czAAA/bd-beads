@@ -38,6 +38,14 @@ test('a maker with Projects lands in the editor from the main address, and the W
   await expect(page.getByTestId('homepage-welcome')).toBeVisible()
 })
 
+test('an Article’s link to the Homepage opens it for a maker with Projects (ticket 1483)', async ({ page, baseURL }) => {
+  await withAProject(page)
+  await page.goto('./academy/draw-a-peyote-bracelet/')
+  await page.getByTestId('academy-article').getByRole('link', { name: 'homepage', exact: true }).first().click()
+  await expect(page.getByTestId('homepage-welcome')).toBeVisible()
+  await expect(page).toHaveURL(baseURL!)
+})
+
 test('the editor never sends a newcomer to the Homepage', async ({ page, baseURL }) => {
   await page.goto('./app/')
   await expect(page.getByTestId('app-canvas')).toBeAttached()

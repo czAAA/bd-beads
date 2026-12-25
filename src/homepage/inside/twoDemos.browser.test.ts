@@ -3,7 +3,7 @@ import { defineComponent, h, ref } from 'vue'
 import { mountAt } from '../../testUtils/browserFit'
 import InsideEditor from './InsideEditor.vue'
 
-// An Academy Article may hold several demos: a page-wide selector sent every one's popovers to the first.
+// An Academy Article may hold several demos: each finds its own popover box, not the page's first.
 it('opens a demo’s popover in its own box where a page holds two', async () => {
   const second = ref<InstanceType<typeof InsideEditor>>()
   const box = { style: { display: 'grid', width: '700px', height: '520px' } }

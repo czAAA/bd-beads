@@ -14,9 +14,9 @@ const TAIL = 24
 const EDGE = 4
 const WIDTH = (COLUMNS + 0.5) * CELL.width + 2 * EDGE
 const HEIGHT = ROWS * CELL.height + 2 * TAIL
-/** The first string: rows 1 and 2, down the grid. */
+/** The cell with a bead, on every line. */
 const COLUMN = 2
-/** The bead of the drawing above it. */
+/** The middle one, in the color `BeadSizes` has the same bead. */
 const THIS_ONE = 2
 /** Half the straight run of thread over each bead. */
 const THREAD_RUN = 13

@@ -76,9 +76,9 @@ A demo's chip, its Pause and Play, and its Open editor from here: What's inside'
 ## The index filtered by Stage (spec 1407, ticket 1408)
 
 Signed off with the design (B · Sticky filter band) on 2026-12-19. It adds no new strings. The Stages are written by
-name alone, with no number, everywhere they show: the stage path, the group heads of From pattern to piece, and the
-article chips. Their order stays Draw, Export, Weave, Finish. `{n} articles` (the site's, above) is used in three
-places: a Stage's Tooltip (its only count), each group head's count, and each section head's count of what is shown.
+name alone, with no number, everywhere they show: the stage path and the article chips. Their order stays Draw, Export,
+Weave, Finish. `{n} articles` (the site's, above) is used in two places: a Stage's Tooltip (its only count) and each
+section head's count of what is shown. The group heads and their counts went with ticket 1483: each section is one grid.
 
 ## A bead's sizes
 

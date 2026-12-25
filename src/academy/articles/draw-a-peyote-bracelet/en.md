@@ -14,7 +14,7 @@ Peyote beads sit like bricks in a wall, each one tucked between two neighbours. 
 
 ## Start the Project
 
-1. On the [homepage](/), press **Make your first Project** or **Open editor**. Already in the [editor](/app/)? Go to step 2.
+1. On the [homepage](/), press **Make your first Project** or **Open the editor**. Already in the [editor](/app/)? Go to step 2.
 
 ::picture[](peyote-home-en-{theme}.webp){circle 1@8.4,43.3,37.4,13.6}
 

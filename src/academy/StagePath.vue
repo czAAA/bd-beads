@@ -7,7 +7,7 @@ import { STAGES, type Stage } from '../domain/academyArticle'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 import { DELICA_BOX, THREAD_TAIL, wobblyLine } from './handDrawn'
 
-// Drawn as every Drawing is: the chosen stage is its "this one" bead. A press on it chooses none.
+// A press on the chosen stage chooses none.
 defineProps<{
   /** Shown in the stage's Tooltip. */
   counts: Record<Stage, number>

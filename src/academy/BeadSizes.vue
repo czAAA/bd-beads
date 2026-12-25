@@ -33,7 +33,6 @@ const circle = (radius: number, points: number): Point[] =>
     return { x: END_X + radius * Math.sin(angle), y: MIDDLE - radius * Math.cos(angle) }
   })
 
-/** Both ways between two points, a head at each. */
 function arrow(from: Point, to: Point, seed: number): string {
   const flat = from.y === to.y
   const head = ({ x, y }: Point, way: number) => (flat ? `M${x + way * HEAD} ${y - HEAD}L${x} ${y}L${x + way * HEAD} ${y + HEAD}` : `M${x - HEAD} ${y + way * HEAD}L${x} ${y}L${x + HEAD} ${y + way * HEAD}`)
