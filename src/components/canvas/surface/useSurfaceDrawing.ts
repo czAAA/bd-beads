@@ -7,6 +7,7 @@ import type { FrameRef } from '../../../domain/grid'
 import { draftCost } from '../../../domain/weave'
 import { shownLetters } from '../../../domain/paletteEdits'
 import type { LayerFields, Project } from '../../../domain/project'
+import type { ReplaceLook } from '../../../domain/replaceColor'
 import type { ProjectTheme } from '../../../rendering/beadLook'
 import { beadsToDraw, bitmapBox, coversArea, gestureTransform, mayRedrawMidGesture, SETTLE_MS, GESTURE_BEAD_LIMIT, type View } from '../../../rendering/gestureView'
 import { draftPixelRatio, drawsDraft } from '../../../rendering/draftRenderer'
@@ -119,6 +120,8 @@ export interface BeadLayerDeps {
   oncePerFrame: (draw: () => void) => () => void
   onDrawn?: () => void
   reference: Ref<DrawnReference | undefined>
+  /** Only while it dims: another changes no bead. */
+  replaceLook?: Ref<ReplaceLook | undefined>
   /** Each drawn over the Canvas in layer order, on its own placement. */
   others?: Ref<readonly LaidFrame[]>
 }
@@ -218,8 +221,8 @@ function framePositions(project: Project): number {
 
 /** Once per frame, only the rows an edit changed when nothing else did, and, while a very large piece is panned or
  * zoomed, the drawn bitmap moved instead (ADR 0018, 0026). */
-export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size, space, theme, frameTheme, showFinished, marksShown, oncePerFrame, onDrawn, reference, others }: BeadLayerDeps): void {
-  let drawn: { project: Project; zoom: number; scroll: Scroll; box: Region; width: number; height: number; pixelRatio: number; theme: ProjectTheme; frameTheme: ProjectTheme; showFinished: boolean; rowMarks: boolean; reference: DrawnReference | undefined; others: readonly LaidFrame[] } | undefined
+export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size, space, theme, frameTheme, showFinished, marksShown, oncePerFrame, onDrawn, reference, replaceLook, others }: BeadLayerDeps): void {
+  let drawn: { project: Project; zoom: number; scroll: Scroll; box: Region; width: number; height: number; pixelRatio: number; theme: ProjectTheme; frameTheme: ProjectTheme; showFinished: boolean; rowMarks: boolean; reference: DrawnReference | undefined; replaceLook: ReplaceLook | undefined; others: readonly LaidFrame[] } | undefined
 
   /** `Region` is a rectangle of the surface in its device px. */
   type Redraw = 'all' | Region
@@ -268,7 +271,7 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
     }
 
     const before = drawn
-    drawn = { project, zoom: props.zoom, scroll: { ...props.scroll }, box, width: size.value.width, height: size.value.height, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, reference: reference.value, others: others?.value ?? [] }
+    drawn = { project, zoom: props.zoom, scroll: { ...props.scroll }, box, width: size.value.width, height: size.value.height, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, reference: reference.value, replaceLook: replaceLook?.value, others: others?.value ?? [] }
     const bands =
       !resized &&
       before &&
@@ -283,12 +286,13 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
       before.showFinished === showFinished.value &&
       before.rowMarks === marksShown.value &&
       sameReference(before.reference, reference.value) &&
+      before.replaceLook === replaceLook?.value &&
       sameOthers(before.others, drawn.others)
         ? sameDrawing(before.project, project)
           ? changedBands(before.project, project)
           : undefined
         : undefined
-    const drawing = { project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, canvasLetters, draftWhenSmall: true, opaque: true, reference: reference.value, layer: 'canvas' as const, canvasHidden: canvasHidden(), covered: (others?.value ?? []).map((frame) => frame.covered) }
+    const drawing = { project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, canvasLetters, draftWhenSmall: true, opaque: true, reference: reference.value, replaceLook: replaceLook?.value, layer: 'canvas' as const, canvasHidden: canvasHidden(), covered: (others?.value ?? []).map((frame) => frame.covered) }
     const draft = drawsDraft(props.zoom * pixelRatio)
 
     if (bands === undefined) {
@@ -344,7 +348,7 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
     placeCanvas(canvas, box)
     const region = { x: props.scroll.x + box.x, y: props.scroll.y + box.y, width: box.width, height: box.height }
     sizeCanvas(canvas, region.width, region.height, pixelRatio)
-    const drawing = { project: props.project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, draftWhenSmall: true, positionMarks: !!reference.value, reference: reference.value, layer: 'canvas' as const, canvasHidden: canvasHidden() }
+    const drawing = { project: props.project, space: space.value, region, zoom: props.zoom, pixelRatio, theme: theme.value, frameTheme: frameTheme.value, showFinished: showFinished.value, rowMarks: marksShown.value, draftWhenSmall: true, positionMarks: !!reference.value, reference: reference.value, replaceLook: replaceLook?.value, layer: 'canvas' as const, canvasHidden: canvasHidden() }
     renderProject(context, drawing)
     drawFrames(context, drawing, box, true)
     canvas.style.transform = ''
@@ -391,6 +395,7 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
       before.showFinished === showFinished.value &&
       before.rowMarks === marksShown.value &&
       sameReference(before.reference, reference.value) &&
+      before.replaceLook === replaceLook?.value &&
       props.zoom > 0 &&
       before.zoom > 0
     // The draft look moves its image too: a live redraw is sharp but held about 40 fps, a move keeps 60.
@@ -424,6 +429,6 @@ export function useBeadLayer({ props, canvas: canvasEl, standIn: standInEl, size
 
   // The Project is replaced whole by every edit, so its identity is all that needs watching: a deep watch would make
   // the draw depend on every bead's property.
-  watch([size, () => props.project, () => props.zoom, () => props.scroll, theme, frameTheme, showFinished, marksShown, reference, () => others?.value], oncePerFrame(drawCellsOrMove), { flush: 'post' })
+  watch([size, () => props.project, () => props.zoom, () => props.scroll, theme, frameTheme, showFinished, marksShown, reference, () => replaceLook?.value, () => others?.value], oncePerFrame(drawCellsOrMove), { flush: 'post' })
   onBeforeUnmount(() => clearTimeout(settleTimer))
 }

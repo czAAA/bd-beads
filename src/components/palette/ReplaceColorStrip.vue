@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } fro
 import { useBeadColorsList, type BeadColors } from '../../composables/palette/useBeadColors'
 import { useColorLabels } from '../../composables/palette/useColorLabels'
 import { useReplaceColor, type ReplaceOpener, type Replacing } from '../../composables/palette/useReplaceColorFlow'
+import { pointingAt } from '../../composables/ui/pointingAt'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
@@ -64,7 +65,8 @@ const listed = computed<BeadColors | undefined>(() => {
   const chooser = beadColors?.chooser
   if (!chooser) return undefined
   const { remove: _remove, report: _report, ...rest } = chooser
-  return { ...rest, choose: (hex, code) => flow.choose(hex, { catalog: colorCatalogOf(chooserBead.value?.id) ?? '', code }) }
+  const codeOf = (code: string) => ({ catalog: colorCatalogOf(chooserBead.value?.id) ?? '', code })
+  return { ...rest, choose: (hex, code) => flow.choose(hex, codeOf(code)), preview: (hex, code) => flow.preview(hex, code ? codeOf(code) : undefined) }
 })
 beadColors?.resetChooser?.()
 watch(() => searching.value && chooserBead.value?.id, (id) => id && void beadColors?.chooser?.load())
@@ -168,6 +170,7 @@ onBeforeUnmount(() => {
             tooltip-body=""
             data-testid="replace-strip-color"
             :data-hex="color.hex"
+            v-on="pointingAt(() => flow.preview(color.hex), flow.preview)"
             @select="flow.choose(color.hex)"
           />
         </template>

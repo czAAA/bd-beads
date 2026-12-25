@@ -1,4 +1,4 @@
-import type { FrameRef } from '../domain/grid'
+import type { FrameRef, GridPosition } from '../domain/grid'
 import { colorAt } from '../domain/canvas'
 import { rowOrderOf, turnedGrid } from '../domain/frameShape'
 import type { LayerGeometry } from '../domain/layerGeometry'
@@ -34,6 +34,8 @@ export interface PathBox {
  * turn is a turned Frame's. */
 export interface PassBead extends PathBox {
   color: string
+  /** Its layer's own. */
+  position: GridPosition
   turned?: Turn & { radius: number; byQuarters?: boolean }
 }
 
@@ -107,32 +109,38 @@ export function passCells(project: DrawnProject, space: Space, geometry: LayerGe
   if (!space.hasFrame) {
     return []
   }
-  const weave = frameWeave(project, ref)
   const frame = frameById(project, ref)
   // In the Frame's own rows (turned, it lies in others), or over the Project drawn alone, measured as its space is.
   const { rows, columns } = frame ?? space
-  const order = rowOrderOf({ ...weave, shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
+  const order = rowOrderOf({ ...frameWeave(project, ref), shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
+  return cellsAt(project, space, geometry, passes.flatMap((pass) => order.positionsOf(pass)), ref, view)
+}
+
+/** Each in its layer's px, painted or not, in the order given. */
+export function cellsAt(project: DrawnProject, space: Space, geometry: LayerGeometry, positions: readonly GridPosition[], ref: FrameRef, view?: VisiblePositions): PassCell[] {
+  const weave = frameWeave(project, ref)
+  const frame = frameById(project, ref)
   if (frame && !geometry.grid) {
     // A Custom frame's pass is its layout's beads, named by round and place, each at its panel's angle; a turned
     // Frame's is its own grid's, all at its turn.
     const byQuarters = turnedGrid(frame)
     const beads = beadsOfLayer(project, ref)!
-    return passes.flatMap((pass) => order.positionsOf(pass)).flatMap((position) => {
+    return positions.flatMap((position) => {
       const color = colorAt(beads, position.row, position.column)
       const place = geometry.place(position)
       if (!place) return []
       const { x, y, width, height } = inGridPx(place.box)
       const radius = beadRoundness(weave.technique, weave.cell) * width
-      return [{ x: -width / 2, y: -height / 2, width, height, color, turned: { centre: { x: x + width / 2, y: y + height / 2 }, angle: place.angle, radius, byQuarters } }]
+      return [{ x: -width / 2, y: -height / 2, width, height, color, position, turned: { centre: { x: x + width / 2, y: y + height / 2 }, angle: place.angle, radius, byQuarters } }]
     })
   }
-  return passes.flatMap((pass) => order.positionsOf(pass)).flatMap((position) => {
+  return positions.flatMap((position) => {
     const row = space.origin.row + position.row
     const column = space.origin.column + position.column
     // Empty positions are drawn too, so a long line is cut to the view's: the cost follows what is in it.
     const columns = view && row >= view.firstRow && row <= view.lastRow ? view.columnsOf(row) : undefined
     if (view && (!columns || column < columns.first || column > columns.last)) return []
-    return [{ ...positionBoxPx(weave, row, column), color: beadInSpace(project, space, row, column, ref) }]
+    return [{ ...positionBoxPx(weave, row, column), color: beadInSpace(project, space, row, column, ref), position }]
   })
 }
 

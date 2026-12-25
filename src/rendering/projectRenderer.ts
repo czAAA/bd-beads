@@ -5,6 +5,7 @@ import type { VisiblePositions } from '../domain/weaveGeometry'
 import { beadBounds, colorAt, type BeadMap, type Rect } from '../domain/canvas'
 import type { BeadPlace, LayerGeometry } from '../domain/layerGeometry'
 import { MARGIN } from '../domain/margin'
+import type { ReplaceLook } from '../domain/replaceColor'
 import { laidFrame } from '../domain/frameOrientation'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
 import { rowPassesOf, rowProgressOn } from '../domain/rowProgress'
@@ -28,6 +29,7 @@ import { marginForm, marginScale } from './marginForm'
 import { MARGIN_PX } from './marginSizes'
 import { positionMarkPattern } from './positionMarks'
 import { drawDoneShadow } from './raisedShadow'
+import { dimLook, shownOn, standingOn, type Standing } from './replaceDim'
 import { beadInSpace, geometryDrawnAlone, spaceOf, type Space } from './space'
 import { drawTile, gapColorOf, markLookOf } from './tonalTiles'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
@@ -143,6 +145,9 @@ export interface RenderInput {
   /** The boxes in grid px the Frames' opaque sheets cover: a Canvas bead lying wholly inside one is not drawn, as
    * nothing shows it. Only the Canvas's own part, in the full look. */
   covered?: readonly Region[]
+  /** While a color is about to be replaced: the beads that would change as they would look, every other one dimmed.
+   * Only the editor's surface hands one in, so no export or thumbnail shows it. */
+  replaceLook?: ReplaceLook
   /** Draws one layer of the open Canvas alone, for the editor's two stacked surfaces: the Canvas's part, the Frame
    * left out, or the Frame's, clear round it. Absent, both, as an export draws them. */
   layer?: ViewLayer
@@ -376,11 +381,15 @@ interface LayerDraw {
   tiles: boolean
   /** Sheets in grid px that hide the Canvas beads wholly under them. */
   covered: readonly Region[]
+  replaceLook: ReplaceLook | undefined
+  /** This layer's part of it. */
+  standing: Standing | undefined
 }
 
 /** From the context's origin. `origin` is where the Frame's first position sits in grid px. `space` is the Frame on
  * its own: its positions counted from 0, and `toAbsolute` the address of its first. */
-function drawFrameLayer(context: DrawingContext, draw: LayerDraw, space: Space, origin: { x: number; y: number }, ref: FrameRef): void {
+function drawFrameLayer(context: DrawingContext, laid: LayerDraw, space: Space, origin: { x: number; y: number }, ref: FrameRef): void {
+  const draw = { ...laid, standing: standingOn(laid.project, ref, laid.replaceLook) }
   const { project, area, rows: band } = draw
   const geometry = geometryDrawnAlone(project, ref)
   // The Frame's own beads, which a Custom frame names by round and place, beyond its rectangle.
@@ -401,25 +410,15 @@ function drawFrameLayer(context: DrawingContext, draw: LayerDraw, space: Space, 
 function drawDraftFrame(context: DrawingContext, draw: LayerDraw, origin: { x: number; y: number }, geometry: LayerGeometry, inView: () => GridPosition[], colorAtOwn: (row: number, column: number) => string | null, ref: FrameRef): void {
   const { project, look, rowMarks, showFinished, rows: band } = draw
   const weave = frameWeave(project, ref)
-  // A color's fill is mixed once for the draw, not once a bead: a whole Frame's draft paints every bead. `each` visits
-  // the positions to paint. Over a reference image the empty beads are a second image laid at their opacity: `only`
+  // `each` visits the positions to paint. Over a reference image the empty beads are a second image laid at their opacity: `only`
   // picks them.
   const paintOf = (each: (visit: (row: number, column: number) => void) => void, only?: 'painted' | 'empty'): DraftPainter => (put) => {
-    const { passes, lit } = draw
-    const fills = { plain: new Map<string | null, string>(), dimmed: new Map<string | null, string>() }
+    const fillOf = draftFills()
     each((row, column) => {
       const painted = colorAtOwn(row, column)
       if ((only === 'painted' && painted === null) || (only === 'empty' && painted !== null)) return
-      const pass = rowMarks ? passes(row, column) : undefined
-      const shown = painted !== null && pass === 'current' ? lit(painted) : painted
-      const dimmed = !showFinished && pass === 'finished'
-      const known = dimmed ? fills.dimmed : fills.plain
-      let fill = known.get(shown)
-      if (fill === undefined) {
-        fill = beadFill(shown, dimmed, look)
-        known.set(shown, fill)
-      }
-      put(row, column, fill)
+      const { shown, dimmed, theme } = beadState(draw, { row, column }, painted, undefined)
+      put(row, column, fillOf(shown, dimmed, theme))
     })
   }
   const listed = (positions: readonly GridPosition[]) => (visit: (row: number, column: number) => void) => {
@@ -435,7 +434,7 @@ function drawDraftFrame(context: DrawingContext, draw: LayerDraw, origin: { x: n
 
   function drawDraftFramePart(only: 'painted' | 'empty' | undefined): void {
     const kept: KeptLayer = only === 'empty' ? `frameEmpty:${ref}` : `frame:${ref}`
-    const from = [beadsOfLayer(project, ref), frameDraftKey(project, ref), look, rowMarks, showFinished, only]
+    const from = [beadsOfLayer(project, ref), frameDraftKey(project, ref), look, rowMarks, showFinished, only, ...standingKey(draw.standing)]
     const whole = !band && keptLayerDraft(kept, from, () => {
       // A Frame without a shape holds every position of its rectangle: painted row by row, with no position listed.
       const frame = frameById(project, ref)
@@ -483,6 +482,22 @@ function keptLayerDraft(layer: KeptLayer, from: readonly unknown[], make: () => 
   return draft
 }
 
+/** Of one draw: a color's fill is mixed once, not once a bead. */
+function draftFills(): (color: string | null, dimmed: boolean, look: ProjectTheme) => string {
+  const known = new Map<ProjectTheme, Map<string | null, string>[]>()
+  return (color, dimmed, look) => {
+    let ofLook = known.get(look)
+    if (!ofLook) known.set(look, (ofLook = [new Map(), new Map()]))
+    const fills = ofLook[dimmed ? 1 : 0]!
+    let fill = fills.get(color)
+    if (fill === undefined) fills.set(color, (fill = beadFill(color, dimmed, look)))
+    return fill
+  }
+}
+
+/** What a kept draft image drawn with it depends on. */
+const standingKey = (standing: Standing | undefined) => [standing?.beads, standing?.shown?.hex]
+
 /** The Frame's layer record less its beads and where it lies, which its drawing does not hold. Painting another
  * layer, or moving the Frame, leaves it as it was. */
 function frameDraftKey(project: DrawnProject, ref: FrameRef): string {
@@ -505,15 +520,14 @@ function drawUprightBeads(context: DrawingContext, draw: LayerDraw, origin: { x:
   for (const { position: own, place } of beads) {
     const box = inGridPx(place.box)
     const painted = colorOf(own)
-    const { shown, dimmed } = progressLook(draw, own, painted)
+    const { own: ownColor, shown, dimmed, theme, letter } = beadState(draw, own, painted, letters)
     const sized = box.width !== CELL_SIZE_PX || box.height !== CELL_SIZE_PX ? { width: box.width, height: box.height } : {}
-    const bead = { x: origin.x + box.x, y: origin.y + box.y, size: CELL_SIZE_PX, ...sized, cornerRadius, color: shown, dimmed, deviceScale: zoom * pixelRatio, theme: look }
+    const bead = { x: origin.x + box.x, y: origin.y + box.y, size: CELL_SIZE_PX, ...sized, cornerRadius, color: shown, dimmed, deviceScale: zoom * pixelRatio, theme }
     if (painted === null && mark.tiles) drawTile(context, { x: bead.x, y: bead.y, width: box.width, height: box.height, cornerRadius }, mark.color, look, bead.deviceScale)
     else if (painted === null && draw.seeThrough !== undefined) drawSeeThroughBead(context, bead, draw.seeThrough)
     else drawBead(context, bead)
-    const letter = painted === null ? undefined : letters?.[painted]
-    if (painted !== null && letter) {
-      drawBeadLetter(context, { x: origin.x + box.x, y: origin.y + box.y, size: CELL_SIZE_PX, ...sized, color: painted, letter, dimmed, theme: look })
+    if (ownColor !== null && letter) {
+      drawBeadLetter(context, { x: origin.x + box.x, y: origin.y + box.y, size: CELL_SIZE_PX, ...sized, color: ownColor, letter, dimmed, theme })
     }
   }
 }
@@ -538,14 +552,13 @@ function drawTurnedBeads(context: DrawingContext, draw: LayerDraw, origin: { x: 
     const centred = { x: at.x - box.width / 2, y: at.y - box.height / 2, width: box.width, height: box.height }
     const cornerRadius = beadRoundness(weave.technique, weave.cell) * box.width
     const painted = colorOf(position)
-    const { shown, dimmed } = progressLook(draw, position, painted)
-    const bead = { ...centred, size: box.width, cornerRadius, color: shown, dimmed, deviceScale: zoom * pixelRatio, theme: look }
+    const { own, shown, dimmed, theme, letter } = beadState(draw, position, painted, letters)
+    const bead = { ...centred, size: box.width, cornerRadius, color: shown, dimmed, deviceScale: zoom * pixelRatio, theme }
     if (painted === null && mark.tiles) drawTile(context, { ...centred, cornerRadius }, mark.color, look, bead.deviceScale)
     else if (painted === null && draw.seeThrough !== undefined) drawSeeThroughBead(context, bead, draw.seeThrough)
     else drawBead(context, bead)
-    const letter = painted === null ? undefined : letters?.[painted]
-    if (painted !== null && letter) {
-      drawBeadLetter(context, { ...centred, size: box.width, color: painted, letter, dimmed, theme: look })
+    if (own !== null && letter) {
+      drawBeadLetter(context, { ...centred, size: box.width, color: own, letter, dimmed, theme })
     }
   }
   const centreOf = ({ place }: PlacedBead) => {
@@ -620,10 +633,23 @@ function drawStaggerEnds(
   }
 }
 
-function progressLook({ rowMarks, showFinished, passes, lit }: LayerDraw, own: GridPosition, painted: string | null): { shown: string | null; dimmed: boolean } {
-  if (!rowMarks) return { shown: painted, dimmed: false }
-  const pass = passes(own.row, own.column)
-  return { shown: painted !== null && pass === 'current' ? lit(painted) : painted, dimmed: !showFinished && pass === 'finished' }
+/** `own` is the color its letter is read against, `shown` that color as the bead is drawn. */
+interface BeadState {
+  own: string | null
+  shown: string | null
+  dimmed: boolean
+  theme: ProjectTheme
+  letter: string | undefined
+}
+
+/** A bead that stands out is at full color in a row marked done too; one that dims is never lit, nor faded twice. */
+function beadState({ rowMarks, showFinished, passes, lit, standing, look }: LayerDraw, at: GridPosition, painted: string | null, letters: LayerDraw['letters']): BeadState {
+  const pass = rowMarks ? passes(at.row, at.column) : undefined
+  const finished = !showFinished && pass === 'finished'
+  if (painted === null) return { own: null, shown: null, dimmed: finished, theme: look, letter: undefined }
+  const { color, stays, letter } = shownOn(standing, at, painted, letters)
+  if (stays) return { own: color, shown: color, dimmed: true, theme: dimLook(look), letter }
+  return { own: color, shown: pass === 'current' ? lit(color) : color, dimmed: finished && !standing, theme: look, letter }
 }
 
 /** In grid px: a hairline at 100%. */
@@ -631,7 +657,7 @@ const SEAM_WIDTH_PX = 1
 
 /** What every bead shares (its Weave's description, cell, corners, the margins) is worked out once. */
 function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space): void {
-  const { project, region, zoom, pixelRatio, look, drawBead, rows: band, canvasLetters } = draw
+  const { project, region, zoom, pixelRatio, look, drawBead, rows: band, canvasLetters, standing } = draw
   const rotation = quarterTurnOf(project)
   const beads = beadsOfLayer(project, 'canvas')
   const weave = canvasWeave(project)
@@ -655,31 +681,38 @@ function drawCanvasLayer(context: DrawingContext, draw: LayerDraw, space: Space)
     }
   }
   if (draw.draft && rowsInView.length > 0) {
+    const fillOf = draftFills()
+    const fillAt = (row: number, column: number, painted: string) => {
+      if (!standing) return painted
+      const { color, stays } = shownOn(standing, { row, column }, painted, undefined)
+      return stays ? fillOf(color, true, dimLook(look)) : color
+    }
     // A whole draw keeps the whole layer's image, which a pan or zoom then lays down again.
-    const whole = !band && keptLayerDraft('canvas', [beads, JSON.stringify(weave)], () => {
+    const whole = !band && keptLayerDraft('canvas', [beads, JSON.stringify(weave), standing && look, ...standingKey(standing)], () => {
       const bounds = beadBounds(beads)
       return bounds && keptDraft(weave, bounds, (put) => {
-        for (const key in beads) eachInView(Number(key), -Infinity, Infinity, (column, color) => put(Number(key), column, color))
+        for (const key in beads) eachInView(Number(key), -Infinity, Infinity, (column, color) => put(Number(key), column, fillAt(Number(key), column, color)))
       })
     })
     const block = whole ? undefined : draftBlock(beads, visible, rowsInView)
     if (whole) layDraft(context, whole)
     else if (block) {
       drawDraftBlock(context, weave, block, (put) => {
-        for (const row of rowsInView) eachInView(row, block.column, block.column + block.columns - 1, (column, color) => put(row, column, color))
+        for (const row of rowsInView) eachInView(row, block.column, block.column + block.columns - 1, (column, color) => put(row, column, fillAt(row, column, color)))
       })
     }
   } else if (!draw.draft) {
     const deviceScale = zoom * pixelRatio
     for (const row of rowsInView) {
       const { first, last } = visible.columnsOf(row)
-      eachInView(row, first, last, (column, color) => {
+      eachInView(row, first, last, (column, painted) => {
         const { x, y } = description.box({ row, column }, cell.width, cell.height)
         // Under a Frame's opaque sheet nothing of it shows.
         if (draw.covered.some((sheet) => x >= sheet.x && y >= sheet.y && x + cell.width <= sheet.x + sheet.width && y + cell.height <= sheet.y + sheet.height)) return
-        drawBead(context, { x, y, size: CELL_SIZE_PX, ...sized, cornerRadius, color, dimmed: false, deviceScale, theme: look })
-        const letter = canvasLetters?.[color]
-        if (letter) drawBeadLetter(context, { x, y, size: CELL_SIZE_PX, ...sized, color, letter, dimmed: false, theme: look })
+        const { color, stays: dimmed, letter } = shownOn(standing, { row, column }, painted, canvasLetters)
+        const theme = dimmed ? dimLook(look) : look
+        drawBead(context, { x, y, size: CELL_SIZE_PX, ...sized, cornerRadius, color, dimmed, deviceScale, theme })
+        if (letter) drawBeadLetter(context, { x, y, size: CELL_SIZE_PX, ...sized, color, letter, dimmed, theme })
       })
     }
   }
@@ -833,7 +866,7 @@ export function renderProject(context: DrawingContext, input: RenderInput): void
   const under = drawn?.over ? undefined : drawn
   const seeThrough = drawn && EMPTY_BEAD_OPACITY[drawn.opacity]
   const tiles = space.open && !draft
-  const draw: LayerDraw = { project, region, zoom, pixelRatio, look, drawBead, rowMarks, showFinished, area, rows: band, margin, letters, canvasLetters, draft, passes: rowPassesOf(project, ref), lit, seeThrough, tiles, covered: input.covered ?? [] }
+  const draw: LayerDraw = { project, region, zoom, pixelRatio, look, drawBead, rowMarks, showFinished, area, rows: band, margin, letters, canvasLetters, draft, passes: rowPassesOf(project, ref), lit, seeThrough, tiles, covered: input.covered ?? [], replaceLook: input.replaceLook, standing: standingOn(project, 'canvas', input.replaceLook) }
 
   if (space.open) {
     // Over the Canvas's Background and under every bead: over its tonal tiles, so showing it leaves the grid as it is,

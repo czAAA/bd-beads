@@ -3,6 +3,7 @@ import { pixelRatioOf } from '../../../composables/ui/cssZoom'
 import type { FrameId, GridPosition, PreviewCell } from '../../../domain/grid'
 import { shownLetters } from '../../../domain/paletteEdits'
 import type { Project } from '../../../domain/project'
+import type { ReplaceLook } from '../../../domain/replaceColor'
 import type { PasteStamp, Selection } from '../../../domain/selection'
 import type { ToolCapabilities } from '../../../domain/tool'
 import type { ProjectTheme } from '../../../rendering/beadLook'
@@ -95,6 +96,7 @@ export interface SurfaceOverlayDeps {
     areaTooltip?: string
     tools: ToolCapabilities
     mirror?: MirrorSetting
+    replaceLook?: ReplaceLook
   }
   canvas: Ref<HTMLCanvasElement | undefined>
   size: Ref<Size>
@@ -203,6 +205,8 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         mirrorArea: { surface: surface.value, touch: touchInput.value, ...hotArea(props.areaTooltip, !props.selection) },
         rowMotion: rowMotion.value,
         areaSheet: { surface: surface.value, outset: AREA_SHEET_OUTSET },
+        replaceLook: props.replaceLook,
+        covered: others?.value.map((frame) => frame.covered),
         layer: toValue(layer),
       }
       // An expanded Frame is all there is: nothing of the Canvas's own is drawn over its paper.
@@ -266,6 +270,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
       () => props.selectionTooltip,
       () => props.areaTooltip,
       () => props.mirror,
+      () => props.replaceLook,
       marginOpacity,
       rowMotion,
       touchInput,

@@ -317,3 +317,23 @@ describe('the foot row (ticket 0700)', () => {
     expect(report).toHaveBeenLastCalledWith({ code: 'DB3', hex: '#123456' })
   })
 })
+
+describe('a row pointed at (ticket 1473)', () => {
+  it('is told to the list that previews, until the pointer leaves it, a search takes it away or the list goes', async () => {
+    const preview = vi.fn()
+    const { colors } = setup(four)
+    const wrapper = mount(BeadColorList, { props: { colors: { ...colors, preview } } })
+    const point = () => wrapper.get('[data-code="DB3"]').trigger('pointerenter', { pointerType: 'mouse' })
+    await point()
+    expect(preview).toHaveBeenLastCalledWith('#123456', 'DB3')
+    await wrapper.get('[data-code="DB3"]').trigger('pointerleave')
+    expect(preview).toHaveBeenLastCalledWith()
+    await point()
+    await wrapper.get('[data-testid="bead-colors-search"]').setValue('zzz')
+    expect(preview).toHaveBeenLastCalledWith()
+    await wrapper.get('[data-testid="bead-colors-search"]').setValue('')
+    await point()
+    wrapper.unmount()
+    expect(preview).toHaveBeenLastCalledWith()
+  })
+})

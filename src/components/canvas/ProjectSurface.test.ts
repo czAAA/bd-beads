@@ -2836,3 +2836,70 @@ describe('ProjectSurface: a Select drag that slides off the glass and back (tick
     expect(wrapper.emitted('selection-press')).toHaveLength(1)
   })
 })
+
+describe('a color about to be replaced (ticket 1473)', () => {
+  inHighContrast()
+
+  const [OLD, OTHER, NEW] = ['#e63746', '#2f6fed', '#2bb24c']
+  const project = projectOf(2, 1, { beads: { 0: { 0: OLD, 1: OTHER } } })
+  const lookOf = (shown?: { hex: string }, dims = true) => ({ beads: new Map([[frameIdIn(project), { 0: { 0: OLD } }]]), shown, dims })
+  /** The colors the two beads are drawn in since the last look; a faded bead is a kept bitmap. */
+  const drawnIn = (cells: ReturnType<typeof recordingContext>) => {
+    const fills = cells.named('fillRect').map(({ fillStyle }) => fillStyle)
+    const drawn = { colors: [OLD, OTHER, NEW].filter((color) => fills.includes(color)), faded: cells.named('drawImage').length }
+    cells.calls.length = 0
+    return drawn
+  }
+
+  async function mountCells() {
+    const cells = recordingContext()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
+      return (this.dataset.testid === 'project-surface-cells' ? cells : context).context as unknown as CanvasRenderingContext2D
+    } as never)
+    const { wrapper } = await mountSurface(project)
+    const fade = () => wrapper.get<HTMLCanvasElement>('[data-testid="project-surface-look"]').element
+    drawnIn(cells)
+    return { wrapper, cells, fade }
+  }
+
+  it('dims the beads that stay, shows the color pointed at on the others, and draws all as it was once it is over', async () => {
+    const { wrapper, cells } = await mountCells()
+    await wrapper.setProps({ replaceLook: lookOf() })
+    expect(drawnIn(cells)).toEqual({ colors: [OLD], faded: 1 })
+    await wrapper.setProps({ replaceLook: lookOf({ hex: NEW }) })
+    expect(drawnIn(cells)).toEqual({ colors: [NEW], faded: 1 })
+    await wrapper.setProps({ replaceLook: undefined })
+    expect(drawnIn(cells)).toEqual({ colors: [OLD, OTHER], faded: 0 })
+  })
+
+  it('draws no bead again to trace the ones of a row in a list', async () => {
+    const { wrapper, cells } = await mountCells()
+    context.calls.length = 0
+    await wrapper.setProps({ replaceLook: lookOf(undefined, false) })
+    expect(cells.calls).toEqual([])
+    expect(context.named('stroke').map(({ strokeStyle }) => strokeStyle)).toContain(PROJECT_THEMES.contrast.outline)
+  })
+
+  it.each([{ reduced: false }, { reduced: true }])('fades the dim in over the drawing before it, and with reduced motion ($reduced) at once', async ({ reduced }) => {
+    fakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.stubGlobal('matchMedia', fakeMatchMedia({ '(prefers-reduced-motion: reduce)': reduced }).matchMedia)
+    const runFrames = fakeFrames()
+    const { wrapper, fade } = await mountCells()
+    runFrames()
+    const beads = { ...lookOf() }
+    await wrapper.setProps({ replaceLook: beads })
+    expect(fade().style.display).toBe(reduced ? 'none' : '')
+    if (reduced) return
+    runFrames()
+    runFrames()
+    await nextTick()
+    expect(fade().classList).toContain('project-surface__canvas--leaving')
+    vi.advanceTimersByTime(400)
+    await nextTick()
+    expect([fade().style.display, fade().width]).toEqual(['none', 0])
+
+    // The color alone comes with no fade.
+    await wrapper.setProps({ replaceLook: { ...beads, shown: { hex: NEW } } })
+    expect(fade().style.display).toBe('none')
+  })
+})

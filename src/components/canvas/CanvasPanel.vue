@@ -518,6 +518,7 @@ const drawingStyle = computed(() => {
                 :preview-color="toolAndColor.previewColor"
                 :outlined-cell="radialToolbox.pressed"
                 :mirror="mirror.on ? mirror.setting : undefined"
+                :replace-look="replaceColor.look"
                 :selection="gesture.selection"
                 :carried-piece="gesture.carriedPiece"
                 :selection-refusals="gesture.refusals"
