@@ -165,3 +165,13 @@ What's new's box of what waits for Reload (Homepage card) has one new string, it
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Arrives with Reload (the chip) | Придёт после перезагрузки | Прийде після перезавантаження | Прыйдзе пасля перазагрузкі | 重新加载后到来 | Llega al recargar | Pojawi się po ponownym załadowaniu |
+
+## The coffee screen's pattern sheet (ticket 1484; approved 2026-12-25, not yet in the app: ticket 1485)
+
+Homepage card, The pattern sheet. The English was signed off; the other languages were written from it and are proposed. When built, the heading replaces "Made by one family" in every language, and the Send feedback line loses "family" (the rows above that hold the old words are what the app says until then). The rest of the sheet uses the strings the coffee screen already has. `{columns}` and `{rows}` are counted from the chart, never typed in; `{menu}` and `{feedback}` are the Menu's own labels.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Help openbeads keep growing (the coffee screen's heading and its step's name) | Помогите openbeads расти | Допоможіть openbeads зростати | Дапамажыце openbeads расці | 帮助 openbeads 继续成长 | Ayuda a que openbeads siga creciendo | Pomóż rozwijać openbeads |
+| Coffee · loom · {columns} × {rows} (the sheet's title line) | Кофе · ткачество · {columns} × {rows} | Кава · ткацтво · {columns} × {rows} | Кава · ткацтва · {columns} × {rows} | 咖啡 · 织机 · {columns} × {rows} | Café · telar · {columns} × {rows} | Kawa · krosno · {columns} × {rows} |
+| A bug, an idea, a pattern you made: send it to us. It's also in {menu} → {feedback}. (Send feedback's line) | Ошибка, идея, ваша работа: отправьте нам. Это есть и в {menu} → {feedback}. | Помилка, ідея, ваша робота: надішліть нам. Це є і в {menu} → {feedback}. | Памылка, ідэя, ваша праца: адпраўце нам. Гэта ёсць і ў {menu} → {feedback}. | 发现问题、有个想法、做了一个图案：都可以发给我们。它也在 {menu} → {feedback} 中。 | Un error, una idea, un diseño que hiciste: envíanoslo. También está en {menu} → {feedback}. | Błąd, pomysł, twoja praca: wyślij to nam. Jest to też w {menu} → {feedback}. |
