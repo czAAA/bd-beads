@@ -194,8 +194,8 @@ const tooltip = computed(() => {
 
 .swatch__sign-icon {
   /* !important: the icon sets its own size inline, in rem, from its `size` prop (14 at least). */
-  width: var(--swatch-edit-remove-size) !important;
-  height: var(--swatch-edit-remove-size) !important;
+  width: var(--swatch-sign-size) !important;
+  height: var(--swatch-sign-size) !important;
   color: var(--mark);
   filter: drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo)) drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo));
 }
