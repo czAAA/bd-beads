@@ -125,7 +125,7 @@ The "this one" bead has, besides its DB235 fill:
 ### One run over the beads
 
 A Drawing about one run of the needle shows that run whole (owner's rules, 2026-12-25: the subject is whole and on top, everything else
-quieter): the stop bead, the first string, row 3 and row 4 of "Start a peyote band". In a sketch's data it is `over`. It replaces the x-ray
+quieter): the Drawings of "How to weave a peyote band". In a sketch's data it is `over`. It replaces the x-ray
 there; a Drawing moves to it when its Article is next reworked.
 
 - **Its thread:** one unbroken line over the beads, from the bead it comes out of to the needle, with the `page-ground` casing of Beads on
@@ -133,8 +133,13 @@ there; a Drawing moves to it when its Article is next reworked.
 - **Beads:** bare. Base for what is there already, second for the row being woven, and the stop bead in the "this one" color in every
   Drawing of the Article, with no ring or marks.
 - **Numbers:** a bead's number stands under the thread, 12px below the bead's middle. Only the run itself has an arrowhead, and it has no
-  number: there is one run to follow.
-- **Needle:** where a row ends at the band's edge it points up, so the Drawing is at most 354px wide and fits a phone.
+  number: there is one run to follow. Where a Drawing carries on another's count, its first number does too.
+- **Longer than drawn:** the thread by the needle and at the tail's end is dashed (7px on, 6px off), as it is far longer in the hand. The
+  Article says so once, under its first such Drawing.
+- **Back through a bead:** the second pass runs 12px above the first, clear of the number.
+- **A gap:** where a bead will go, a bead's outline 2px in, `muted`, `--hand-drawn-outline`, dashed 4px on, 4px off, with nothing in it.
+- **A second needle:** 330px, with no thread, lying over the beads it goes through.
+- **Needle:** where a row ends at the band's edge it points up or back over the band, so the Drawing is at most 354px wide and fits a phone.
 
 ### Bead sizes
 

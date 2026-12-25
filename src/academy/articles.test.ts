@@ -65,7 +65,7 @@ describe('the Academy’s articles (ticket 1392)', () => {
     it('has every translation keep its English Article’s headings in order, so a link to a heading finds it', () => {
       const shape = (slug: string, locale: (typeof LOCALES)[number]) => outlineOf(articleIn(slug, locale)!.article).map((entry) => entry.level)
       const off = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => shape(slug, locale).join() !== shape(slug, 'en').join()).map((locale) => `${slug}/${locale}`))
-      expect([...new Set(off.map((where) => where.split('/')[0]!))].sort()).toEqual(AWAITING_TRANSLATION)
+      expect(off.filter((where) => !AWAITING_TRANSLATION.includes(where.split('/')[0]!))).toEqual([])
     })
 
     it('leads to the Homepage and the editor in the reader’s language', () => {

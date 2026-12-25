@@ -132,11 +132,11 @@ describe('AcademyPage (ticket 1392)', () => {
 
   it('shows a Weave article’s steps, its hand-drawn drawings and its link to a Finish article (ticket 1401)', () => {
     const wrapper = page('start-a-peyote-band')
-    expect(wrapper.get('h1').text()).toBe('Start a peyote band')
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you need', 'Weave the first four rows', 'Every row after'])
+    expect(wrapper.get('h1').text()).toBe('How to weave a peyote band')
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you need', 'How much thread', 'Even or odd?', 'Put on the stop bead', 'Mark each row in the app', 'Weave an even band', 'Weave an odd band', 'Every row after'])
     expect(wrapper.findAll('[data-testid="academy-article"] p a').map((link) => link.attributes('href'))).toContain('/academy/zip-the-ends/')
-    expect(wrapper.findAll('[data-testid="academy-drawing"] > [aria-hidden="true"]')).toHaveLength(5)
-    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('From a bare thread to the first four rows')
+    expect(wrapper.findAll('[data-testid="academy-drawing"] > [aria-hidden="true"]')).toHaveLength(10)
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toContain('From a bare thread to the first rows')
   })
 
   it('leaves for the editor’s Projects library from the Menu, as the Academy holds none', async () => {

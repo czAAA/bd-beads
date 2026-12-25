@@ -39,8 +39,7 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
 
   it('ends a thread 76px past its last bead at the needle’s eye', () => {
     const sketch = BEAD_SKETCHES['peyote-first-string']
-    const [thread] = sketch.over!
-    const points = thread!.points
+    const points = sketch.over!.at(-1)!.points
     const last = through(sketch.beads.at(-1)!.at, 'right')[1]!
     expect(points.at(-1)!.x - last.x).toBeCloseTo(76)
   })
@@ -87,7 +86,7 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(() => sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [], loops: [{ beads: [stray], direction: 'right' }] })).toThrow()
   })
 
-  it('numbers "Start a peyote band" row 3 as the card draws it: 1 to 6 strung, 7, 8, 9 picked up, back through 5, 3 and 1', () => {
+  it('numbers "How to weave a peyote band" row 3 as the card draws it: 1 to 6 strung, 7, 8, 9 picked up, back through 5, 3 and 1', () => {
     const sketch = BEAD_SKETCHES['peyote-row-three']
     const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
     const { numbers } = sequenceOf(sketch)
@@ -100,6 +99,26 @@ describe('the sequence a sketch’s loops draw', () => {
     const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
     const { numbers } = sequenceOf(sketch)
     expect(sketch.loops!.at(-1)!.beads.map((one) => numbers[firsts.indexOf(one)]!.label)).toEqual(['10', '9', '11', '8', '12', '7'])
+  })
+
+  // Seven wide, row 3 ends on bead 11 with none left to go through (Miyuki's odd count guide).
+  it('numbers an odd band’s row 3 with four new beads, and goes back through the last of them', () => {
+    const sketch = BEAD_SKETCHES['peyote-odd-row-three']
+    const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
+    const { numbers } = sequenceOf(sketch)
+    const run = sketch.loops!.at(-1)!.beads
+    expect(run.map((one) => numbers[firsts.indexOf(one)]!.label)).toEqual(['8', '6', '9', '4', '10', '2', '11'])
+    const [enter, leave] = through(run.at(-1)!.at, 'right') as [Point, Point]
+    const threads = sketch.over!.flatMap((stroke) => stroke.points)
+    const back = threads.findIndex((point, index) => point.x === enter.x && threads[index + 1]?.x === leave.x)
+    expect(back).toBeGreaterThan(threads.findIndex((point) => point.x === leave.x))
+  })
+
+  it('carries the count on where a Drawing says so: an odd band’s row 5 is 15 to 18, through row 4’s 14, 13 and 12', () => {
+    const sketch = BEAD_SKETCHES['peyote-odd-edge']
+    const firsts = [...new Set(sketch.loops!.flatMap((loop) => loop.beads))]
+    const { numbers } = sequenceOf(sketch)
+    expect(sketch.loops!.at(-1)!.beads.map((one) => numbers[firsts.indexOf(one)]!.label)).toEqual(['15', '14', '16', '13', '17', '12', '18'])
   })
 
   // The thread the Drawing is about lies whole over its beads, so nothing else of it is drawn there.

@@ -21,8 +21,9 @@ function drawn(strokes: readonly SketchStroke[], from: number) {
   return strokes.map((stroke, at) => {
     const seed = from + at
     if (stroke.kind === 'thread') {
-      return { kind: stroke.kind, dashed: stroke.dashed, line: wobblyLine(stroke.points, seed, stroke.wobble ?? THREAD_WOBBLE) }
+      return { kind: stroke.kind, dashed: stroke.dashed, long: stroke.long, line: wobblyLine(stroke.points, seed, stroke.wobble ?? THREAD_WOBBLE) }
     }
+    if (stroke.kind === 'gap') return { kind: stroke.kind, line: smoothPath(stroke.points, true) }
     if (stroke.kind === 'inner') return { kind: stroke.kind, line: wobblyLine(stroke.points, seed, INNER_WOBBLE) }
     return { kind: stroke.kind, color: stroke.color, fill: stroke.color ? smoothPath(stroke.points, true) : undefined, line: sketchOutline(stroke.points, seed) }
   })
@@ -51,7 +52,7 @@ const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.ma
     <svg class="bead-sketch__strokes" :viewBox="`0 0 ${sketch.width} ${sketch.height}`" :width="sketch.width" :height="sketch.height" focusable="false">
       <template v-for="(stroke, at) in strokes.back" :key="at">
         <path v-if="stroke.fill" class="bead-sketch__fill" :class="`bead-sketch__fill--${stroke.color}`" :d="stroke.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
-        <path :class="`bead-sketch__${stroke.kind}`" :d="stroke.line" />
+        <path :class="[`bead-sketch__${stroke.kind}`, { 'bead-sketch__thread--long': stroke.long }]" :d="stroke.line" />
       </template>
     </svg>
     <HandDrawnDelica
@@ -66,7 +67,7 @@ const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.ma
     <svg class="bead-sketch__strokes" :viewBox="`0 0 ${sketch.width} ${sketch.height}`" :width="sketch.width" :height="sketch.height" focusable="false">
       <template v-for="(stroke, at) in strokes.over" :key="`over-${at}`">
         <path class="bead-sketch__casing" :d="stroke.line" />
-        <path class="bead-sketch__thread" :d="stroke.line" />
+        <path class="bead-sketch__thread" :class="{ 'bead-sketch__thread--long': stroke.long }" :d="stroke.line" />
       </template>
       <template v-for="(stroke, at) in strokes.front" :key="at">
         <path v-if="stroke.fill" class="bead-sketch__fill" :class="`bead-sketch__fill--${stroke.color}`" :d="stroke.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
@@ -121,6 +122,17 @@ const arrowPath = (points: readonly { x: number; y: number }[]) => `M${points.ma
 .bead-sketch__thread--dashed {
   stroke-dasharray: 3 3;
   stroke-linecap: butt;
+}
+
+/* Much longer in the hand than it is drawn. */
+.bead-sketch__thread--long {
+  stroke-dasharray: 7 6;
+}
+
+.bead-sketch__gap {
+  stroke: var(--muted);
+  stroke-width: var(--hand-drawn-outline);
+  stroke-dasharray: 4 4;
 }
 
 .bead-sketch__number,
