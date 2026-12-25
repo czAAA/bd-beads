@@ -18,7 +18,7 @@ const props = withDefaults(
     /** The Palette holds this color already (a basic color). */
     held?: boolean
     /** Over the swatch: what a press does with the color. */
-    mark?: 'close' | 'replace-color' | 'undo'
+    mark?: 'undo'
     tooltipName?: string
     /** The hex by default. */
     tooltipBody?: string
@@ -69,7 +69,7 @@ const tooltip = computed(() => {
         </button>
       </template>
     </AppTooltip>
-    <span v-if="mark" class="swatch__sign" :class="[`swatch__mark--${ink}`, { 'swatch__sign--close': mark === 'close' }]" aria-hidden="true" :data-testid="`palette-swatch-${mark}`">
+    <span v-if="mark" class="swatch__sign" :class="`swatch__mark--${ink}`" aria-hidden="true" :data-testid="`palette-swatch-${mark}`">
       <AppIcon class="swatch__sign-icon" :name="mark" :size="14" />
     </span>
   </span>
@@ -198,10 +198,6 @@ const tooltip = computed(() => {
   height: var(--swatch-edit-remove-size) !important;
   color: var(--mark);
   filter: drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo)) drop-shadow(0 0 var(--swatch-mark-halo) var(--mark-halo));
-}
-
-.swatch__sign--close .swatch__sign-icon {
-  stroke-width: var(--swatch-edit-remove-stroke);
 }
 
 @media (prefers-reduced-motion: reduce) {

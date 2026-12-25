@@ -66,7 +66,6 @@ export const colors = {
     doneEditingPalette: 'Done editing',
     lettersLine: 'Show each color\'s letter on its swatch and on the Canvas\'s beads; the Frame has its own switch.',
     swatchLetter: '{name}, letter {letter}',
-    changeLetter: '{letter}, change the letter of {name}',
     letterField: 'Letter of {name}',
     letterSwapped: '{name} is now {letter}. {other} had it and is now {otherLetter}.',
     removeConfirmTitle: 'Remove color?',
@@ -148,8 +147,6 @@ export const colors = {
     /** The old color's Tooltip, once another was chosen. */
     putBack: 'Puts the beads back',
     replace: 'Replace',
-    /** Names the choice of Replace or Remove in Edit palette. */
-    pressChoice: 'What a press on a color does',
     /** The first of the Selection's colors: every one of them. */
     all: 'All',
     colorsToReplace: 'Colors to replace',
