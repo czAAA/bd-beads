@@ -59,4 +59,6 @@ On the [editor](/app/)'s grid it lies on its side, one bead in each cell. The th
 
 ::picture[](peyote-frame-en-{theme}.webp){circle 5@69.5,24.8,4.7,6.4}
 
-Next, [print the pattern](/academy/print-the-pattern/) and [count your beads](/academy/count-your-beads/). The Project saves itself in this browser; [keep a file of it](/academy/saved-projects-and-files/) too.
+Next, [export the pattern](/academy/print-the-pattern/) to print or share it as .png, .pdf or .openbeads. The .pdf also lists [how many beads you need](/academy/count-your-beads/).
+
+The Project saves itself in this browser. [Save it as a file on your device](/academy/saved-projects-and-files/) too, so you never lose it.
