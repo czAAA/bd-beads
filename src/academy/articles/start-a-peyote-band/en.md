@@ -1,77 +1,62 @@
 ---
 title: Start a peyote band
-lead: String the first two rows in one go, then weave the third back along them. Once three rows sit in place, the rest of the band is the same stitch again and again.
+lead: From a bare thread to the first four rows, in Peyote with Delica 11/0.
 category: pattern-to-piece
 stage: weave
 technique: peyote
-readTime: 5
+readTime: 3
 order: 1
 ---
 
+::drawing[peyote-band-start]
+
+A peyote band goes up like a brick wall: each new bead drops into the gap between two beads below it. Only the start is different. Rows 1 and 2 go on the thread as one string, and row 3 pulls them into place.
+
+No pattern yet? [Draw a peyote bracelet](/academy/draw-a-peyote-bracelet/) first, then [print it](/academy/print-the-pattern/).
+
 ## What you need
 
-- Delica 11/0 beads in your pattern's colors
-- A size 12 beading needle, or a size 11, which is easier to thread
-- Beading thread such as Nymo D, KO or FireLine 4 lb, in a color close to your beads
+- Miyuki Delica 11/0 beads in your pattern's colors. The .pdf lists [how many of each to buy](/academy/count-your-beads/).
+- One spare bead in a color your pattern doesn't have
+- A beading needle, size 11 or 12
+- Beading thread, such as Nymo D, KO or FireLine 4 lb, in a color close to your beads
 - Sharp scissors
-- Your printed pattern, or the Project open in the app beside you
+- Your pattern, [printed](/academy/print-the-pattern/#choose-the-settings) with **Row by row** on, or open in the [editor](/app/)
 
-## Thread the needle
+Make the band an even number of beads wide. On an odd number every other row needs an extra turn at the edge, which these steps don't have.
 
-Cut about 1.5 m of thread, roughly the span of your arms. Run nylon thread such as Nymo or KO through a little beeswax or thread conditioner, so it tangles less; FireLine needs none. Thread the needle and pull about 20 cm through. Don't knot the end: a stop bead holds the beads instead.
+## Weave the first four rows
 
-A longer thread means fewer joins but more tangles. When this one runs short, you end it and start a new one, as [Weave in the thread ends](../weave-in-the-thread-ends/) shows.
+The band in the drawings is 6 beads wide. Yours can be wider: the steps are the same.
 
-## Add a stop bead
+1. Cut about 1.5 m of thread, as long as your open arms are wide, and thread the needle. Don't knot the end.
+2. Pick up the spare bead and slide it down until 20 cm of thread is left behind it.
+3. Go through it again, the same way, and pull. This is the stop bead: it keeps the others from sliding off, and you take it out at the end.
 
-Pick up one bead in a color that isn't in your pattern and slide it to about 20 cm from the end of the thread. Pass the needle through it again in the same direction and pull. The thread now wraps round it, so it holds the beads you pick up next but still slides with a firm tug. The 20 cm tail stays loose until you weave it in, when the stop bead comes off.
+::drawing[peyote-stop-bead]
 
-## String rows 1 and 2
-
-In peyote the first two rows come from one string of beads. The printed pattern's **Row by row** pages start with the line **1&2**: pick up its beads in the order it lists them, from the side its (L) or (R) says, and slide them down to the stop bead. For a band 10 beads wide that is 10 beads.
-
-In the drawing the needle's run, with its arrow, strings the beads in order, 1 to 6, up to the needle.
+4. Pick up all the beads of rows 1 and 2 and slide them down to the stop bead. The printed **Row by row** pages list them in order, on the line **1&2**. Count them: one too many or too few here runs through the whole band.
 
 ::drawing[peyote-first-string]
 
-Count them before you go on. A bead too many or too few here runs through every row after it.
-
-## Weave row 3
-
-Row 3 goes back along the string, from the last bead you picked up toward the stop bead:
-
-1. Pick up the first bead of row 3.
-2. Skip the last bead of the string and pass the needle through the next one.
-3. Pick up the next bead, skip a bead, pass through the next, to the end of the string.
-
-Pull the thread snug after each stitch. The beads you skip drop down and become row 1, the ones you pass through rise and become row 2, and each new bead sits on top of a dropped one. On an even count, as here, the last stitch comes out of the first bead you strung, next to the stop bead, and row 3 holds half as many beads as the string: 5 for a band 10 wide.
-
-In the drawing, run 1 strings rows 1 and 2 (beads 1 to 6). Run 2 picks up 7, skips 6 and goes through 5, picks up 8, skips 4 and goes through 3, then picks up 9, skips 2 and goes through 1. A bead with two threads over it is one the needle goes through twice.
+5. Pick up the first bead of row 3, bead 7 in the drawing.
+6. Skip bead 6, go back through bead 5, and pull snug.
+7. Go on the same way to the end: pick up a bead, skip a bead, go through the next.
 
 ::drawing[peyote-row-three]
 
-These first rows are the fiddly part: they are loose and want to twist. Hold them flat between your thumb and first finger, the beads lined up, and settle each new bead into place as you go. After a few more rows the band holds its own shape.
-
-## Row 4, and every row after
-
-Each row now goes back the other way. The beads of the row you just wove stand half a bead higher than their neighbors: they are the **up beads**, and every stitch goes into one.
-
-1. Pick up the first bead of the new row.
-2. Pass through the first up bead, which is the last bead of the row before.
-3. Pick up the next bead and pass through the next up bead, to the end of the row.
-
-In the drawing, run 3 picks up 10 and goes back through 9, the last bead of row 3. Runs 1 and 2 are the ones before.
+8. Turn back. Pick up the first bead of row 4, bead 10, and go through bead 9, the last bead of row 3.
+9. Go on to the end: pick up a bead, go through the next bead that stands up.
 
 ::drawing[peyote-row-four]
 
-In flat even-count peyote there is no step-up: at the end of a row you pick up the next row's first bead and go straight back. A step-up belongs to tubular and circular peyote, where each round has to climb into the next.
+## Every row after
 
-Turn the band over at the end of each row, or keep it still and work one row from right to left and the next from left to right. Either is fine; just keep to one.
+Repeat steps 8 and 9, back and forth, until the band is long enough.
 
-## Tension
+- The first rows are loose and want to twist. Hold them flat between your thumb and finger; a few rows later the band keeps its own shape.
+- Pull each stitch until no thread shows between the beads, and stop before the band curls.
 
-Pull each stitch snug, so the beads sit close with no thread showing between them, but not so hard that the band curls or ripples. Pulling the same on every stitch keeps the band even and its edges straight.
+Next, [keep your place in the pattern](/academy/follow-the-pattern-row-by-row/): tick each row on paper or mark it done in the [editor](/app/), so you never weave one twice.
 
-## Even count and odd count
-
-The notes on the **Row by row** pages say **Even count.** or **Odd count.** Even count means each row ends on an up bead to go through, as above. On an odd count every other row ends with no up bead at one edge, and the thread needs a turn there to come back. That turn is a skill of its own: if you are new to peyote, make the band one bead wider or narrower in the app so the notes say Even count.
+When about 15 cm of thread is left, [weave the end in and start a new one](/academy/weave-in-the-thread-ends/). When the band is long enough, [zip its ends together](/academy/zip-the-ends/) or [add a clasp](/academy/add-a-clasp/) to wear it.
