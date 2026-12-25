@@ -142,7 +142,7 @@ export const colors: ColorsTranslations = {
     replaced: { one: '{count} cuenta reemplazada', many: '{count} de cuentas reemplazadas', other: '{count} cuentas reemplazadas' },
   },
   colorsUsed: {
-    heading: 'Colores usados',
+    heading: 'Cuentas necesarias',
     colorColumn: 'Color',
     rowName: { one: '{name}, {count} cuenta', many: '{name}, {count} de cuentas', other: '{name}, {count} cuentas' },
   },
