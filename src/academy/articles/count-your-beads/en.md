@@ -51,12 +51,12 @@ The PDF's cover and the PNG show the total only.
 
 Making a set? This list adds up all the Frames, so you can buy for the bracelet and the ring at once.
 
-::picture[](beads-project-en-{theme}.webp){circle 1@10.6,0.2,18.7,4.3 2@9,63.6,81,20.1}
+::picture[](beads-project-en-{theme}.webp){circle 1@10.6,0.2,18.7,4.3 2@9,60.9,81,23.6}
 
 1. Press the Project's name at the top.
 2. Press **Beads needed**. The number on its line is how many colors you have.
 
-It counts beads outside the Frames too, so erase sketches and spare copies before you shop. It has no grams: those are on each Frame.
+It counts beads outside the Frames too, so erase sketches and spare copies before you shop. The last line, **Total**, has all the beads and their grams.
 
 ## Before you start
 
@@ -79,7 +79,7 @@ A [Starter](/academy/starters/) is a ready-made design. Set its size, and the to
 - **The letter** is the color's letter on the printed chart.
 - **The code** is the maker's number for that color, the one to ask the shop for. A color you mixed yourself has no code.
 - **The number** is how many beads of that color you need.
-- **The grams** are an estimate, as shops often sell beads by weight. Press :icon[info] beside **Beads needed** to see how it is worked out.
+- **The grams** are an estimate, as shops often sell beads by weight. Press :icon[info] by the list to see how it is worked out.
 
 ## Buy a little more
 
