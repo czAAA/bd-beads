@@ -15,7 +15,7 @@ const catalog: ColorCatalog = {
 
 describe('colorLabel (ticket 0760)', () => {
   it('names a catalog color by its code and the catalog\'s name for it, with the hex for the Tooltip', () => {
-    expect(colorLabel(en, { id: addedColorId('#1a1a1a'), hex: '#1a1a1a', code: '49' }, catalog)).toEqual({ text: '49 Opaque Black', hex: '#1A1A1A' })
+    expect(colorLabel(en, { id: addedColorId('#1a1a1a'), hex: '#1a1a1a', code: '49' }, catalog)).toEqual({ text: '49 Opaque Black', hex: '#1A1A1A', name: 'Opaque Black' })
   })
 
   it('names a code by its first color family', () => {
