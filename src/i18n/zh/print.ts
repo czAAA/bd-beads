@@ -10,7 +10,7 @@ export const print: PrintTranslations = {
     showAll: '显示全部颜色（{count}）',
     showFewer: '收起',
     weightInfo:
-      '这是珠子数量 × 每颗约 {grams} 克。该平均值来自厂家公布的每公斤颗数，厂家未公布时来自卖家的商品信息。实际的珠子会因颜色和表面处理而有差异。',
+      '这是估算值，不是准确重量。计算方法是珠子数量 × 每颗约 {grams} 克。该平均值来自厂家公布的每公斤颗数，厂家未公布时来自卖家的商品信息。实际的珠子会因颜色和表面处理而有差异。',
     weightInfoLabel: '重量如何计算',
     pieceTotal: '这些是 {faces} 面中一面的数量。整件：{count} · 15/0：{small}',
     pieceLines: { triangles: '三角形', edgeBeads: '边缘珠', hingeBeads: '铰链珠', tips: '三角形尖端', hingePins: '铰链销' },

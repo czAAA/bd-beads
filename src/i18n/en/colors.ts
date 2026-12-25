@@ -156,6 +156,9 @@ export const colors = {
     heading: 'Beads needed',
     colorColumn: 'Color',
     rowName: { one: '{name}, {count} bead', other: '{name}, {count} beads' },
+    /** Its layers' Beads can differ, so no average is named. */
+    weightInfo:
+      "An estimate, not an exact weight. It is each color's bead count × the average weight of its Bead, on the Canvas and in every Frame. The averages are from the makers' beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
   },
   replaceBead: {
     selectLabel: 'Replace bead',

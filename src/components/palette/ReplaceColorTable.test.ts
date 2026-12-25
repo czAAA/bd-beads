@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { soloFrame } from '../../domain/layerRecord'
 import { frameIdIn } from '../../testUtils/frameId'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import BeadQuantities from './BeadQuantities.vue'
 import { mountWithReplaceColor, OLD, replaceColorHarness, TEAL } from '../../testUtils/replaceColorHarness'
 import ReplaceColorTable from './ReplaceColorTable.vue'
@@ -21,6 +22,23 @@ describe('Colors used (ticket 1470)', () => {
   it('lists each color with its beads, most used first', () => {
     const { rows } = mountTable()
     expect(rows()).toEqual([[OLD.toUpperCase(), '2'], [TEAL.toUpperCase(), '1']])
+  })
+
+  it('gives each color and the total their grams, and says they are an estimate (ticket 1492)', () => {
+    mountTable()
+    expect(wrapper.findAll('[data-testid="color-used-weight"]').map((weight) => weight.text())).toEqual(['≈ 0.1 g', '≈ 0.1 g'])
+    expect(wrapper.get('[data-testid="colors-used-count"]').text()).toBe('3')
+    expect(wrapper.get('[data-testid="colors-used-weight"]').text()).toBe('≈ 0.1 g')
+    expect(wrapper.getComponent(InfoTooltipButton).props('body')).toMatch(/^An estimate, not an exact weight\./)
+  })
+
+  it('shows the counts alone for a Bead with no weight', () => {
+    const { harness } = replaceColorHarness()
+    const { layers: [canvas], ...rest } = harness.project
+    const project = { ...rest, layers: [{ ...canvas, bead: { ...canvas.bead!, beadsPerKg: undefined } }] }
+    wrapper = mountWithReplaceColor(ReplaceColorTable, replaceColorHarness(), () => ({ project }))
+    expect(wrapper.get('[data-testid="colors-used-count"]').text()).toBe('3')
+    expect(wrapper.find('[data-testid="color-used-weight"], [data-testid="colors-used-weight"], [data-testid="colors-used-info"]').exists()).toBe(false)
   })
 
   it('lights the row its Replace opened, shows there what the beads became, and lists the colors anew once closed', async () => {

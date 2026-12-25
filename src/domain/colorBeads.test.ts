@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { BeadMap } from './canvas'
 import { changeFrame } from './changeFrame'
 import { createProject } from './createProject'
-import { beadsInColors, withBeadsBackIn, withoutBeadsIn } from './colorBeads'
+import { beadsInColors, gramsTogether, weighedColors, withBeadsBackIn, withoutBeadsIn } from './colorBeads'
 import type { FrameLayer, Project } from './project'
 
 const RED = '#aa0000'
@@ -55,5 +55,23 @@ describe('the beads painted in some colors (ticket 1124)', () => {
     const back = withBeadsBackIn(removed.project, project, new Set([RED]))
     expect(back.layers).toHaveLength(1)
     expect(back.layers[0].beads).toEqual({ 4: { 4: RED, 5: BLUE } })
+  })
+})
+
+describe('the weight of every color (ticket 1492)', () => {
+  const beadOf = (beadsPerKg?: number) => ({ ...base.layers[0].bead!, beadsPerKg })
+  const weighing = (canvas: number | undefined, frame: number | undefined): Project => {
+    const { layers: [first, second], ...rest } = framed({ 4: { 4: RED, 5: BLUE } }, { 0: { 0: RED } }, { 3: { 0: RED } })
+    return { ...rest, layers: [{ ...first, bead: beadOf(canvas) }, { ...second!, bead: beadOf(frame) }] }
+  }
+
+  it("weighs each layer's beads at that layer's own Bead, the Folded ones too", () => {
+    expect(weighedColors(weighing(100, 1000))).toEqual([{ hex: RED, count: 3, grams: 12 }, { hex: BLUE, count: 1, grams: 10 }])
+  })
+
+  it('gives no grams to a color with beads of a Bead that has no weight, and then none in total', () => {
+    const colors = weighedColors(weighing(100, undefined))
+    expect(colors).toEqual([{ hex: RED, count: 3, grams: undefined }, { hex: BLUE, count: 1, grams: 10 }])
+    expect(gramsTogether(colors.map(({ grams }) => grams))).toBeUndefined()
   })
 })

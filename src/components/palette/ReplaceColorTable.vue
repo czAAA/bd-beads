@@ -3,17 +3,18 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useColorLabels } from '../../composables/palette/useColorLabels'
 import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { pointingAt } from '../../composables/ui/pointingAt'
-import type { ColorCount } from '../../domain/colorBeads'
+import { formatGrams } from '../../domain/beadQuantities'
+import { gramsTogether, weighedColors, type ColorCount } from '../../domain/colorBeads'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import type { FrameId } from '../../domain/grid'
 import { isAddedColorId, projectPalette, type PaletteColor } from '../../domain/palette'
 import type { Project } from '../../domain/project'
-import { colorsInScope } from '../../domain/replaceColor'
 import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
+import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { markOn } from '../ui/swatchMark'
 
 type NeededColor = ColorCount & { weight?: string }
@@ -35,8 +36,10 @@ const replacing = computed(() => replacingFrom(flow, scope.value))
 /** While the strip is open the rows keep their order and count, whatever the beads become. */
 const listed = computed(() => replacing.value?.before ?? props.project)
 const palette = computed(() => projectPalette(listed.value))
+const weighed = computed(() => (props.needed ? [] : weighedColors(listed.value)))
+const weightOf = (grams: number | undefined) => (grams === undefined ? undefined : formatGrams(grams, t.value.quantities.gramsUnit, locale.value))
 const colors = computed(() =>
-  (props.needed?.colors ?? colorsInScope(listed.value, 'project')).map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
+  (props.needed?.colors ?? weighed.value.map(({ grams, ...color }) => ({ ...color, weight: weightOf(grams) }))).map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
 )
 const { labelOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value?.worn ? [replacing.value.worn] : [])])
 
@@ -65,6 +68,13 @@ const rows = computed(() =>
       label: fillBlanks(pluralForm(locale.value, count, became ? t.value.convertImage.wizard.rowName : t.value.colorsUsed.rowName), blanks, { count: groupThousands(count, locale.value) }),
     }
   }),
+)
+
+/** A Frame's total stands in its section's header instead. */
+const total = computed(() =>
+  props.needed
+    ? undefined
+    : { count: groupThousands(weighed.value.reduce((sum, { count }) => sum + count, 0), locale.value), weight: weightOf(gramsTogether(weighed.value.map(({ grams }) => grams))) },
 )
 
 /** Safari gives a clicked button no focus, and the strip gives focus back to what had it. */
@@ -127,6 +137,16 @@ watch(replacing, (now, was) => {
         </div>
       </li>
     </ul>
+    <div v-if="total" class="replace-table__columns replace-table__row replace-table__total" data-testid="colors-used-total">
+      <span class="replace-table__color">
+        <span class="replace-table__name">{{ t.quantities.totalLabel }}</span>
+        <template v-if="total.weight">
+          <span class="replace-table__source" data-testid="colors-used-weight">≈ {{ total.weight }}</span>
+          <InfoTooltipButton :label="t.quantities.weightInfoLabel" :body="t.colorsUsed.weightInfo" data-testid="colors-used-info" />
+        </template>
+      </span>
+      <span class="replace-table__number replace-table__count" data-testid="colors-used-count">{{ total.count }}</span>
+    </div>
   </div>
 </template>
 
@@ -239,6 +259,10 @@ watch(replacing, (now, was) => {
 .replace-table__source {
   font: var(--type-meta-small);
   color: var(--muted);
+}
+
+.replace-table__total {
+  border-top: 1px solid var(--line-soft);
 }
 
 .replace-table__number {

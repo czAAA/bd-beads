@@ -10,7 +10,7 @@ export const print: PrintTranslations = {
     showAll: 'Mostrar todos los colores ({count})',
     showFewer: 'Mostrar menos',
     weightInfo:
-      'Es el número de cuentas × unos {grams} g por cuenta. El promedio sale de las cuentas por kilo que publica el fabricante, o de anuncios de vendedores si el fabricante no lo da. Las cuentas reales varían según el color y el acabado.',
+      'Es una estimación, no un peso exacto. Es el número de cuentas × unos {grams} g por cuenta. El promedio sale de las cuentas por kilo que publica el fabricante, o de anuncios de vendedores si el fabricante no lo da. Las cuentas reales varían según el color y el acabado.',
     weightInfoLabel: 'Cómo se calcula el peso',
     pieceTotal: 'Estas cifras son de una cara de {faces}. Pieza entera: {count} · 15/0: {small}',
     pieceLines: { triangles: 'Triángulos', edgeBeads: 'Cuentas del borde', hingeBeads: 'Cuentas de bisagra', tips: 'Puntas de triángulo', hingePins: 'Pasadores de bisagra' },

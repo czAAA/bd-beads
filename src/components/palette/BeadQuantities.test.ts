@@ -202,7 +202,7 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
 
     expect(info.attributes('aria-label')).toBe('About these counts')
     expect(wrapper.get('[role="tooltip"]').text()).toContain(
-      "This is bead count × about 0.0095 g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
+      "An estimate, not an exact weight. It is bead count × about 0.0095 g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",
     )
     expect(wrapper.find('.app-note').exists()).toBe(false)
   })

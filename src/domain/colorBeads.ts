@@ -1,3 +1,4 @@
+import { estimatedGrams } from './beadQuantities'
 import { forEachBead, withColors, type BeadChange, type BeadMap } from './canvas'
 import type { Layered } from './layerRecord'
 import { touch, type Project } from './project'
@@ -9,7 +10,8 @@ export function beadsInColors(project: Layered, hexes: ReadonlySet<string>): num
   return beadMapsOf(project).reduce((count, beads) => count + beadsIn(beads, hexes).length, 0)
 }
 
-const beadMapsOf = (project: Layered): BeadMap[] => project.layers.flatMap((layer) => ('folded' in layer && layer.folded ? [layer.beads, layer.folded] : [layer.beads]))
+const mapsOfLayer = (layer: Layered['layers'][number]): BeadMap[] => ('folded' in layer && layer.folded ? [layer.beads, layer.folded] : [layer.beads])
+const beadMapsOf = (project: Layered): BeadMap[] => project.layers.flatMap(mapsOfLayer)
 
 export interface ColorCount {
   hex: string
@@ -21,6 +23,21 @@ export function colorsOf(maps: readonly BeadMap[]): ColorCount[] {
   const counts = new Map<string, number>()
   for (const beads of maps) forEachBead(beads, (_row, _column, color) => counts.set(color, (counts.get(color) ?? 0) + 1))
   return [...counts].map(([hex, count]) => ({ hex, count })).sort((a, b) => b.count - a.count || a.hex.localeCompare(b.hex))
+}
+
+/** Every color of the Project, most used first, Folded beads too. Each layer's beads weigh what its own Bead does; a
+ * color with beads of a Bead with no weight has no grams, as the rest alone would read too light. */
+export function weighedColors(project: Project): (ColorCount & { grams?: number })[] {
+  const layers = project.layers.map((layer) => ({ bead: layer.bead, counts: new Map(colorsOf(mapsOfLayer(layer)).map(({ hex, count }) => [hex, count])) }))
+  return colorsOf(beadMapsOf(project)).map(({ hex, count }) => {
+    const weights = layers.filter(({ counts }) => counts.has(hex)).map(({ bead, counts }) => estimatedGrams(counts.get(hex)!, bead))
+    return { hex, count, grams: gramsTogether(weights) }
+  })
+}
+
+/** None when one of them is unknown. */
+export function gramsTogether(weights: readonly (number | undefined)[]): number | undefined {
+  return weights.reduce<number | undefined>((sum, grams) => (sum === undefined || grams === undefined ? undefined : sum + grams), 0)
 }
 
 /** Folded beads too, so none comes back in that color when the Frame grows. The same Project when none is painted in

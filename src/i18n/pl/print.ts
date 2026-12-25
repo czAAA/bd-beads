@@ -10,7 +10,7 @@ export const print: PrintTranslations = {
     showAll: 'Pokaż wszystkie kolory ({count})',
     showFewer: 'Pokaż mniej',
     weightInfo:
-      'To liczba koralików × około {grams} g na koralik. Średnia pochodzi z liczby koralików na kilogram podanej przez producenta, a gdy jej nie podaje, z ofert sprzedawców. Prawdziwe koraliki różnią się zależnie od koloru i wykończenia.',
+      'To szacunek, a nie dokładna waga. To liczba koralików × około {grams} g na koralik. Średnia pochodzi z liczby koralików na kilogram podanej przez producenta, a gdy jej nie podaje, z ofert sprzedawców. Prawdziwe koraliki różnią się zależnie od koloru i wykończenia.',
     weightInfoLabel: 'Jak liczona jest waga',
     pieceTotal: 'To liczby dla jednej ściany z {faces}. Cała praca: {count} · 15/0: {small}',
     pieceLines: { triangles: 'Trójkąty', edgeBeads: 'Koraliki brzegu', hingeBeads: 'Koraliki zawiasów', tips: 'Czubki trójkątów', hingePins: 'Sworznie zawiasów' },

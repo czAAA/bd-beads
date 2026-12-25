@@ -135,6 +135,8 @@ export const colors: ColorsTranslations = {
     heading: '所需珠子',
     colorColumn: '颜色',
     rowName: { other: '{name}，{count} 颗' },
+    weightInfo:
+      '这是估算值，不是准确重量。计算方法是每种颜色的珠子数量 × 每颗珠子的平均重量，包括画布和所有边框。平均值来自厂家公布的每公斤颗数，厂家未公布时来自卖家的商品信息。实际的珠子会因颜色和表面处理而有差异。',
   },
   replaceBead: {
     selectLabel: '替换珠子',

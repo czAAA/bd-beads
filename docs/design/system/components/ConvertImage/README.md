@@ -34,7 +34,7 @@ The panel is `--convert-column-width-narrow` (328) in a window under 1200 wide. 
 - **Result line, pinned at the foot:** padding 14 20 20, a 1px `line-soft` rule over it, `type-meta` `body` with the numbers in `ink` 500; a long file name wraps, never cut.
   - Steps 1 and 2: "fox-photo.jpg · 1536×1536 px" (the picture's own size); "No picture yet" before a picture, "reading the picture" while one is read.
   - Step 3: "60 × 74 beads · 7.8 × 11.8 cm": beads × the Bead's size as laid; a peyote or brick stitch half-bead is not added.
-  - Steps 4 to 6: "64×64 beads · 12 colors"; step 6 adds "beads needed {count} · ≈ {grams}" (the count alone for a Bead with no weight), counting the beads the Project will hold: no removed background, no color left out.
+  - Steps 4 to 6: "64×64 beads · 12 colors"; step 6 adds "beads needed {count} · ≈ {grams}" (the count alone for a Bead with no weight), with the weight's Info button after it (ticket 1492; BeadsNeeded card), counting the beads the Project will hold: no removed background, no color left out.
   - A screen reader hears it once, 600ms after the last change (`role="status"`; the visible lines are hidden from it).
 
 A refused file, with a picture already set, shows its error Message (`danger`) under the head.
