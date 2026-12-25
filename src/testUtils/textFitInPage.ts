@@ -18,6 +18,7 @@ const ONE_LINE = 'button, a, label, th, h1, h2, h3, h4, h5, h6, summary, legend,
 /** Controls designed to take more lines than one, with how many. */
 const MORE_LINES: [string, number][] = [
   ['.coffee__title', 2],
+  ['.coffee-sheet__heading', 2],
   ['.segmented__option', 2],
   ['.app-modal__title', 2],
   ['.bead-quantities__tooltip', 99],

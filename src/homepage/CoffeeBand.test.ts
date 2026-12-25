@@ -21,13 +21,13 @@ beforeEach(() => {
 describe('CoffeeBand', () => {
   it('says who made it, in one line, in English', () => {
     const wrapper = band()
-    expect(wrapper.find('h2').text()).toBe('Made by one family')
+    expect(wrapper.find('h2').text()).toBe('Help openbeads keep growing')
     expect(wrapper.get('.coffee__text').text()).toContain('stays free and fully local')
   })
 
   it('says it in Russian too', () => {
     const wrapper = band('ru')
-    expect(wrapper.find('h2').text()).toBe('Делает одна семья')
+    expect(wrapper.find('h2').text()).toBe('Помогите openbeads расти')
     expect(wrapper.get('.coffee__text').text()).toContain('остаётся бесплатным и полностью локальным')
     expect(wrapper.get('[data-testid="homepage-coffee-button"]').text()).toBe('Угостить кофе')
   })
@@ -42,21 +42,10 @@ describe('CoffeeBand', () => {
     expect(link.attributes('rel')).toBe('noopener')
   })
 
-  it('makes the cup a pointer shortcut to the Coffee link, out of the Tab order and hidden from screen readers', () => {
-    const cup = band().get('[data-testid="homepage-coffee-cup-link"]')
-    expect(cup.element.tagName).toBe('A')
-    expect(cup.attributes('href')).toBe('https://buymeacoffee.com/openbeads')
-    expect(cup.attributes('target')).toBe('_blank')
-    expect(cup.attributes('tabindex')).toBe('-1')
-    expect(cup.attributes('aria-hidden')).toBe('true')
-    expect(cup.find('[data-testid="coffee-cup"]').exists()).toBe(true)
-  })
-
-  it('makes the cup no link while the Coffee link is empty', () => {
-    coffee.url = ''
-    const cup = band().get('[data-testid="homepage-coffee-cup-link"]')
-    expect(cup.element.tagName).toBe('DIV')
-    expect(cup.attributes('href')).toBeUndefined()
+  it('draws the cup as a picture only, no link (ticket 1485)', () => {
+    const wrapper = band()
+    expect(wrapper.find('[data-testid="coffee-cup"]').exists()).toBe(true)
+    expect(wrapper.findAll('a')).toHaveLength(1)
   })
 
   it('does nothing while the Coffee link is empty', async () => {

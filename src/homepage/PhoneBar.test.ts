@@ -5,7 +5,7 @@ import PhoneBar from './PhoneBar.vue'
 
 const SECTIONS = [
   { id: 'inside', heading: "What's inside" },
-  { id: 'coffee', heading: 'Made by one family' },
+  { id: 'coffee', heading: 'Help openbeads keep growing' },
   { id: 'plans', heading: 'Three ways to use it' },
 ]
 
@@ -24,7 +24,7 @@ describe('PhoneBar (ticket 0827)', () => {
 
   it("names the section shown, its segments reached so far and its place, then ↑, the way in and ↓", () => {
     const wrapper = bar(1)
-    expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('Made by one family')
+    expect(wrapper.get('[data-testid="phone-bar-name"]').text()).toBe('Help openbeads keep growing')
     expect(reached(wrapper)).toEqual([true, true, false])
     expect(wrapper.get('[data-testid="phone-bar-counter"]').text()).toBe('2/3')
     expect(wrapper.get('[data-testid="phone-bar-track"]').attributes()).toMatchObject({
@@ -32,7 +32,7 @@ describe('PhoneBar (ticket 0827)', () => {
       'aria-label': 'Sections',
       'aria-valuenow': '2',
       'aria-valuemax': '3',
-      'aria-valuetext': '2/3 · Made by one family',
+      'aria-valuetext': '2/3 · Help openbeads keep growing',
     })
     const moves = wrapper.get('.phone-bar__moves').findAll('button')
     expect(moves.map((move) => move.attributes('aria-label') ?? move.text())).toEqual(['Back', 'Make your first Project', 'Next'])

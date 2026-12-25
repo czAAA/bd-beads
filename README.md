@@ -22,7 +22,7 @@ You can turn a photo into a pattern and pick colors by their Miyuki and TOHO cod
 
 Everything in openbeads is free. It has no account, no trial, no ads and no tracking.
 
-One family makes openbeads. If it helps your work, you can support its development through [Buy Me a Coffee](https://buymeacoffee.com/openbeads).
+If openbeads helps your work, you can support its development through [Buy Me a Coffee](https://buymeacoffee.com/openbeads).
 
 **Open it at [openbeads.com](https://openbeads.com).** There is nothing to install. Your browser can also install openbeads as an app, and after the first visit it opens without a connection.
 

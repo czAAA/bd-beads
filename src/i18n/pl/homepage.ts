@@ -49,7 +49,7 @@ export const homepage: HomepageTranslations = {
       demoTag: 'Demo',
     },
     sections: { label: 'Sekcje', welcome: 'Powitanie', back: 'Wstecz', next: 'Dalej', firstBody: 'To pierwsza sekcja.', lastBody: 'To ostatnia sekcja.', goTo: 'Przejdź do: {section}', moreBelow: 'Więcej poniżej' },
-    coffee: { title: 'Robi to jedna rodzina', text: 'openbeads pozostaje darmowe i w pełni lokalne, bez reklam i śledzenia. Jeśli aplikacja ci pomaga, możesz wesprzeć jej rozwój przez Buy Me a Coffee.', button: 'Postaw mi kawę', source: 'Otwarty kod źródłowy' },
+    coffee: { title: 'Pomóż rozwijać openbeads', chart: 'Kawa · krosno · {columns} × {rows}', text: 'openbeads pozostaje darmowe i w pełni lokalne, bez reklam i śledzenia. Jeśli aplikacja ci pomaga, możesz wesprzeć jej rozwój przez Buy Me a Coffee.', button: 'Postaw mi kawę', source: 'Otwarty kod źródłowy' },
     promises: {
       device: { name: 'Wszystkie projekty na Twoim urządzeniu', text: 'Działa w przeglądarce. Bez konta i bez instalacji.' },
       offline: { name: 'Działa offline', text: 'Raz otwarte, działa także bez internetu.' },
@@ -60,7 +60,7 @@ export const homepage: HomepageTranslations = {
       shortcuts: { name: 'Skróty klawiszowe', text: 'Każda edycja ma swój klawisz. Wszystkie znajdziesz w {menu} → {help} → {shortcuts}.' },
     },
     openSource: { name: 'Otwarty kod', text: 'Całe openbeads jest publiczne na licencji AGPL-3.0. Czytaj kod, zgłaszaj błędy, proponuj zmiany.' },
-    sayHello: { name: 'Napisz do nas', text: 'Błąd, pomysł, twoja praca: wyślij to rodzinie. Jest to też w {menu} → {feedback}.' },
+    sayHello: { name: 'Napisz do nas', text: 'Błąd, pomysł, twoja praca: wyślij to nam. Jest to też w {menu} → {feedback}.' },
     whatsNew: { name: 'Co nowego', history: 'Wszystkie zmiany', release: 'Wydanie {version}', arrives: 'Pojawi się po ponownym załadowaniu' },
     plans: {
       heading: 'Trzy sposoby użycia',

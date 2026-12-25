@@ -14,7 +14,7 @@ import type { NotesSource } from '../services/notesFile'
 import type { AppUpdates } from '../services/offlineShell'
 import { shownDay, whatsNewView } from './whatsNew'
 
-/** It starts closed each time it is drawn. */
+/** It starts closed each time it is drawn. With `actions` it is the pattern sheet's last row, they beside its header. */
 const props = defineProps<{
   /** None (a test) reads nothing, as a file that can't be read. */
   notes?: NotesSource
@@ -78,13 +78,16 @@ watch(
 </script>
 
 <template>
-  <section ref="foldEl" class="whats-new" :class="{ 'whats-new--open': open }" data-testid="homepage-whats-new">
+  <section ref="foldEl" class="whats-new" :class="{ 'whats-new--open': open, 'whats-new--row': $slots.actions }" data-testid="homepage-whats-new">
     <button type="button" class="whats-new__head" :aria-expanded="open" :aria-controls="notesId" data-testid="homepage-whats-new-toggle" @click="open = !open">
       <AppIcon class="whats-new__icon" name="bead" :size="18" />
       <span class="whats-new__name">{{ t.homepage.whatsNew.name }}</span>
       <span class="whats-new__latest" data-testid="homepage-whats-new-latest"><span class="whats-new__build">{{ BUILD_VERSION }} ·</span> <time class="whats-new__build" :datetime="built.date">{{ built.when }}</time></span>
       <AppIcon class="whats-new__chevron" name="chevron-down" :size="16" />
     </button>
+    <div v-if="$slots.actions" class="whats-new__actions">
+      <slot name="actions" />
+    </div>
     <div v-show="open" :id="notesId" class="whats-new__body" data-testid="homepage-whats-new-notes">
       <template v-for="item in items" :key="'waiting' in item ? 'waiting' : 'block' in item ? item.block.version : `release ${item.release.version}`">
         <section
@@ -127,8 +130,18 @@ watch(
   box-sizing: border-box;
   width: 100%;
   background: var(--panel);
-  border: 1px solid var(--panel-line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
+}
+
+/* The header and the actions in one row where they fit, the actions on their own where not. */
+.whats-new--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 
 .whats-new__head {
@@ -303,5 +316,29 @@ watch(
   .whats-new__chevron {
     transition: none;
   }
+}
+
+.whats-new--row .whats-new__head {
+  flex: 1 0 auto;
+  width: auto;
+  max-width: 100%;
+  min-height: 3.5rem;
+  padding-inline: var(--space-24);
+}
+
+.whats-new--row .whats-new__chevron {
+  margin-inline-start: 0;
+}
+
+.whats-new__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-32) var(--space-8) var(--space-24);
+}
+
+.whats-new--row .whats-new__body {
+  flex-basis: 100%;
+  padding: var(--space-4) var(--space-24) var(--space-20);
 }
 </style>
