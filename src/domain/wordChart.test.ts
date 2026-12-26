@@ -6,7 +6,7 @@ import { onLayer } from './layers'
 import { createProject } from './createProject'
 import { paintCells } from './drawing'
 import type { FrameLayer, Project } from './project'
-import type { Rotation } from './grid'
+import type { GridPosition, Rotation } from './grid'
 import type { Technique } from './weave'
 import { rotateFrame } from './rotate'
 import { wordChartOf } from './wordChart'
@@ -396,12 +396,13 @@ describe('Word chart of a Fringe earring, its brick stitch rows back and forth (
   const hexOf = (index: number) => `#${(index + 16).toString(16).padStart(6, '0')}`
   const PALETTE = Object.fromEntries([...LETTERS].map((letter, index) => [hexOf(index), letter]))
   type Top = Partial<{ topWidth: number; topRows: number; topShape: 'diamond' | 'arrowhead' | 'longDiamond'; lowerRows: number; bodyRows: number; fringeStyle: 'straight' | 'slanted'; pair: true }>
+  type Painted = Partial<{ technique: 'brick' | 'loom'; drop: number; secondFrom: number; letterOf: (position: GridPosition, index: number) => number }>
 
-  /** An earring whose top has a letter a bead, from its first row's left on; each earring of a pair `lettered` from A,
-   * the second from `secondFrom`. */
-  function earring(settings: Top, technique: 'brick' | 'loom' = 'brick', secondFrom = 0): Project {
+  /** An earring whose top has a letter a bead, from its first row's left on, or `letterOf`'s; a pair's second earring
+   * is lettered from `secondFrom`. */
+  function earring(settings: Top, { technique = 'brick', drop, secondFrom = 0, letterOf = (_position, index) => index }: Painted = {}): Project {
     const open = withFrameSheet(createProject({ technique, beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
-    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 2, ...settings }, centre: { row: 30, column: 30 }, weave: { technique } } }, FRAME_ID)
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 2, ...settings }, centre: { row: 30, column: 30 }, weave: { technique, ...(drop ? { techniqueSettings: { brickDrop: drop } } : {}) } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => {
       // By name: the body's rows, the point's, the lower ones'; the strands are left empty.
@@ -409,7 +410,7 @@ describe('Word chart of a Fringe earring, its brick stitch rows back and forth (
       let beads = view.beads
       for (const second of [false, true]) {
         top.filter(({ column }) => column >= 1000 === second).forEach((position, index) => {
-          beads = paintCells({ ...view, beads }, [position], hexOf(index + (second ? secondFrom : 0)))
+          beads = paintCells({ ...view, beads }, [position], hexOf(letterOf(position, index) + (second ? secondFrom : 0)))
         })
       }
       return beads
@@ -437,7 +438,7 @@ describe('Word chart of a Fringe earring, its brick stitch rows back and forth (
   })
 
   it('starts each earring of a pair whose earrings differ on the left again', () => {
-    const project = earring({ pair: true, topShape: 'diamond', topWidth: 3, topRows: 2 }, 'brick', 14)
+    const project = earring({ pair: true, topShape: 'diamond', topWidth: 3, topRows: 2 }, { secondFrom: 14 })
     const chart = chartOf(project)
     expect(chart.earrings).toBe('two')
     expect(topRows(project)).toEqual(['(L) A B C', '(R) E D', '(L) F', '(L) G H', '(R) I', '(L) O P Q', '(R) S R', '(L) T', '(L) U V', '(R) W'])
@@ -464,18 +465,15 @@ describe('Word chart of a Fringe earring, its brick stitch rows back and forth (
   })
 
   it('takes a Drop\'s stacks from the right on an (R) row', () => {
-    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
-    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 6, fringeStyle: 'straight', fringeLength: 2 }, centre: { row: 20, column: 20 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, FRAME_ID)
-    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     // A letter a column.
-    const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => view.geometry.positions().filter(({ row }) => row < 1000).reduce((beads, position) => paintCells({ ...view, beads }, [position], hexOf(position.column)), view.beads)), { letters: true, paletteLetters: PALETTE })
+    const project = earring({ topWidth: 3, topRows: 6 }, { drop: 2, letterOf: ({ column }) => column })
     const stacks = chartOf(project).rows.flatMap((row) => (row.step!.kind === 'row' ? [`(${row.marker}) ${row.stacks!.map((stack) => stack.map((run) => `${run.count}${run.letter}`).join(' ')).join(' | ')}`] : []))
     expect(stacks.slice(0, 2)).toEqual(['(L) 2A | 2B | 2C', '(R) 2B | 2A'])
   })
 
   it('leaves a loom top reading left to right', () => {
-    const chart = chartOf(earring({}, 'loom'))
+    const chart = chartOf(earring({}, { technique: 'loom' }))
     expect(chart.marked).toBe(false)
-    expect(topRows(earring({}, 'loom')).map((row) => row[0])).toEqual(['A', 'F', 'I'])
+    expect(topRows(earring({}, { technique: 'loom' })).map((row) => row[0])).toEqual(['A', 'F', 'I'])
   })
 })

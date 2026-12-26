@@ -341,8 +341,8 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
     let from = first
     for (const [index, line] of names.entries()) {
       const { backAndForth } = layout
-      const under = !!backAndForth && line >= backAndForth.otherEndRow && from === first
-      if (under) from = passes.length
+      const startsUnder = !!backAndForth && line >= backAndForth.otherEndRow && from === first
+      if (startsUnder) from = passes.length
       const backward = !!backAndForth && (passes.length - from) % 2 === 1
       // Rows worked back and forth go by their own columns, so turning the Frame moves no row's first bead.
       const along = (a: LayoutPosition, b: LayoutPosition) => (backAndForth ? (a.column - b.column) * (backward ? -1 : 1) : lines === 'row' ? a.x - b.x : a.column - b.column)
@@ -362,8 +362,8 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         const named = (beads: readonly LayoutPosition[]) => beads.map(({ row, column }) => ({ row, column }))
         // An earring's top names its rows the way the work grows, away from its first block.
         const stacks = lines === 'row' && layout.rowsAPass ? inStacks(named(read), 1, index === 0) : undefined
-        const turned = { ...(backAndForth ? { backward } : {}), ...(under ? { otherEndOf: first } : {}) }
-        passes.push({ step, positions: named(read), ...turned, ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
+        const sided = { ...(backAndForth ? { backward } : {}), ...(startsUnder ? { otherEndOf: first } : {}) }
+        passes.push({ step, positions: named(read), ...sided, ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }
     }
   }
