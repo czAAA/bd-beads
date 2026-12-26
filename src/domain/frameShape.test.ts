@@ -93,7 +93,8 @@ describe('the Row order of a Frame without a shape', () => {
     const up = rowOrderOf(brick)
     expect(up.count).toBe(3)
     expect(up.positionsOf(0).map(({ row }) => row)).toEqual([4, 4, 4])
-    expect(up.positionsOf(1).map(({ row }) => row)).toEqual([3, 3, 3, 2, 2, 2])
+    // Picked up backwards, so the far row comes first in the list.
+    expect(up.positionsOf(1).map(({ row }) => row)).toEqual([2, 2, 2, 3, 3, 3])
     expect(up.passAt({ row: 0, column: 0 })).toBe(2)
     expect(up.lineOf(1)).toBe(3)
   })
@@ -127,9 +128,13 @@ describe('the Row order of a Frame without a shape', () => {
     const order = rowOrderOf(sheet(39, columns, { technique: 'peyote', techniqueSettings: { peyoteDrop }, staggerStart }))
     const [first, next] = fromLast ? [38, 37] : [0, 1]
     expect(order.count).toBe(77)
-    expect(order.positionsOf(0)).toEqual(Array.from({ length: columns }, (_, column) => ({ row: first, column })))
-    expect(order.positionsOf(1)).toEqual(third.map((column) => ({ row: next, column })))
-    expect(order.positionsOf(2)).toEqual(fourth.map((column) => ({ row: next, column })))
+    // Listed as picked up: each pass back the other way, the first from the Frame's last column where only that lets row 3
+    // start over its end.
+    const backward = third.includes(0) && !third.includes(columns - 1)
+    const picked = (row: number, along: number[], back: boolean) => (back ? [...along].reverse() : along).map((column) => ({ row, column }))
+    expect(order.positionsOf(0)).toEqual(picked(first, Array.from({ length: columns }, (_, column) => column), backward))
+    expect(order.positionsOf(1)).toEqual(picked(next, third, !backward))
+    expect(order.positionsOf(2)).toEqual(picked(next, fourth, backward))
   })
 
   it('has no pass past the last or before the first', () => {

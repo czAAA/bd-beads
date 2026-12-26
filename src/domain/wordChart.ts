@@ -102,8 +102,9 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   const beads = beadsOfLayer(project, ref)!
   let hasEmpty = false
 
-  // Peyote's first pass is the one that weaves its whole first line (Rows 1&2), so where the Frame's own first line is
-  // trimmed away the first kept line's two passes become one.
+  // The Row order counts the painted box alone, but for a Frame woven whole (started before file version 22), which is
+  // trimmed here. Peyote's first pass is its whole first line (Rows 1&2), so where that line is trimmed away the first
+  // kept line's two passes become one.
   const kept: { pass: number; positions: GridPosition[] }[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
     const positions = order.positionsOf(pass).filter((position) => inBox(box, position))
@@ -111,27 +112,19 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   }
   if (twoPasses && kept.length > 1 && kept[0]!.pass > 0 && order.lineOf(kept[0]!.pass) === order.lineOf(kept[1]!.pass)) {
     const [first, second] = [kept[0]!, kept[1]!]
-    kept.splice(0, 2, { pass: first.pass, positions: [...first.positions, ...second.positions].sort((p, q) => p.column - q.column) })
+    const both = [...first.positions, ...second.positions].sort((p, q) => p.column - q.column)
+    kept.splice(0, 2, { pass: first.pass, positions: order.backwardOf!(first.pass) ? both.reverse() : both })
   }
   const rulerNumber = rulerNumberOf(shown, box, frame)
   const numbered = frame.numberFrom ? numberedFrom(shown, frame, frame.numberFrom) : rulerNumber
-
-  // (L) and (R) alternate from the first line kept, which ends at an edge the next pass starts over, at the right
-  // where it can.
-  const across = kept[0]?.positions.map(({ column }) => column) ?? []
-  const [leftEdge, rightEdge] = ascends ? [across.at(0), across.at(-1)] : [across.at(-1), across.at(0)]
-  const startsOver = (edge: number | undefined) => !!kept[1]?.positions.some(({ column }) => column === edge)
-  const firstFromLeft = startsOver(rightEdge) || !startsOver(leftEdge)
 
   const rows: WordRow[] = kept.map(({ pass, positions }, index) => {
     const colors = positions.map(({ row, column }) => {
       const hex = colorAt(beads, row, column)
       return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
     })
-    const marker = wordChart.marked ? ((index % 2 === 0) === firstFromLeft ? 'L' : 'R') : undefined
-    // A loom row, and an L row, read left to right; an R row right to left.
-    const leftToRight = marker !== 'R'
-    if (leftToRight !== ascends) colors.reverse()
+    // L where it is picked up from the picture's left, or top.
+    const marker = wordChart.marked ? (ascends !== order.backwardOf!(pass) ? 'L' : 'R') : undefined
     hasEmpty ||= colors.includes(undefined)
     const line = order.lineOf(pass)
     // Peyote counts its passes, two a line, from Rows 1&2; a line woven in one pass carries its ruler's number.

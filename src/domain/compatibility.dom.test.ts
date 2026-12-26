@@ -52,6 +52,8 @@ import projectFileV20Drop from './fixtures/project-file-v20-drop-rows-progress.j
 import projectFileV21 from './fixtures/project-file-v21-progress-by-drop.json?raw'
 import libraryV11 from './fixtures/library-v11-row-progress.json?raw'
 import libraryV12 from './fixtures/library-v12-progress-by-drop.json?raw'
+import projectFileV22 from './fixtures/project-file-v22-row-start.json?raw'
+import libraryV13 from './fixtures/library-v13-row-start.json?raw'
 import projectFileV14LettersByLayer from './fixtures/project-file-v14-letters-by-layer.json?raw'
 import projectFileV12Twisted from './fixtures/project-file-v12-canvas-twisted.json?raw'
 import projectFileV13Drops from './fixtures/project-file-v13-drops.json?raw'
@@ -139,9 +141,9 @@ function writtenBack(stored: string): unknown {
 }
 
 /** The current file version, which every Project file is written back as. */
-const FILE_VERSION = 21
+const FILE_VERSION = 22
 /** The current library version, which the browser library is written back as (ticket 1237). */
-const LIBRARY_VERSION = 12
+const LIBRARY_VERSION = 13
 
 /** A stored layer list's Frames as file version 21 writes them back (tickets 1185, 1237): the Frame's own angle on the
  * table (the Canvas's orientation plus its turn on it), its centre there in mm (`centreMm`) in place of its Canvas
@@ -245,7 +247,10 @@ function layered(flat: LayeredFlat): Project {
   const coded = Object.keys(codes).length > 0 ? { paletteCodes: codes } : {}
   // Its Frame lies where its Canvas position puts it on the Table, a Canvas turn of its own the Frame's angle (spec 1234).
   const laid = frame ? onCanvas({ layers: [canvas] } as unknown as Project, frame) : undefined
-  return withColorsInPalette({ ...rest, ...coded, layers: laid ? [canvas, { id: `${flat.id}:frame`, ...shared, ...laid, angle: rotation, rowProgress }] : [canvas] } as Project)
+  // Saved before the Row order's start was (file version 22), a Frame with rows done keeps the whole of it (ticket
+  // 1506): each such one here is woven from its first row, picked up from its first column.
+  const started = rowProgress > 0 ? { rowStart: { row: 0, fromLast: false, backward: false, whole: true } } : {}
+  return withColorsInPalette({ ...rest, ...coded, layers: laid ? [canvas, { id: `${flat.id}:frame`, ...shared, ...laid, angle: rotation, rowProgress, ...started }] : [canvas] } as Project)
 }
 
 /** A flat Project as this build opens it, its Row progress the one count. */
@@ -805,6 +810,17 @@ describe('stored-data compatibility', () => {
       const [record] = parseRecords(libraryV11).values()
       const held = heldFromRecord(record!, () => false) as Project
       expect(rowProgressOf(held, frameIdIn(held))).toBe(3)
+    })
+
+    it('opens a version 22 file and a version 13 library with the Row order\'s start as it was chosen (ticket 1506)', () => {
+      // A peyote drawing 7 wide, two passes done from its fourth row, then painted wider and both ways longer.
+      const rowStart = { row: 3, fromLast: true, backward: false }
+      const [opened] = parseProjectsFile(projectFileV22).projects
+      expect(frameOf(opened!)).toMatchObject({ rowProgress: 2, rowStart })
+      expect(frameRowOrder(opened!, frameIdIn(opened)).wovenRows).toEqual([3, 2, 1, 0, 4])
+      expect(parseProjectsFile(serializeProject(opened!)).projects).toEqual([opened])
+      const [record] = parseRecords(libraryV13).values()
+      expect(frameOf(heldFromRecord(record!, () => false) as Project)).toMatchObject({ rowProgress: 2, rowStart })
     })
 
     describe('Row progress counted by Drop (ticket 1438)', () => {

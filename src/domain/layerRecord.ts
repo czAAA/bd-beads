@@ -267,7 +267,7 @@ export function laidFrameSheet(project: Project, sheet: (FrameSheet & Partial<Fr
 }
 
 /** No sheet is laid. The same Project without that Frame. Not stamped. */
-export function withFrameFields(project: Project, change: Partial<Pick<FrameLayer, 'angle' | 'centre' | 'rowProgress'>>, frame: FrameRef): Project {
+export function withFrameFields(project: Project, change: Partial<Pick<FrameLayer, 'angle' | 'centre' | 'rowProgress' | 'rowStart'>>, frame: FrameRef): Project {
   return withFrameById(project, frame, (held) => ({ ...held, ...change }))
 }
 

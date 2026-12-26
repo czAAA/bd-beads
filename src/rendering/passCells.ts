@@ -113,7 +113,9 @@ export function passCells(project: DrawnProject, space: Space, geometry: LayerGe
   // In the Frame's own rows (turned, it lies in others), or over the Project drawn alone, measured as its space is.
   const { rows, columns } = frame ?? space
   const order = rowOrderOf({ ...frameWeave(project, ref), shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
-  return cellsAt(project, space, geometry, passes.flatMap((pass) => order.positionsOf(pass)), ref, view)
+  // Drawn along the line whichever end it is picked up from, so each ring lies over its neighbour's the same way.
+  const alongLine = (pass: number) => (order.backwardOf?.(pass) ? order.positionsOf(pass).reverse() : order.positionsOf(pass))
+  return cellsAt(project, space, geometry, passes.flatMap(alongLine), ref, view)
 }
 
 /** Each in its layer's px, painted or not, in the order given. */

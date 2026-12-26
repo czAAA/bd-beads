@@ -69,6 +69,18 @@ describe('beads by position', () => {
     expect(counting.reads.beads).toBeLessThan(2 * 300 * 4)
   })
 
+  it('grows each of two sets asked about in turn from its own box, as the Canvas’s and a Frame’s are (ticket 1506)', () => {
+    const square = Array.from({ length: 300 * 300 }, (_, i) => ({ row: Math.floor(i / 300), column: i % 300, color: '#f00' }))
+    const counting = countingBeads(withColors({}, square))
+    const other = beadsFromColors([['#0f0']])
+    beadBounds(counting.beads)
+    beadBounds(other)
+    counting.reset()
+
+    expect(beadBounds(withColors(counting.beads, [{ row: 150, column: 310, color: '#0f0' }]))).toEqual({ row: 0, column: 0, rows: 300, columns: 311 })
+    expect(counting.reads.beads).toBeLessThan(2 * 300 * 4)
+  })
+
   it('visits beads in reading order and counts them', () => {
     const beads = withColors({}, [
       { row: 2, column: 1, color: 'c' },

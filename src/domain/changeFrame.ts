@@ -206,8 +206,8 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     // The line runs on through the Folded beads beyond the Frame's edge, so they shift with the rest.
     const { folded: _folded, ...kept } = frame
     const carried = withEachBead(frame, (position) => shiftedAcrossLine(change.removeLine, position))
-    const rowProgress = progressWithoutLine(project, change.removeLine, ref)
-    return { kind: 'changed', project: withFrameResized(withFrameSheet(project, { ...kept, ...carried, rowProgress }, { frame: ref }), { row: 0, column: 0, rows: smaller.rows, columns: smaller.columns }, ref) }
+    const progress = progressWithoutLine(project, change.removeLine, ref, carried.beads)
+    return { kind: 'changed', project: withFrameResized(withFrameSheet(project, { ...kept, ...carried, ...progress }, { frame: ref }), { row: 0, column: 0, rows: smaller.rows, columns: smaller.columns }, ref) }
   }
 
   if ('move' in change || 'drop' in change) {
@@ -284,7 +284,7 @@ export function frameChanged(project: Project, change: FrameChange, ref: FrameRe
     // has one again.
     const woven = frameById(rewoven, ref)!
     const laid = frameShapeOf(woven) ? withFrameSheet(rewoven, resettled(rewoven, woven, woven.settings ?? {}, woven.quarterTurns, project, ref), { frame: ref }) : rewoven
-    return { kind: 'changed', project: changesTechnique(frameById(project, ref), change) ? withFrameFields(laid, { rowProgress: 0 }, ref) : laid }
+    return { kind: 'changed', project: changesTechnique(frameById(project, ref), change) ? withFrameFields(laid, { rowProgress: 0, rowStart: undefined }, ref) : laid }
   }
 
   if ('make' in change) {

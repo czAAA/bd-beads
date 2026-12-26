@@ -2,7 +2,7 @@ import type { FrameRef } from './grid'
 import type { Rect } from './canvas'
 import { pieceAreasOf } from './pieceAreas'
 import { beadsWithoutLine, changeFrame, frameChangeRefusal, type FrameChangeResult } from './changeFrame'
-import { finishedOnLine, frameRowOrder, progressWithoutLine, rowProgressPosition } from './rowProgress'
+import { finishedOnLine, frameRowOrder, rowProgressPosition } from './rowProgress'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, withLayer, frameById } from './layerRecord'
 import { describeWeave } from './weave'
@@ -78,7 +78,7 @@ export function removeLineRefusal(project: Project, selection: Selection | undef
 }
 
 export type RemoveLineQuestion =
-  /** `row` counts from the end it is woven from; `backTo` is the row Row progress shows once it has gone back by
+  /** `row` counts the woven rows from the first; `backTo` is the row Row progress shows once it has gone back by
    * that row's passes; `shifts` where the removed line is the one that alternates (brick stitch's rows). */
   | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean }
   /** `rows` finished rows each lose a bead and stay finished. */
@@ -97,16 +97,15 @@ export function removeLineQuestion(project: Project, selection: Selection | unde
   if (beads === 0) {
     return undefined
   }
-  if (line.axis === 'column') {
-    if (progressWithoutLine(project, line, ref) === 0) return { kind: 'progress-reset' }
-    return { kind: 'across-rows', rows: beads }
-  }
   const removed = changeFrame(project, { removeLine: line }, ref)
   const after = rowProgressPosition(removed.kind === 'changed' ? removed.project : project, ref)
+  if (line.axis === 'column') {
+    return after.current === 0 ? { kind: 'progress-reset' } : { kind: 'across-rows', rows: beads }
+  }
   // As the Progress bar shows it: the row being woven, the last once every pass is done.
   const backTo = Math.min(after.current + 1, after.total)
   const { shifted, staggers } = describeWeave(frameWeave(project, ref))
-  const row = (frameRowOrder(project, ref).fromLast ? line.area.rows - 1 - line.index : line.index) + 1
+  const row = frameRowOrder(project, ref).wovenRows!.indexOf(line.index) + 1
   return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === 'rows' }
 }
 

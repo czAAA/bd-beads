@@ -15,7 +15,7 @@ import { lettersOfPalette, withUsedColors } from './paletteEdits'
 import { readMirrorArea, readMirrorSetting, withFittedArea } from './mirror'
 import { readReferenceImage } from './referenceImage'
 import type { CanvasLayer, FrameLayer, Grid, LayerFields, Project } from './project'
-import { readRowProgress, type StoredRowProgress } from './rowProgress'
+import { readRowProgress, readRowStart, type StoredRowProgress } from './rowProgress'
 import { roundedMm, turnedPoint, type TablePoint } from './table'
 import { beadCell, describeWeave, isTechnique, withCell, type Technique, type Weave } from './weave'
 
@@ -234,7 +234,9 @@ function readFrame(stored: StoredLayer, canvas: CanvasLayer, fallbackId: string,
     rowProgress: 0,
   }
   const shaped: ShapedSheet = { ...withCell(weaveOf(layer), beadCell(layer.bead, layer.technique)), ...laid, ...(turns ? { quarterTurns: turns } : {}), rows, columns }
-  return { frame: { ...frame, rowProgress: readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90, progressByDrop) }, rounded: !current && off % 90 !== 0 }
+  const rowProgress = readRowProgress(stored.rowProgress, shaped, nearestQuarterTurn(angle) / 90, progressByDrop)
+  const rowStart = rowProgress > 0 ? readRowStart(stored.rowStart, { ...shaped, beads: layer.beads, angle }) : undefined
+  return { frame: { ...frame, rowProgress, ...(rowStart ? { rowStart } : {}) }, rounded: !current && off % 90 !== 0 }
 }
 
 /** In mm from the Canvas's origin: its saved centre in the Canvas's bead widths, which the Canvas shows turned by

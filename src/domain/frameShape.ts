@@ -1,5 +1,5 @@
 import { findBead, type Bead } from './beads'
-import type { FrameSheet } from './canvas'
+import type { FrameSheet, RowStart } from './canvas'
 import { DEFAULT_FRINGE_STEP, fringeBase, fringeLayout, fringePointRows, fringeRenamed, isDiamond, rowsUnder, tailRoom, type FringeTop, kaleidocycleLayout, kiteLayout, roundsLayout, starLayout, turnedLayout, type FrameLayout, type FringeSettings } from './frameLayout'
 import type { FrameEdge } from './frame'
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
@@ -48,7 +48,7 @@ type Laid = Pick<FrameSheet, 'shape' | 'settings' | 'quarterTurns' | 'cell'> & W
  * defaults. */
 type Woven = Partial<Pick<Weave, 'technique' | 'techniqueSettings'>>
 
-export type ShapedSheet = Laid & Pick<FrameSheet, 'rows' | 'columns'> & Weave
+export type ShapedSheet = Laid & Pick<FrameSheet, 'rows' | 'columns'> & Weave & Partial<Pick<FrameSheet, 'beads'>> & { rowStart?: Partial<RowStart>; angle?: number }
 
 /** Beyond painting and moving it. `resize` is the resize handles, Width and Height. */
 export type FrameAction = 'resize' | 'remove-line' | 'from-selection' | 'rotate' | 'technique' | 'select'
