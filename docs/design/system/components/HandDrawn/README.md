@@ -172,6 +172,13 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
   bare: fill and outline only, with no hatching, rims, gloss or overshoots.
 - **Grid:** the same pen in `muted` at 55% opacity, `--hand-drawn-inner`; no line where a bead's own outline stands.
 
+### Zip ring
+
+`::drawing[zip-ring]` (`src/academy/ZipRing.vue`) shows what zipping does: the flat strip of peyote, an arrow, then the
+same strip curled into a ring, its axis across the page and its open side on the left, the two ends about to meet at the
+front. The end rows are `drawing-bead-second` in both, the rest base, so the eye follows them round. Its beads are
+plain soft rectangles, foreshortened round the ring, not the Delica pen: the piece is the subject, not a bead.
+
 ### Pen circle
 
 One quick loop round what to look at on a screenshot (Academy card, Where to look), `penCircle` in `src/academy/handDrawn.ts`: it runs

@@ -649,9 +649,9 @@ const PEYOTE_NEXT_BEAD = finished({
 
 // Zip the ends: the band bent round, row 1's end above and the last row's below, the beads of each standing out where
 // the other has its gaps. The thread ends the last row at the right, so the zip runs right to left.
-const ZIP_END = { x: 40, y: 204 }
-const ZIP_START = { x: 40, y: 140 }
-const startEdge = bandRows(ZIP_START, [0, 1], () => 'base')
+const ZIP_END = { x: 40, y: 227 }
+const ZIP_START = { x: 40, y: 163 }
+const startEdge = bandRows(ZIP_START, [0, 1], () => 'second')
 const endEdge = bandRows(ZIP_END, [0, 1], () => 'second')
 // Row 1 stands out downwards in columns 1, 3 and 5, the last row upwards in 2, 4 and 6.
 const startOut = startEdge.string.filter((bead) => bead.at.y === ZIP_START.y)
@@ -660,22 +660,14 @@ const [end0, end2, end4] = endEdge.string.filter((bead) => bead.at.y !== ZIP_END
 const end5 = endEdge.string.at(-1)!
 const [start1, start3, start5] = startOut as [SketchBead, SketchBead, SketchBead]
 const zipFrom: SketchBead = { ...end5, color: 'this-one' }
-const zipBeads = [...startEdge.beads, ...endEdge.beads.map((bead) => (bead === end5 ? zipFrom : bead))]
+// The rest of the piece, a half row past either end, so the two read as one strip closed on itself.
+const zipRest = [...band(ZIP_START, [[1, 2, 'base'], [3, 2, 'base'], [5, 2, 'base']]), ...band(ZIP_END, [[0, -1, 'base'], [2, -1, 'base'], [4, -1, 'base']])]
+const zipBeads = [...zipRest, ...startEdge.beads, ...endEdge.beads.map((bead) => (bead === end5 ? zipFrom : bead))]
 const zipNeedle = threaded(left(end0)[1]!, heading(100))
-
-const PEYOTE_ENDS = finished({
-  width: 336,
-  height: 182,
-  seed: 551,
-  back: [],
-  beads: [...bandRows({ x: 32, y: 54 }, [0, 1], () => 'base').beads, ...bandRows({ x: 32, y: 130 }, [0, 1], () => 'second').beads],
-  over: [],
-  front: [],
-})
 
 const PEYOTE_ZIP = finished({
   width: 336,
-  height: 272,
+  height: 318,
   seed: 501,
   // The thread inside bead 1, on its way out.
   back: [{ kind: 'thread', points: path(right(zipFrom)) }],
@@ -878,7 +870,6 @@ export const BEAD_SKETCHES = {
   'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
-  'peyote-ends': PEYOTE_ENDS,
   'peyote-zip': PEYOTE_ZIP,
   'weave-in-tail': WEAVE_IN_TAIL,
   'half-hitch': HALF_HITCH,
