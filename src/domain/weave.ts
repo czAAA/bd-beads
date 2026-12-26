@@ -3,6 +3,7 @@ import type { Rect } from './canvas'
 import type { GridPosition } from './grid'
 import { columnsGeometry } from './columnsGeometry'
 import { rowsGeometry } from './rowsGeometry'
+import { fromBottom, fromTop, onward, type RowSteps } from './rowSteps'
 import { settingValue, type SettingSpec } from './settingSpec'
 import type { CellCenter, GeometryNumber, GeometryRef, GeometryStrategy, WeaveGeometry } from './weaveGeometry'
 
@@ -72,9 +73,8 @@ interface TechniqueRules<G extends GeometryRef = GeometryRef> {
   /** In degrees clockwise, for a new Canvas: peyote's columns are staggered, so it starts turned a quarter and shows
    * its stagger along the rows, the way a weaver pictures it. */
   startOrientation: number
-  /** The end of a Frame's own rows it is woven from. The Row order has the last word (peyote's odd counts): ask its
-   * `fromLast`, never this. */
-  weavesFrom: 'firstRow' | 'lastRow'
+  /** Ask the Row order, never these: it holds what was chosen when the first row was marked done. */
+  rowSteps: RowSteps
   geometry: G
   /** In the order they are offered; one that sets a number of its geometry sets one of this geometry's own. */
   settings: readonly TechniqueSetting<GeometryNumber<G>>[]
@@ -96,7 +96,7 @@ const TECHNIQUE_RULES = {
     nameKey: 'loom',
     threadDirection: 'leftToRight',
     startOrientation: 0,
-    weavesFrom: 'firstRow',
+    rowSteps: { first: fromTop, next: onward },
     geometry: { kind: 'rows', shifted: false, shift: 0, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [],
     wordChart: { marked: false },
@@ -106,7 +106,7 @@ const TECHNIQUE_RULES = {
     nameKey: 'peyote',
     threadDirection: 'leftToRight',
     startOrientation: 90,
-    weavesFrom: 'lastRow',
+    rowSteps: { first: fromBottom, next: onward },
     geometry: { kind: 'columns', shift: 0.5, cellAspect: 1, roundness: ROUNDED_BEAD_CORNER, passes: 'twoAfterFirst', block: ONE_LINE_BLOCK },
     settings: [PEYOTE_DROP_SETTING],
     wordChart: { marked: true },
@@ -116,7 +116,7 @@ const TECHNIQUE_RULES = {
     nameKey: 'brick',
     threadDirection: 'topToBottom',
     startOrientation: 0,
-    weavesFrom: 'lastRow',
+    rowSteps: { first: fromBottom, next: onward },
     geometry: { kind: 'rows', shifted: true, shift: 0.5, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [BRICK_DROP_SETTING],
     wordChart: { marked: true },

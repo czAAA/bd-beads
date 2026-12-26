@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "fixed",
+  "line": {
+    "en": "Row progress and the Word chart leave out a Frame's empty edge rows and columns, so both start at the same bead and count only what you weave",
+    "ru": "«Прогресс по рядам» и описание по рядам не считают пустые ряды и столбцы по краям рамки: они начинаются с одной бисеринки и считают только то, что вы плетёте",
+    "uk": "«Прогрес за рядами» й опис за рядами не рахують порожні ряди та стовпці по краях рамки: вони починаються з однієї бісерини й рахують лише те, що ви плетете",
+    "be": "«Прагрэс па радках» і апісанне па радах не лічаць пустыя рады і слупкі па краях рамкі: яны пачынаюцца з адной бісерынкі і лічаць толькі тое, што вы пляцяце",
+    "zh": "行进度和逐行说明不再计算边框边缘的空行和空列：两者从同一颗珠子开始，只计算你要编的部分",
+    "es": "El progreso por filas y el esquema escrito ya no cuentan las filas y columnas vacías del borde del marco: empiezan en la misma cuenta y cuentan solo lo que tejes",
+    "pl": "Postęp rzędów i opis rzędów pomijają puste rzędy i kolumny na brzegach ramki: zaczynają od tego samego koralika i liczą tylko to, co wyplatasz"
+  }
+}

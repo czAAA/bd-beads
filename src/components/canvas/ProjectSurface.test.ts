@@ -814,10 +814,10 @@ describe('ProjectSurface', () => {
 
   it('draws the Row progress marker on the overlay, over a pass with beads or none', async () => {
     const progress = 2
-    const beads = { 2: { 0: '#e63746', 1: '#e63746' } }
+    const beads = { 0: { 0: '#e63746' }, 2: { 0: '#e63746', 1: '#e63746' } }
 
-    // Row 1, where the pointer starts, holds no bead.
-    await mountSurface(projectOf(20, 10, { beads, rowProgress: 0 }))
+    // The second row woven holds no bead.
+    await mountSurface(projectOf(20, 10, { beads, rowProgress: 1 }))
     const empty = context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)
     expect(empty).toHaveLength(1)
 
@@ -1239,10 +1239,12 @@ describe('ProjectSurface', () => {
     }
 
     describe('finished rows (ticket 352)', () => {
-      /** A red bead in the Frame's first row, and the weaver on the third. */
+      /** A red bead in the Frame's first row, another color in its last, so every row is woven, and the weaver on the
+       * third. */
       function weaving(): Project {
         const project = projectOf(20, 10)
-        const painted = withFrameGrid(project, frameGrid(project).map((cells, index) => (index === 0 ? cells.map((cell, at) => (at === 0 ? { color: '#e63746' } : cell)) : cells)))
+        const colored = (row: number) => (row === 0 ? '#e63746' : row === 9 ? '#2a6fdb' : null)
+        const painted = withFrameGrid(project, frameGrid(project).map((cells, index) => cells.map((cell, at) => (at === 0 && colored(index) ? { color: colored(index) } : cell))))
         return withLayers(painted, { rowProgress: 2 })
       }
       inHighContrast()

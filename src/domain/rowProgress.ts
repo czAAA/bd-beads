@@ -1,4 +1,4 @@
-import { colorAt, forEachChangedPosition, withColors, type BeadChange } from './canvas'
+import { colorAt, forEachChangedPosition, withColors, type BeadChange, type BeadMap, type RowStart } from './canvas'
 import { frameShapeOf, rowOrderOf, type ShapedSheet } from './frameShape'
 import { isFrameLayer, type FrameRef, type GridPosition } from './grid'
 import { sameBeads } from './layerBeads'
@@ -24,10 +24,24 @@ export function rowProgressOf(project: Layered, ref: FrameRef): number {
   return frameById(project, ref)?.rowProgress ?? 0
 }
 
-/** Stamped as a change; the same Project without a Frame. */
+/** Stamped as a change; the same Project without a Frame. The Row order's start is chosen with the first row marked
+ * done and freed once none is. */
 function withRowProgress(project: Project, ref: FrameRef, rowProgress: number): Project {
   const frame = frameById(project, ref)
-  return frame ? touchFrameSheet(project, { ...frame, rowProgress }, { frame: ref }) : project
+  if (!frame) return project
+  const rowStart = rowProgress > 0 ? (frame.rowStart ?? frameRowOrder(project, ref).rowStart) : undefined
+  return touchFrameSheet(project, { ...frame, rowProgress, rowStart }, { frame: ref })
+}
+
+/** A file's, for a Frame with rows done. One saved without it (before file version 22) was started over the whole
+ * Frame, and keeps that order until its progress is reset. */
+export function readRowStart(stored: unknown, sheet: ShapedSheet): RowStart | undefined {
+  if (frameShapeOf(sheet)) return undefined
+  const { row, fromLast, backward, whole } = (stored ?? {}) as Partial<RowStart>
+  if (Number.isInteger(row) && row! >= 0 && row! < sheet.rows && typeof fromLast === 'boolean' && typeof backward === 'boolean') {
+    return { row: row!, fromLast, backward, ...(whole === true ? { whole } : {}) }
+  }
+  return rowOrderOf({ ...sheet, rowStart: { whole: true } }).rowStart
 }
 
 /** Exactly when there is a Frame to count rows on (ADR 0055). Derived, never stored, so setting a Frame needn't
@@ -114,14 +128,23 @@ export function finishedOnLine(project: Layered, line: AreaLine, ref: FrameRef):
   return { beads: finished.length, passes: new Set(finished).size }
 }
 
-/** A row goes with its finished passes, so the rows after it, moved up, stay finished; a column leaves them
- * finished, a bead short (ADR 0055), or starts over where the narrower Frame is woven from its other end. */
-export function progressWithoutLine(project: Layered, line: AreaLine, ref: FrameRef): number {
+/** What the Frame holds of its Row progress once `line` is gone, `beads` being its own then. A row goes with its
+ * finished passes, so the rows after it, moved up, stay finished; a column leaves them finished, a bead short (ADR
+ * 0055), or starts over where the narrower Frame is woven from its other end. */
+export function progressWithoutLine(project: Layered, line: AreaLine, ref: FrameRef, beads: BeadMap): { rowProgress: number; rowStart: RowStart | undefined } {
   const frame = frameById(project, ref)
-  if (!frame) return 0
-  if (line.axis === 'row') return rowProgressOf(project, ref) - finishedOnLine(project, line, ref).passes
-  const narrower = rowOrderOf({ ...frame, ...frameWeave(project, ref), columns: frame.columns - 1 })
-  return narrower.fromLast === frameRowOrder(project, ref).fromLast ? rowProgressOf(project, ref) : 0
+  if (!frame) return { rowProgress: 0, rowStart: undefined }
+  const held = frame.rowStart
+  if (line.axis === 'row') {
+    const rowProgress = rowProgressOf(project, ref) - finishedOnLine(project, line, ref).passes
+    // The start moves up with the rows after the line; where the line is the start, on to the row woven next.
+    const before = held && (line.index < held.row || (line.index === held.row && held.fromLast))
+    const row = held && Math.min(frame.rows - 2, Math.max(0, held.row - (before ? 1 : 0)))
+    return { rowProgress, rowStart: rowProgress > 0 && held ? { ...held, row: row! } : undefined }
+  }
+  // As each would be started now: only the removal moves the end, not what was painted since the start.
+  const startedFrom = (columns: number, its: BeadMap) => rowOrderOf({ ...frame, ...frameWeave(project, ref), columns, beads: its, rowStart: held?.whole ? { whole: true } : undefined }).fromLast
+  return startedFrom(frame.columns, frame.beads) === startedFrom(frame.columns - 1, beads) ? { rowProgress: rowProgressOf(project, ref), rowStart: held } : { rowProgress: 0, rowStart: undefined }
 }
 
 /** The grid is untouched. */
@@ -162,14 +185,14 @@ export function passLine(project: Layered, ref: FrameRef): { line: number; lines
   // Where the Frame's own rows lie running up or to the left, the rulers count from the far end.
   const turn = frameQuarterTurnOf(project, ref)
   const fromEnd = turn === 90 || turn === 180
-  return order.count === lines || line === undefined ? undefined : { line: fromEnd ? lines - line : line + 1, lines }
+  return order.count === order.wovenRows?.length || line === undefined ? undefined : { line: fromEnd ? lines - line : line + 1, lines }
 }
 
 /** A Canvas with no Frame has no passes, counted in its own Weave. */
 export function frameRowOrder(project: Layered, ref: FrameRef): RowOrder {
   const frame = frameById(project, ref)
-  const { rows = 0, columns = 0 } = frame ?? {}
-  return rowOrderOf({ ...frameWeave(project, ref), shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
+  const { rows = 0, columns = 0, shape, settings, quarterTurns, angle, beads, rowStart } = frame ?? {}
+  return rowOrderOf({ ...frameWeave(project, ref), shape, settings, quarterTurns, angle, beads, rowStart, rows, columns })
 }
 /** Undefined for a position outside the Frame or on the Canvas. `order` is for a caller that has it already. */
 function framePassAt(project: Layered, position: GridPosition, order: (() => RowOrder) | undefined, frameRef: FrameRef): number | undefined {

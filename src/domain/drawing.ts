@@ -30,7 +30,7 @@ export function deleteAll(project: Project): Project {
 
   const { tableTurn: _turn, ...canvas } = canvasOf(project)
   const turned = { ...project, layers: [{ ...canvas, orientation: turn }, ...project.layers.slice(1)] as Project['layers'] }
-  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: 0 }, { frame: id }), turned)
+  const unfolded = frames.reduce((next, id) => withFrameSheet(next, { ...withoutFolded(frameById(next, id)!), rowProgress: 0, rowStart: undefined }, { frame: id }), turned)
   const emptied = frames.reduce((next, id) => withLayer(next, id, { beads: {} }), withLayer(unfolded, 'canvas', { beads: {} }))
   return touch(emptied, {})
 }

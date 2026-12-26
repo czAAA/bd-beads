@@ -1,6 +1,8 @@
+import { beadBounds, type BeadMap, type Rect, type RowStart } from './canvas'
+import { nearestQuarterTurn } from './canvasOrientation'
 import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
-import type { GridPosition } from './grid'
-import { describeWeave, type Weave } from './weave'
+import type { GridPosition, Rotation } from './grid'
+import { describeWeave, weaveSettings, type Weave } from './weave'
 
 /** Row progress asks it and never the Technique (ADR 0077). A Custom frame chains one per panel, each one's passes
  * counted on from the passes before it, so a (panel, step) pointer is still one number. */
@@ -9,9 +11,9 @@ export interface RowOrder {
   count: number
   /** Whether it starts at the Frame's last row; never on a Custom frame. */
   fromLast: boolean
-  /** Counted from the Frame's first row and column. */
+  /** Counted from the Frame's first row and column; past every pass for a position that is not woven. */
   passAt(position: GridPosition): number
-  /** From the Frame's first row and column, in order along each line; none past the last pass. */
+  /** In the order they are picked up, counted from the Frame's first row and column; none past the last pass. */
   positionsOf(pass: number): GridPosition[]
   /** As the rulers mark it; none where a pass is not on one line. */
   lineOf(pass: number): number | undefined
@@ -25,6 +27,12 @@ export interface RowOrder {
   /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
    * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
+  /** The rows woven, in that order; this and the two below are none for a Custom frame. */
+  wovenRows?: readonly number[]
+  /** Whether it is picked up from the Frame's last column, along a row. */
+  backwardOf?(pass: number): boolean
+  /** What the Frame holds while rows are marked done. */
+  rowStart?: RowStart
 }
 
 /** The beads picked up together at its corner (a corner pair's two, one either side of a Seam), then its single
@@ -49,62 +57,102 @@ export type OrderStep =
   | { kind: 'loop'; number: number; beads: readonly [number, number] }
   | { kind: 'join'; step: LayoutJoin['step']; parts: readonly number[] }
 
-/** Counted from the far end when woven from there, so every pass rule keeps working on lines counted in weaving
- * order. */
-function mirrorLine(line: number, lines: number, reversed: boolean): number {
-  return reversed ? lines - 1 - line : line
-}
-
 /** A shifted and an unshifted block of Drop lines. */
 const DROP_BLOCKS_A_CYCLE = 2
 
-/** The end its Technique is woven from, but never one where both edges of the first string stick out toward the work
- * (half of peyote's odd counts): row 3 would have no edge to start at, and from the other end has two. */
-function wovenFromLast(weave: Weave & { columns: number }): boolean {
-  const { weavesFrom, twoPasses, passes } = describeWeave(weave)
-  const inRowThree = (column: number) => passes.of(1, column, true) === 1
-  return weavesFrom === 'lastRow' && (!twoPasses || inRowThree(0) || inRowThree(weave.columns - 1))
+/** What the rows order reads of a Frame: without `beads`, the whole of it is woven. */
+type RowsSheet = Weave & { rows: number; columns: number; beads?: BeadMap; rowStart?: Partial<RowStart>; angle?: number; quarterTurns?: number }
+
+/** By bead map (ADR 0080), with what else it was worked out from. */
+const rowsOrders = new WeakMap<BeadMap, { key: string; order: RowOrder }>()
+
+/** Loom and brick stitch one pass a row, peyote two after the first, over the box round the Frame's beads. */
+export function rowsOrder(sheet: RowsSheet): RowOrder {
+  const { beads, rows, columns, rowStart } = sheet
+  // An unmarked Technique's rows are picked up as the picture reads them, so only it follows the Frame's turn.
+  const turn = nearestQuarterTurn(sheet.angle ?? 90 * (sheet.quarterTurns ?? 0))
+  if (!beads) return orderOverRows(sheet, turn)
+  const key = [sheet.technique, ...Object.values(weaveSettings(sheet)), sheet.staggerStart ?? 0, rows, columns, turn, rowStart?.row, rowStart?.fromLast, rowStart?.backward, rowStart?.whole].join()
+  const known = rowsOrders.get(beads)
+  if (known?.key === key) return known.order
+  const order = orderOverRows(sheet, turn)
+  rowsOrders.set(beads, { key, order })
+  return order
 }
 
-/** Loom and brick stitch one pass a row, peyote two after the first. */
-export function rowsOrder(weave: Weave & { rows: number; columns: number }): RowOrder {
-  const { rows: lines, columns: length } = weave
-  const description = describeWeave(weave)
-  const passes = description.passes
-  const reversed = wovenFromLast(weave)
-  // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept whole
-  // from the stagger's own top, so woven from the far end the first pass may hold fewer rows.
-  const staggeredRows = description.shifted && description.staggers === 'rows' && !description.twoPasses
-  const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
-  if (block > 1) {
-    const start = description.staggerStart
-    const edge = Math.floor((mirrorLine(0, lines, reversed) + start) / block)
-    const passOf = (row: number) => Math.abs(Math.floor((row + start) / block) - edge)
-    const woven = Array.from({ length: lines }, (_, line) => mirrorLine(line, lines, reversed))
-    const rowsOf = (pass: number) => woven.filter((row) => passOf(row) === pass)
-    return {
-      fromLast: reversed,
-      count: lines && passOf(mirrorLine(lines - 1, lines, reversed)) + 1,
-      passAt: ({ row }) => passOf(row),
-      positionsOf: (pass) => rowsOf(pass).flatMap((row) => Array.from({ length }, (_, column) => ({ row, column }))),
-      lineOf: (pass) => rowsOf(pass)[0] ?? 0,
-    }
+/** A start stays woven though nothing is painted on its row any more, so no row marked done moves. */
+function reachingRow(box: Rect, row: number | undefined): Rect {
+  if (row === undefined) return box
+  const top = Math.min(box.row, row)
+  return { ...box, row: top, rows: Math.max(box.row + box.rows, row + 1) - top }
+}
+
+function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
+  const description = describeWeave(sheet)
+  const { passes, twoPasses, rowSteps } = description
+  const held = sheet.rowStart
+  const whole = { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns }
+  const drawing = (sheet.beads && beadBounds(sheet.beads)) ?? whole
+  const woven = held?.whole ? whole : reachingRow(drawing, held?.row)
+  const span = { top: woven.row, bottom: woven.row + woven.rows - 1 }
+  const chosen = rowSteps.first(woven, description)
+  const fromLast = held?.fromLast ?? chosen.fromLast
+  const first = Math.min(span.bottom, Math.max(span.top, held?.row ?? chosen.row))
+  const sequence = woven.rows > 0 ? [first] : []
+  for (let [top, bottom] = [first, first]; sequence.length < woven.rows; ) {
+    const row = rowSteps.next({ top, bottom }, span, fromLast)
+    sequence.push(row)
+    ;[top, bottom] = [Math.min(top, row), Math.max(bottom, row)]
   }
-  const count = passes.count(lines)
-  const passAt = ({ row, column }: GridPosition) => passes.of(mirrorLine(row, lines, reversed), column, reversed)
-  const lineOf = (pass: number) => mirrorLine(passes.lineOf(pass), lines, reversed)
+
+  // A Drop of N on rows that stagger (brick stitch): the N rows of a block are woven in one pass, the blocks kept whole
+  // from the stagger's own top, so the first or last pass may hold fewer rows.
+  const staggeredRows = description.shifted && description.staggers === 'rows' && !twoPasses
+  const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
+  // A row behind the first is woven back the other way, which turns a two-pass line's halves round.
+  const behind = (row: number) => (row - first) * (fromLast ? -1 : 1) < 0
+  const blocks = new Map<string, number[]>()
+  for (const row of sequence) {
+    // One painted behind the start after it was chosen never joins the pass the start finished.
+    const at = `${behind(row)},${Math.floor((row + description.staggerStart) / block)}`
+    blocks.set(at, [...(blocks.get(at) ?? []), row])
+  }
+  const lines = [...blocks.values()]
+  const lineOfRow = new Map(lines.flatMap((each, line) => each.map((row) => [row, line])))
+  const reversed = (row: number) => (behind(row) ? !fromLast : fromLast)
+  const passAt = ({ row, column }: GridPosition) => {
+    const line = lineOfRow.get(row)
+    const outside = column < woven.column || column >= woven.column + woven.columns
+    return line === undefined || outside ? Number.POSITIVE_INFINITY : passes.of(line, column, reversed(row))
+  }
+  const count = passes.count(lines.length)
+  const cellsOf = (pass: number) =>
+    pass < 0 || pass >= count
+      ? []
+      : lines[passes.lineOf(pass)]!.flatMap((row) => Array.from({ length: woven.columns }, (_, at) => ({ row, column: woven.column + at })).filter((position) => passAt(position) === pass))
+
+  // A Frame woven whole may start on empty rows: its sides are counted from the first painted one, as printed.
+  const painted = (row: number) => row >= drawing.row && row < drawing.row + drawing.rows
+  const lead = held?.whole ? Math.max(0, lines.findIndex((each) => each.some(painted))) : 0
+  const lastOfFirst = twoPasses && lead > 0 ? 2 * lead : lead
+  // The next row starts over an end of the first: over the last bead strung, and from the Frame's first column where
+  // both ends or neither would do.
+  const nextRow = lines[lead + 1]?.[0]
+  const overEnd = (column: number) => nextRow !== undefined && passAt({ row: nextRow, column }) === lastOfFirst + 1
+  const backward = held?.backward ?? (overEnd(drawing.column) && !overEnd(drawing.column + drawing.columns - 1))
+  const backwardOf = !description.wordChart.marked
+    ? () => turn === 180 || turn === 270
+    : (pass: number) => (pass <= lastOfFirst ? backward : backward !== ((pass - lastOfFirst) % 2 === 1))
+
   return {
+    fromLast,
     count,
-    fromLast: reversed,
     passAt,
-    positionsOf: (pass) => {
-      if (pass < 0 || pass >= count) {
-        return []
-      }
-      const row = lineOf(pass)
-      return Array.from({ length }, (_, column) => ({ row, column })).filter((position) => passAt(position) === pass)
-    },
-    lineOf,
+    positionsOf: (pass) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass)),
+    lineOf: (pass) => lines[passes.lineOf(pass)]?.[0],
+    wovenRows: lines.flat(),
+    backwardOf,
+    rowStart: { row: first, fromLast, backward, ...(held?.whole ? { whole: true as const } : {}) },
   }
 }
 
