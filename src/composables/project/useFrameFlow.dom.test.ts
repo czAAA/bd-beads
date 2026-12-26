@@ -987,12 +987,22 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     expect(frameOf(deps.harness.project)).toEqual(frame)
   })
 
-  it('says why a Fringe earring\'s Width moved when its top is switched to peyote (ticket 0814)', () => {
-    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 6, topRows: 4, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
+  it('says why a saved peyote Fringe earring\'s Width moved when its Drop was raised (tickets 0814, 1511)', () => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 4, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 }, weave: { technique: 'peyote' } } }, frameIdIn(open))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const { deps, setWeaveSetting } = setup(placed.project)
+    setWeaveSetting(frameIdIn(placed.project), 'peyoteDrop', 2)
+    expect(deps.showToast).toHaveBeenCalledWith('frame-odd-width', expect.stringContaining('Width is now 6'), 'info')
+  })
+
+  it('switches a saved peyote Fringe earring away, and Undo brings peyote back (ticket 1511)', () => {
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 7, topRows: 4, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 }, weave: { technique: 'peyote' } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const { deps, setTechnique } = setup(placed.project)
-    setTechnique('peyote')
-    expect(deps.showToast).toHaveBeenCalledWith('frame-odd-width', expect.stringContaining('Width is now 5'), 'info')
+    setTechnique('brick')
+    expect(frameOf(deps.harness.project)!.technique).toBe('brick')
+    deps.harness.history.onUndo()
+    expect(frameOf(deps.harness.project)!.technique).toBe('peyote')
   })
 
   it('says why a Diamond top\'s Width moved when its Drop was raised (ticket 1433)', () => {
@@ -1007,8 +1017,8 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 9 }, centre: { row: 20, column: 30 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const { deps, setTechnique } = setup(placed.project)
-    setTechnique('peyote')
-    expect(frameOf(deps.harness.project)).toMatchObject({ technique: 'peyote', settings: { topWidth: 5 } })
+    setTechnique('loom')
+    expect(frameOf(deps.harness.project)).toMatchObject({ technique: 'loom', settings: { topWidth: 5 } })
     expect(deps.showToast).not.toHaveBeenCalled()
   })
 

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Everything CI checks on a pull request that can run here (docs/testing.md, Running them), cheapest first: a line per
-# step that passes, and only the failures of one that doesn't. The visual check starts once the rest is green; what
-# fails in it runs again alone, and what still fails runs on `origin/main`, so only this branch's own failures count.
+# The quick checks before a pull request (docs/testing.md, Running them): a line per step that passes, and only the
+# failures of one that doesn't. The full unit suite and the visual check are CI's; `--full` runs them here too, cheapest
+# first. What fails in the visual check then runs again alone, and what still fails runs on `origin/main`, so only this
+# branch's own failures count.
 set -uo pipefail
+case "$*" in '') full=0 ;; --full) full=1 ;; *) echo "usage: npm run pr:ready [-- --full]" >&2; exit 2 ;; esac
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 logs="$root/node_modules/.cache/pr-ready"
@@ -40,6 +42,7 @@ step committed 10 committed
 step notes 10 node scripts/notes-guard.ts origin/main
 step check 60 npm run --silent check
 [ "$failed" = 0 ] || exit 1
+[ "$full" = 1 ] || { echo "ready: the full unit suite and the visual check are CI's (-- --full runs them here)"; exit 0; }
 # CI runs the browser component tests, so a missing Chromium fails here rather than skip them.
 step unit 60 env BD_FULL_VISUAL=0 BD_BROWSER_TESTS="${BD_BROWSER_TESTS:-1}" npm run --silent test:full
 [ "$failed" = 0 ] || exit 1
@@ -54,12 +57,21 @@ failures() { grep -aE '^ {4}e2e/visual/[^ ]+\.spec\.ts:[0-9]+' "$1" | sed -E 's/
 places() { grep -oE '^e2e/[^ ]+\.spec\.ts:[0-9]+' <<<"$1" | sort -u; }
 visual() { bash scripts/visual.sh --reporter=line "$@"; }
 
-visual >"$logs/visual.log" 2>&1
+# This many failures at once are the machine's or the whole app's, not a list to run again one by one.
+many=25
+visual --max-failures="$many" >"$logs/visual.log" 2>&1
 code=$?
 [ "$code" = 0 ] && { echo "ok   visual"; exit 0; }
 first=$(failures "$logs/visual.log")
 # Docker stopped, or the build failed: nothing was drawn.
 [ -n "$first" ] || { echo "FAIL visual, it did not run ($logs/visual.log)"; tail -n 15 "$logs/visual.log" | cut -c1-240; exit 1; }
+
+if [ "$(echo "$first" | wc -l)" -ge "$many" ]; then
+  echo "FAIL visual, stopped at $many failures ($logs/visual.log)"
+  grep -aoE '(Test timeout of|Error: ).*' "$logs/visual.log" | sed -E 's/[0-9]+/N/g' | cut -c1-120 | sort | uniq -c | sort -rn | head -5
+  echo "Mostly timeouts: this machine is overloaded, so leave the check to CI. Mostly screenshots: the change reaches every screen."
+  exit 1
+fi
 
 # shellcheck disable=SC2046
 visual --workers=1 $(places "$first") >"$logs/visual-again.log" 2>&1 && { echo "ok   visual ($(echo "$first" | wc -l | tr -d ' ') passed only when run again alone)"; exit 0; }

@@ -11,6 +11,7 @@ import ArticleMeta from './ArticleMeta.vue'
 import ArticlePicture from './ArticlePicture.vue'
 import ArticleRuns from './ArticleRuns.vue'
 import ArticleStepBar from './ArticleStepBar.vue'
+import EnlargeablePicture from './EnlargeablePicture.vue'
 import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
 import type { ShownArticle } from './articles'
 import { demoKind, demosOf } from './demos'
@@ -48,7 +49,13 @@ async function tryDemo(name: string): Promise<void> {
 const outline = computed(() => outlineOf(props.shown.article))
 const blocks = computed(() => {
   let heading = 0
-  return props.shown.article.blocks.map((block) => ({ block, id: block.kind === 'heading' ? outline.value[heading++]!.id : undefined }))
+  let section = props.shown.article.title
+  return props.shown.article.blocks.map((block) => {
+    if (block.kind !== 'heading') return { block, section }
+    const { id, title } = outline.value[heading++]!
+    section = title
+    return { block, id, section }
+  })
 })
 const around = computed(() => neighbours(props.articles, props.shown.slug))
 const addressOf = (slug?: string) => academyUrl(pagesBase(), slug, props.stage)
@@ -102,16 +109,18 @@ onBeforeUnmount(() => {
         <ArticleMeta :shown="shown" />
         <h1 class="academy-article__title">{{ shown.article.title }}</h1>
         <p class="academy-article__lead">{{ shown.article.lead }}</p>
-        <template v-for="({ block, id }, index) in blocks" :key="index">
+        <template v-for="({ block, id, section }, index) in blocks" :key="index">
           <h2 v-if="block.kind === 'heading' && block.level === 2" :id="id"><ArticleRuns :runs="block.text" /></h2>
           <h3 v-else-if="block.kind === 'heading'" :id="id"><ArticleRuns :runs="block.text" /></h3>
           <p v-else-if="block.kind === 'paragraph'"><ArticleRuns :runs="block.text" /></p>
           <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.kind === 'list'" :start="block.start">
             <li v-for="(item, at) in block.items" :key="at"><ArticleRuns :runs="item" /></li>
           </component>
-          <ArticlePicture v-else-if="block.kind === 'picture'" :file="block.file" :caption="block.caption" :marks="block.marks" />
+          <ArticlePicture v-else-if="block.kind === 'picture'" :file="block.file" :caption="block.caption" :marks="block.marks" :section="section" />
           <div v-else-if="block.kind === 'drawing'" class="academy-article__drawing" data-testid="academy-drawing">
-            <component :is="DRAWINGS[block.name]" />
+            <EnlargeablePicture :title="section" drawing>
+              <component :is="DRAWINGS[block.name]" />
+            </EnlargeablePicture>
           </div>
           <ArticleDemo v-else :slug="shown.slug" :name="block.name" :still="block.still" @open="emit('openDemoCopy', $event)" />
         </template>
@@ -214,9 +223,8 @@ onBeforeUnmount(() => {
 }
 
 .academy-article__drawing {
-  display: flex;
   /* Wider than a phone's screen (its numbers sit on the beads): it scrolls sideways instead of poking out. */
-  justify-content: safe center;
+  display: flex;
   overflow-x: auto;
   padding: var(--space-16) 0;
 }

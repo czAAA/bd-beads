@@ -1,6 +1,6 @@
 import { readBackground } from './background'
 import { normalizeHex } from './color'
-import { isFrameShape, settingsOf, techniquesOf, type FrameSettings, type FrameShapeId, type QuarterTurns } from './frameShape'
+import { isFrameShape, mayHold, settingsOf, type FrameSettings, type FrameShapeId, type QuarterTurns } from './frameShape'
 import type { FrameRef } from './grid'
 import { frameById } from './layerRecord'
 import { FILE_BEAD_CAP, overSizeGate } from './openingLimits'
@@ -47,7 +47,7 @@ export function readMotifFrame(stored: unknown): MotifFrame | undefined {
   const frame = (stored ?? {}) as Partial<Record<keyof MotifFrame, unknown>>
   const { technique, rows, columns, shape, quarterTurns } = frame
   if (!isTechnique(technique) || !isLength(rows) || !isLength(columns) || rows * columns > FILE_BEAD_CAP) return undefined
-  if ((shape !== undefined && !isFrameShape(shape)) || !techniquesOf({ shape }).includes(technique)) return undefined
+  if ((shape !== undefined && !isFrameShape(shape)) || !mayHold({ shape }, technique)) return undefined
   const encodedBeads = readBeads(frame.encodedBeads)
   if (!encodedBeads) return undefined
   const weave = readWeave(technique, frame as Partial<Weave>)

@@ -3,9 +3,16 @@ import { computed } from 'vue'
 import type { PictureMark } from '../domain/academyArticle'
 import { useResolvedTheme } from '../theme/useResolvedTheme'
 import { pictureUrl } from './articlePage'
+import EnlargeablePicture from './EnlargeablePicture.vue'
 import { penCircle } from './handDrawn'
 
-const props = defineProps<{ file: string; caption: string; marks?: PictureMark[] }>()
+const props = defineProps<{
+  file: string
+  caption: string
+  marks?: PictureMark[]
+  /** The enlarged picture's title, where it has no caption. */
+  section: string
+}>()
 
 const theme = useResolvedTheme()
 const url = computed(() => pictureUrl(props.file, theme.value))
@@ -16,16 +23,18 @@ const circles = computed(() => (props.marks ?? []).map((mark, at) => ({ ...mark,
   <figure class="article-picture" data-testid="academy-picture">
     <!-- The caption or the steps beside it carry the meaning, so the picture needs no words of its own. -->
     <span class="article-picture__board" :class="{ 'article-picture__board--marked': marks }">
-      <span class="article-picture__frame">
-        <!-- A marked picture is taken at 2x, so the app shows at its own size. -->
-        <img :src="url" :srcset="marks && `${url} 2x`" alt="" loading="lazy" />
-        <svg v-if="marks" class="article-picture__circles" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path v-for="(circle, at) in circles" :key="at" :d="circle.line" vector-effect="non-scaling-stroke" />
-        </svg>
-        <template v-for="(circle, at) in circles" :key="`step-${at}`">
-          <span v-if="circle.step" class="article-picture__step" aria-hidden="true" :style="{ left: `${circle.x}%`, top: `${circle.y}%` }">{{ circle.step }}</span>
-        </template>
-      </span>
+      <EnlargeablePicture :title="caption || section">
+        <span class="article-picture__frame">
+          <!-- A marked picture is taken at 2x, so the app shows at its own size. -->
+          <img :src="url" :srcset="marks && `${url} 2x`" alt="" loading="lazy" />
+          <svg v-if="marks" class="article-picture__circles" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path v-for="(circle, at) in circles" :key="at" :d="circle.line" vector-effect="non-scaling-stroke" />
+          </svg>
+          <template v-for="(circle, at) in circles" :key="`step-${at}`">
+            <span v-if="circle.step" class="article-picture__step" aria-hidden="true" :style="{ left: `${circle.x}%`, top: `${circle.y}%` }">{{ circle.step }}</span>
+          </template>
+        </span>
+      </EnlargeablePicture>
     </span>
     <figcaption v-if="caption">{{ caption }}</figcaption>
   </figure>
@@ -52,9 +61,6 @@ const circles = computed(() => (props.marks ?? []).map((mark, at) => ({ ...mark,
 .article-picture__frame {
   position: relative;
   display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
 }
 
 .article-picture img {

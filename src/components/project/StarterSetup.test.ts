@@ -109,15 +109,15 @@ describe('the Starter setup', () => {
     expect(panelOptionShown(wrapper, 'starter-technique')).toBe(en.techniques.brick)
     expect(panelOptionShown(wrapper, 'bead-size')).toBe('11/0')
     await wrapper.get('[data-testid="starter-technique"] button[aria-haspopup]').trigger('click')
-    expect(wrapper.findAll('[data-testid="starter-technique"] [role="menuitemradio"]').map((each) => each.text())).toEqual([en.techniques.brick, en.techniques.peyote, en.techniques.loom])
+    expect(wrapper.findAll('[data-testid="starter-technique"] [role="menuitemradio"]').map((each) => each.text())).toEqual([en.techniques.brick, en.techniques.loom])
   })
 
-  it('weaves an earring\'s top in another Technique, an even Width made odd for peyote with why (ticket 0814)', async () => {
+  it('weaves an earring\'s top in another Technique, its Width as it was (tickets 0814, 1511)', async () => {
     const wrapper = mountSetup('straightFringe')
     await press(wrapper, 'starter-size-increase-topWidth')
-    await choosePanelOption(wrapper, 'starter-technique', 'peyote')
-    expect(text(wrapper, 'starter-size-value-topWidth')).toBe('7')
-    expect(text(wrapper, 'starter-width-note')).toBe('Width is now 7: a peyote top needs a middle column, so its Width is an odd number of columns, or of blocks on more than 1-drop.')
+    await choosePanelOption(wrapper, 'starter-technique', 'loom')
+    expect(text(wrapper, 'starter-size-value-topWidth')).toBe('8')
+    expect(wrapper.find('[data-testid="starter-width-note"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="starter-design-note"]').exists()).toBe(false)
   })
 

@@ -5,7 +5,7 @@ import { beadChoices, beadLabel } from '../../domain/beads'
 import type { FrameId } from '../../domain/grid'
 import { beadOfLayer } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
-import { TECHNIQUES, type Technique } from '../../domain/weave'
+import type { Technique } from '../../domain/weave'
 import { useFrameSettings } from '../../composables/canvas/useFrameSettings'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
@@ -25,7 +25,7 @@ const { t } = useI18n()
 const labelId = useId()
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
 const choices = computed(() => (bead.value ? beadChoices(bead.value) : undefined))
-const { weave, locked, settings } = useFrameSettings(() => props.project, () => props.frame)
+const { weave, locked, settings, techniques } = useFrameSettings(() => props.project, () => props.frame)
 const technique = computed(() => weave.value.technique)
 const summary = computed(() => [bead.value && beadLabel(bead.value), techniqueName(t.value, technique.value)].filter(Boolean).join(' · '))
 const listEl = ref<HTMLElement>()
@@ -43,7 +43,7 @@ function choose(next: Technique): void {
         <span :id="labelId" class="frame-bead__label">{{ t.form.techniqueLabel }}</span>
         <div ref="listEl" class="frame-bead__list" role="radiogroup" :aria-labelledby="labelId" @keydown="roving.onKeydown">
           <AppButton
-            v-for="each in TECHNIQUES"
+            v-for="each in techniques"
             :key="each"
             variant="text"
             class="frame-bead__radio"

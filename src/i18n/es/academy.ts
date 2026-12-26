@@ -24,5 +24,6 @@ export const academy: AcademyTranslations = {
     back: 'Anterior',
     next: 'Siguiente',
     beadSizes: { height: 'alto', length: 'largo', depth: 'fondo' },
+    enlarge: 'Ampliar imagen',
   },
 }

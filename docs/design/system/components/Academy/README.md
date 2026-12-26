@@ -100,6 +100,12 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   `drawing-bead-this`, `--drawing-circle-width` (2.5px), at x, y, width, height in % of the picture; `2@` puts the step's number, a
   20px disc, just outside where the stroke starts. The screenshot is taken at 2x in both themes (`{theme}` is `light` or `dark`) and shows the
   whole window, 768px wide, never a crop of the control alone: the reader sees where on the page it is. It has a 1px `line-strong` edge and `radius-lg` in place of the `board`. The steps after it go on with their numbers.
+- **Enlarge (ticket 1523):** every picture and Drawing in an Article is a button, **Enlarge picture** (`zoom-in` cursor). Its sign
+  is the `zoom-in` icon, 20px, on a 32px disc (`elevated`, 1px `line-strong` edge), 8px in from the picture's bottom right corner. A
+  Drawing's stands at the column's right edge, never over a bead, and under the Drawing on a phone (under 30rem). A press opens the
+  Modal at its `picture` size, titled with the picture's caption, or the heading it stands under. The picture is enlarged with its circles and numbers:
+  whole, up to twice its size in the article; where whole is under 1.2 times that (a phone, an iPad in portrait), at twice its size, or its file's own size if that is larger, scrolling, from the
+  place that was pressed. A demo and a card's picture don't enlarge.
 - **Drawings** of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.
 - **Links to other articles** are written the same in every language, `[text](/academy/<slug>/)` or

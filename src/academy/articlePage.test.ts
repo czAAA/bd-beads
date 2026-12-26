@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Article } from '../domain/academyArticle'
-import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
+import { enlargedScale, headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
 import type { ShownArticle } from './articles'
 
 const text = (words: string) => [{ kind: 'text' as const, text: words }]
@@ -66,5 +66,26 @@ describe('an Article’s page (ticket 1396)', () => {
     expect(neighbours(ALL, 'start')).toMatchObject({ next: { slug: 'save' } })
     expect(neighbours(ALL, 'start').back).toBeUndefined()
     expect(neighbours(ALL, 'nope')).toEqual({})
+  })
+})
+
+describe('how large a picture opens (ticket 1523)', () => {
+  const shown = { width: 600, height: 400 }
+
+  it('fits the room whole, up to twice its size in the Article', () => {
+    expect(enlargedScale(shown, { width: 900, height: 900 })).toBe(1.5)
+    expect(enlargedScale(shown, { width: 900, height: 520 })).toBe(1.3)
+    expect(enlargedScale(shown, { width: 3000, height: 3000 })).toBe(2)
+  })
+
+  it('is twice its size, to scroll in, where whole would hardly be larger', () => {
+    expect(enlargedScale(shown, { width: 600, height: 900 })).toBe(2)
+    expect(enlargedScale(shown, { width: 3000, height: 300 })).toBe(2)
+  })
+
+  it('is as wide as its file there, where that is more', () => {
+    expect(enlargedScale(shown, { width: 600, height: 900 }, 1800)).toBe(3)
+    expect(enlargedScale(shown, { width: 600, height: 900 }, 700)).toBe(2)
+    expect(enlargedScale(shown, { width: 900, height: 900 }, 1800)).toBe(1.5)
   })
 })

@@ -212,7 +212,7 @@ describe('changeFrame', () => {
       const placed = changeFrame(open, { custom: { shape: 'fringeEarring', size: 7, centre: { row: 30, column: 30 } } }, frameIdIn(open))
       if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
       const woven = moveToRow(placed.project, 2, frameIdIn(placed.project))
-      const next = frameOf(woven)!.technique === 'peyote' ? 'brick' : 'peyote'
+      const next = frameOf(woven)!.technique === 'loom' ? 'brick' : 'loom'
       const result = changeFrame(woven, { technique: next }, frameIdIn(woven))
       if (result.kind !== 'changed') throw new Error(`expected a change, got ${result.kind}`)
       expect(rowProgressOf(result.project, frameIdIn(result.project))).toBe(0)
