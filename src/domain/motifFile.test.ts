@@ -153,6 +153,13 @@ describe('a Motif of a whole Frame (ticket 1459)', () => {
     expect(projectNameOf(project)).toBe('Frame Rose')
   })
 
+  it('keeps a peyote earring\'s Frame, though peyote is no longer offered (ticket 1511)', () => {
+    const { project, ref } = earring()
+    const saved = withLayer(project, ref, { weave: { technique: 'peyote' } })
+    const [read] = parseProjectsFile(serializeMotifs([frameMotif(saved, ref, { id: 'p', name: 'Old', addedAt: 5 })!])).shelf
+    expect(read!.frame).toMatchObject({ shape: 'fringeEarring', technique: 'peyote' })
+  })
+
   it('is added to another Project as the same Frame', () => {
     const { read, frame } = handedOver()
     const ref = frameIdOf({ id: 'added' })

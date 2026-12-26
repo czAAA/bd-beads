@@ -9,7 +9,6 @@ import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import type { Project } from '../../domain/project'
-import { TECHNIQUES } from '../../domain/weave'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
@@ -47,9 +46,9 @@ const nameLine = computed(() => frameNameLine(t.value, name.value))
 const unfoldName = computed(() => fillBlanks(t.value.frame.margin.showTitleBlockOf, { name: name.value || t.value.frame.nameEmpty }))
 
 /** Once a pass is done a Technique change asks first. */
-const { weave, settings } = useFrameSettings(() => props.project, () => props.frame)
+const { weave, settings, techniques } = useFrameSettings(() => props.project, () => props.frame)
 const technique = computed(() => weave.value.technique)
-const options = computed(() => TECHNIQUES.map((value) => ({ value, label: techniqueName(t.value, value) })))
+const options = computed(() => techniques.value.map((value) => ({ value, label: techniqueName(t.value, value) })))
 
 /** "by {maker}", in the order of the language. */
 const makerLine = computed(() => {

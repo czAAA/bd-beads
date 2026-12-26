@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findBead } from './beads'
 import { bareProject } from '../testUtils/layerFields'
-import { customFrameSize, followsWeave, FRAME_SHAPE_IDS, frameAllows, frameGeometry, frameLayoutOf, frameShapeOf, frameSizeMm, isFrameShape, rowOrderOf, sizeSettingOf, techniquesOf, type FrameSettings, type FrameShapeId } from './frameShape'
+import { customFrameSize, followsWeave, FRAME_SHAPE_IDS, frameAllows, frameGeometry, frameLayoutOf, frameShapeOf, frameSizeMm, isFrameShape, mayHold, rowOrderOf, sizeSettingOf, techniqueChoicesOf, techniquesOf, type FrameSettings, type FrameShapeId } from './frameShape'
 import { layoutNeighbors, type FrameLayout, type LayoutPosition } from './frameLayout'
 import { beadCell, cellCenter, TECHNIQUES } from './weave'
 import type { Weave } from './weave'
@@ -21,11 +21,22 @@ describe('the Frame shape (spec 0590, ticket 0591, ADR 0079)', () => {
 
   it('gives a Custom frame every Frame action but Remove row/column, woven in its shape\'s Techniques (ticket 0669)', () => {
     expect(techniquesOf({ shape: 'triangle' })).toEqual(['peyote'])
-    expect(techniquesOf({ shape: 'fringeEarring' })).toEqual(['brick', 'peyote', 'loom'])
+    expect(techniquesOf({ shape: 'fringeEarring' })).toEqual(['brick', 'loom'])
     const star = bareProject({ technique: 'peyote', frame: { row: 0, column: 0, rows: 9, columns: 9, technique: 'peyote', beads: {}, shape: 'star' } })
     for (const action of ['resize', 'from-selection', 'rotate', 'technique', 'select'] as const) expect(frameAllows(star, action, frameIdIn(star))).toBe(true)
     expect(frameAllows(star, 'remove-line', frameIdIn(star))).toBe(false)
     expect(frameAllows(undefined, 'remove-line', FRAME_ID)).toBe(true)
+  })
+
+  it('offers a Fringe earring no peyote, but keeps it on one saved in it until it is switched (ticket 1511)', () => {
+    expect(techniqueChoicesOf({ shape: 'fringeEarring', technique: 'brick' })).toEqual(['loom', 'brick'])
+    expect(techniqueChoicesOf({ shape: 'fringeEarring', technique: 'peyote' })).toEqual(TECHNIQUES)
+    expect(mayHold({ shape: 'fringeEarring' }, 'peyote')).toBe(true)
+    expect(mayHold({ shape: 'triangle' }, 'brick')).toBe(false)
+  })
+
+  it('leaves every other Frame\'s choice as it was (ticket 1511)', () => {
+    for (const shape of [undefined, ...FRAME_SHAPE_IDS.filter((each) => each !== 'fringeEarring')]) expect(techniqueChoicesOf({ shape, technique: 'peyote' })).toEqual(TECHNIQUES)
   })
 
   it('knows no "rectangular" shape: a Frame without one is just a Frame (ticket 0668)', () => {
