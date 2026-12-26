@@ -93,7 +93,7 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(() => sequenceOf({ width: 10, height: 10, seed: 1, back: [], front: [], beads: [], loops: [{ beads: [stray], direction: 'right' }] })).toThrow()
   })
 
-  it('numbers "How to weave a peyote band" row 3 as the card draws it: 1 to 6 strung, 7, 8, 9 picked up, back through 5, 3 and 1', () => {
+  it('numbers "How to weave peyote" row 3 as the card draws it: 1 to 6 strung, 7, 8, 9 picked up, back through 5, 3 and 1', () => {
     const sketch = BEAD_SKETCHES['peyote-row-three']
     expect(loopLabels(sketch)).toEqual([['1', '2', '3', '4', '5', '6'], ['7', '5', '8', '3', '9', '1']])
   })

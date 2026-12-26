@@ -47,6 +47,8 @@ export interface BeadSketchLayout {
   firstNumber?: number
   /** With `over`, the beads whose number still stands in their middle, clear of what lies under it. */
   midNumbered?: readonly SketchBead[]
+  /** How far under its middle a number stands, where what lies over the beads reaches lower than a thread. */
+  numberUnder?: number
 }
 
 /** A longer sequence splits into two Drawings. @internal Its test checks every sketch against it. */
@@ -214,7 +216,7 @@ export function sequenceOf(layout: BeadSketchLayout): Sequence {
     if (!layout.beads.includes(bead)) throw new Error('a loop names a bead the sketch does not have')
     if (!numbered.has(bead)) numbered.set(bead, numbered.size + (layout.firstNumber ?? 1))
   }
-  const under = (bead: SketchBead) => (layout.over && !layout.midNumbered?.includes(bead) ? NUMBER_UNDER : 0)
+  const under = (bead: SketchBead) => (layout.over && !layout.midNumbered?.includes(bead) ? (layout.numberUnder ?? NUMBER_UNDER) : 0)
   const numbers = [...numbered].map(([bead, number]) => ({
     label: String(number),
     at: { x: bead.at.x + DELICA_BOX.width / 2 + FILL_OFFSET.x, y: bead.at.y + DELICA_BOX.height / 2 + FILL_OFFSET.y + under(bead) },
@@ -264,7 +266,7 @@ function path(...legs: (Point | Point[])[]): Point[] {
 const right = (bead: SketchBead) => through(bead.at, 'right')
 const left = (bead: SketchBead) => through(bead.at, 'left')
 
-// How to weave a peyote band. Row by row, each Drawing's own run of the needle lies over the beads.
+// How to weave peyote. Row by row, each Drawing's own run of the needle lies over the beads.
 
 /** The beads of a band's rows by where they stand, `half` 0 being row 1 and 1 row 2. Six wide, the last bead strung is
  * one of row 1's; seven wide, both the first and the last are. */
@@ -466,15 +468,18 @@ const PEYOTE_GAPS = finished({
 
 // The first string again, a second needle through every other bead from the last one strung: they go down to row 1, the
 // others stand up, and row 3's places show between them.
-const HELD_BAND = { x: 20, y: 72 }
+// The needle sticks out one bead past the band's left side.
+const HELD_BAND = { x: 20 + PITCH.x, y: 72 }
 const held = bandRows(HELD_BAND, [0, 1], () => 'base')
 /** Under bead 1, so the needle's empty eye has room past the working thread. */
 const heldStop: SketchBead = { at: { x: HELD_BAND.x, y: HELD_BAND.y + 46 }, color: 'this-one' }
 const [heldFirst, heldLast] = [right(held.string[0]!)[0]!, right(held.string.at(-1)!)[1]!]
 const heldStopHole = holeOf(heldStop.at)
+/** Half the second needle's thickness: its upper edge runs just under the high beads, not over them. */
+const NEEDLE_UNDER_HIGH = 6
 
 const PEYOTE_SECOND_NEEDLE = finished({
-  width: 354,
+  width: 360 + PITCH.x,
   height: 184,
   seed: 1051,
   back: [
@@ -484,9 +489,11 @@ const PEYOTE_SECOND_NEEDLE = finished({
   ],
   beads: [heldStop, ...held.beads],
   over: [],
-  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...bareNeedle({ x: 350, y: HELD_BAND.y + HOLE.y }, heading(180), 328)],
+  front: [...[1, 3, 5].map((column) => gapAt(bandBead(HELD_BAND, column, 2))), ...bareNeedle({ x: 350 + PITCH.x, y: HELD_BAND.y + HOLE.y + NEEDLE_UNDER_HIGH }, heading(180), 328 + PITCH.x)],
   loops: [{ beads: held.string, direction: 'right' }],
-  // The high beads: the needle runs along their lower edge.
+  // Under the needle, which covers the low beads' numbers' usual place.
+  numberUnder: 17,
+  // The high beads are clear of the needle.
   midNumbered: held.string.filter((_, column) => column % 2 === 0),
 })
 
