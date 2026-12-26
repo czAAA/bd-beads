@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, phoneLayout, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
+import { carryAlong, restAlong, expandedPitch, expandedSides, expandedZoom, phoneLayout, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -61,21 +61,6 @@ describe('the expanded rows’ axis (ticket 1260)', () => {
   })
 })
 
-describe('expandedLayout (ticket 1260)', () => {
-  const desktop = { width: 1710, height: 860 }
-
-  it('stands two rails beside a tall or square Frame', () => {
-    expect(expandedLayout({ width: 240, height: 700 }, desktop)).toBe('rails')
-    expect(expandedLayout({ width: 400, height: 400 }, desktop)).toBe('rails')
-  })
-
-  it('lays a band along the top for a Frame wider for its height than the area, or an area with no room for rails', () => {
-    expect(expandedLayout({ width: 1000, height: 110 }, desktop)).toBe('band')
-    expect(expandedLayout({ width: 240, height: 700 }, { width: 744, height: 900 })).toBe('band')
-    expect(expandedLayout({ width: 240, height: 700 }, { width: 390, height: 700 })).toBe('narrow')
-  })
-})
-
 describe('restAlong', () => {
   const room = { start: 100, end: 500 }
 
@@ -90,7 +75,7 @@ describe('restAlong', () => {
   })
 })
 
-describe('a tablet’s expanded sheet (Expanded on an iPad, ticket 1277)', () => {
+describe('the expanded sheet’s layout (Expanded on an iPad, ticket 1277; with a mouse too, ticket 1498)', () => {
   const portrait = { width: 1024, height: 1325 }
   const landscape = { width: 1366, height: 983 }
 
@@ -101,21 +86,22 @@ describe('a tablet’s expanded sheet (Expanded on an iPad, ticket 1277)', () =>
     expect(tabletSheet(600, true)).toBe(true)
   })
 
-  it('gives a Frame its height binds the two rails, on a drawing area too narrow for a desktop’s too', () => {
+  it('gives a Frame its height binds a column of Beads needed', () => {
     expect(tabletLayout({ width: 12, height: 200 }, portrait)).toBe('tall')
     expect(tabletLayout({ width: 24, height: 70 }, landscape)).toBe('tall')
     expect(tabletLayout({ width: 12, height: 200 }, { width: 744, height: 1060 })).toBe('tall')
   })
 
-  it('gives a Frame its width binds the two bands', () => {
+  it('gives a Frame its width binds a band under it, as a drawing area too narrow for a column', () => {
     expect(tabletLayout({ width: 200, height: 12 }, landscape)).toBe('wide')
     expect(tabletLayout({ width: 20, height: 20 }, portrait)).toBe('wide')
+    expect(tabletLayout({ width: 12, height: 200 }, { width: 500, height: 900 })).toBe('wide')
   })
 
-  it('counts the rails: a square Frame in a wider area is bound by its height between them only where it still is', () => {
+  it('counts the column: a square Frame in a wider area is bound by its height beside it only where it still is', () => {
     expect(tabletLayout({ width: 100, height: 100 }, landscape)).toBe('tall')
-    // Wider for its height than the room between the rails, though not than the whole area.
-    expect(tabletLayout({ width: 130, height: 100 }, landscape)).toBe('wide')
+    // Wider for its height than the room beside the column, though not than the whole area.
+    expect(tabletLayout({ width: 140, height: 100 }, landscape)).toBe('wide')
   })
 })
 

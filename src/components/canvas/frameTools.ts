@@ -14,7 +14,7 @@ export interface FrameToolPlace {
   openColor: () => void
 }
 
-/** One list for the margin sheet's band, its ··· popover and the expanded sheet's rail. */
+/** One list for the margin sheet's band, its ··· popover and the expanded sheet's top line. */
 export function useFrameTools(project: () => Project, frame: () => FrameId, { mirrorOn, actions, openExport, openColor }: FrameToolPlace) {
   const controls = {
     mirror: controlAction('mirror-frame'),

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "changed",
+  "line": {
+    "en": "The expanded Frame says what it is in one line at the top, with its tools as icons beside it",
+    "ru": "Развёрнутая рамка описывает себя одной строкой сверху, а её инструменты стоят рядом значками",
+    "uk": "Розгорнута рамка описує себе одним рядком угорі, а її інструменти стоять поруч значками",
+    "be": "Разгорнутая рамка апісвае сябе адным радком уверсе, а яе прылады стаяць побач значкамі",
+    "zh": "展开的边框在顶部用一行说明自己，旁边是它的图标工具",
+    "es": "El marco expandido dice qué es en una línea arriba, con sus herramientas como iconos al lado",
+    "pl": "Rozwinięta ramka opisuje się jednym wierszem na górze, a obok stoją jej narzędzia jako ikony"
+  }
+}

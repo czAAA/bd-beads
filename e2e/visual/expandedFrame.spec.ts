@@ -8,37 +8,77 @@ import { onCanvas } from '../../src/testUtils/onCanvas'
 
 const SECOND = frameIdOf({ id: 'second' })
 
-// Expand the Frame (MarginSheet card, Calmer sheet 3; ticket 1260): the two rails round the rows and the band over a
-// wide Frame, on the owner's desktop and an iPad, a wheel along the rows keeping the Frame expanded and the Tool pill's
-// four places round it (ticket 1259).
+// Expand the Frame (MarginSheet card; tickets 1260, 1498): the top line over a tall and a wide Frame, on the owner's
+// desktop and an iPad, Export's panel under its button, a wheel along the rows keeping the Frame expanded and the Tool
+// pill's four places round it (ticket 1259).
 const SIZES = { desktop: { width: 1710, height: 907 }, ipad: { width: 1366, height: 1024 } } as const
-const SHAPES = { rails: { columns: 24, rows: 70 }, band: { columns: 100, rows: 11 } } as const
+const SHAPES = { tall: { columns: 24, rows: 70 }, wide: { columns: 100, rows: 11 } } as const
 
 for (const [size, viewport] of Object.entries(SIZES)) {
   for (const [layout, shape] of Object.entries(SHAPES)) {
-    test(`the expanded Frame lies in its ${layout} on ${size}, Export unfolded, and its rows scroll`, async ({ page }) => {
+    test(`the expanded ${layout} Frame on ${size} has its top line, Export under it, and its rows scroll`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: 3 })])
       await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().click()
       const rails = page.getByTestId('margin-rails')
       await expect(rails).toHaveClass(new RegExp(`margin-rails--${layout}`))
       await page.mouse.move(viewport.width / 2, viewport.height * 0.7)
-      await page.mouse.wheel(layout === 'rails' ? 0 : 300, layout === 'rails' ? 300 : 0)
-      await page.getByTestId('margin-rail-export').click()
-      await page.getByTestId('export-settings-row').click()
-      await expect(page.getByTestId('export-cover-page')).toBeVisible()
+      await page.mouse.wheel(layout === 'tall' ? 0 : 300, layout === 'tall' ? 300 : 0)
+      await page.getByTestId('margin-export').click()
+      await expect(page.getByTestId('export-panel')).toBeVisible()
       await settle(page)
-      await expect(rails).toBeVisible()
       await page.mouse.move(0, 0)
-      await expect(page).toHaveScreenshot(`expanded-${layout}-${size}.png`, { maxDiffPixelRatio: 0.002 })
+      await expect(page).toHaveScreenshot(`expanded-mouse-${layout}-${size}.png`, { maxDiffPixelRatio: 0.002 })
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('export-panel')).toHaveCount(0)
       // A move across the rows leaves it expanded; Escape goes back.
       await page.mouse.move(viewport.width / 2, viewport.height * 0.7)
-      await page.mouse.wheel(layout === 'rails' ? 300 : 0, layout === 'rails' ? 0 : 300)
+      await page.mouse.wheel(layout === 'tall' ? 300 : 0, layout === 'tall' ? 0 : 300)
       await expect(rails).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(rails).toHaveCount(0)
     })
   }
+}
+
+// The top line in narrow windows (ticket 1498): under 960px the facts take a second row, a long name and maker are cut
+// first, and no two of its buttons lie over each other, on touch at their 44px.
+const TOP_LINES = { mouse: { width: 800, height: 1000 }, touch: { width: 1024, height: 1366 }, 'small touch': { width: 744, height: 1133 } } as const
+
+for (const [name, viewport] of Object.entries(TOP_LINES)) {
+  const hasTouch = name !== 'mouse'
+  test.describe(`the top line with ${name}`, () => {
+    test.use({ viewport, hasTouch })
+
+    test('has no button over another, and cuts a long name before anything else', async ({ page }) => {
+      const base = fixtureProject({ technique: 'peyote', columns: 60, rows: 14 })
+      const layers = base.layers.map((layer, at) => (at ? { ...layer, name: 'Anniversary bracelet for Aleksandra' } : layer))
+      await openApp(page, [{ ...base, layers, makerName: 'Aleksandra Konstantinopolskaya' } as Project])
+      await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
+      const line = page.getByTestId('margin-top-line')
+      await expect(line).toBeVisible()
+      await settle(page)
+      // On touch a button is pressed over 44px at least, centred on what is drawn.
+      const boxes = await line.locator('button').evaluateAll(
+        (buttons, least) =>
+          buttons.map((button) => {
+            const { x, y, width, height } = button.getBoundingClientRect()
+            const [wide, tall] = [Math.max(width, least), Math.max(height, least)]
+            return { x: x - (wide - width) / 2, y: y - (tall - height) / 2, width: wide, height: tall }
+          }),
+        hasTouch ? 44 : 0,
+      )
+      for (const [at, box] of boxes.entries()) {
+        for (const other of boxes.slice(at + 1)) expect(box.x < other.x + other.width - 0.5 && other.x < box.x + box.width - 0.5 && box.y < other.y + other.height - 0.5 && other.y < box.y + box.height - 0.5).toBe(false)
+      }
+      const [facts, back] = [(await page.getByTestId('margin-top-facts').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
+      expect(facts.y >= back.y + back.height - 1).toBe(viewport.width < 960)
+      // Whole, the Technique; cut, the name.
+      const cut = (testid: string) => page.getByTestId(testid).evaluate((el) => el.scrollWidth > el.clientWidth)
+      expect(await page.getByTestId('margin-technique-picker').locator('.margin-chip__text').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false)
+      if (name !== 'mouse') expect(await cut('margin-frame-name')).toBe(true)
+    })
+  })
 }
 
 for (const [size, viewport] of Object.entries(SIZES)) {

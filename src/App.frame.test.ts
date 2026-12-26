@@ -224,7 +224,7 @@ describe('the margin sheet (ticket 0657, MarginSheet card)', () => {
     expect(frameById(saved, SECOND)).not.toEqual(frameById(project, SECOND))
   })
 
-  it('expands the Frame from its first button, into two rails, the Tool pill kept on its edge and the Row progress strip on the sheet, and Escape goes back, each announced (tickets 1169, 1176, 1259)', async () => {
+  it('expands the Frame from its first button, into its sheet, the Tool pill kept on its edge and the Row progress strip on the sheet, and Escape goes back, each announced (tickets 1169, 1176, 1259)', async () => {
     const wrapper = await mountOpen(sheetProject())
     const surface = () => wrapper.findComponent(ProjectSurface)
     await wrapper.get('[data-testid="margin-expand-frame"]').trigger('click')
@@ -238,7 +238,7 @@ describe('the margin sheet (ticket 0657, MarginSheet card)', () => {
     await wrapper.get('[data-testid="tool-pill-grip"]').trigger('keydown', { key: 'ArrowRight' })
     expect(pill()).toBe('right')
     expect(wrapper.get('.margin-rails__area').classes()).toContain('margin-rails__area--right')
-    // The rails stand in the sheet's place, and the surface draws the paper under them.
+    // The expanded sheet stands in the sheet's place, and the surface draws the paper under them.
     expect(wrapper.find('[data-testid="margin-rails"]').exists()).toBe(true)
     expect(surface().props('expanded')).toBeDefined()
     await key({ key: 'Escape' })

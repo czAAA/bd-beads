@@ -98,4 +98,4 @@ Every string is the Frame's: Export, Picture, Printable chart, Export quality, S
 
 Hand-written from the ticket 0652 design canvas; static rendition.
 
-**On the expanded sheet (MarginSheet card, Expand the Frame; approved 2026-12-26, not yet in the app (tickets to follow 1497)):** Export is an icon button in the top line, and this panel opens under it, as from the margin; nothing unfolds in place. Until then the app with a mouse unfolds the same rows as indented panel rows in the right rail.
+**On the expanded sheet (MarginSheet card, Expand the Frame):** Export is an icon button in the top line, and this panel opens under it, as from the margin; nothing unfolds in place.
