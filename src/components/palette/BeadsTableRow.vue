@@ -69,7 +69,9 @@ onBeforeUnmount(() => {
 .beads-row__cells {
   align-items: center;
   justify-items: center;
+  box-sizing: border-box;
   min-height: var(--panel-row-touch);
+  padding-block: var(--space-4);
 }
 
 .beads-row--folded .beads-row__cells {
@@ -125,6 +127,7 @@ onBeforeUnmount(() => {
 
 .beads-row__name {
   font: var(--type-body);
+  hyphens: auto;
 }
 
 .beads-row__name--hex {
