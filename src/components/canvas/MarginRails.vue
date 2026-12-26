@@ -180,17 +180,18 @@ onBeforeUnmount(() => {
 }
 
 .margin-rails--tall {
-  grid-template-columns: fit-content(calc(var(--margin-rail-tablet) + var(--space-12) + var(--space-8))) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(var(--legend-column) + 2 * var(--space-8));
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'top top'
-    'beads window'
+    'window beads'
     'progress progress';
 }
 
 .margin-rails--wide {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) fit-content(40%) auto;
+  /* At most 40% of the height, but never less than Beads needed's heading and two rows of it. */
+  grid-template-rows: auto minmax(0, 1fr) fit-content(max(40%, calc(var(--touch-target) + 2 * var(--legend-row-two-line) + var(--space-16)))) auto;
   grid-template-areas:
     'top'
     'window'
@@ -226,20 +227,17 @@ onBeforeUnmount(() => {
 
 .margin-rails--tall .margin-rails__beads {
   box-sizing: border-box;
-  padding: var(--space-4) var(--space-8) var(--space-8) var(--space-12);
+  padding: var(--space-4) var(--space-8) var(--space-8);
   border-bottom: var(--replace-cover, 0px) solid var(--margin-fill);
 }
 
-/* Up over the window by what the strip covers, so the band's row keeps its height. */
+/* Up over the window by what the strip covers, so the band's row keeps its height; positioned, to lie over the Tool
+   pill's paper there. */
 .margin-rails--wide .margin-rails__beads {
+  position: relative;
   margin-top: calc(-1 * var(--replace-cover, 0px));
   padding: var(--space-4) var(--space-8);
   border-bottom: var(--replace-cover, 0px) solid var(--margin-fill);
-}
-
-.margin-rails--wide .margin-rails__beads > * {
-  width: min(100%, var(--margin-band));
-  margin-inline: auto;
 }
 
 .margin-rails__area {

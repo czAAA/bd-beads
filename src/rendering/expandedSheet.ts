@@ -40,8 +40,10 @@ export function expandedZoom({ across, down, comfort }: { across: number; down: 
   return Math.max(Math.min(across, down), Math.min(Math.max(across, down), comfort))
 }
 
-/** Narrower than this, no column of Beads needed stands beside the rows. */
+/** Narrower than this, a drawing area takes no tablet's sheet. */
 const NARROW_PX = 600
+/** Narrower than this, Beads needed goes under a long Frame too. */
+const BESIDE_PX = 960
 
 export function tabletSheet(areaWidth: number, touch: boolean): boolean {
   return touch && areaWidth >= NARROW_PX
@@ -51,7 +53,7 @@ export function tabletSheet(areaWidth: number, touch: boolean): boolean {
  * a band under it. */
 export function tabletLayout(frame: Size, area: Size): TabletLayout {
   const { rails, progress } = MARGIN_PX.expanded.tablet
-  if (area.width < NARROW_PX) return 'wide'
+  if (area.width < BESIDE_PX) return 'wide'
   return frame.width * (area.height - progress) > frame.height * (area.width - rails) ? 'wide' : 'tall'
 }
 

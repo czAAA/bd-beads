@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import { groupThousands } from '../../domain/formatNumber'
+import { beadFacts, beadTitle } from '../../i18n/beadFacts'
 import { colorLabel, type LabelledColor } from '../../i18n/colorLabel'
-import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import AppTooltip from '../ui/AppTooltip.vue'
 import { markOn } from '../ui/swatchMark'
@@ -23,13 +23,10 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const mark = computed(() => props.letter ?? '?')
 const label = computed(() => colorLabel(t.value, props.color, props.catalog))
-const name = computed(() => `${mark.value} · ${label.value.text}`)
+const name = computed(() => beadTitle(props.letter, label.value.text))
 /** A Palette color with no code is named in words, set in the text face; a code and a Custom color's hex are not. */
 const named = computed(() => !props.color.code && !!label.value.hex)
-const facts = computed(() => {
-  const beads = plural(locale.value, props.count, t.value.projects.beads)
-  return props.weight ? `${beads} · ≈ ${props.weight}` : beads
-})
+const facts = computed(() => beadFacts(locale.value, t.value, props.count, props.weight))
 </script>
 
 <template>

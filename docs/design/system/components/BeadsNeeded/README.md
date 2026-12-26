@@ -32,13 +32,13 @@ Hand-written from DESIGN.md §5.8; static rendition.
 - The chips' Tooltip goes with them. Convert image's Review, where there is nothing to replace yet, keeps the chips.
 - **Screen readers:** each row is a `group` named "{name}, {count} beads", or "{old} to {new}, {count} beads" after a press.
 
-**The expanded sheet's legend (approved 2026-12-26, not yet in the app (ticket 1499)).** Until then the app shows the rows above in the expanded sheet's column and band (`--margin-rail-tablet`, `--replace-band-row-min`). The legend (MarginSheet card, Expand the Frame) lists every color in equal columns, with no "Show all colors". It cuts the converter's row to one or two lines; the ··· popover, the phone's sheet and Convert image keep the row whole.
+**The expanded sheet's legend (approved 2026-12-26; in the app, ticket 1499).** The legend (MarginSheet card, Expand the Frame) lists every color in equal columns, with no "Show all colors". It cuts the converter's row to one or two lines; the ··· popover, the phone's sheet and Convert image keep the row whole.
 
-- **Heading line:** Beads needed (`control`), the total and weight (`meta`, `muted`), the Info button, and **Letters** with its switch at the end. There is no Bead line, since the sheet's top line names the Bead. The lines under the list stay.
-- **Cell:** the 20px swatch with its Swatch letter, the code in `control` (the Palette name or hex where there is none), the count at the cell's end (`meta`, tabular figures) and Replace, 8px apart under a 1px `line-soft` rule; hover fills it `ink` at 10%. One line is `panel-row-touch` tall with a mouse and `touch-target` on touch. With a mouse Replace shows on hover and on focus; on touch it is always there.
+- **Heading line:** Beads needed (`control`, `ink`), the total and weight (`meta`, `muted`), the Info button, and **Letters** with its switch at the end. There is no Bead line, since the sheet's top line names the Bead. The lines under the list stay.
+- **Cell:** the 20px swatch with its Swatch letter, the code in `control` (the Palette name or hex where there is none), the count at the cell's end (`meta`, tabular figures) and Replace, 8px apart under a 1px `line-soft` rule; hover fills it `ink` at 10%, 6px past it on each side (`radius-md`). In a cell under 12rem a mouse's Replace takes no room: it stands over the count, which hides under the pointer, so a hex stays whole. One line is `panel-row-touch` tall with a mouse and `touch-target` on touch. With a mouse Replace shows on hover and on focus; on touch it is always there.
 - **Two lines:** the catalog name under the code (`meta-small`, `muted`), the cell 3.25rem tall.
 - **Tooltip:** the chips' own, "{letter} · {code} {name}" over "{count} beads · ≈ {weight} g", under the cell, on hover and on a press.
-- **As the rows do:** each cell is a `group` named "{name}, {count} beads"; pointing at it traces its beads; while its strip is open it takes the open fill, Replace pressed, and reads From becomes.
+- **As the rows do:** each cell is a `group` named "{name}, {count} beads"; pointing at it traces its beads; while its strip is open it takes the hover's fill (the converter's open-row fill is the paper's own color), Replace pressed, and reads From becomes; a cell under 14rem gives its count's place to that, with 14px swatches and the code in `meta-small` (the count stays in the group's name and the Tooltip).
 
 | Where | Columns | Lines | Between columns |
 | --- | --- | --- | --- |
@@ -47,7 +47,8 @@ Hand-written from DESIGN.md §5.8; static rendition.
 | 1201 to 1400px wide, shorter | 8 | one | 16px |
 | 961 to 1200px wide, shorter | 4 | one | 24px |
 | Under 960px wide, wide or long Frame | 4 | one | 20px (24px under 900px tall) |
-| Beside a long Frame, over 960px wide | 1 | two | |
+| Beside a long Frame, 960px wide and over (`--legend-column`, 16rem) | 1 | two | |
+| A mouse's window under 600px | 2 | one | 24px |
 | Phone | one scrolling line | disc and count | 16px |
 
-Beside a long Frame the heading takes two lines: Beads needed with the Info button, then the total and Letters. The phone's line has no heading, code, name, rule or Replace, and a press on it opens the Frame tools sheet at Beads needed.
+Beside a long Frame the heading takes two lines: Beads needed with the Info button, then the total and Letters. The phone's line has no heading, code, name, rule or Replace, and a press on it opens the Frame tools sheet at Beads needed (not yet in the app, ticket 1501). The column growing past 16rem, as far as the first tool's icon, comes with the centred Frame (not yet in the app, ticket 1500).

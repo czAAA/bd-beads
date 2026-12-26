@@ -123,6 +123,8 @@
   --handle-reach: 14px; /* Handle card: how far from its centre a mouse or pen grabs a handle. */
   --handle-reach-touch: 22px; /* Handle card: the same for a finger, half the 44px touch-target. */
   --found-swatch: 20px; /* FoundColorRow card: the picture and matched color swatches. */
+  --legend-column: 16rem; /* BeadsNeeded card, The expanded sheet's legend: its column beside a long Frame. */
+  --legend-row-two-line: 3.25rem; /* The same: a cell with the catalog's name under the code. */
   --found-columns: 64px minmax(0, 1fr) 56px 56px 56px; /* FoundColorRow card: the found-colors table's columns, in its heading row and every row. */
   --found-columns-sheet: 54px minmax(0, 1fr) 44px 32px 32px; /* ConvertImage card (DS-4, ticket 0919): the columns in a docked layout's sheet: the picture's swatch and the arrow, the bead, the beads, Change, Empty. */
   --found-columns-narrow: 20px minmax(0, 1fr) 56px 1.875rem 1.875rem; /* FoundColorRow card (ticket 0782): the columns while the table is under 360px wide: the picture's swatch alone (the arrow is the heading's), then Becomes, Beads, and Change and Empty as wide as their buttons. */
@@ -144,7 +146,6 @@
   --replace-row-min: 15rem; /* ReplaceColor card: the narrowest row of the strip's Bead colors, four a row, fewer where each would be narrower. */
   --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* FoundColorRow card: the columns outside Convert image: the color, its beads, Replace. */
   --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem; /* FoundColorRow card: the same in a table under 360px wide. */
-  --replace-band-row-min: 13rem; /* BeadsNeeded card: the narrowest row in the expanded sheet's bottom band, three across. */
   --replace-dim-opacity: 0.22; /* ReplaceColor card: a bead that would not change, over the Canvas's background. */
   --replace-dim-row-mark: 0.3; /* ReplaceColor card: the current row's line meanwhile. */
   --replace-outline-width: 2px; /* ReplaceColor card: `bead-outline` round the beads that would change, inside their edge. */

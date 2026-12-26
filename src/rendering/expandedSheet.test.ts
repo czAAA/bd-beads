@@ -89,13 +89,13 @@ describe('the expanded sheet’s layout (Expanded on an iPad, ticket 1277; with 
   it('gives a Frame its height binds a column of Beads needed', () => {
     expect(tabletLayout({ width: 12, height: 200 }, portrait)).toBe('tall')
     expect(tabletLayout({ width: 24, height: 70 }, landscape)).toBe('tall')
-    expect(tabletLayout({ width: 12, height: 200 }, { width: 744, height: 1060 })).toBe('tall')
+    expect(tabletLayout({ width: 12, height: 200 }, { width: 960, height: 1060 })).toBe('tall')
   })
 
   it('gives a Frame its width binds a band under it, as a drawing area too narrow for a column', () => {
     expect(tabletLayout({ width: 200, height: 12 }, landscape)).toBe('wide')
     expect(tabletLayout({ width: 20, height: 20 }, portrait)).toBe('wide')
-    expect(tabletLayout({ width: 12, height: 200 }, { width: 500, height: 900 })).toBe('wide')
+    expect(tabletLayout({ width: 12, height: 200 }, { width: 959, height: 1060 })).toBe('wide')
   })
 
   it('counts the column: a square Frame in a wider area is bound by its height beside it only where it still is', () => {
