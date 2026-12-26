@@ -3,7 +3,7 @@ import type { Rect } from './canvas'
 import type { GridPosition } from './grid'
 import { columnsGeometry } from './columnsGeometry'
 import { rowsGeometry } from './rowsGeometry'
-import { fromBottom, fromTop, onward, type RowSteps } from './rowSteps'
+import { fromBottom, fromTop, fromWidest, onward, type RowSteps } from './rowSteps'
 import { settingValue, type SettingSpec } from './settingSpec'
 import type { CellCenter, GeometryNumber, GeometryRef, GeometryStrategy, WeaveGeometry } from './weaveGeometry'
 
@@ -116,7 +116,7 @@ const TECHNIQUE_RULES = {
     nameKey: 'brick',
     threadDirection: 'topToBottom',
     startOrientation: 0,
-    rowSteps: { first: fromBottom, next: onward },
+    rowSteps: { first: fromWidest, next: onward },
     geometry: { kind: 'rows', shifted: true, shift: 0.5, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [BRICK_DROP_SETTING],
     wordChart: { marked: true },

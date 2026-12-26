@@ -73,7 +73,7 @@ The one place Row progress is kept (the editor has no Progress bar): each Frame'
 
 - **Counter:** "Row 5 of 30"; on peyote, where a line takes two passes, "Pass 3 of 27 · row 2"; a Custom frame's "Round 3 of 9"; every pass done, a check and "Pattern done". Approved 2026-12-26, not yet in the app (ticket 1508): peyote counts rows as on paper, "Rows 1&2 of 28" then "Row 9 of 28", and a Drop the rows woven together, "Rows 5&6 of 12" or "Rows 7–9 of 12".
 - **Track:** fills what is left, never under `--margin-track` (64px); the whole groove shows (`--margin-track-height` 8px, `canvas-bg-1`, 1px `switch-off` edge) with the done part filled. Row done flares its spark, wherever it was pressed.
-- **Arrows** point the way the rows run on screen, the Table's turn too.
+- **Arrows** point the way the rows run on screen, the Table's turn too. Brick stitch started at its widest row (ticket 1507) points them the other way once Row done leads to the rows under it.
 - **Reset progress** asks first and is off until a row is done. **Show row marks** is quiet and named "Hide row marks" while the marks show; while hidden it is filled `accent`, `aria-pressed`, "Show row marks".
 - **Short of room,** in order: the counter shortens ("5/30"), the track goes, Back a row's words, Row done's words. Back a row, the two icons and Row done are never dropped. Where even that doesn't fit the sheet, or it is bare, no strip is drawn: a Frame that small is not being woven from. Enter and Shift+Enter work meanwhile.
 - **Keyboard:** one Tab stop with roving focus, ←/→.
