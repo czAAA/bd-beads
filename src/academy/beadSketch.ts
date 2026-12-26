@@ -647,43 +647,53 @@ const PEYOTE_NEXT_BEAD = finished({
   ],
 })
 
-// Zip the ends: the last row's beads standing up between the first row's, the thread zigzagging from one to the other.
-const ZIP_END = { x: 30, y: 128 }
-const ZIP_START = { x: 30, y: 46 }
-const endEdge = band(ZIP_END, [
-  [1, 0, 'base'],
-  [3, 0, 'base'],
-  [5, 0, 'base'],
-  [0, 1, 'base'],
-  [2, 1, 'base'],
-  [4, 1, 'base'],
-])
-const startEdge = band(ZIP_START, [
-  [1, 0, 'second'],
-  [3, 0, 'second'],
-  [5, 0, 'this-one'],
-  [0, 1, 'second'],
-  [2, 1, 'second'],
-  [4, 1, 'second'],
-])
-const [e0, e2, e4] = endEdge.slice(3) as [SketchBead, SketchBead, SketchBead]
-const [s1, s3, s5] = startEdge.slice(0, 3) as [SketchBead, SketchBead, SketchBead]
-const zipNeedle = threaded(right(s5)[1]!, heading(0))
+// Zip the ends: the band bent round, row 1's end above and the last row's below, the beads of each standing out where
+// the other has its gaps. The thread ends the last row at the right, so the zip runs right to left.
+const ZIP_END = { x: 40, y: 204 }
+const ZIP_START = { x: 40, y: 140 }
+const startEdge = bandRows(ZIP_START, [0, 1], () => 'base')
+const endEdge = bandRows(ZIP_END, [0, 1], () => 'second')
+// Row 1 stands out downwards in columns 1, 3 and 5, the last row upwards in 2, 4 and 6.
+const startOut = startEdge.string.filter((bead) => bead.at.y === ZIP_START.y)
+const [end0, end2, end4] = endEdge.string.filter((bead) => bead.at.y !== ZIP_END.y) as [SketchBead, SketchBead, SketchBead]
+// The thread comes out of the bead at the right edge, one of the row before the last.
+const end5 = endEdge.string.at(-1)!
+const [start1, start3, start5] = startOut as [SketchBead, SketchBead, SketchBead]
+const zipFrom: SketchBead = { ...end5, color: 'this-one' }
+const zipBeads = [...startEdge.beads, ...endEdge.beads.map((bead) => (bead === end5 ? zipFrom : bead))]
+const zipNeedle = threaded(left(end0)[1]!, heading(100))
+
+const PEYOTE_ENDS = finished({
+  width: 336,
+  height: 182,
+  seed: 551,
+  back: [],
+  beads: [...bandRows({ x: 32, y: 54 }, [0, 1], () => 'base').beads, ...bandRows({ x: 32, y: 130 }, [0, 1], () => 'second').beads],
+  over: [],
+  front: [],
+})
 
 const PEYOTE_ZIP = finished({
-  width: 482,
-  height: 200,
+  width: 336,
+  height: 272,
   seed: 501,
-  back: [
+  // The thread inside bead 1, on its way out.
+  back: [{ kind: 'thread', points: path(right(zipFrom)) }],
+  beads: zipBeads,
+  over: [
     {
       kind: 'thread',
-      points: path({ x: 0, y: holeOf(e0.at).y + 20 }, right(e0), right(s1), right(e2), right(s3), right(e4), right(s5), zipNeedle.approach),
+      wobble: 0.6,
+      points: path(outOf(zipFrom, 'right'), turn(zipFrom, 'right'), [start5, end4, start3, end2, start1, end0].flatMap(left), zipNeedle.solid),
     },
+    zipNeedle.long,
   ],
-  beads: [...startEdge, ...endEdge],
   front: zipNeedle.strokes,
-  // One loop, the zigzag: 1 (last row, at the edge), 2 (row 1), 3, 4, 5 and 6 (row 1's last, the one the text is about).
-  loops: [{ beads: [e0, s1, e2, s3, e4, s5], direction: 'right' }],
+  // 1 is the bead the thread comes out of, 2 the nearest bead of row 1, and on from one end to the other.
+  loops: [
+    { beads: [zipFrom], direction: 'right' },
+    { beads: [start5, end4, start3, end2, start1, end0], direction: 'left' },
+  ],
 })
 
 // Weave in a tail: back through beads the thread already runs through, here along a row's zigzag to the band's edge.
@@ -868,6 +878,7 @@ export const BEAD_SKETCHES = {
   'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
+  'peyote-ends': PEYOTE_ENDS,
   'peyote-zip': PEYOTE_ZIP,
   'weave-in-tail': WEAVE_IN_TAIL,
   'half-hitch': HALF_HITCH,

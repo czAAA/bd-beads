@@ -37,7 +37,7 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
   })
 
   it('shows the thread 6px into each bead it runs through, at both ends', () => {
-    const sketch = BEAD_SKETCHES['peyote-zip']
+    const sketch = BEAD_SKETCHES['weave-in-tail']
     const [start, end] = through(sketch.loops![0]!.beads[0]!.at, 'right') as [Point, Point]
     const shown = sketch.front.filter((stroke) => stroke.kind === 'thread' && stroke.wobble === 0).map((stroke) => stroke.points)
     expect(shown).toContainEqual([start, { x: start.x + 6, y: start.y }])
@@ -145,10 +145,9 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(sketch.beads.filter((one) => one.color === 'this-one')).toEqual([sketch.loops!.at(-1)!.beads.at(-1)])
   })
 
-  it('numbers "Zip the ends" 1 to 6 along its one zigzag', () => {
+  it('numbers "Zip the ends" 1 to 7 along its one zigzag', () => {
     const sketch = BEAD_SKETCHES['peyote-zip']
-    expect(sketch.loops!.length).toBe(1)
-    expect(sequenceOf(sketch).numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(sequenceOf(sketch).numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6', '7'])
   })
 
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
