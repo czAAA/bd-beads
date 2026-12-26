@@ -27,12 +27,19 @@ export function passStartOf(project: Layered, ref: FrameRef): PassStart | undefi
   const step = order.stepOf?.(pass)
   if (pass >= order.count || step?.kind === 'join') return undefined
   const beadMap = beadsOfLayer(project, ref)!
-  const beads = (order.wordsOf?.(pass) ?? order.positionsOf(pass)).filter(({ row, column }) => colorAt(beadMap, row, column) !== null)
-  const [position, next] = beads
+  const listed = order.wordsOf?.(pass) ?? order.positionsOf(pass)
+  // A brick Drop's block is picked up stack by stack, not row by row.
+  const stacks = order.stacksOf?.(pass, listed)
+  const beads = (stacks?.flat() ?? listed).filter(({ row, column }) => colorAt(beadMap, row, column) !== null)
+  const [position, second] = beads
   if (!position) return undefined
+  // Along a stacked row is the way to the next stack's bead in the same row.
+  const next = stacks ? beads.find(({ row, column }) => row === position.row && column !== position.column) : second
   const start = { pass, position, beads, kind: step?.kind ?? ('row' as const) }
-  if (order.backwardOf) return { ...start, along: order.backwardOf(pass) ? -1 : 1 }
-  return { ...start, ...(next ? { next } : {}) }
+  // A Custom frame's pass goes to its next bead; one of a single bead keeps the way its row is worked.
+  if (!order.stepOf) return { ...start, along: order.backwardOf?.(pass) ? -1 : 1 }
+  if (next) return { ...start, next }
+  return order.backwardOf?.(pass) ? { ...start, along: -1 } : start
 }
 
 export type StartSide = 'left' | 'top' | 'right' | 'bottom'

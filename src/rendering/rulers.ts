@@ -727,7 +727,7 @@ function beadAxes(project: RuledProject, surface: SurfaceView, ref: FrameRef, st
   const cell = cellSizePx(weave.technique, weave.cell)
   const px = surface.zoom * frameBeadScale(project, ref)
   // A Custom frame's bead lies at its panel's angle, a turned Frame's at the Frame's own quarters.
-  const angle = start.along ? (turnedGrid(frame) ? (frame.quarterTurns! * Math.PI) / 2 : 0) : (frameGeometryOf(project, ref).place(start.position)?.angle ?? 0)
+  const angle = frameShapeOf(frame) ? (frameGeometryOf(project, ref).place(start.position)?.angle ?? 0) : turnedGrid(frame) ? (frame.quarterTurns! * Math.PI) / 2 : 0
   const across = surface.gridDirection(Math.cos(angle), Math.sin(angle), ref)
   const down = surface.gridDirection(-Math.sin(angle), Math.cos(angle), ref)
   // A quarter turn's cosine is not quite 0.

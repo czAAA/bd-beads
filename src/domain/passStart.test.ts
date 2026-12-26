@@ -118,6 +118,13 @@ describe('where the current row starts (ticket 1512)', () => {
     expect(side(round, frameRowOrder(round, frameIdIn(round)).count - 1)).toBe('right')
   })
 
+  it('is an end of the row on a brick Drop, whose first two beads are one stack', () => {
+    const settings = { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 4 } as const
+    const earring = shaped('fringeEarring', { settings, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } })
+    expect(['left', 'right']).toContain(side(earring, 0))
+    expect(['left', 'right']).toContain(side(earring, 1))
+  })
+
   it('takes turns between the ends on peyote', () => {
     const peyote = plain('peyote', 5, 6, { angle: 0, quarterTurns: 0 })
     expect(side(peyote, 1)).not.toBe(side(peyote, 2))
