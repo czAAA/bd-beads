@@ -56,5 +56,3 @@ export const chartBeads: ReadonlyMap<string, readonly { column: number; row: num
   }
   return beads
 }, new Map<string, { column: number; row: number }[]>())
-
-export const beadCount = (id: PromiseId): number => chartBeads.get(PROMISE_BEADS[id].letter)?.length ?? 0
