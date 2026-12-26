@@ -53,7 +53,6 @@ export interface PrintedWordRow {
   runs: PrintedRunUnit[]
 }
 
-/** Only with its switch on. */
 interface PrintedWordChart {
   title: string
   /** The key's last item, when the Schema has empty positions. */
