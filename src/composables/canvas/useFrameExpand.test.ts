@@ -92,9 +92,22 @@ describe('useFrameExpand (ticket 1169)', () => {
     }
   })
 
+  it('stands a wide Frame higher where the middle would show its beads smaller than the reading size (ticket 1505)', () => {
+    const { view, expand, stop } = setup(framed(60, 14))
+    expand.toggle()
+    expand.measuredParts({ top: 50, bottom: 60, legend: 100, pill: 50, position: 'bottom' })
+    view.fit()
+    const beads = beadsOnScreen(framed(60, 14), view.zoom.value, view.scroll.value)
+    // The middle would leave 106px: under 8px a bead.
+    expect(beads.height).toBeGreaterThan(240)
+    expect(beads.y).toBeGreaterThanOrEqual(50)
+    expect(beads.y + beads.height).toBeLessThanOrEqual(600 - 60 - 192 + 1)
+    stop()
+  })
+
   it('stands the middle of a long Frame in the middle of the sheet, a wide one midway between the top line and Row progress', () => {
     const parts = { top: 50, bottom: 60, legend: 272, pill: 50 }
-    for (const [columns, rows, position] of [[12, 60, 'left'], [60, 14, 'bottom']] as const) {
+    for (const [columns, rows, position] of [[12, 60, 'left'], [60, 3, 'bottom']] as const) {
       const { view, expand, stop } = setup(framed(columns, rows))
       expand.toggle()
       expand.measuredParts({ ...parts, legend: rows > columns ? 272 : 100, position })

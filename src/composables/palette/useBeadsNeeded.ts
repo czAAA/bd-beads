@@ -1,12 +1,12 @@
 import { computed, type ComputedRef } from 'vue'
 import { beadLabel, type Bead } from '../../domain/beads'
 import { computeColorQuantities, estimatedGrams, formatGrams, type ColorQuantity } from '../../domain/beadQuantities'
-import { groupThousands } from '../../domain/formatNumber'
 import { createPalette, defaultPaletteIds, projectPalette, type Palette } from '../../domain/palette'
 import { frameById, firstFrameId, soloFrame } from '../../domain/layerRecord'
 import type { FrameRef } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { resolveProjectBead } from '../../domain/projectBead'
+import { beadTotal } from '../../i18n/beadFacts'
 import { useI18n } from '../../i18n/useI18n'
 import { weightInfoWords } from '../../i18n/weightWords'
 
@@ -51,9 +51,7 @@ export function useBeadsNeeded(whole: () => Project | undefined, frame: () => Fr
   }
   const count = computed(() => quantities.value.reduce((sum, quantity) => sum + quantity.count, 0))
   const total = computed(() => {
-    if (quantities.value.length === 0) return ''
-    const grams = weightOf(count.value)
-    return `${groupThousands(count.value, locale.value)}${grams ? ` · ≈ ${grams}` : ''}`
+    return quantities.value.length === 0 ? '' : beadTotal(locale.value, count.value, weightOf(count.value))
   })
   return { palette, quantities, weightInfo, beadName, weightOf, count, total }
 }

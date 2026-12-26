@@ -132,7 +132,7 @@ On a coarse pointer every control on the sheet has a 44px hit area centred on it
 
 ## Expand the Frame
 
-**Approved 2026-12-26.** In the app at every width: the top line (ticket 1498), the legend (ticket 1499), the centred Frame, its fit and moves and the Tool pill (ticket 1500), and the phone (ticket 1501).
+**Approved 2026-12-26.** In the app at every width: the top line (ticket 1498), Beads needed (tickets 1499, 1505), the centred Frame, its fit and moves and the Tool pill (ticket 1500), and the phone (ticket 1501).
 
 For weaving from the screen: the Frame at a size that reads, in the middle of the sheet. One layout at every width, with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
 
@@ -156,23 +156,23 @@ One row: Back to the Canvas fixed in the corner (the icon alone), the facts as o
 
 ### Wide and long Frames
 
-A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. It is the Frame that is centred, not the group it makes with its numbers, the Tool pill or the legend.
+A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. It is the Frame that is centred, not the group it makes with its numbers, the Tool pill or the table.
 
-**Beads needed** is a legend with every color and no "Show all colors", under a heading with its total, the Info button and Letters (BeadsNeeded card, The expanded sheet's legend).
+**Beads needed** is the shared table with every color, under a heading with Letters (BeadsNeeded card, On the expanded sheet).
 
-- **A wide Frame** is centred top to bottom in the room between the top line and Row progress. The Tool pill stands under it and the legend 24px under the pill, across the sheet. What doesn't fit scrolls in the legend, which never gets less than its heading and two rows.
-- **A long Frame** is centred side to side and is as tall as the room. The Tool pill stands upright on its left, 8px off. The legend is one column at the sheet's right edge, under the tools: at least 16rem, growing left as far as the first tool's icon where the Frame leaves the room.
-- **Under 960px** a long Frame's legend goes under it, four across on one line, at most 40% of the height.
+- **A wide Frame** is centred top to bottom in the room between the top line and Row progress. The Tool pill stands under it and the table 24px under the pill, across the sheet. What doesn't fit scrolls in the table. Where the middle would leave less height than the Frame takes at the reading size, the Frame stands higher, as far as the top line, rather than smaller (ticket 1505).
+- **A long Frame** is centred side to side and is as tall as the room. The Tool pill stands upright on its left, 8px off. The table is one column at the sheet's right edge, under the tools: at least 16rem, growing left as far as the first tool's icon where the Frame leaves the room.
+- **Under 960px** a long Frame's table goes under it, at most 40% of the height.
 
 ### The Tool pill
 
-The pill (56px thick, ToolPill card) goes to the free side whatever its Canvas edge, and stands against the Frame and its numbers: under a wide one, left of a long one, centred on that side, 8px off (4px at least from the end of its room). It can still be moved: four places round the Frame show while it is dragged or its grip hovered. Moved to a side that costs the Frame room, the fit counts it; the top line and the legend never move for it. Zoomed past the window it stands at that edge. A move holds until Back to the Canvas; the device's own edge is never changed.
+The pill (56px thick, ToolPill card) goes to the free side whatever its Canvas edge, and stands against the Frame and its numbers: under a wide one, left of a long one, centred on that side, 8px off (4px at least from the end of its room). It can still be moved: four places round the Frame show while it is dragged or its grip hovered. Moved to a side that costs the Frame room, the fit counts it; the top line and the table never move for it. Zoomed past the window it stands at that edge. A move holds until Back to the Canvas; the device's own edge is never changed.
 
 ### Fit and moves
 
 - **Fit:** the whole Frame where that draws a bead **12px or more on touch, 26px with a mouse**. Else the Frame opens at a **reading size, 26px on touch, 28px with a mouse**, never more than its short way holds, with the current pass in view (in the middle once a row is done), and runs on along its long way. A later fit looks where the maker had scrolled.
 - **Moves:** a drag, wheel, trackpad or two-finger pan scrolls the Frame inside its room, stopping at its ends; a way it fits whole doesn't move. Pinch, Ctrl/⌘ + wheel and the zoom buttons zoom: out as far as the whole Frame, in up to twice the fit or 400% where that is more. The strip's **Fit** goes back to how the Frame opened. At rest a way the Frame fits is centred and a way it runs past has no gap at either end. A twist does not turn the Canvas, and Rotate canvas is away.
-- **Zoomed in** the Frame grows until it meets the closest part (top line, legend, pill or Row progress). Where it runs off its room its line is not drawn, and the numbers follow the beads in view.
+- **Zoomed in** the Frame grows until it meets the closest part (top line, table, pill or Row progress). Where it runs off its room its line is not drawn, and the numbers follow the beads in view.
 - **Numbers:** DM Mono at about 40% of the bead's pitch at the fit, 12 to 28px, kept while zooming; every 5th in `body`; every row and column where it fits, else the Ruler step and dots; the current pass on its `marker` pill or tick. Numbers across the rows stay at the window's edge on the paper, over the beads that pass under. No press, hover or stroke on the paper reaches a bead hidden there.
 - **Row progress:** the strip alone across the bottom; it stays at its least rather than go.
 - **Keyboard:** Back to the Canvas, the facts, the tools, Beads needed, then Row progress; focus goes with Expand the Frame to Back to the Canvas and back.
@@ -188,5 +188,5 @@ A device led by touch whose window is under 600px on its shorter side, either wa
 - **Tool pill:** full size, horizontal, at the bottom whatever its Canvas edge, not moved, back on its edge after; cut upright as on any phone (ToolPill card), every tool sideways, no recent colors.
 - **Row progress:** the strip's controls at 44px, Back a row as its arrow; no settings button. **Upright** a line under the pill, the track a `--margin-phone-track` (4px) groove along its top edge, inset 12px; the counter shortens. Back a row and Row done are never dropped.
 - **On its side** (not drawn) the pill and Row progress keep one row, the pill at the left; the track is the first to go, then the counter shortens. The corner buttons keep their places too: Back to the Canvas top-left; ···, Undo and Redo in a column at the right, or in a row over the Frame, with the name, where that draws bigger beads. The fit is the one above, and the legend line stands over the pill's row.
-- **Frame tools sheet** (the ··· button): a bottom sheet upright, at most the screen less `--margin-phone-clear` (53px); sideways a sheet from the right, `--margin-phone-sheet` (360px) wide, full height. `elevated`, `line`, `elevation-3`, over a scrim, entering in `--duration-slow`; a modal dialog that keeps Tab, closed by Close, Escape or a press outside, focus back on what opened it. It scrolls: the heading "Frame tools" with Close; the facts, a line each with a pencil always visible (name; "by {maker}"; size in beads and cm; Technique and Bead side by side), opening the chips' editors; the tools as the ··· popover's tiles, acting as they do; Beads needed with its total, Letters and every color as a row with Replace (BeadsNeeded card). Name and size off leaves the tools, Beads needed and Letters.
+- **Frame tools sheet** (the ··· button): a bottom sheet upright, at most the screen less `--margin-phone-clear` (53px); sideways a sheet from the right, `--margin-phone-sheet` (360px) wide, full height. `elevated`, `line`, `elevation-3`, over a scrim, entering in `--duration-slow`; a modal dialog that keeps Tab, closed by Close, Escape or a press outside, focus back on what opened it. It scrolls: the heading "Frame tools" with Close; the facts, a line each with a pencil always visible (name; "by {maker}"; size in beads and cm; Technique and Bead side by side), opening the chips' editors; the tools as the ··· popover's tiles, acting as they do; Beads needed with Letters and every color in the shared table (BeadsTable card). Name and size off leaves the tools, Beads needed and Letters.
 - The strip's Menu, Project, Rulers, zoom, Fit, Rotate canvas, language and Export are reached after Back to the Canvas (Export also from the sheet). A long pattern across the screen (120 × 14 upright) opens at the reading size and runs on; turning the pattern on expand was not approved.

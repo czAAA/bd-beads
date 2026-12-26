@@ -9,9 +9,11 @@ import type { OpacityStep } from '../../domain/referenceImage'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { colorsInScope } from '../../domain/replaceColor'
+import { formatGrams } from '../../domain/beadQuantities'
+import { gramsTogether, weighedColors } from '../../domain/colorBeads'
+import { beadTotal } from '../../i18n/beadFacts'
 import { useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
-import ReplaceColorTable from '../palette/ReplaceColorTable.vue'
+import BeadsNeededTable from '../palette/BeadsNeededTable.vue'
 import ExportRows from '../canvas/ExportRows.vue'
 import ProjectFrames from './ProjectFrames.vue'
 import PanelItem from '../shell/PanelItem.vue'
@@ -59,7 +61,7 @@ const emit = defineEmits<{
   delete: []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const backgrounds = useCanvasBackground(() => props.project)
 const remove = controlAction('delete-project')
 const clear = controlAction('clear-project')
@@ -70,7 +72,11 @@ const exportRowsId = useId()
 const replaceColor = useReplaceColor()
 const colorsOpen = ref(false)
 const colorsId = useId()
-const colorCount = computed(() => colorsInScope(props.project, 'project').length)
+const colors = computed(() => weighedColors(props.project))
+const colorsTotal = computed(() => {
+  const grams = gramsTogether(colors.value.map((color) => color.grams))
+  return beadTotal(locale.value, colors.value.reduce((sum, { count }) => sum + count, 0), grams === undefined ? undefined : formatGrams(grams, t.value.quantities.gramsUnit, locale.value))
+})
 
 const canvas = computed(() => layerSettingsOf(props.project, 'canvas'))
 /** With a Frame on the Canvas the header says it sets the Canvas outside it. */
@@ -120,10 +126,10 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
     />
 
     <div class="project-panel__rows" data-testid="project-rows">
-      <template v-if="replaceColor && colorCount > 0">
-        <PanelItem icon="palette" :value="String(colorCount)" :expanded="colorsOpen" :aria-controls="colorsId" data-testid="project-colors-used" @select="colorsOpen = !colorsOpen">{{ t.colorsUsed.heading }}</PanelItem>
-        <div v-if="colorsOpen" :id="colorsId" role="group" :aria-label="t.colorsUsed.heading">
-          <ReplaceColorTable :project="project" />
+      <template v-if="replaceColor && colors.length > 0">
+        <PanelItem icon="palette" :value="colorsOpen ? undefined : colorsTotal" :expanded="colorsOpen" :aria-controls="colorsId" data-testid="project-colors-used" @select="colorsOpen = !colorsOpen">{{ t.colorsUsed.heading }}</PanelItem>
+        <div v-if="colorsOpen" :id="colorsId" class="project-panel__colors" role="group" :aria-label="t.colorsUsed.heading">
+          <BeadsNeededTable :project="project" />
         </div>
       </template>
       <PanelItem icon="settings" :expanded="exportOpen" :aria-controls="exportRowsId" data-testid="project-export" @select="exportOpen = !exportOpen">{{ t.frame.exportSettings }}</PanelItem>
@@ -154,6 +160,10 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
   margin-top: var(--space-4);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line-soft);
+}
+
+.project-panel__colors {
+  padding: 0 var(--space-10) var(--space-8);
 }
 
 .project-panel__export {

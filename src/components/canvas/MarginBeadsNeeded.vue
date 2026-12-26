@@ -12,7 +12,6 @@ const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'setLetters'>
-  place?: 'rail' | 'band' | 'phone'
 }>()
 
 const { t } = useI18n()
@@ -21,7 +20,7 @@ const solo = computed(() => soloFrame(props.project, props.frame))
 
 <template>
   <div class="margin-beads" data-testid="margin-beads">
-    <BeadQuantities :project="solo" :place="place ?? 'rail'" replaces>
+    <BeadQuantities :project="solo" sheet>
       <template #end>
         <span class="margin-beads__letters">
           <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>

@@ -134,6 +134,7 @@ describe('formatGrams', () => {
 
   it('uses the Russian decimal comma (writing.md, Numbers) when locale is ru', () => {
     expect(formatGrams(2, 'г', 'ru')).toBe('2,0 г')
+    expect(formatGrams(1200.5, 'g')).toBe('1\u00a0200.5 g')
     expect(formatGrams(12.34, 'г', 'ru')).toBe('12,4 г')
   })
 })

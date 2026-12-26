@@ -22,18 +22,19 @@ describe('the Convert image found-colors table heading', () => {
     await goToStep(mounted.root, 'colorByColor')
     await settleForMeasuring()
     const list = mounted.root.querySelector<HTMLElement>('.convert-panel__scroll')!
-    const heading = () => mounted.root.querySelector<HTMLElement>('[data-testid="found-colors-header"]')!.getBoundingClientRect()
+    const heading = () => mounted.root.querySelector<HTMLElement>('[data-testid="beads-table-head"]')!.getBoundingClientRect()
     list.scrollTop = 60
     await settleForMeasuring()
 
     expect(list.scrollTop).toBeGreaterThan(0)
     expect(heading().top).toBeCloseTo(list.getBoundingClientRect().top, 0)
 
-    const cells = [...mounted.root.querySelectorAll<HTMLElement>('[data-testid="found-colors-header"] span')].map((cell) => cell.getBoundingClientRect())
-    // The panel's table is a narrow one: the count stands under its heading, the two buttons under none.
+    const cells = [...mounted.root.querySelectorAll<HTMLElement>('[data-testid="beads-table-head"] span')].map((cell) => cell.getBoundingClientRect())
     const row = mounted.root.querySelector('[data-testid="found-color"]')!
-    const count = row.querySelector('.found-color__count')!.getBoundingClientRect()
+    const count = row.querySelector('[data-testid="beads-row-count"]')!.getBoundingClientRect()
     expect(cells.find((cell) => cell.width > 0 && Math.abs(cell.right - count.right) < 1)).toBeDefined()
+    const total = mounted.root.querySelector('[data-testid="beads-table-total"]')!.getBoundingClientRect()
+    expect(total.bottom, 'the Total in view over the rows').toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1)
   })
 
   // A phone's table (ticket 0782): the text fit check passes a word broken across lines, so this checks what it cannot,
@@ -45,16 +46,15 @@ describe('the Convert image found-colors table heading', () => {
       await page.viewport(320, 640)
       await settleForMeasuring()
 
-      const names = [...mounted.root.querySelectorAll<HTMLElement>('[data-testid="found-color-name"]')]
+      const names = [...mounted.root.querySelectorAll<HTMLElement>('[data-testid="beads-row-name"]')]
       expect(names.length).toBeGreaterThan(0)
       for (const name of names) expect(name.getBoundingClientRect().height, name.textContent ?? '').toBeLessThanOrEqual(parseFloat(getComputedStyle(name).lineHeight) + 0.5)
 
-      const pair = mounted.root.querySelector('.found-colors-header__pair')!.getBoundingClientRect()
+      const pair = mounted.root.querySelector('.beads-table__pair')!.getBoundingClientRect()
       const row = mounted.root.querySelector('[data-testid="found-color"]')!
       const swatches = [...row.querySelectorAll('.found-color__swatch, .bead-swatch-chip')].map((swatch) => swatch.getBoundingClientRect())
       expect(pair.left).toBeCloseTo(swatches[0]!.left, 0)
       expect(pair.right).toBeGreaterThan(swatches[1]!.right)
-      expect(mounted.root.querySelector('.found-colors-header__action')!.getBoundingClientRect().width).toBe(0)
     })
   }
 })

@@ -34,7 +34,7 @@ The panel is `--convert-column-width-narrow` (328) in a window under 1200 wide. 
 - **Result line, pinned at the foot:** padding 14 20 20, a 1px `line-soft` rule over it, `type-meta` `body` with the numbers in `ink` 500; a long file name wraps, never cut.
   - Steps 1 and 2: "fox-photo.jpg · 1536×1536 px" (the picture's own size); "No picture yet" before a picture, "reading the picture" while one is read.
   - Step 3: "60 × 74 beads · 7.8 × 11.8 cm": beads × the Bead's size as laid; a peyote or brick stitch half-bead is not added.
-  - Steps 4 to 6: "64×64 beads · 12 colors"; step 6 adds "beads needed {count} · ≈ {grams}" (the count alone for a Bead with no weight), with the weight's Info button after it (ticket 1492; BeadsNeeded card), counting the beads the Project will hold: no removed background, no color left out.
+  - Steps 4 to 6: "64×64 beads · 12 colors". Step 6's beads and grams are its table's Total (ticket 1505), counting the beads the Project will hold: no removed background, no color left out. The line still says them to a screen reader.
   - A screen reader hears it once, 600ms after the last change (`role="status"`; the visible lines are hidden from it).
 
 A refused file, with a picture already set, shows its error Message (`danger`) under the head.
@@ -154,7 +154,7 @@ Next works from either phase; coming back shows it as left. A new crop resets th
 
 ## Step 6, Color by color
 
-"Check each color found; change one or leave it out." A count line ("12 colors · 1 empty", `role="status"`), the heading row and one row per bead color, most beads first, with **Change** and **Empty** (FoundColorRow card, which covers the picker, joined rows, approximate swatches and names). The Change picker's "Add {bead} colors" opens with the converter's Finishes on; a change there is that row's alone.
+"Check each color found; change one or leave it out." A count line ("12 colors · 1 empty", `role="status"`), the shared table with one row per bead color, most beads first, with **Change** and **Empty** (FoundColorRow card, which covers the picker, joined rows, approximate swatches and names). The Change picker's "Add {bead} colors" opens with the converter's Finishes on; a change there is that row's alone.
 
 - **Leave a color out** on the floating bar (eyedropper cursor): a press on a bead leaves its color out, a press on an empty one of a left-out color brings it back, in step with the rows. A background position is not a color.
 - **Pointing at a row** (mouse or pen over it, keyboard focus in it, a finger held on it) draws one `accent-2` line, `--convert-hover-rim` (2px), **round each patch** of that color. A patch is the color's beads touching by a side or only by a corner; no line between two beads of a patch, a hole gets its own line, a lone bead its own rim. The beads inside are drawn as **no color** (`bead-empty` tiles, gaps kept), so a grey among greys is found as surely as an orange. Nothing else changes or dims. A left-out row rims where its color was.
@@ -258,4 +258,4 @@ Only the last conversion's Bead, its Technique with its Drop, where its colors c
 
 ## Stacking
 
-The page's own layers, lowest first, under the app's `--z-*`: `--convert-layer-pinned` (1, the found colors' heading), `-handle` (2, the crop handles and the ring), `-tools` (3, the floating bar and chips), `-chip` (4, Keep all, the loading line, the loupe, the pressed disc), `-dropping` (5).
+The page's own layers, lowest first, under the app's `--z-*`: `--beads-table-layer` (1, the table's heading and Total), `-handle` (2, the crop handles and the ring), `-tools` (3, the floating bar and chips), `-chip` (4, Keep all, the loading line, the loupe, the pressed disc), `-dropping` (5).

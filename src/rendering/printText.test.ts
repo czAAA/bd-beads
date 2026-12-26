@@ -56,9 +56,9 @@ describe('printText (tickets 162, 164)', () => {
   it('writes Beads needed in beads and grams, the Total from the total count, with the note', () => {
     const text = printText(delicaProject(4800), en, 'en', at, undefined, frameIdIn(delicaProject(4800)))
 
-    expect(text.colors).toEqual([{ hex: red.hex, name: `Red · ${red.code}`, nameAlone: 'Red', code: red.code, beads: '4 800', grams: '24 g', letter: 'C' }])
+    expect(text.colors).toEqual([{ hex: red.hex, name: `Red · ${red.code}`, nameAlone: 'Red', code: red.code, beads: '4 800', grams: '24.0 g', letter: 'C' }])
     expect(text.totalBeads).toBe('4 800 beads')
-    expect(text.totalGrams).toBe('24 g')
+    expect(text.totalGrams).toBe('24.0 g')
     expect(text.gramsNote).toBe('≈ 200 Delica 11/0 a gram, rounded up. Buy about 10% more for spares.')
   })
 
@@ -95,7 +95,7 @@ describe('printText (tickets 162, 164)', () => {
 
     expect(text.exportedAt).toBe('26 сент. 2026 г. · 14:32')
     expect(text.totalBeads).toBe('761 бисеринка')
-    expect(text.totalGrams).toBe('3,9 г')
+    expect(text.totalGrams).toBe('3,9 г')
     expect(text.techniqueWord).toBe(ru.techniques.loom)
   })
 

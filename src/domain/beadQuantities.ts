@@ -1,6 +1,6 @@
 import type { FrameRef } from './grid'
 import { gramsPerBead, type Bead } from './beads'
-import { decimalSign } from './formatNumber'
+import { decimalSign, groupThousands } from './formatNumber'
 import type { Locale } from './locale'
 import type { Palette } from './palette'
 import type { Project } from './project'
@@ -68,5 +68,6 @@ const FLOAT_NOISE_TENTHS = 1e-9
  * average weight is. */
 export function formatGrams(grams: number, unit: string, locale: Locale = 'en'): string {
   const tenths = Math.ceil(grams * 10 - FLOAT_NOISE_TENTHS) / 10
-  return `${tenths.toFixed(1).replace('.', decimalSign(locale))} ${unit}`
+  const whole = Math.trunc(tenths)
+  return `${groupThousands(whole, locale)}${decimalSign(locale)}${Math.round((tenths - whole) * 10)} ${unit}`
 }

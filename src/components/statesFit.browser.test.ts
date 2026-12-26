@@ -10,7 +10,7 @@ import { fillBlanks } from '../domain/fillBlanks'
 import whatsNewNote from '../data/releaseNotes/2026-11-17-1047.json'
 import BeadColorList from './palette/BeadColorList.vue'
 import ReplaceColorStrip from './palette/ReplaceColorStrip.vue'
-import ReplaceColorTable from './palette/ReplaceColorTable.vue'
+import BeadsNeededTable from './palette/BeadsNeededTable.vue'
 import ProjectsLibrary from './project/ProjectsLibrary.vue'
 import StarterGallery from './project/StarterGallery.vue'
 import StarterSetup from './project/StarterSetup.vue'
@@ -106,7 +106,7 @@ const ReplaceColorHost = defineComponent({
     flow.open(OLD, 'colors-used')
     flow.choose(TEAL)
     return () => [
-      h('div', { style: { width: '320px' }, 'data-testid': 'panel-dropdown' }, [h(ReplaceColorTable, { project: harness.project })]),
+      h('div', { style: { width: '320px' }, 'data-testid': 'panel-dropdown' }, [h(BeadsNeededTable, { project: harness.project })]),
       flow.replacing.value && h('div', { style: { position: 'relative', height: '640px', '--strip-height': '0px' } }, [h(ReplaceColorStrip, { replacing: flow.replacing.value })]),
     ]
   },

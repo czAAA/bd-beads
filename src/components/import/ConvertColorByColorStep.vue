@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useConvertImageWizardState } from '../../composables/import/useConvertImageWizard'
+import { estimatedGrams, formatGrams } from '../../domain/beadQuantities'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { plural } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
+import { weightInfoWords } from '../../i18n/weightWords'
+import BeadsTable from '../palette/BeadsTable.vue'
 import ConvertSectionHead from './ConvertSectionHead.vue'
 import FoundColorRow from './FoundColorRow.vue'
-import FoundColorsHeader from './FoundColorsHeader.vue'
 
 const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
@@ -15,6 +17,20 @@ const words = computed(() => t.value.convertImage.wizard)
 const summary = computed(() => {
   const empty = wizard.emptyColorCount.value
   return [plural(locale.value, wizard.usedColorCount.value, words.value.colorsCount), ...(empty > 0 ? [fillBlanks(words.value.emptyCount, { n: empty })] : [])].join(' · ')
+})
+
+const weightOf = (count: number) => {
+  const grams = estimatedGrams(count, wizard.bead.value)
+  return grams === undefined ? undefined : formatGrams(grams, t.value.quantities.gramsUnit, locale.value)
+}
+const total = computed(() => {
+  const body = weightInfoWords(t.value, locale.value, wizard.bead.value)
+  return {
+    colors: wizard.usedColorCount.value,
+    beads: wizard.beadCount.value,
+    weight: weightOf(wizard.beadCount.value),
+    info: body ? { label: t.value.quantities.weightInfoLabel, body } : undefined,
+  }
 })
 
 /** By a found color it joins, so the picker stays open when a pick joins the row to another. */
@@ -26,18 +42,27 @@ const remapping = ref<string>()
     <ConvertSectionHead section="colorByColor">
       <span class="convert-found__count" role="status" data-testid="convert-found-count">{{ summary }}</span>
     </ConvertSectionHead>
-    <div class="convert-found__table">
-      <FoundColorsHeader />
-      <ul class="convert-found__list" data-testid="convert-found-colors">
+    <BeadsTable
+      class="convert-found__table"
+      from-picture
+      :rows="wizard.rows.value"
+      :row-key="(row) => row.pictureHexes[0]!"
+      :codes="wizard.rows.value.some((row) => !!row.result?.code)"
+      :grams="!!total.weight"
+      :actions="2"
+      :total="total"
+      data-testid="convert-found-colors"
+    >
+      <template #row="{ row, form }">
         <FoundColorRow
-          v-for="row in wizard.rows.value"
-          :key="row.pictureHexes[0]"
           :row="row"
+          :form="form"
+          :grams="row.result && weightOf(row.count)"
           :open="!!remapping && row.pictureHexes.includes(remapping)"
           @toggle-remap="remapping = remapping && row.pictureHexes.includes(remapping) ? undefined : row.pictureHexes[0]"
         />
-      </ul>
-    </div>
+      </template>
+    </BeadsTable>
   </section>
 </template>
 
@@ -48,17 +73,6 @@ const remapping = ref<string>()
 }
 
 .convert-found__table {
-  container: found-colors / inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-}
-
-.convert-found__list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
+  --beads-table-ground: var(--canvas);
 }
 </style>

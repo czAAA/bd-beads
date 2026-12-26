@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { loadCatalogWhen, useBeadColorsList } from '../../composables/palette/useBeadColors'
+import { computed } from 'vue'
 import { useBeadsNeeded } from '../../composables/palette/useBeadsNeeded'
 import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { frameIdOf, frameOf, soloFrame } from '../../domain/layerRecord'
@@ -9,36 +8,20 @@ import type { Project } from '../../domain/project'
 import { groupThousands } from '../../domain/formatNumber'
 import { faceInfoWords } from '../../i18n/pieceFaceWords'
 import { useI18n } from '../../i18n/useI18n'
-import AppIcon from '../ui/AppIcon.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
-import type { ColorCatalog } from '../../domain/colorCatalog'
-import type { LabelledColor } from '../../i18n/colorLabel'
-import BeadChip from './BeadChip.vue'
-import BeadLegend from './BeadLegend.vue'
-import ReplaceColorTable from './ReplaceColorTable.vue'
+import BeadsNeededTable from './BeadsNeededTable.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
 const props = defineProps<{
   project?: Project
-  /** When the place already holds it (Convert image's Review); else the app shell's Bead colors. */
-  catalog?: ColorCatalog
-  /** Closed every time it opens, kept nowhere. */
-  closedFirst?: boolean
   /** Folded until it is opened, then kept per device. */
   folded?: boolean
-  /** On the expanded sheet: never folded, the Bead left to the sheet's facts. Left out in the ··· popover. */
-  place?: 'rail' | 'band' | 'phone'
-  /** Each color a row with Replace, for a Frame of the open Project; else a chip. */
-  replaces?: boolean
+  /** On the expanded sheet or the phone's: never folded, the Bead left to the sheet's facts. */
+  sheet?: boolean
 }>()
 
 const { t, locale } = useI18n()
-
-const legend = computed(() => props.place === 'rail' || props.place === 'band')
-/** The expanded sheet's legend and the phone's sheet list every color. */
-const every = computed(() => !!props.place)
-const SUMMARY_ROWS = 5
 
 const replaceColor = useReplaceColor()
 const frame = computed(() => {
@@ -53,13 +36,7 @@ const counted = computed(() => {
 
 const { palette, quantities, weightInfo, beadName, weightOf, count: totalCount, total } = useBeadsNeeded(() => counted.value)
 
-const colorOf = (colorId: string | null, hex: string): LabelledColor => palette.value.byId(colorId) ?? { hex }
-
-// A coded color is named from the Bead's Color catalog, so the catalog loads once a row has a code.
-const beadColors = useBeadColorsList()
-loadCatalogWhen(beadColors, () => quantities.value.some((quantity) => !!colorOf(quantity.colorId, quantity.hex).code))
-
-const hasPaletteColors = computed(() => quantities.value.some((quantity) => !colorOf(quantity.colorId, quantity.hex).code))
+const hasPaletteColors = computed(() => quantities.value.some((quantity) => !palette.value.byId(quantity.colorId)?.code))
 
 const info = computed(() => {
   const words = t.value.quantities
@@ -90,20 +67,17 @@ const piece = computed(() => {
   return { line: fillBlanks(words.pieceTotal, { faces: face.faces, count: grouped(whole.beads), small: grouped(whole.small) }), info: faceInfoWords(t.value, face), lines }
 })
 
-const expanded = ref(false)
-const shown = computed(() => (every.value || expanded.value ? quantities.value : quantities.value.slice(0, SUMMARY_ROWS)))
-const needed = computed(() => (props.replaces && frame.value ? { frame: frame.value, colors: shown.value.map(({ hex, count }) => ({ hex, count, weight: weightOf(count) })) } : undefined))
+const needed = computed(
+  () => frame.value && { frame: frame.value, colors: quantities.value.map(({ hex, count }) => ({ hex, count, weight: weightOf(count) })), weight: weightOf(totalCount.value) },
+)
 </script>
 
 <template>
-  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="!!place" class="bead-quantities__section" :class="{ 'bead-quantities__section--sheet': place, 'bead-quantities__section--legend': legend, 'bead-quantities__section--column': place === 'rail' }" data-testid="bead-quantities">
-    <template v-if="quantities.length > 0 && info" #info>
-      <InfoTooltipButton :label="info.label" :body="info.body" data-testid="quantities-info" />
-    </template>
+  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" :folded="folded" :always-open="sheet" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
     <template v-if="$slots.end" #end><slot name="end" /></template>
     <div class="bead-quantities">
-      <p v-if="beadName && !place" class="bead-quantities__bead" data-testid="quantities-bead">{{ beadName }}</p>
+      <p v-if="beadName && !sheet" class="bead-quantities__bead" data-testid="quantities-bead">{{ beadName }}</p>
       <p v-if="!project" class="bead-quantities__empty" data-testid="quantities-no-project">
         {{ t.quantities.noProjectMessage }}
       </p>
@@ -113,25 +87,7 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
       <p v-else-if="quantities.length === 0" class="bead-quantities__empty" data-testid="quantities-empty">
         {{ t.quantities.noColorsMessage }}
       </p>
-
-      <BeadLegend v-else-if="needed && legend" :project="project" :needed="needed" :column="place === 'rail'" />
-      <ReplaceColorTable v-else-if="needed" :project="project" :needed="needed" />
-      <ul v-else class="bead-quantities__chips">
-        <li v-for="quantity in shown" :key="quantity.hex" class="bead-quantities__chip">
-          <BeadChip
-            :color="colorOf(quantity.colorId, quantity.hex)"
-            :count="quantity.count"
-            :letter="project.paletteLetters?.[quantity.hex]"
-            :weight="weightOf(quantity.count)"
-            :catalog="catalog ?? beadColors?.catalog.value"
-            :color-key="quantity.colorId ?? quantity.hex"
-          />
-        </li>
-      </ul>
-      <button v-if="!every && quantities.length > SUMMARY_ROWS" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
-        <span>{{ expanded ? t.quantities.showFewer : fillBlanks(t.quantities.showAll, { count: quantities.length }) }}</span>
-        <AppIcon name="chevron-down" :size="14" class="bead-quantities__chevron" :class="{ 'bead-quantities__chevron--up': expanded }" />
-      </button>
+      <BeadsNeededTable v-else-if="needed" :project="project" :needed="needed" :info="info" />
       <p v-if="hasPaletteColors" class="bead-quantities__note" data-testid="quantities-palette">{{ t.quantities.paletteNote }}</p>
       <p v-if="piece && quantities.length > 0" class="bead-quantities__piece" data-testid="quantities-piece">
         <span>{{ piece.line }}</span>
@@ -201,21 +157,6 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
   color: var(--muted);
 }
 
-.bead-quantities__chips {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bead-quantities__chip {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .bead-quantities__section--sheet .bead-quantities,
 .bead-quantities__section--sheet :deep(.panel-section__heading) {
   padding-inline: var(--space-6);
@@ -227,60 +168,8 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
   text-transform: none;
 }
 
-.bead-quantities__section--legend :deep(.panel-section__label) {
+.bead-quantities__section--sheet :deep(.panel-section__label) {
   font: var(--type-control);
   color: var(--ink);
-}
-
-/* The total, then its Info button. */
-.bead-quantities__section--legend :deep(.panel-section__summary) {
-  order: 1;
-}
-
-.bead-quantities__section--legend :deep(.panel-section__info),
-.bead-quantities__section--legend :deep(.panel-section__end) {
-  order: 2;
-}
-
-/* Over two lines beside a long Frame: the name with its Info button, then the total and Letters. */
-.bead-quantities__section--column :deep(.panel-section__heading) {
-  row-gap: 0;
-}
-
-.bead-quantities__section--column :deep(.panel-section__info) {
-  order: 0;
-}
-
-.bead-quantities__section--column :deep(.panel-section__heading)::after {
-  content: '';
-  order: 0;
-  flex-basis: 100%;
-}
-
-.bead-quantities__more {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: var(--panel-item-height);
-  padding: 0;
-  font: var(--type-control);
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.bead-quantities__more--folded {
-  color: var(--accent-2);
-}
-
-.bead-quantities__more:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.bead-quantities__chevron--up {
-  transform: rotate(180deg);
 }
 </style>

@@ -54,8 +54,7 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     const project = colors.reduce((painted, color, column) => paintAt(painted, [{ row: 0, column }], color), framed())
     mountPhone({ project, frame: frameIdIn(project) })
     await press('margin-frame-tools')
-    expect(document.querySelectorAll('[data-testid="margin-phone-sheet"] [data-testid="quantity-row"]')).toHaveLength(colors.length)
-    expect(inPage('quantities-toggle')).toBeNull()
+    expect(document.querySelectorAll('[data-testid="margin-phone-sheet"] [data-testid="beads-row"]')).toHaveLength(colors.length)
   })
 
   it('names the Frame in the top row, not with Name and size on the margin off', async () => {

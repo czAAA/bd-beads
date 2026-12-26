@@ -122,7 +122,7 @@ describe('Edit Frame', () => {
     const frame = loadProjects()[0]!.layers[1]
     await toggleBar(wrapper)
     await wrapper.get('[data-testid="bead-quantities"] [aria-expanded="false"]').trigger('click')
-    const opener = wrapper.get('[data-testid="quantity-row"] button')
+    const opener = wrapper.get('[data-testid="beads-row"] button')
     await opener.trigger('click')
     await flushPromises()
     const color = wrapper.get('[data-testid="replace-strip-color"][aria-pressed="false"]')

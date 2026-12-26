@@ -116,12 +116,12 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect(actionCalls(wrapper, 'setLetters')).toHaveLength(1)
   })
 
-  it('gives each color a row with Replace, in the legend, one column beside a long Frame (tickets 1471, 1499)', () => {
+  it('gives each color a row with Replace, whatever the sheet\'s form (tickets 1471, 1505)', () => {
     for (const form of ['long', 'wide'] as const) {
       const wrapper = laid(form)
       expect(wrapper.classes()).toContain(`margin-expanded--${form}`)
       expect(wrapper.findAll('[data-testid="color-used-replace"]'), form).toHaveLength(1)
-      expect(wrapper.find('.bead-legend--column').exists(), form).toBe(form === 'long')
+      expect(wrapper.get('[data-testid="beads-table-total"]').text(), form).toContain('Total · 1 color')
     }
   })
 

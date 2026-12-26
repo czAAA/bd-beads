@@ -162,7 +162,6 @@ export const convert: ConvertTranslations = {
       codesInSize: { other: 'колераў бісеру памеру {size}: {count}' },
       fromPicture: 'З выявы',
       becomes: 'Стане',
-      beadsColumn: 'Бісерын',
       keepExact: 'Пакінуць дакладны',
       change: 'Змяніць',
       empty: 'Пуста',

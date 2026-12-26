@@ -37,7 +37,7 @@ const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', na
 /** A Project with a Row progress pass done, so its Technique and settings are locked with their reasons (ticket 0626). */
 const rowsDone = (locked: Project): Project => moveToRow(locked, 1, frameIdIn(locked))
 const framed = withLayers(project, { frame: { row: 2, column: 3, rows: 6, columns: 5, technique: 'loom' as const, beads: {} } })
-/** A named Frame with seven colors painted, so Beads needed lists more rows than it shows at first. */
+/** A named Frame with seven colors painted, so Beads needed lists several rows. */
 const colors = createPalette(defaultPaletteIds()).colors.slice(0, 7).map((color) => color.hex)
 const painted = withLayers(framed, { frame: { ...frameOf(framed)!, name: 'Moth wing, the long left one', beads: withColors({}, colors.map((hex, at) => ({ row: Math.floor(at / 5), column: at % 5, color: hex }))) } })
 // A Fringe earring's four settings in place of Width and Height (ticket 0597).
@@ -48,12 +48,6 @@ const earring = earringPlaced.kind === 'changed' ? earringPlaced.project : proje
 const unfoldAll = async (root: HTMLElement): Promise<void> => {
   for (const header of root.querySelectorAll<HTMLElement>('.panel-section__heading [aria-expanded="false"]')) header.click()
   await nextTick()
-}
-const showAll = async (root: HTMLElement): Promise<void> => {
-  await unfoldAll(root)
-  const button = root.querySelector<HTMLElement>('[data-testid="quantities-toggle"]')
-  if (!button) throw new Error('Beads needed has no Show all button')
-  button.click()
 }
 /** A width and a height that each bring up their range line (ticket 0978). */
 const refuseSizes = async (root: HTMLElement): Promise<void> => {
@@ -131,7 +125,6 @@ const CASES: FitCase[] = [
   ['ProjectPanel (technique locked)', ProjectPanel, { project: moveToRow(project, 1, frameIdIn(project)), replaceCandidates: BEAD_CATALOG.slice(0, 2), saveFailed: false, unsaved: false }],
   ['FramePopover', ...popoverOf(painted)],
   ['FramePopover (all open)', ...popoverOf(painted), unfoldAll],
-  ['FramePopover (all colors shown)', ...popoverOf(painted), showAll],
   ['FramePopover (no name)', ...popoverOf(framed)],
   ['FramePopover (size refused)', ...popoverOf(painted), refuseSizes],
   ['FramePopover (rows done)', ...popoverOf(moveToRow(painted, 1, frameIdIn(painted))), unfoldAll],

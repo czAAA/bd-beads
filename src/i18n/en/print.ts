@@ -6,9 +6,6 @@ export const print = {
     noProjectMessage: 'Open a Project to see how many beads it needs',
     noColorsMessage: 'Nothing painted yet',
     gramsUnit: 'g',
-    totalLabel: 'Total',
-    showAll: 'Show all colors ({count})',
-    showFewer: 'Show fewer',
     /** {grams} is the average weight of one bead. */
     weightInfo:
       "An estimate, not an exact weight. It is bead count × about {grams} g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish.",

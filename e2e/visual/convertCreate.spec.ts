@@ -69,6 +69,6 @@ for (const viewport of [
     const box = (await page.getByTestId('convert-image-create').boundingBox())!
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
     await expect(page.getByTestId('convert-result')).toContainText(/\d+×\d+ beads · \d+ colors?/)
-    await expect(page.getByTestId('convert-result-beads')).toContainText(/^beads needed [\d\s\u202f]+ · ≈ [\d.]+ g$/)
+    await expect(page.getByTestId('beads-table-sums')).toContainText(/^[\d\s\u202f]+ beads · ≈ [\d.]+ g$/)
   })
 }

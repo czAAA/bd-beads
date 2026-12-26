@@ -19,7 +19,7 @@ Turns the Selection a quarter turn clockwise about its centre, on its layer (in 
 _Avoid_: flip, spin, orientation
 
 **Beads needed**:
-The count (and Estimated weight) of beads per color inside one Frame only, in that Frame's settings popover (each Frame counts its own; the Canvas's beads and the other Frames' are never counted); with no Frame it says "Set Frame to count beads." A color whose swatch has a catalog code (see Palette) is listed with it, "Red · DB0723", on screen, in the print and in the exports, so it can be bought (ticket 0538). Each color has Replace color, which changes it in that Frame alone (ticket 1471). The section names the Frame's Bead under its heading, and when a color has no code it says they are Palette colors, not bead codes (ticket 0974).
+The count (and Estimated weight) of beads per color inside one Frame only, in that Frame's settings popover (each Frame counts its own; the Canvas's beads and the other Frames' are never counted); with no Frame it says "Set Frame to count beads." A color whose swatch has a catalog code (see Palette) is listed with it on screen, in the print and in the exports, so it can be bought (ticket 0538). It is the same table wherever it shows, the PDF's, with a Total (ticket 1505; BeadsTable card). Each color has Replace color, which changes it in that Frame alone (ticket 1471). The section names the Frame's Bead under its heading, and when a color has no code it says they are Palette colors, not bead codes (ticket 0974).
 _Avoid_: shopping list, bead count
 
 **Estimated size**:

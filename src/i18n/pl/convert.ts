@@ -162,7 +162,6 @@ export const convert: ConvertTranslations = {
       codesInSize: { other: 'kolorów koralików w rozmiarze {size}: {count}' },
       fromPicture: 'Z obrazu',
       becomes: 'Wynik',
-      beadsColumn: 'Koraliki',
       keepExact: 'Zachowaj dokładny',
       change: 'Zmień',
       empty: 'Puste',

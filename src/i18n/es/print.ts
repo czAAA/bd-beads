@@ -6,9 +6,6 @@ export const print: PrintTranslations = {
     noProjectMessage: 'Abre un proyecto para ver cuántas cuentas necesita',
     noColorsMessage: 'Aún no hay nada pintado',
     gramsUnit: 'g',
-    totalLabel: 'Total',
-    showAll: 'Mostrar todos los colores ({count})',
-    showFewer: 'Mostrar menos',
     weightInfo:
       'Es una estimación, no un peso exacto. Es el número de cuentas × unos {grams} g por cuenta. El promedio sale de las cuentas por kilo que publica el fabricante, o de anuncios de vendedores si el fabricante no lo da. Las cuentas reales varían según el color y el acabado.',
     weightInfoLabel: 'Cómo se calcula el peso',

@@ -97,7 +97,7 @@ function onTab(event: KeyboardEvent) {
       </div>
       <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
       <div ref="beadsEl" class="margin-phone-sheet__beads" tabindex="-1" data-testid="margin-phone-sheet-beads">
-        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="phone" />
+        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" />
       </div>
     </section>
   </Teleport>
@@ -112,6 +112,7 @@ function onTab(event: KeyboardEvent) {
 }
 
 .margin-phone-sheet {
+  --beads-table-ground: var(--elevated);
   --panel-item-height: var(--touch-target);
   --swatch-gap: var(--elevated);
   position: fixed;
@@ -153,7 +154,7 @@ function onTab(event: KeyboardEvent) {
 .margin-phone-sheet__head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--beads-table-layer) + 1);
   display: flex;
   align-items: center;
   justify-content: space-between;

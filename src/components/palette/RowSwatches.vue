@@ -28,7 +28,7 @@ defineProps<{
   box-sizing: border-box;
   width: var(--found-swatch);
   height: var(--found-swatch);
-  font: var(--bead-chip-letter);
+  font: var(--swatch-letter);
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);
 }
@@ -43,6 +43,7 @@ defineProps<{
 
 .row-swatches__arrow {
   flex: none;
+  margin-inline: var(--swatch-arrow-inset, 0);
   color: var(--muted);
   transform: rotate(-90deg);
 }

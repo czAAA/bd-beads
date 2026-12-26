@@ -81,12 +81,20 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     return expanded.value && project ? contentAt(project, expandedNumberPx(fitPitch.value)) : undefined
   })
 
+  /** The Frame's height as seen, at the reading size. */
+  function readingHeight(project: Project): number {
+    const weave = canvasWeave(project)
+    const cell = cellSizePx(weave.technique, weave.cell)
+    const zoom = fitPitches().reading / Math.max(cell.width, cell.height)
+    return frameShapeAsSeen(project, expandedFrame.value ?? firstFrameId(project)).height * zoom + 2 * frameOutsetPx(zoom)
+  }
+
   function contentAt(project: Project, fontPx: number): ExpandedContent {
     const compact = !!phone.value || deps.compact.value
     const numbers = frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project))
     const shared = { compact, form: form.value, phone: phone.value, numbers, fontPx }
     if (!form.value) return { ...shared, ...taken.value }
-    const chrome = expandedWindow(form.value, parts.value, expandedSides({ compact, numbers }))
+    const chrome = expandedWindow(form.value, parts.value, expandedSides({ compact, numbers }), { sheet: deps.viewport.value.height, frame: readingHeight(project) })
     return { ...shared, chrome, round: { top: parts.value.top, right: 0, bottom: parts.value.bottom, left: 0 } }
   }
 

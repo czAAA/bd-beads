@@ -121,7 +121,7 @@ async function newPatternStops(walk: Walk): Promise<void> {
 
 /** Beads needed in the open Frame popover, unfolded where it is folded. */
 async function openBeadsNeeded(page: Page): Promise<void> {
-  const rows = page.getByTestId('quantity-row')
+  const rows = page.getByTestId('beads-row')
   if ((await rows.count()) === 0) await page.getByTestId('bead-quantities').locator('[aria-expanded]').first().click()
   await rows.first().scrollIntoViewIfNeeded()
 }

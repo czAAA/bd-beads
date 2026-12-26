@@ -13,6 +13,7 @@
     "components/BeadPicker/README.md",
     "components/BeadPill/README.md",
     "components/BeadsNeeded/README.md",
+    "components/BeadsTable/README.md",
     "components/Button/README.md",
     "components/CanvasStrip/README.md",
     "components/ColorPickers/README.md",
@@ -146,7 +147,12 @@
     {
       "name": "BeadsNeeded",
       "group": "Left column",
-      "summary": "An expandable panel listing how many beads of each color the Pattern needs, with the total in its title."
+      "summary": "How many beads of each color one Frame needs, in the shared BeadsTable."
+    },
+    {
+      "name": "BeadsTable",
+      "group": "Left column",
+      "summary": "The one table of colors with their beads, codes and grams, used wherever they are listed."
     },
     {
       "name": "Button",

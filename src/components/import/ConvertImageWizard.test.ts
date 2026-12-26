@@ -207,17 +207,17 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     expect(title(wrapper)).toBe(`5 · ${names.colors}`)
   })
 
-  it('shows the file and its size before the beads, then the grid and its colors, with the beads needed on the last step', async () => {
+  it('shows the file and its size before the beads, then the grid and its colors, with the beads needed in the table on the last step', async () => {
     const { wrapper } = open()
     await chooseFile(wrapper, picture())
     const result = () => wrapper.get('[data-testid="convert-result"]').text()
     expect(result()).toBe('fox.png · 4×2 px')
     await go(wrapper, 'background')
     expect(result()).toBe('16×8 beads · 2 colors')
-    expect(wrapper.find('[data-testid="convert-result-beads"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="beads-table-total"]').exists()).toBe(false)
     await go(wrapper, 'colorByColor')
-    expect(wrapper.get('[data-testid="convert-result-beads"]').text()).toContain('beads needed 128')
-    expect(infoBody(wrapper, 'convert-result-weight-info')).toMatch(/^An estimate, not an exact weight\./)
+    expect(wrapper.get('[data-testid="beads-table-sums"]').text()).toMatch(/^128 beads · ≈ /)
+    expect(infoBody(wrapper, 'beads-table-info')).toMatch(/^An estimate, not an exact weight\./)
   })
 
   it('writes where the beads go beside Convert on the last step alone', async () => {
@@ -300,7 +300,7 @@ describe('ConvertImageWizard the steps and their footer (ticket 1353)', () => {
     await go(wrapper, 'grid')
     wizard.setWidth(16)
     await go(wrapper, 'colorByColor')
-    expect(wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="found-color-source"]').text()).toContain(en.convertImage.wizard.remapped)
+    expect(wrapper.get('[data-picture-hex~="#ffffff"] [data-testid="beads-row-note"]').text()).toContain(en.convertImage.wizard.remapped)
   })
 })
 
@@ -501,20 +501,20 @@ describe('ConvertImageWizard setup', () => {
     expect(measured.wrapper.find('.found-color .bead-swatch-chip').exists()).toBe(true)
   })
 
-  it('matches the found colors to the Bead’s colors at first, and heads their table From picture, Becomes, Beads, Change, Empty (tickets 0758, 0863)', async () => {
+  it('matches the found colors to the Bead’s colors at first, and heads their table From picture, Becomes, Code, Beads, Grams (tickets 0758, 1505)', async () => {
     const { wrapper } = open({ draft: delica })
     await chooseFile(wrapper, picture())
     await go(wrapper, 'colorByColor')
     const words = en.convertImage.wizard
 
     // A Bead color has no source line: its code says it is a bead (ticket 0966).
-    expect(wrapper.find('[data-picture-hex~="#e63746"] [data-testid="found-color-source"]').exists()).toBe(false)
-    expect(wrapper.findAll('[data-testid="found-colors-header"] span').map((cell) => cell.text())).toEqual([
+    expect(wrapper.find('[data-picture-hex~="#e63746"] [data-testid="beads-row-note"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="beads-table-head"] span:not(.beads-table__pair)').map((cell) => cell.text())).toEqual([
       words.fromPicture,
       words.becomes,
-      words.beadsColumn,
-      words.change,
-      words.empty,
+      en.print.columnCode,
+      en.print.columnBeads,
+      en.print.columnGrams,
     ])
   })
 
@@ -524,10 +524,11 @@ describe('ConvertImageWizard setup', () => {
     await go(wrapper, 'colors')
     await matchTo(wrapper, 'miyuki-delica')
     await go(wrapper, 'colorByColor')
-    const label = wrapper.get('[data-testid="found-color"] [data-testid="found-color-name"]')
+    const row = wrapper.get('[data-testid="found-color"]')
 
-    expect(label.get('[data-testid="color-label"]').text()).toBe('DB723 Opaque Red')
-    expect(label.get('[role="tooltip"]').text()).toBe('#D02030')
+    expect(row.get('[data-testid="beads-row-name"]').text()).toBe('Opaque Red')
+    expect(row.get('[data-testid="beads-row-code"]').text()).toBe('DB723')
+    expect(row.get('.beads-row__name [role="tooltip"]').text()).toBe('#D02030')
   })
 
   it('changes a found color with the palette icon, which opens the colour popover’s body: Keep exact, the new Palette, Bead colors (ticket 0758)', async () => {
@@ -584,7 +585,7 @@ describe('ConvertImageWizard Convert', () => {
     await go(wrapper, 'colorByColor')
     const white = wrapper.findAll('[data-testid="found-color"]').find((row) => row.attributes('data-picture-hex')!.split(' ').includes('#ffffff'))!
     await white.get('[data-testid="found-color-empty"]').trigger('click')
-    expect(white.get('[data-testid="found-color-name"]').text()).toBe(en.convertImage.wizard.empty)
+    expect(white.get('[data-testid="beads-row-name"]').text()).toBe(en.convertImage.wizard.empty)
 
     await convert(wrapper)
     const grid = frameGrid(created(wrapper)!)
@@ -612,7 +613,7 @@ describe('ConvertImageWizard Color by color rows (ticket 0863)', () => {
 })
 
 describe('ConvertImageWizard Color by color’s hover (ticket 1356)', () => {
-  const rowOf = (wrapper: VueWrapper, hex: string) => wrapper.get(`[data-picture-hex~="${hex}"] .found-color__row`)
+  const rowOf = (wrapper: VueWrapper, hex: string) => wrapper.get(`[data-picture-hex~="${hex}"]  > [role="group"]`)
   async function opened() {
     const opening = open()
     await chooseFile(opening.wrapper, picture())
@@ -795,7 +796,7 @@ describe('ConvertImageWizard the floating bar (tickets 0780, 0896)', () => {
     await flushPromises()
     expect(wizard.emptyColorCount.value).toBe(1)
     const red = wrapper.findAll('[data-testid="found-color"]').find((row) => row.attributes('data-picture-hex')!.split(' ').includes('#e63746'))!
-    expect(red.get('[data-testid="found-color-name"]').text()).toBe(en.convertImage.wizard.empty)
+    expect(red.get('[data-testid="beads-row-name"]').text()).toBe(en.convertImage.wizard.empty)
 
     wizard.toggleEmptyAtBead(0)
     await flushPromises()
@@ -1309,7 +1310,7 @@ describe('ConvertImageWizard the match kept to chosen Finishes (ticket 0901)', (
     await flushPromises()
   }
   const finishLine = (wrapper: VueWrapper, finish: string) => wrapper.get(`[data-testid="bead-choice-finish-list"] [data-testid="bead-colors-finish"][data-value="${finish}"]`)
-  const codesUsed = (wrapper: VueWrapper) => wrapper.findAll('[data-testid="found-color-name"]').map((name) => name.text())
+  const codesUsed = (wrapper: VueWrapper) => wrapper.findAll('[data-testid="beads-row-code"]').map((name) => name.text())
   const finishValue = (wrapper: VueWrapper) => wrapper.get('[data-testid="bead-choice-finish"]').text()
   const codesLine = (wrapper: VueWrapper) => wrapper.get('[data-testid="bead-choice-codes"]').text()
   async function untick(wrapper: VueWrapper, ...finishes: string[]) {

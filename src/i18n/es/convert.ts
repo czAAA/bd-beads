@@ -162,7 +162,6 @@ export const convert: ConvertTranslations = {
       codesInSize: { other: 'colores de cuenta en tamaño {size}: {count}' },
       fromPicture: 'De la imagen',
       becomes: 'Resultado',
-      beadsColumn: 'Cuentas',
       keepExact: 'Mantener exacto',
       change: 'Cambiar',
       empty: 'Vacío',

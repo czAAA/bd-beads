@@ -162,7 +162,6 @@ export const convert: ConvertTranslations = {
       codesInSize: { other: '{size} 尺寸的珠子颜色：{count}' },
       fromPicture: '来自图片',
       becomes: '变成',
-      beadsColumn: '珠子数',
       keepExact: '保留原色',
       change: '更改',
       empty: '空',

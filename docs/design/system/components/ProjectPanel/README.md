@@ -34,10 +34,10 @@ Not here any more: an export section of its own heading the panel (ticket 0956: 
 
 The colors the Project's beads have, on the Canvas and in every Frame together, each with its count and grams, and Replace color on each (ReplaceColor card). It is not a Frame's Beads needed, which counts one Frame's beads to buy: it counts sketches and copies too.
 
-- **The row:** right above Export settings, a PanelItem: `palette` icon, "Beads needed" (the list is called Colors used in these docs), the number of colors at the end (`label`, `muted`), then the fold mark, turning down when open (`aria-expanded`). Folded at first; with no bead painted there is no row.
-- **Open:** under it, the FoundColorRow table: **Color** (swatch with its Swatch letter; the code, or the Palette name or hex, over the catalog's name and the weight, "≈ 1.3 g", as in a Frame's rows) | **Beads** | **Replace**, most used first. Columns and narrow form as on the BeadsNeeded card. The panel scrolls.
-- **Total (ticket 1492):** the last row, under a 1px `line-soft` rule: on one line "Total" in `control`, "≈ 13.0 g" in `meta-small` `muted` and an Info button, and all the beads under **Beads**. The Info, "How the weight is worked out", starts "An estimate, not an exact weight." Each layer's beads are weighed at that layer's own Bead. A color with a bead of a Bead with no weight has no grams, and then the total has none and no Info.
-- The panel stays open while the strip is, ending above it, and the pressed row shows old, arrow, new (FoundColorRow card).
+- **The row:** right above Export settings, a PanelItem: `palette` icon, "Beads needed" (the list is called Colors used in these docs), the total at the end ("978 · ≈ 10.6 g"; `label`, `muted`), then the fold mark, turning down when open (`aria-expanded`). Folded at first; with no bead painted there is no row.
+- **Open:** under it, the shared table (BeadsTable card), most used first. The panel scrolls.
+- **Total (ticket 1492):** the table's own. Each layer's beads are weighed at that layer's own Bead. A color with a bead of a Bead with no weight has no grams, and then the total has none and no Info.
+- The panel stays open while the strip is, ending above it, and the pressed row shows old, arrow, new (BeadsTable card).
 
 ## Delete
 
