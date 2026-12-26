@@ -1,5 +1,5 @@
 ---
-title: How to weave a peyote band
+title: How to weave peyote
 lead: From a bare thread to the first rows, for an even or an odd number of beads, in Peyote with Delica 11/0.
 category: pattern-to-piece
 stage: weave
@@ -40,7 +40,7 @@ It is an estimate, so take a little more.
 
 ## Even or odd?
 
-Peyote starts in one of two ways, depending on how many beads wide your piece is: [even](/academy/weave-a-peyote-band/#weave-an-even-band) or [odd](/academy/weave-a-peyote-band/#weave-an-odd-band).
+Peyote starts in one of two ways, depending on how many beads wide your piece is: [even](/academy/weave-peyote/#weave-an-even-band) or [odd](/academy/weave-peyote/#weave-an-odd-band).
 
 ## Put on the stop bead
 
@@ -56,13 +56,13 @@ The first rows are loose and twist. A second needle, with no thread, keeps them 
 
 ::drawing[peyote-first-string]
 
-1. Pick up the full width of your band and slide it down to the stop bead, as always. Press [Row done](/academy/weave-a-peyote-band/#mark-each-row-in-the-app) in the app.
+1. Pick up the full width of your band and slide it down to the stop bead, as always. Press [Row done](/academy/weave-peyote/#mark-each-row-in-the-app) in the app.
 
 ::drawing[peyote-second-needle]
 
 2. Slide the second needle through every other bead, starting with the last one you picked up: here 6, 4 and 2. The beads between them stand up, and the dashed places are where row 3 goes.
 
-Go on from step 2 of [the even band](/academy/weave-a-peyote-band/#weave-an-even-band) or [the odd band](/academy/weave-a-peyote-band/#weave-an-odd-band), and pull the second needle out after a few rows.
+Go on from step 2 of [the even band](/academy/weave-peyote/#weave-an-even-band) or [the odd band](/academy/weave-peyote/#weave-an-odd-band), and pull the second needle out after a few rows.
 
 ## Mark each row in the app
 

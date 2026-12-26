@@ -125,7 +125,7 @@ The "this one" bead has, besides its DB235 fill:
 ### One run over the beads
 
 A Drawing about one run of the needle shows that run whole (owner's rules, 2026-12-25: the subject is whole and on top, everything else
-quieter): the Drawings of "How to weave a peyote band". In a sketch's data it is `over`. It replaces the x-ray
+quieter): the Drawings of "How to weave peyote". In a sketch's data it is `over`. It replaces the x-ray
 there; a Drawing moves to it when its Article is next reworked.
 
 - **Its thread:** one unbroken line over the beads, from the bead it comes out of to the needle, with the `page-ground` casing of Beads on
