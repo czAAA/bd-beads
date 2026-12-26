@@ -126,11 +126,10 @@ describe('Row progress strip', () => {
     expect(done.get(id('next')).attributes('aria-disabled')).toBe('true')
   })
 
-  it('names the pass and adds the rulers\' row on peyote (F-04-03, ticket 0972)', () => {
+  it('counts rows, not passes, on peyote (ticket 1508)', () => {
     const peyote = createProject({ technique: 'peyote', beadId: cubeBead.id, size: { width: 6, height: 14, unit: 'beads' } })
     const counter = strip(at(peyote, 2)).get(id('compact-position'))
-    expect(counter.get('.row-progress__count-step').text()).toBe('Проход 3 из 27')
-    expect(counter.get('.row-progress__line').text()).toBe('· ряд 2')
+    expect(counter.get('.row-progress__count-step').text()).toBe('Ряд 4 из 28')
   })
 
   it('gives its keys in a Tooltip and no native title (ticket 339)', () => {

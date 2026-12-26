@@ -29,6 +29,8 @@ export interface PrintedRows {
   at(index: number): readonly PrintedRowNumber[]
   /** The longest number's text. */
   widest: string
+  /** The longest a column holds: peyote's "1&2" spans both of them, so one number sizes each. */
+  widestInColumn: string
 }
 
 /** None for the Canvas, nor for a Custom frame, whose parts number their own. */
@@ -63,5 +65,6 @@ export function printedRows(project: Layered, ref: FrameRef): PrintedRows | unde
   const all = Array.from({ length: rows }, (_, row) => marks(row).map(numbered))
   if (reversed) all.reverse()
   const widest = all.flat().reduce((long, { text }) => (text.length >= long.length ? text : long), '')
-  return { across: rotationSwapsAxes(rotation), two: twoPasses, at: (index) => all[index] ?? [], widest }
+  const widestInColumn = twoPasses ? String(Math.max(...all.flat().map(({ last }) => last), 0)) : widest
+  return { across: rotationSwapsAxes(rotation), two: twoPasses, at: (index) => all[index] ?? [], widest, widestInColumn }
 }

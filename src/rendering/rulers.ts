@@ -23,7 +23,7 @@ import { rowLabel, type RowMark } from '../domain/rowNumbers'
 // would (ADR 0033).
 
 /** Between peyote's two columns of row numbers: 5px at 11px (Rulers card), as a share of the numbers' size. */
-const COLUMN_GAP_SHARE = 5 / 11
+export const COLUMN_GAP_SHARE = 5 / 11
 
 // From this column number a ruler number is turned a quarter and read upward, so three digits take no more width than
 // two.
@@ -485,7 +485,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
           return written(text, size, level, out, mark.pass)
         })
       : written(String(counted), labelBox(String(counted), turned, fontPx), base, 0)
-    if (labels.length) candidates[axis].push({ number, labels, ...(woven?.marks.some(({ pass }) => numbering!.forced.has(pass)) ? { forced: true } : {}) })
+    // Half the columns' own gap, which shrinks with the sheet, so neither column's number takes the other's away.
+    if (labels.length) candidates[axis].push({ number, labels, ...(halves ? { gap: Math.min(RULER_NUMBER_GAP_PX, columnGap / 2) } : {}), ...(woven?.marks.some(({ pass }) => numbering!.forced.has(pass)) ? { forced: true } : {}) })
   }
 
   // A row of numbers stands over the beads of the row it runs along, shifted with them.
@@ -547,8 +548,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   return { labels, beads: marks, headers, step: Math.max(columnStep, rowStep) }
 }
 
-const clearOf = (a: RulerLabel, b: RulerLabel) =>
-  Math.abs(a.x - b.x) >= (a.width + b.width) / 2 + RULER_NUMBER_GAP_PX || Math.abs(a.y - b.y) >= (a.height + b.height) / 2 + RULER_NUMBER_GAP_PX
+const clearOf = (a: RulerLabel, b: RulerLabel, gap = RULER_NUMBER_GAP_PX) =>
+  Math.abs(a.x - b.x) >= (a.width + b.width) / 2 + gap || Math.abs(a.y - b.y) >= (a.height + b.height) / 2 + gap
 
 /** A number as the Ruler step counts it, with what is written for it: one number, or peyote's two of a line. */
 interface Numbered {
@@ -556,12 +557,14 @@ interface Numbered {
   labels: RulerLabel[]
   /** The current row's: drawn whatever the Ruler step. */
   forced?: boolean
+  /** The least room to another number: peyote's two columns stand closer than two numbers in one. */
+  gap?: number
 }
 
 /** The current row's whatever the Ruler step, then the last and the first in view (each giving way where it would
  * touch one already there), then each the step reaches that stands clear of those. */
 function rulerNumbers(candidates: readonly Numbered[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
-  const clear = (a: Numbered, b: Numbered) => a.labels.every((each) => b.labels.every((other) => clearOf(each, other)))
+  const clear = (a: Numbered, b: Numbered) => a.labels.every((each) => b.labels.every((other) => clearOf(each, other, b.gap)))
   const viewed = candidates.filter(({ labels }) => labels.every(inView)).sort((a, b) => a.number - b.number)
   const first = viewed[0]
   const last = viewed.at(-1)

@@ -25,6 +25,7 @@ import { fillBlanks } from '../domain/fillBlanks'
 import { laidTurnOf } from '../domain/framePlacement'
 import { joinedNumbers, numberRanges, rowLabel } from '../domain/rowNumbers'
 import { printedRows, type PrintedRowNumber, type PrintedRows } from './printedRows'
+import { COLUMN_GAP_SHARE } from './rulers'
 import { type Layered } from '../domain/layerRecord'
 
 // Nothing is drawn behind or over the chart: the sheets are open to share. Paper is 150 dpi; beads are drawn by the
@@ -281,8 +282,6 @@ export function displayedCellOf(project: RulerShape, { row, column }: GridPositi
 
 /** `print-ruler-fit`: the most of its room the widest ruler number on a page takes, so neighbours keep a gap. */
 export const RULER_FIT = 0.8
-/** Between peyote's two columns, as a share of the numbers' size. */
-const COLUMN_GAP_SHARE = 5 / 11
 /** DM Mono's cap height, as a share of its size: what the overview's row numbers must fit between two numbers. */
 const MONO_DIGIT_HEIGHT = 0.7
 /** `print-letter`, in points: the largest size. */
@@ -318,12 +317,11 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
   }
   // Peyote's second column stands a number's width, or lying sideways its height, farther out, with a gap between.
   const wideOf = (text: string) => context.measureText(text).width
-  const single = woven?.widest.includes('&') ? '000' : (woven?.widest ?? '')
-  const aside = woven?.across ? (MONO_DIGIT_HEIGHT + COLUMN_GAP_SHARE) * pt(size) : wideOf(single) + COLUMN_GAP_SHARE * pt(size)
+  const aside = woven?.across ? (MONO_DIGIT_HEIGHT + COLUMN_GAP_SHARE) * pt(size) : wideOf(woven?.widestInColumn ?? '') + COLUMN_GAP_SHARE * pt(size)
   /** A line of peyote's two rows is one step. */
-  const wovenAt = (index: number, at_: (number: PrintedRowNumber, out: number) => void) => {
+  const wovenAt = (index: number, draw: (number: PrintedRowNumber, out: number) => void) => {
     for (const number of woven!.at(index)) {
-      if (number.line === 1 || number.line % every === 0) at_(number, number.outer ? aside : 0)
+      if (number.line === 1 || number.line % every === 0) draw(number, number.outer ? aside : 0)
     }
   }
   for (let index = across.first; index <= across.last; index += 1) {
@@ -343,7 +341,7 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
     if (woven && !woven.across) {
       wovenAt(index, ({ text, off, first, last }, out) => {
         // "1&2" starts where the inner column does and runs outward.
-        const past = first === last ? 0 : Math.max(0, wideOf(text) - wideOf(single)) / 2
+        const past = first === last ? 0 : Math.max(0, wideOf(text) - wideOf(woven.widestInColumn)) / 2
         context.fillText(text, at.x - gap - out - past, y + off * zoom)
         context.fillText(text, at.x + at.width + gap + out + past, y + off * zoom)
       })

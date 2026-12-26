@@ -798,8 +798,8 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
     const beads = Object.fromEntries(Array.from({ length: rows }, (_, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_, column) => [column, hexOf(row)]))]))
     const project = withLayers(base, { frame: { ...frameOf(base)!, beads }, paletteLetters: Object.fromEntries(Array.from({ length: rows }, (_, row) => [hexOf(row), partLetter(row)])) })
     // Each Schema row's beads stand under one ruler number, and the Word chart gives that row the same number (ticket 1129).
-    const rows_ = printedRows(project, frameIdIn(project))!
-    const rulerOf = new Map(printed(project).map((bead) => [project.paletteLetters![bead.color!], rows_.at(bead.across)[0]!.first]))
+    const woven = printedRows(project, frameIdIn(project))!
+    const rulerOf = new Map(printed(project).map((bead) => [project.paletteLetters![bead.color!], woven.at(bead.across)[0]!.first]))
     const words = wordChartOf(project, frameIdIn(project))!.rows
 
     expect(rulerOf.size).toBe(rows)

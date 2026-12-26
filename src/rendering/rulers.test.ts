@@ -334,6 +334,13 @@ describe('the first and last number (Rulers card, ticket 1278)', () => {
   it('give way, the first to the last, where even those two would touch', () => {
     expect(numbers(columns(5, { zoom: 0.1 }))).toEqual([5])
   })
+
+  it.each([0.5, 0.6, 0.7, 0.8, 1])('take no line beside them away where peyote\'s two columns stand on a sheet at %s', (sheetScale) => {
+    const { labels } = framed({ row: 0, column: 0, rows: 7, columns: 13 }, { technique: 'peyote', sheetScale })
+    const rows = labels.filter((l) => l.axis === 'row').map((l) => l.text)
+
+    expect(rows.sort((a, b) => parseInt(a) - parseInt(b))).toEqual(['1&2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'])
+  })
 })
 
 describe('the Ruler dots', () => {

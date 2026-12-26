@@ -19,6 +19,7 @@ import type { LayoutPoint } from '../domain/frameLayout'
 import { laidTurnOf } from '../domain/framePlacement'
 import { type Layered } from '../domain/layerRecord'
 import type { PrintText } from './printText'
+import { COLUMN_GAP_SHARE } from './rulers'
 
 // PDF operators, sharp at any zoom (ADR 0043). The Layer geometry places every bead and this draws what it is told.
 // Layout is in the plan's px (150 dpi); the drawing is in points.
@@ -346,19 +347,14 @@ interface RulerNumber {
   outer: boolean
 }
 
-/** Between peyote's two columns, as a share of the numbers' size. */
-const COLUMN_GAP_SHARE = 5 / 11
-
 /** The largest, at most `print-letter`, at which the widest column number fits `print-ruler-fit` of a column and the
  * widest row number's digits fit a row and the band's width. @internal Its test checks the card's sizes on their
  * own. */
 export function rulerNumberPt(project: Layered, plan: PrintPlan, parts: readonly PrintPart[]): number {
   const grid = displayedGrid(project, plan.frame)
   const woven = printedRows(project, plan.frame)
-  // "1&2" spans peyote's two columns, so a single number sizes them.
-  const widestWoven = woven && (woven.two ? String(Math.max(...Array.from({ length: woven.across ? grid.across : grid.down }, (_, index) => woven.at(index)).flat().map(({ last }) => last), 0)) : woven.widest)
-  const widestColumn = woven?.across ? widestWoven! : String(Math.max(...parts.map((part) => acrossNumber(plan.trim, part.lastAcross))))
-  const widestRow = woven && !woven.across ? widestWoven! : String(Math.max(...parts.map((part) => downNumber(plan.trim, part.lastDown))))
+  const widestColumn = woven?.across ? woven.widestInColumn : String(Math.max(...parts.map((part) => acrossNumber(plan.trim, part.lastAcross))))
+  const widestRow = woven && !woven.across ? woven.widestInColumn : String(Math.max(...parts.map((part) => downNumber(plan.trim, part.lastDown))))
   const columnPt = grid.stepAcross * plan.zoom * K
   const rowPt = grid.stepDown * plan.zoom * K
   return Math.min(
