@@ -9,7 +9,8 @@ defineOptions({ inheritAttrs: false })
 const props = withDefaults(
   defineProps<{
     title: string
-    size?: 'confirm' | 'panel' | 'narrow'
+    /** `picture` is as wide and tall as what it shows, which scrolls in it, under a header that stays. */
+    size?: 'confirm' | 'panel' | 'narrow' | 'picture'
     role?: 'dialog' | 'alertdialog'
     describedby?: string
     scrimTestid?: string
@@ -188,6 +189,23 @@ onBeforeUnmount(() => {
 
 .app-modal--narrow {
   width: var(--modal-width-narrow);
+}
+
+.app-modal--picture {
+  width: fit-content;
+  padding: var(--space-12);
+  overflow: hidden;
+}
+
+.app-modal--picture .app-modal__header {
+  flex: none;
+  align-items: center;
+}
+
+.app-modal--picture .app-modal__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 :root[data-theme='dark'] .app-modal {

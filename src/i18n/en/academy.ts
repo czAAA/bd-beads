@@ -31,6 +31,8 @@ export const academy = {
     next: 'Next',
     /** On the drawing of a bead's sizes: the first two from its side, `depth` from its end. */
     beadSizes: { height: 'height', length: 'length', depth: 'depth' },
+    /** The name of the button that is a picture or a drawing in an Article. */
+    enlarge: 'Enlarge picture',
   },
 }
 

@@ -31,6 +31,17 @@ export function outlineOf(article: Article): OutlineEntry[] {
   })
 }
 
+/** Times its size in the Article. */
+const ENLARGED_MOST = 2
+/** Any less isn't worth the press. */
+const ENLARGED_LEAST = 1.2
+
+/** Whole where the room for it (px) makes it clearly bigger, else at the most, to scroll in. */
+export function enlargedScale(shown: { width: number; height: number }, room: { width: number; height: number }): number {
+  const whole = Math.min(room.width / shown.width, room.height / shown.height, ENLARGED_MOST)
+  return whole >= ENLARGED_LEAST ? whole : ENLARGED_MOST
+}
+
 /** The last whose top has reached `line` (px from the viewport's top), or -1 above the first. `tops` are in order. */
 export function headingBeingRead(tops: readonly number[], line: number): number {
   let read = -1
