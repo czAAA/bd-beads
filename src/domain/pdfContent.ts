@@ -110,6 +110,18 @@ export class PdfContent implements PageDrawing {
     this.operators.push(`${path} ${paint.fill && paint.stroke ? 'B' : paint.fill ? 'f' : 'S'}`)
   }
 
+  /** Round-ended cubic curves of one width: each its start, then two control points and an end per cubic. */
+  curves(curves: readonly (readonly (readonly [number, number])[])[], width: number, color: string): void {
+    this.strokeColor(color, width)
+    const at = ([x, y]: readonly [number, number]) => `${number(x)} ${this.y(y)}`
+    const paths = curves.map((points) => {
+      const cubics: string[] = []
+      for (let next = 1; next + 2 < points.length; next += 3) cubics.push(`${points.slice(next, next + 3).map(at).join(' ')} c`)
+      return `${at(points[0]!)} m ${cubics.join(' ')}`
+    })
+    this.operators.push(`1 J 1 j ${paths.join(' ')} S 0 J 0 j`)
+  }
+
   polygon(points: readonly (readonly [number, number])[], paint: Paint): void {
     const path = points.map(([x, y], index) => `${number(x)} ${this.y(y)} ${index === 0 ? 'm' : 'l'}`).join(' ')
     if (paint.fill) this.fillColor(paint.fill)

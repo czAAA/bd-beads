@@ -1,11 +1,14 @@
-// Version 2, error correction M, byte mode, so up to 26 bytes: room for "https://openbeads.com" and nothing longer. No
-// dependency: the Cover page's footer is its only use.
+// Version 3, error correction H, byte mode, so up to 24 bytes: room for "https://openbeads.com" and little longer. H
+// because the logo in the middle covers part of the code. No dependency: the Cover page's footer is its only use.
 
-const SIZE = 25
-const DATA_WORDS = 28
-const ECC_WORDS = 16
-/** 4 bits of mode and 8 of length leave 28 words less 12 bits. */
-const MOST_BYTES = 26
+const SIZE = 29
+/** Version 3 H splits its words into two blocks, each with its own check words, and interleaves them. */
+const BLOCKS = 2
+const BLOCK_DATA_WORDS = 13
+const DATA_WORDS = BLOCKS * BLOCK_DATA_WORDS
+const ECC_WORDS = 22
+/** 4 bits of mode and 8 of length leave 26 words less 12 bits. */
+const MOST_BYTES = 24
 
 /** `true` for dark, row by row. */
 export type QrMatrix = readonly (readonly boolean[])[]
@@ -68,20 +71,13 @@ function dataWords(bytes: Uint8Array): number[] {
   return words
 }
 
-const MASKS: readonly ((row: number, column: number) => boolean)[] = [
-  (r, c) => (r + c) % 2 === 0,
-  (r) => r % 2 === 0,
-  (_, c) => c % 3 === 0,
-  (r, c) => (r + c) % 3 === 0,
-  (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
-  (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
-  (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
-  (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0,
-]
+/** Not picked by penalty: with mask 1 the logo damages 6 words of each block, and no mask brings the worse block under 6. */
+const MASK = 1
+const masked = (row: number) => row % 2 === 0
 
-/** Error correction M and `mask`: 5 data bits, 10 BCH bits, then XOR 0x5412. */
-function formatBits(mask: number): number {
-  const data = (0b00 << 3) | mask
+/** Error correction H and the mask: 5 data bits, 10 BCH bits, then XOR 0x5412. */
+function formatBits(): number {
+  const data = (0b10 << 3) | MASK
   let remainder = data << 10
   for (let bit = 14; bit >= 10; bit -= 1) if ((remainder >> bit) & 1) remainder ^= 0x537 << (bit - 10)
   return ((data << 10) | remainder) ^ 0x5412
@@ -109,15 +105,15 @@ function frame(): { modules: boolean[][]; fixed: boolean[][] } {
     set(6, at, at % 2 === 0)
     set(at, 6, at % 2 === 0)
   }
-  // The one alignment pattern of version 2, and the always-dark module.
+  // The one alignment pattern of version 3, and the always-dark module.
   for (let row = -2; row <= 2; row += 1) {
-    for (let column = -2; column <= 2; column += 1) set(18 + row, 18 + column, Math.max(Math.abs(row), Math.abs(column)) !== 1)
+    for (let column = -2; column <= 2; column += 1) set(22 + row, 22 + column, Math.max(Math.abs(row), Math.abs(column)) !== 1)
   }
   set(SIZE - 8, 8, true)
   // Room for the format bits.
   for (let at = 0; at < 9; at += 1) {
-    set(8, at, false)
-    set(at, 8, false)
+    set(8, at, at === 6)
+    set(at, 8, at === 6)
   }
   for (let at = 0; at < 8; at += 1) {
     set(8, SIZE - 1 - at, false)
@@ -127,8 +123,8 @@ function frame(): { modules: boolean[][]; fixed: boolean[][] } {
   return { modules, fixed }
 }
 
-function writeFormat(modules: boolean[][], mask: number): void {
-  const bits = formatBits(mask)
+function writeFormat(modules: boolean[][]): void {
+  const bits = formatBits()
   const bit = (index: number) => ((bits >> index) & 1) === 1
   for (let index = 0; index < 15; index += 1) {
     if (index < 6) modules[index]![8] = bit(index)
@@ -141,41 +137,17 @@ function writeFormat(modules: boolean[][], mask: number): void {
   modules[SIZE - 8]![8] = true
 }
 
-/** The standard penalty: runs, 2×2 blocks, finder look-alikes and imbalance. Lower is better. */
-function penalty(modules: readonly (readonly boolean[])[]): number {
-  let score = 0
-  const lines = [...modules, ...modules.map((_, column) => modules.map((row) => row[column]!))]
-  for (const line of lines) {
-    let run = 1
-    for (let at = 1; at <= SIZE; at += 1) {
-      if (at < SIZE && line[at] === line[at - 1]) run += 1
-      else {
-        if (run >= 5) score += run - 2
-        run = 1
-      }
-    }
-    const text = line.map((dark) => (dark ? '1' : '0')).join('')
-    for (const pattern of ['10111010000', '00001011101']) {
-      for (let from = text.indexOf(pattern); from !== -1; from = text.indexOf(pattern, from + 1)) score += 40
-    }
-  }
-  for (let row = 0; row < SIZE - 1; row += 1) {
-    for (let column = 0; column < SIZE - 1; column += 1) {
-      const dark = modules[row]![column]
-      if (dark === modules[row]![column + 1] && dark === modules[row + 1]![column] && dark === modules[row + 1]![column + 1]) score += 3
-    }
-  }
-  const darkCount = modules.reduce((sum, row) => sum + row.filter(Boolean).length, 0)
-  score += Math.floor(Math.abs((darkCount * 100) / (SIZE * SIZE) - 50) / 5) * 10
-  return score
+/** The data blocks' words in turn, then their check words in turn. */
+function interleaved(data: readonly number[]): number[] {
+  const blocks = Array.from({ length: BLOCKS }, (_, block) => data.slice(block * BLOCK_DATA_WORDS, (block + 1) * BLOCK_DATA_WORDS))
+  return [blocks, blocks.map(checkWords)].flatMap((set) => set[0]!.flatMap((_, at) => set.map((words) => words[at]!)))
 }
 
-/** At most 26 bytes of UTF-8. 25 × 25 modules, no quiet zone. */
+/** At most 24 bytes of UTF-8. 29 × 29 modules, no quiet zone. */
 export function qrMatrix(value: string): QrMatrix {
   const bytes = new TextEncoder().encode(value)
   if (bytes.length > MOST_BYTES) throw new Error(`A QR code of this size holds ${MOST_BYTES} bytes, not ${bytes.length}`)
-  const data = dataWords(bytes)
-  const words = [...data, ...checkWords(data)]
+  const words = interleaved(dataWords(bytes))
   const bits = words.flatMap((word) => Array.from({ length: 8 }, (_, bit) => ((word >> (7 - bit)) & 1) === 1))
 
   const { modules: base, fixed } = frame()
@@ -195,16 +167,7 @@ export function qrMatrix(value: string): QrMatrix {
     upward = !upward
   }
 
-  let best: boolean[][] | undefined
-  let bestScore = Infinity
-  MASKS.forEach((applies, mask) => {
-    const modules = base.map((row, r) => row.map((dark, c) => (fixed[r]![c] ? dark : dark !== applies(r, c))))
-    writeFormat(modules, mask)
-    const score = penalty(modules)
-    if (score < bestScore) {
-      bestScore = score
-      best = modules
-    }
-  })
-  return best!
+  const modules = base.map((row, r) => row.map((dark, c) => (fixed[r]![c] ? dark : dark !== masked(r))))
+  writeFormat(modules)
+  return modules
 }

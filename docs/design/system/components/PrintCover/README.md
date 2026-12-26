@@ -31,56 +31,34 @@ An empty name leaves out the title, an empty maker the "by" line. An unknown Bea
 
 Picture saves (ticket 1096; PngExport card) this page as a PNG, at the Export quality's dpi (QualitySlider card), drawn by the same code as the PDF's. It is one file, whatever the piece's size and however many colors it has, and its footer reads "1 / 1". It is saved whether or not the Cover page switch is on: the switch is the PDF's. Its file name carries no option (ExportPanel card).
 
-## The address: approved 2026-11-24, built in ticket 1233
+## The address: approved 2026-11-24 (ticket 1233), the footer redrawn 2026-12-26 (ticket 1522)
 
-Signed off by the owner on 2026-11-24 (ticket 1232, canvas "PDF cover page: where the openbeads.com URL goes", option F, "A + QR"). The Cover page, and only the Cover page, says where it was made, so anyone holding the file or a printout can find the app. Page 1, the chart pages and the list pages keep the footer above ("openbeads" and no address).
+Signed off by the owner on 2026-11-24 (ticket 1232, canvas "PDF cover page: where the openbeads.com URL goes", option F) and, for the lockup and the code, on 2026-12-26 (ticket 1521, canvas "QR code on the PNG and PDF", layout "1 · Lockup" with code D2). The Cover page, and only the Cover page, says where it was made, so anyone holding the file or a printout can find the app. Page 1, the chart pages and the list pages keep the footer above ("openbeads" and no address).
 
-- **The footer grows** from one line (6 mm) to a block about 18 mm tall (the QR column: code, 2.1 mm for its quiet zone, the page number). The board gives up the difference: `print-cover-board` falls from 196 mm to 186 mm, so the page still closes with its margin at its worst (a two-line title, a maker).
-- **Left, three lines**, 1.2 mm apart, left-aligned:
-  1. the X1 mark (5 mm) and "Made with **openbeads.com**": "Made with" Inter 400 9 pt `muted`, the address Inter 600 9 pt `ink`, 2.5 mm after the mark;
+Measures are on the A4 page. The bottom line is the page's height less `print-margin` (287.0 mm). The footer's top, which the board and the technique word close above, is 13.1 mm above it (`print-cover-board` is 186 mm).
+
+- **Left, a lockup**: the X1 mark in `accent` as tall as the three lines, its box 12.85 mm, its ink (10.7 mm wide) flush with the left margin, stroke 4.2 of its 48 box (the small mark file's); the box's top is 12.65 mm above the bottom line. The three lines share one left edge, 14 mm in from the margin, their baselines 8.9, 4.8 and 1.0 mm above the bottom line:
+  1. "Made with **openbeads.com**", Inter 11 pt: "Made with" 400 `muted`, the address 600 `ink`;
   2. the tag: "Free bead pattern maker." (Inter 400 7.5 pt `muted`);
-  3. the date and time, as before (DM Mono 7 pt `muted`).
-- **Right**, at the page's right margin: the QR code, its top level with the top of the mark (so it lines up with "Made with"), drawn in the app's own shapes (data modules as small rounded beads in `ink`, the three corner squares as rounded frames around a bead in `accent-strong`, no "scan to open"); the page number (DM Mono 7 pt `muted`, as before) on the date's line, 4 mm left of the code. The board grows to fill the room the footer leaves, 6 mm clear of the footer, never under `print-cover-board`.
-- **The QR code** is 13 mm square, modules on the paper (small rounded beads in `ink`; the three corner squares rounded frames around a bead in `accent-strong`), with a quiet zone of four modules (the board's pale ground is not used). It encodes exactly `https://openbeads.com`: no path, no language, no tracking parameter. Drawn as vector shapes in the PDF, as a picture in the PNG; on white; the Cover page is in color in Black and white too.
-- **The address is a link in the PDF**: a link annotation over "openbeads.com" and over the QR code, both to `https://openbeads.com`. The PNG has no links.
+  3. the date and time (DM Mono 7 pt `muted`).
+- **The code** is 18.2 mm square, its right edge on the right margin, its bottom 0.1 mm above the bottom line. It rises above the footer's top into the room under the technique word's line, 12 mm clear of the board.
+- **The page number**: DM Mono 7 pt `muted`, on the date's line, 4 mm left of the code.
+- **What it encodes**: exactly `https://openbeads.com`, in lower case: no path, no language, no tracking parameter. Version 3, level H (29 × 29 modules of 0.63 mm), because the logo covers part of it. The mask is always 1: with it the logo takes 6 of the 11 words each of the two blocks can repair, and no mask brings the worse block under 6. A bigger logo leaves almost no repair, so it is not made bigger. The quiet zone is four modules (2.5 mm), on white.
+- **The code's look, "strung rows"**: dark modules side by side in a row join into one strand, 0.88 of a module tall with round ends, in `ink`; nothing joins downward. The corner squares are 7 × 7 modules with radius 2, `paper` 5 × 5 with radius 1.2, a bead 3 × 3 with radius 1, the squares and the bead in `accent-strong`. No "scan to open".
+- **The logo in the middle**: the X1 mark in `accent`, 8 modules (5 mm) wide, centred, stroke 4.2 of 48. The cleared cells are the middle 9 × 9 modules less the first and last of the bottom row (79 cells). Strands end at the cleared cells.
+- **PDF and PNG**: in the PDF the code and the logo are vector, and link annotations lie over "openbeads.com" and the whole code, both to `https://openbeads.com`. The PNG has no links. Picture saves the same footer (PngExport card), its page number "1 / 1". Both stay in color in Black and white.
 - **Strings** (copy/print.md): "Made with" / "Сделано в"; the tag / "Бесплатный редактор схем для бисера.". The address is never translated. The language is the app's, as the date's is.
-- **Picture** (PNG) saves the same footer (PngExport card); its page number reads "1 / 1".
-- Long cases: the date and time at its longest ("24 Nov 2026, 14:35") and a page number of "12 / 12" fit on one line each; the three lines never wrap (the left block is far narrower than the page minus the QR column).
+- **Longest**: "Nov 24, 2026 · 14:35", "12 / 12", and the tag and "Made with" in every language each fit on one line.
+- **Turned down**: square beads, round beads, a smaller logo, a ruled line under the name, the words beside the code.
 - No watermark: the address is never on the board, the piece or the title block.
 
 ### Acceptance (address)
 
-- [ ] The Cover page's footer reads "Made with openbeads.com", the tag, the date and time, a 13 mm QR code in the app's own shapes, level with "Made with", and the page number beside it.
-- [ ] Scanning the QR code from a printout opens `https://openbeads.com`; in the PDF both the address and the code are links.
-- [ ] Page 1, chart pages and list pages are unchanged; the Cover page still closes inside its margins with the board's height as the footer leaves it.
-- [ ] Picture saves the same footer; Black and white leaves it as it is.
-
-## The footer as a lockup, with a bigger code: approved 2026-12-26, not yet in the app (ticket 1522)
-
-Signed off by the owner on 2026-12-26 (ticket 1521, canvas "QR code on the PNG and PDF", layout "1 · Lockup" with code D2). It replaces, in "The address", the three left lines and the code's size, place, look and encoding level. Everything else there still holds: the address, the links, the strings, the Cover page only, Picture the same.
-
-Measures are on the A4 page. The bottom line is the page's height less `print-margin` (287.0 mm).
-
-- **The code** is 18.2 mm square (13 mm × 1.4), its right edge on the right margin, its bottom where it is today (0.1 mm above the bottom line). It grows upward into the room under the technique word's line, 12 mm clear of the board. Nothing else moves for it: the board, the technique word and the footer's top stay, so the code's top is no longer level with "Made with".
-- **What it encodes**: the same `https://openbeads.com`, in lower case, at version 3, level H (29 × 29 modules of 0.63 mm; it was version 2, level M, 25 × 25), because the logo covers part of it. The mask is always 1: with it the logo takes 6 of the 11 words each of the two blocks can repair, and no mask brings the worse block under 6. A bigger logo leaves almost no repair, so it is not made bigger. The quiet zone is four modules (2.5 mm).
-- **The code's look, "strung rows"**: dark modules side by side in a row join into one strand, 0.88 of a module tall with round ends, in `ink`; nothing joins downward. The corner squares are as today: 7 × 7 modules with radius 2, `paper` 5 × 5 with radius 1.2, a bead 3 × 3 with radius 1, the squares and the bead in `accent-strong`.
-- **The logo in the middle**: the X1 mark in `accent`, 8 modules (5 mm) wide, centred, stroke 4.2 of its 48 box (the small mark file's). The cleared cells are the middle 9 × 9 modules less the first and last of the bottom row (79 cells). Strands end at the cleared cells.
-- **Left, a lockup**: the X1 mark in `accent` as tall as the three lines, its box 12.85 mm, its ink (10.7 mm wide) flush with the left margin, stroke 4.2 of 48; the box's top is 12.65 mm above the bottom line. The three lines share one left edge, 14 mm in from the margin, their baselines 8.9, 4.8 and 1.0 mm above the bottom line:
-  1. "Made with **openbeads.com**", Inter 11 pt (it was 9): "Made with" 400 `muted`, the address 600 `ink`;
-  2. the tag, Inter 400 7.5 pt `muted`;
-  3. the date and time, DM Mono 7 pt `muted`.
-- **The page number**: DM Mono 7 pt `muted`, on the date's line, 4 mm left of the code, as today.
-- **PDF and PNG**: in the PDF the code and the logo are vector, and the links lie over the address and the whole code, moved with them. The PNG is the same as a picture. Both stay in color in Black and white.
-- **Longest**: "Nov 24, 2026 · 14:35", "12 / 12", and the tag and "Made with" in every language each fit on one line. Drawn in English only; the build checks the other languages.
-- **Turned down**: square beads, round beads, a smaller logo, a ruled line under the name, the words beside the code.
-
-### Acceptance (lockup and code)
-
 - [ ] The footer's left is the X1 mark as tall as the three lines, which share one left edge: "Made with openbeads.com" at 11 pt, the tag, the date and time.
-- [ ] The code is 18.2 mm, its right edge and bottom as today, strung rows with the mark in the middle; the board and the technique word have not moved, and the page number is 4 mm left of the code.
+- [ ] The code is 18.2 mm, strung rows with the mark in the middle, and the page number is 4 mm left of it.
 - [ ] Scanning the code from a printout and from a screen opens `https://openbeads.com`; in the PDF the address and the whole code are links.
+- [ ] Page 1, chart pages and list pages are unchanged; the Cover page still closes inside its margins.
 - [ ] Picture saves the same footer; Black and white leaves it in color.
-- [ ] The longest date, "12 / 12", and the tag and "Made with" in every language stay on one line each.
 
 ## Acceptance
 
