@@ -118,13 +118,14 @@ describe('useFrameExpand (ticket 1169)', () => {
   })
 
   it('brings the current pass to the middle once Row done carries it out of the room', async () => {
+    fakeTimers()
     const project = framed(20, 120)
     const { current, view, expand, stop } = setup(project)
     expand.toggle()
     await nextTick()
     current.value = moveToRow(project, 60, frameIdIn(project))
     await nextTick()
-    await new Promise((done) => setTimeout(done, 1000))
+    vi.advanceTimersByTime(1000)
     const beads = beadsOnScreen(project, view.zoom.value, view.scroll.value)
     const row = beads.y + (60.5 / 120) * beads.height
     expect(row).toBeGreaterThan(200)

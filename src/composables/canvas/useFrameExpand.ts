@@ -160,15 +160,14 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     },
   )
 
-  // Row done, or a row taken back, keeps the current pass in view.
   watch(
     () => {
       const project = deps.currentProject()
       const frame = expandedFrame.value
-      return project && frame ? `${frame} ${rowProgressOf(project, frame)}` : undefined
+      return [frame, project && frame && rowProgressOf(project, frame)] as const
     },
-    (now, was) => {
-      if (now && was && now.split(' ')[0] === was.split(' ')[0]) deps.followPass()
+    ([frame, pass], [was, before]) => {
+      if (frame && frame === was && pass !== before) deps.followPass()
     },
     { flush: 'post' },
   )

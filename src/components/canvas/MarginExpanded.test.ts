@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
@@ -42,6 +42,9 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
   beforeEach(() => {
     document.body.innerHTML = ''
   })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
 
   it('cuts the window its rows are seen in out of the paper (ticket 1500)', () => {
     const wrapper = mountSheet({ window: { top: 60, right: 20, bottom: 70, left: 30 } })
@@ -84,7 +87,6 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     const wrapper = laid('long')
     expect(has(wrapper, 'margin-size-edit')).toBe(false)
     expect(control(wrapper, 'margin-size').text()).toBe('8 × 60')
-    vi.unstubAllGlobals()
   })
 
   it('opens the name, the Technique and the Bead from their own words', async () => {

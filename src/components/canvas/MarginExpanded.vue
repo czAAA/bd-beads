@@ -94,7 +94,7 @@ watch(
     toolsLeft.value = icon ? ownLength(root, icon.getBoundingClientRect().left - root.getBoundingClientRect().left) : undefined
     // Beside: the column. Under: what the legend holds, at least its heading and two rows where it holds as much.
     const held = beads.offsetHeight + 2 * beads.offsetTop
-    const most = form.value === 'stacked' ? Math.max(gauge.offsetHeight, root.clientHeight * 0.4) : gauge.offsetHeight
+    const most = form.value === 'stacked' ? Math.max(gauge.offsetHeight, root.clientHeight * STACKED_SHARE) : gauge.offsetHeight
     parts.value = {
       top: top.offsetTop + top.offsetHeight,
       bottom: root.clientHeight - foot.offsetTop,
@@ -108,6 +108,8 @@ watch(
 )
 /** The sheet's edge lies this far inside the drawing area. */
 const EDGE = 4
+/** Of the height: the most Beads needed takes under a long Frame in a narrow window. */
+const STACKED_SHARE = 0.4
 
 /** Paper all round the window, so no bead shows past it and none is pressed there. */
 const paperCut = computed(() => {
@@ -125,7 +127,8 @@ const beadsPlace = computed(() => {
   const box = props.frameBox
   const under = (side: PillPosition) => (props.pillEdge === side ? pill + pillGap : 0)
   if (form.value === 'long') {
-    const icons = toolsLeft.value === undefined ? 0 : width - EDGE - toolsLeft.value + EDGE * 2
+    // Its own padding (space-8) lies left of the icon.
+    const icons = toolsLeft.value === undefined ? 0 : width - EDGE - toolsLeft.value + 2 * EDGE
     const free = box ? width - EDGE - (box.left + box.width + (under('right') || pillGap)) : 0
     return { top: `${top}px`, bottom: `${bottom}px`, right: `${EDGE}px`, width: `${Math.max(legend, Math.min(icons, free))}px` }
   }
