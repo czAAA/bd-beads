@@ -6,6 +6,7 @@ stage: weave
 technique: peyote
 readTime: 6
 order: 1
+status: ready
 ---
 
 ::drawing[peyote-band-start]

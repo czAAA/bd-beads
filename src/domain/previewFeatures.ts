@@ -15,7 +15,7 @@ const isPreviewFeature = (value: string): value is PreviewFeature => Object.hasO
 
 /** Dev, a local build or dev server, the tailnet. Anywhere else (openbeads.com, a fork's own host) shows only what
  * is launched. */
-function previewHost(hostname: string): boolean {
+export function previewHost(hostname: string): boolean {
   return hostname === 'dev.openbeads.com' || hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.ts.net')
 }
 

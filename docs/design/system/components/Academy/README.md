@@ -69,6 +69,11 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   an app article, then `{n} min read`. Chips are 22px pills with a 1px `line-strong` edge; the technique chip is
   `accent-2`, and **All** marks an article for every technique. Hover lifts the card 2px with `elevation-float`, as
   the library's tiles do.
+- **Draft or Ready:** for the owner's review before a release, a tag on each card's picture, top right 6px in, and above
+  the meta line of the article's page: `type-meta-small`, `radius-full`, padding 2 8, a 1px edge. **Draft** is `ink` on
+  `elevated` tinted with `warning`, its edge `warning`; **Ready** is `accent-2` on `accent-2-soft`, its edge `accent-2`.
+  English only, and only on dev, a local build and the tailnet, also after the Academy launches. An article is a draft
+  until its English file's front matter says `status: ready` (ticket 1525).
 
 ## Search
 

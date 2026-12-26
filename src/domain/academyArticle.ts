@@ -19,6 +19,8 @@ interface ArticleFacts {
   /** Minutes. */
   readTime: number
   order: number
+  /** The owner finished editing it (`status: ready`); a draft without. Only the English file says it. */
+  ready?: true
 }
 
 export type ArticleText =
@@ -126,7 +128,9 @@ function articleFacts(facts: Map<string, string>, where: string): ArticleFacts {
     if (technique !== 'all' && !isTechnique(technique)) throw new Error(`${where}: technique is a Technique's id or all, not ${technique}`)
     category = { kind, stage: parseStage(text('stage'))!, technique }
   } else throw new Error(`${where}: category is app or pattern-to-piece, not ${kind}`)
-  return { title: text('title'), lead: text('lead'), category, readTime: whole('readTime', 1), order: whole('order', 0) }
+  const status = facts.get('status') ?? 'draft'
+  if (status !== 'draft' && status !== 'ready') throw new Error(`${where}: status is draft or ready, not ${status}`)
+  return { title: text('title'), lead: text('lead'), category, readTime: whole('readTime', 1), order: whole('order', 0), ...(status === 'ready' && { ready: true }) }
 }
 
 function pictureMarks(text: string, where: string): PictureMark[] {
