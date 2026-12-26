@@ -153,9 +153,11 @@ function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunU
 function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], steps: Translations['rowProgress']): PrintedWordChart {
   // By the ruler's number, so a Schema worked from the bottom or the right starts at its last row.
   const notes = [chart.start ? t[START_KEY[chart.start]] : fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row: chart.rows[0]?.number ?? 1 })]
-  if (!chart.marked && !chart.start) notes.push(t.loomRead)
+  // Row 1 at the left or right: the rows run down the picture. A Custom frame's `firstEdge` is always the top.
+  const down = chart.firstEdge === 'left' || chart.firstEdge === 'right'
+  if (!chart.marked && !chart.start) notes.push(down ? t.loomReadDown : t.loomRead)
   if (chart.count) notes.push(chart.count === 'even' ? t.evenCount : t.oddCount)
-  if (chart.marked) notes.push(t.sides)
+  if (chart.marked) notes.push(down ? t.sidesDown : t.sides)
   notes.push(fillBlanks(t.runNote, { bead: RUN_NOTE_BEAD }))
   if (chart.earrings) notes.push(chart.earrings === 'copy' ? t.earringsCopy : t.earringsTwo)
   if (chart.rows.some((row) => row.sides)) notes.push(t.pairNote)

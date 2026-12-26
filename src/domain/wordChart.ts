@@ -38,7 +38,8 @@ interface WordRow {
   number: number
   /** Peyote's first line, `Rows 1&2`. */
   both: boolean
-  /** For peyote, brick stitch and a Kite: L reads left to right, R right to left. */
+  /** For peyote, brick stitch and a Kite: L reads left to right, R right to left; top to bottom and bottom to top
+   * where rows run down the picture. */
   marker?: 'L' | 'R'
   /** A Custom frame's. A join lists no runs. */
   step?: OrderStep
@@ -53,7 +54,7 @@ type Edge = 'top' | 'right' | 'bottom' | 'left'
 
 export interface WordChart {
   /** Rows carry an (L) or (R): the Technique's own, or a Kite's rows back and forth; the others all read left to
-   * right. */
+   * right, or top to bottom where rows run down the picture. */
   marked: boolean
   /** Where Row 1 is on the picture as displayed (rotation included). */
   firstEdge: Edge

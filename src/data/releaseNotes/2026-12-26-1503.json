@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "fixed",
+  "line": {
+    "en": "Row by row in the PDF now says which end a row starts at when the pattern lies sideways: the top or the bottom",
+    "ru": "«Ряд за рядом» в PDF теперь верно говорит, откуда начинать ряд, когда схема лежит на боку: сверху или снизу",
+    "uk": "«Рядок за рядком» у PDF тепер правильно каже, звідки починати ряд, коли схема лежить на боці: згори чи знизу",
+    "be": "«Рад за радам» у PDF цяпер правільна кажа, адкуль пачынаць рад, калі схема ляжыць на баку: зверху ці знізу",
+    "zh": "图案横放时，PDF“逐行说明”现在会正确说明每一行从哪一端开始：上边或下边",
+    "es": "«Fila por fila» en el PDF ahora dice bien por dónde empieza cada fila cuando el dibujo está de lado: por arriba o por abajo",
+    "pl": "„Rząd po rzędzie” w PDF mówi teraz poprawnie, od której strony zacząć rząd, gdy wzór leży na boku: od góry czy od dołu"
+  }
+}
