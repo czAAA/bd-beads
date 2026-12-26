@@ -1,5 +1,5 @@
 import { colorAt, forEachBead, type BeadMap } from './canvas'
-import { type GridPosition, type Rotation, type FrameRef } from './grid'
+import { rotationSwapsAxes, type GridPosition, type Rotation, type FrameRef } from './grid'
 import { isPair, settingsOf } from './frameShape'
 import { SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameRowMarks, frameRowOrder } from './rowProgress'
@@ -41,8 +41,9 @@ interface WordRow {
   /** For peyote, brick stitch and a Kite: L reads left to right, R right to left; top to bottom and bottom to top
    * where rows run down the picture. */
   marker?: 'L' | 'R'
-  /** The first row worked with the thread's other end (brick stitch below its widest row). */
-  otherEnd?: true
+  /** On the first row worked with the thread's other end (brick stitch below its widest row), the number of the row at
+   * whose first bead that end hangs. */
+  otherEnd?: number
   /** A Custom frame's. A join lists no runs. */
   step?: OrderStep
   runs: WordRun[]
@@ -60,6 +61,8 @@ export interface WordChart {
   /** Rows carry an (L) or (R): the Technique's own, or a Kite's rows back and forth; the others all read left to
    * right, or top to bottom where rows run down the picture. */
   marked: boolean
+  /** A Custom frame's marked rows running down the picture, so (L) is the top. */
+  down?: true
   /** Where Row 1 is on the picture as displayed (rotation included). */
   firstEdge: Edge
   /** Where a Technique takes two passes a line (peyote): whether a row takes an even or an odd number of stitches. */
@@ -130,15 +133,16 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
     })
 
   const otherEnd = kept.findIndex(({ pass }) => pass >= (order.otherEndFrom ?? Number.POSITIVE_INFINITY))
-  const rows: WordRow[] = kept.map(({ pass, joined, positions }, index) => {
+  const rows: WordRow[] = kept.map(({ pass, joined, positions }) => {
     const stacks = order.stacksOf?.(pass, positions)
     const colors = lettersOf(project, beads, stacks?.flat() ?? positions)
     // L where it is picked up from the picture's left, or top.
     const marker = wordChart.marked ? (ascends !== order.backwardOf!(pass) ? 'L' : 'R') : undefined
     hasEmpty ||= colors.includes(undefined)
     const { first, last } = joinedNumbers([...numbersOf(pass, positions), ...(joined === undefined ? [] : numbersOf(joined, positions))])!
-    return { number: first, ...(last > first ? { last } : {}), ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors), ...(stacks ? { stacks: stackRuns(project, beads, stacks) } : {}) }
+    return { number: first, ...(last > first ? { last } : {}), ...(marker ? { marker } : {}), runs: runsOf(colors), ...(stacks ? { stacks: stackRuns(project, beads, stacks) } : {}) }
   })
+  if (otherEnd > 0) rows[otherEnd] = { ...rows[otherEnd]!, otherEnd: rows[0]!.number }
 
   return {
     marked: wordChart.marked,
@@ -194,8 +198,8 @@ function roundThePair(letters: readonly (string | undefined)[], { pair }: SpineR
   return { before: runsOf(letters.slice(0, pair)), pair: runsOf(letters.slice(pair, pair + 2)), after: runsOf(letters.slice(pair + 2)) }
 }
 
-/** One line per pass of its Row order, numbered from 1, each round read round the shape and each Kite row back and
- * forth from the wing it starts at; a join is a line of its own with no runs. */
+/** One line per pass of its Row order, numbered from 1, each round read round the shape, each Kite row back and forth
+ * from the wing it starts at and each row of a Fringe earring's brick stitch top back and forth; a join is a line of its own with no runs. */
 function customWordChart(project: Project, order: RowOrder, ref: FrameRef): WordChart {
   const beads = beadsOfLayer(project, ref)!
   const frame = frameById(project, ref)
@@ -206,6 +210,10 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
   let parts = false
   let strands = false
   let loops = false
+  // The Frame's own turn, as the picture shows it: a row's side follows how it lies.
+  const shown = frameQuarterTurnOf(project, ref)
+  const numberOfPass = new Map<number, number>()
+  let down = false
   const rows: WordRow[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
     // The second earring of an exact copy is not written out again.
@@ -220,11 +228,18 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     const sides = order.sidesOf?.(pass)
     const spine = order.spineOf?.(pass)
     const across = spine ? { marker: spine.from === 'left' ? ('L' as const) : ('R' as const), spine: roundThePair(letters, spine) } : {}
-    rows.push({ number: rows.length + 1, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across, ...(stacks ? { stacks: stackRuns(project, beads, stacks) } : {}) })
+    const backward = step.kind === 'row' ? order.backwardOf?.(pass) : undefined
+    const side = backward === undefined ? {} : { marker: ASCENDS[shown] !== backward ? ('L' as const) : ('R' as const) }
+    down ||= backward !== undefined && rotationSwapsAxes(shown)
+    const from = order.otherEndOf?.(pass)
+    const otherEnd = from === undefined ? {} : { otherEnd: numberOfPass.get(from)! }
+    numberOfPass.set(pass, rows.length + 1)
+    rows.push({ number: rows.length + 1, step, ...side, ...otherEnd, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across, ...(stacks ? { stacks: stackRuns(project, beads, stacks) } : {}) })
   }
   const first = order.stepOf!(0)
   return {
     marked: rows.some(({ marker }) => marker !== undefined),
+    ...(down ? { down: true as const } : {}),
     firstEdge: 'top',
     rows,
     lastNumber: rows.length,

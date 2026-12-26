@@ -6,8 +6,9 @@ import { onLayer } from './layers'
 import { createProject } from './createProject'
 import { paintCells } from './drawing'
 import type { FrameLayer, Project } from './project'
-import type { Rotation } from './grid'
+import type { GridPosition, Rotation } from './grid'
 import type { Technique } from './weave'
+import { rotateFrame } from './rotate'
 import { wordChartOf } from './wordChart'
 import { rowLabel } from './rowNumbers'
 import { frameOf } from './layerRecord'
@@ -387,5 +388,92 @@ describe('Word chart of brick stitch with a Drop, stack by stack (ticket 1509)',
     expect(top[0]).toBe('(A B) (B A) (A B)')
     expect(top.slice(1).every((line) => /^\(A B\)( \(B A\))*$/.test(line))).toBe(true)
     expect(top.length).toBeGreaterThan(2)
+  })
+})
+
+describe('Word chart of a Fringe earring, its brick stitch rows back and forth (ticket 1510)', () => {
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij'
+  const hexOf = (index: number) => `#${(index + 16).toString(16).padStart(6, '0')}`
+  const PALETTE = Object.fromEntries([...LETTERS].map((letter, index) => [hexOf(index), letter]))
+  type Top = Partial<{ topWidth: number; topRows: number; topShape: 'diamond' | 'arrowhead' | 'longDiamond'; lowerRows: number; bodyRows: number; fringeStyle: 'straight' | 'slanted'; pair: true }>
+  type Painted = Partial<{ technique: 'brick' | 'loom'; drop: number; secondFrom: number; letterOf: (position: GridPosition, index: number) => number }>
+
+  /** An earring whose top has a letter a bead, from its first row's left on, or `letterOf`'s; a pair's second earring
+   * is lettered from `secondFrom`. */
+  function earring(settings: Top, { technique = 'brick', drop, secondFrom = 0, letterOf = (_position, index) => index }: Painted = {}): Project {
+    const open = withFrameSheet(createProject({ technique, beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 2, ...settings }, centre: { row: 30, column: 30 }, weave: { technique, ...(drop ? { techniqueSettings: { brickDrop: drop } } : {}) } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+    const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => {
+      // By name: the body's rows, the point's, the lower ones'; the strands are left empty.
+      const top = view.geometry.positions().filter(({ row }) => row < 1000).sort((a, b) => a.row - b.row || a.column - b.column)
+      let beads = view.beads
+      for (const second of [false, true]) {
+        top.filter(({ column }) => column >= 1000 === second).forEach((position, index) => {
+          beads = paintCells({ ...view, beads }, [position], hexOf(letterOf(position, index) + (second ? secondFrom : 0)))
+        })
+      }
+      return beads
+    }), { letters: true, paletteLetters: PALETTE })
+    return project
+  }
+  const chartOf = (project: Project) => wordChartOf(project, frameIdIn(project))!
+  const topRows = (project: Project) =>
+    chartOf(project).rows.filter((row) => row.step!.kind === 'row').map((row) => `${row.marker ? `(${row.marker}) ` : ''}${row.runs.flatMap((run) => Array<string>(run.count).fill(run.letter ?? '*')).join(' ')}`)
+
+  it('writes a 5 wide, 4 row top as the thread goes', () => {
+    expect(topRows(earring({}))).toEqual(['(L) A B C D E', '(R) I H G F', '(L) J K L', '(R) N M'])
+    expect(chartOf(earring({})).marked).toBe(true)
+  })
+
+  it.each<[string, Top, string[], number]>([
+    // Its widest row, up to the point, then from under it down: A to E the widest, F to I, J to L, then M to P.
+    ['Diamond', { topShape: 'diamond', topRows: 3 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L', '(L) M N O P', '(R) S R Q', '(L) T U', '(R) V'], 4],
+    ['Arrowhead', { topShape: 'arrowhead', topRows: 3, lowerRows: 2 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L', '(L) M N O P', '(R) S R Q'], 4],
+    ['Long diamond', { topShape: 'longDiamond', topRows: 2, bodyRows: 2 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L M N', '(R) R Q P O', '(L) S T U', '(L) V W X Y', '(R) b a Z', '(L) c d', '(R) e'], 6],
+  ])('starts each half of a %s top at the side the thread is at', (_shape, settings, rows, lower) => {
+    const project = earring(settings)
+    expect(topRows(project)).toEqual(rows)
+    expect(chartOf(project).rows.flatMap(({ number, otherEnd }) => (otherEnd ? [[number, otherEnd]] : []))).toEqual([[lower, 1]])
+  })
+
+  it('starts each earring of a pair whose earrings differ on the left again', () => {
+    const project = earring({ pair: true, topShape: 'diamond', topWidth: 3, topRows: 2 }, { secondFrom: 14 })
+    const chart = chartOf(project)
+    expect(chart.earrings).toBe('two')
+    expect(topRows(project)).toEqual(['(L) A B C', '(R) E D', '(L) F', '(L) G H', '(R) I', '(L) O P Q', '(R) S R', '(L) T', '(L) U V', '(R) W'])
+    // The lower half of each is worked with that earring's own other end.
+    const second = chart.rows.findIndex((row) => row.step!.kind === 'row' && row.step!.part === 2)
+    expect(chart.rows.flatMap(({ number, otherEnd }) => (otherEnd ? [[number, otherEnd]] : []))).toEqual([[4, 1], [second + 4, second + 1]])
+  })
+
+  it('writes the mirrored earring of a Slanted fringe the same way round as the first', () => {
+    const project = earring({ pair: true, fringeStyle: 'slanted' })
+    expect(topRows(project)).toEqual(Array<string[]>(2).fill(['(L) A B C D E', '(R) I H G F', '(L) J K L', '(R) N M']).flat())
+  })
+
+  it('starts each row at the same bead however the Frame is turned, the letter following how it lies', () => {
+    const turns: Project[] = [earring({})]
+    for (let turn = 0; turn < 3; turn += 1) turns.push(rotateFrame(turns[turn]!, frameIdIn(turns[turn]!))!)
+    expect(turns.map((project) => topRows(project).slice(0, 2))).toEqual([
+      ['(L) A B C D E', '(R) I H G F'],
+      ['(L) A B C D E', '(R) I H G F'],
+      ['(R) A B C D E', '(L) I H G F'],
+      ['(R) A B C D E', '(L) I H G F'],
+    ])
+    expect(turns.map((project) => !!chartOf(project).down)).toEqual([false, true, false, true])
+  })
+
+  it('takes a Drop\'s stacks from the right on an (R) row', () => {
+    // A letter a column.
+    const project = earring({ topWidth: 3, topRows: 6 }, { drop: 2, letterOf: ({ column }) => column })
+    const stacks = chartOf(project).rows.flatMap((row) => (row.step!.kind === 'row' ? [`(${row.marker}) ${row.stacks!.map((stack) => stack.map((run) => `${run.count}${run.letter}`).join(' ')).join(' | ')}`] : []))
+    expect(stacks.slice(0, 2)).toEqual(['(L) 2A | 2B | 2C', '(R) 2B | 2A'])
+  })
+
+  it('leaves a loom top reading left to right', () => {
+    const chart = chartOf(earring({}, { technique: 'loom' }))
+    expect(chart.marked).toBe(false)
+    expect(topRows(earring({}, { technique: 'loom' })).map((row) => row[0])).toEqual(['A', 'F', 'I'])
   })
 })
