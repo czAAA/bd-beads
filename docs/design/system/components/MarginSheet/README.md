@@ -132,7 +132,7 @@ On a coarse pointer every control on the sheet has a 44px hit area centred on it
 
 ## Expand the Frame
 
-**Approved 2026-12-26.** **The top line** (ticket 1498) and **the legend** (ticket 1499) are in the app, with a mouse and on touch. The rest is **not yet in the app**: the legend's column growing past 16rem and the centred Frame, its fit and moves and the Tool pill (ticket 1500), the phone (ticket 1501). Until they land, a mouse keeps its earlier fit and the Tool pill its Canvas edge, and the phone is as ticket 1290 had it.
+**Approved 2026-12-26.** With a mouse and on an iPad it is all in the app: the top line (ticket 1498), the legend (ticket 1499), and the centred Frame, its fit and moves and the Tool pill (ticket 1500). The phone's part is **not yet in the app** (ticket 1501): until it lands the phone is as ticket 1290 had it.
 
 For weaving from the screen: the Frame at a size that reads, in the middle of the sheet. One layout at every width, with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
 

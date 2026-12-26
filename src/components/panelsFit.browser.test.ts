@@ -10,7 +10,7 @@ import { PANEL_CONTEXT } from './shell/panelContext'
 import CanvasStrip from './canvas/CanvasStrip.vue'
 import ExportPanel from './canvas/ExportPanel.vue'
 import FramePopover from './canvas/FramePopover.vue'
-import MarginRails from './canvas/MarginRails.vue'
+import MarginExpanded from './canvas/MarginExpanded.vue'
 import type { FrameToolItem } from './canvas/framePopoverTools'
 import { controlAction, controlDeps } from '../composables/shell/controlRegistry'
 import { twoFrames } from '../testUtils/twoFrames'
@@ -73,7 +73,7 @@ const unfoldProjectExport = async (root: HTMLElement): Promise<void> => {
 /** The expanded Frame's sheet (ticket 1260) over a drawing area of a tablet's height. */
 const rails = (project: Project, tablet?: 'tall' | 'wide'): Component =>
   defineComponent({
-    setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginRails, { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, tablet })]),
+    setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginExpanded, { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, tablet })]),
   })
 /** A component inside a panel shell's context, as the Menu panel needs; given a width, as wide as that panel's content
  * (the Export panel's small one, ticket 0652). */

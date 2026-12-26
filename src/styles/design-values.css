@@ -315,7 +315,6 @@
   --pill-fade: 1.5rem;
   --pill-tile-outline: 1.5px;
   --pill-tile-pressed-edge: inset 0 0 0 var(--pill-tile-outline) var(--ink);
-  --pill-room: calc(var(--pill-thickness) + 2px + 2 * var(--pill-gap)); /* What the pill takes from a side of an expanded Frame: its line and the gap on both its sides. */
   --pill-tile-focus-offset: 1px;
   --key-notch-ring: 0 0 0 var(--space-2) var(--elevated); /* With its 10px box, a notch 14px across. */
   --key-notch-layer: 1; /* Above its tile's focus ring, which stops short of the digit too. */

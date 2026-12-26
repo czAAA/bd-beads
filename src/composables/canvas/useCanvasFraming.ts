@@ -29,8 +29,8 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
 
   /** Set once it is made below. */
   let expandedRoom: CanvasViewOptions['expanded'] = () => undefined
-  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, expandedWhole: () => !!(frameExpand.tablet.value || frameExpand.phone.value), expandedMostPitch: () => (frameExpand.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => frameExpand.fitted(pitch, at) })
-  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), touch: deps.touch, phone: deps.phone, fit, showView })
+  const { zoom, scroll, placed, zoomIn, zoomOut, setZoom, resetZoom, panBy, carryBy, scrollBy, centreOn, bringIntoView, putBack, visibleCentre, keptView, canvasOnScreen, isAtFit, orientation, twistPhase, turnCanvas, pinchStep, endTwist, fit, showView, followPass } = useCanvasView(deps.currentProject, viewport, { keepTwist: deps.keepTwist, covered: () => toolPillCover.value, opening: deps.opening, expanded: () => expandedRoom?.(), expandedFrame: () => frameExpand.expandedFrame.value, expandedFitPitches: () => frameExpand.fitPitches(), expandedMostPitch: () => (frameExpand.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => frameExpand.fitted(pitch, at) })
+  const frameExpand = useFrameExpand({ currentProject: deps.currentProject, viewport, zoom, scroll, isAtFit, orientation, compact: deps.compact ?? ref(false), touch: deps.touch, phone: deps.phone, fit, showView, followPass })
   expandedRoom = () => (frameExpand.expanded.value ? frameExpand.room : undefined)
 
   const zoomPercent = computed(() => Math.round(zoom.value * 100))
@@ -94,5 +94,6 @@ export function useCanvasFraming(deps: CanvasFramingDeps) {
     toggleFrameExpand: frameExpand.toggle,
     collapseFrame: frameExpand.collapse,
     onExpandedMeasured: frameExpand.measured,
+    onExpandedParts: frameExpand.measuredParts,
   }
 }

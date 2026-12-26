@@ -2,9 +2,10 @@ import { computed, ref, watch, type Ref } from 'vue'
 import type { FrameId } from '../../domain/grid'
 import { firstFrameId, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
+import { rowProgressOf } from '../../domain/rowProgress'
 import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
-import { expandedSides, frameShapeAsSeen, phoneLayout, tabletLayout, tabletSheet, type ExpandedContent } from '../../rendering/expandedSheet'
+import { expandedForm, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
 import { frameNumberBands } from '../../rendering/rulers'
 import { MARGIN_PX } from '../../rendering/marginSizes'
@@ -26,6 +27,7 @@ export interface FrameExpandDeps extends Pick<FlowDeps, 'currentProject'> {
   phone?: Ref<boolean>
   fit: (options?: { glide?: boolean; afresh?: boolean }) => void
   showView: (view: ShownView & { atFit: boolean }) => void
+  followPass: () => void
 }
 
 /** Only Back to the Canvas and Escape leave it; no zoom, pan or turn does. Not saved: another Project, a reload or
@@ -33,8 +35,9 @@ export interface FrameExpandDeps extends Pick<FlowDeps, 'currentProject'> {
 export function useFrameExpand(deps: FrameExpandDeps) {
   /** With the Project it is in: another Project open is not expanded. */
   const expandedFor = ref<{ project: string; frame: FrameId }>()
-  /** What the rails and Row progress take from the drawing area's sides, with the Tool pill's place (`chrome`) and
-   * without it (`round`), as they last measured themselves. */
+  /** The expanded sheet's fixed parts, as they last measured themselves. */
+  const parts = ref<ExpandedParts>(NO_PARTS)
+  /** A phone's sheet measures what it takes from each side itself. */
   const taken = ref({ chrome: NO_INSETS, round: NO_INSETS })
   /** On screen, in px: the numbers' size follows the last expanded fit and stays while zooming. */
   const fitPitch = ref(0)
@@ -61,12 +64,15 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   })
 
   /** Decided here once, for the fit, the sheet and the pill. */
-  const tablet = computed(() => {
+  const form = computed(() => {
     const project = deps.currentProject()
     const frame = expandedFrame.value
-    if (!project || !frame || deps.phone?.value || !tabletSheet(deps.viewport.value.width, deps.touch?.value ?? false)) return undefined
-    return tabletLayout(frameShapeAsSeen(project, frame), deps.viewport.value)
+    if (!project || !frame || deps.phone?.value) return undefined
+    return expandedForm(frameShapeAsSeen(project, frame), deps.viewport.value)
   })
+
+  /** A phone shows the whole Frame at any size. */
+  const fitPitches = () => (deps.phone?.value ? { least: 0, reading: 0 } : MARGIN_PX.expanded.fit[deps.touch?.value ? 'touch' : 'mouse'])
 
   const content = computed<ExpandedContent | undefined>(() => {
     const project = deps.currentProject()
@@ -74,11 +80,16 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   })
 
   function contentAt(project: Project, fontPx: number): ExpandedContent {
-    return { compact: !!phone.value || deps.compact.value, tablet: tablet.value, phone: phone.value, ...taken.value, fontPx, numbers: frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project)) }
+    const compact = !!phone.value || deps.compact.value
+    const numbers = frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project))
+    const shared = { compact, form: form.value, phone: phone.value, numbers, fontPx }
+    if (!form.value) return { ...shared, ...taken.value }
+    const chrome = expandedWindow(form.value, parts.value, expandedSides({ compact, numbers }))
+    return { ...shared, chrome, round: { top: parts.value.top, right: 0, bottom: parts.value.bottom, left: 0 } }
   }
 
-  /** Taken from each side of the drawing area, past the Frame's beads: the rails, Row progress, the Tool pill's
-   * place and the numbers. */
+  /** Taken from each side of the drawing area, past the Frame's beads: the top line, Row progress, the numbers and
+   * the room kept for the Tool pill and Beads needed. */
   function room(zoom: number, pitch: number): Insets {
     const { chrome, ...content } = contentAt(deps.currentProject()!, expandedNumberPx(pitch))
     const sides = expandedSides(content)
@@ -122,6 +133,10 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     if (!sameInsets(now.chrome, chrome) || !sameInsets(now.round, round)) taken.value = { chrome, round }
   }
 
+  function measuredParts(now: ExpandedParts): void {
+    if (JSON.stringify(parts.value) !== JSON.stringify(now)) parts.value = now
+  }
+
   const roomKey = () => (expanded.value ? JSON.stringify(content.value) : '')
   watch(roomKey, (key) => {
     if (key && deps.isAtFit.value) deps.fit({ glide: true })
@@ -145,10 +160,23 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     },
   )
 
+  // Row done, or a row taken back, keeps the current pass in view.
+  watch(
+    () => {
+      const project = deps.currentProject()
+      const frame = expandedFrame.value
+      return project && frame ? `${frame} ${rowProgressOf(project, frame)}` : undefined
+    },
+    (now, was) => {
+      if (now && was && now.split(' ')[0] === was.split(' ')[0]) deps.followPass()
+    },
+    { flush: 'post' },
+  )
+
   function fitted(pitch: number, zoom: number): void {
     fitPitch.value = pitch
     fitZoom.value = zoom
   }
 
-  return { expanded, expandedFrame, tablet, phone, content, room, toggle, collapse, measured, fitted }
+  return { expanded, expandedFrame, form, phone, content, room, fitPitches, toggle, collapse, measured, measuredParts, fitted }
 }

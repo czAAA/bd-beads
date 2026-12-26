@@ -2,7 +2,6 @@ import { computed, onScopeDispose, readonly, ref, watch, type Ref } from 'vue'
 import { beadBounds, type Rect } from '../../domain/canvas'
 import { clampZoom, MAX_ZOOM, MIN_ZOOM, stepZoom, type FrameId, type FrameRef, type GridPosition, type Rotation } from '../../domain/grid'
 import { frameById, frameIdOf, framesOf, layerOf, orientationOf, firstFrameId } from '../../domain/layerRecord'
-import { rowProgressStarted } from '../../domain/rowProgress'
 import { coversOf } from '../../domain/sheets'
 import { NO_INSETS, type Insets } from '../../domain/toolPill'
 import { nearestQuarterTurn, settledOrientation, tiltOf, turnedOrientation } from '../../domain/canvasOrientation'
@@ -11,7 +10,7 @@ import type { KeptView } from '../../domain/keptView'
 import type { OpeningView } from '../../domain/openingAddress'
 import type { Project } from '../../domain/project'
 import { DEFAULT_TECHNIQUE } from '../../domain/weave'
-import { areaInside, carryAlong, expandedPitch, expandedZoom, lookAlong, restAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
+import { areaInside, carryAlong, expandedZoom, lookAlong, restAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
 import { currentPassRegion } from '../../rendering/passRegion'
 import { frameCentreIn, frameMiddleIn, frameRotation } from '../../rendering/framePin'
 import { INTO_VIEW_MS, SNAP_MS } from '../../rendering/gestureView'
@@ -95,8 +94,8 @@ export interface CanvasViewOptions {
   /** The room the expanded Frame's rails, Row progress and numbers take from each side of the drawing area, past its
    * beads, at a zoom and the bead pitch it makes. Undefined while no Frame is expanded. */
   expanded?: () => ((zoom: number, pitch: number) => Insets) | undefined
-  /** Whether the expanded fit is the whole Frame at any size, as a tablet's sheet has it. */
-  expandedWhole?: () => boolean
+  /** In px a bead on screen: the expanded fit is the whole Frame from `least` up, else it opens at `reading`. */
+  expandedFitPitches?: () => { least: number; reading: number }
   /** The largest bead pitch on screen the expanded fit goes to, in px; a phone's sheet has one. */
   expandedMostPitch?: () => number | undefined
   expandedFrame?: () => FrameId | undefined
@@ -139,6 +138,8 @@ export function useCanvasView(
   let glidingView: ShownView | undefined
   /** The zoom ceiling is counted from it while expanded. */
   let expandedFitZoom: number | undefined
+  /** A zoom out of an expanded Frame stops here. */
+  let expandedWholeZoom: number | undefined
   let restTimer: ReturnType<typeof setTimeout> | undefined
   /** Two fingers are still down on an expanded Frame: its zoom comes to rest once they lift. */
   let pinching = false
@@ -203,8 +204,9 @@ export function useCanvasView(
    * 400%. */
   function limitZoom(value: number): number {
     const ceiling = options.expanded?.() && expandedFitZoom !== undefined ? Math.max(MAX_ZOOM, expandedFitZoom * EXPANDED_ZOOM_IN_SHARE) : MAX_ZOOM
-    // A fit under the usual floor (a phone's) stays reachable.
-    const floor = options.expanded?.() && expandedFitZoom !== undefined ? Math.min(MIN_ZOOM, expandedFitZoom) : MIN_ZOOM
+    // A phone's zoom goes under its fit to the usual floor, which its fit may be under.
+    const phone = options.expandedMostPitch?.() !== undefined
+    const floor = !options.expanded?.() || expandedFitZoom === undefined ? MIN_ZOOM : phone ? Math.min(MIN_ZOOM, expandedFitZoom) : Math.min(expandedFitZoom, expandedWholeZoom ?? expandedFitZoom)
     return Math.max(floor, Math.min(ceiling, value))
   }
 
@@ -251,9 +253,9 @@ export function useCanvasView(
       : { start: beads.y, length: beads.height, room: { start: insets.top, end: viewport.value.height - insets.bottom } }
   }
 
-  /** 0 to 1; the start before a row is done. */
+  /** 0 to 1: where the current pass stands, the first before a row is done. */
   function passAlong(project: Project, ref: FrameRef, footprint: Rect, way: 'x' | 'y', atZoom: number): number {
-    if (!frameById(project, ref) || !rowProgressStarted(project, ref)) return 0
+    if (!frameById(project, ref)) return 0
     const surface = surfaceOf(project, scroll.value, viewport.value, atZoom, ref)
     const pass = currentPassRegion(project, surface, ref)
     const beads = surface.beadBox(footprint, 'canvas')
@@ -262,7 +264,7 @@ export function useCanvasView(
   }
 
   /** The whole expanded Frame as large as the room allows, or, where that draws its beads smaller than they are
-   * woven by, at that pitch with its rows running on the longer way. */
+   * woven by, at a reading size with its rows running on the longer way. */
   function expandedFit(project: Project, sheetRoom: (zoom: number, pitch: number) => Insets): ShownView | undefined {
     const expanded = expandedAt(project, sheetRoom)
     if (!expanded) return undefined
@@ -272,12 +274,18 @@ export function useCanvasView(
       const surface = (size: Size) => surfaceOf(project, scroll.value, size, zoom.value, frame).zoomToFit(footprint, { width: 0, height: 0 }, 'canvas', Infinity)
       return { across: surface({ width: area.width, height: Number.MAX_SAFE_INTEGER }), down: surface({ width: Number.MAX_SAFE_INTEGER, height: area.height }) }
     }
-    const comfort = options.expandedWhole?.() ? 0 : expandedPitch(viewport.value.width) / full
+    // The Frame's own two sides, not the room's: the short one caps the reading size.
+    const box = surfaceOf(project, scroll.value, viewport.value, zoom.value, frame).beadBox(footprint, 'canvas')
+    const wide = box.width >= box.height
+    const { least, reading } = options.expandedFitPitches?.() ?? { least: 0, reading: 0 }
+    const most = (options.expandedMostPitch?.() ?? Infinity) / full
+    // A phone, and a zoom out to the whole Frame, show it however long it is, past the usual floor.
+    const rounded = (wanted: number, floor: number) => (Number.isFinite(wanted) ? Math.max(floor, Math.floor(wanted * 100) / 100) : 1)
+    const floor = options.expandedMostPitch?.() === undefined ? MIN_ZOOM : PHONE_MIN_ZOOM
     const wantedAt = (insets: Insets) => {
-      const wanted = Math.min(expandedZoom({ ...zooms(insets), comfort }), (options.expandedMostPitch?.() ?? Infinity) / full)
-      // A phone shows the whole Frame however long it is, past the usual floor.
-      const floor = options.expandedMostPitch?.() === undefined ? MIN_ZOOM : PHONE_MIN_ZOOM
-      return Number.isFinite(wanted) ? Math.max(floor, Math.floor(wanted * 100) / 100) : 1
+      const { across, down } = zooms(insets)
+      const wanted = Math.min(expandedZoom({ across, down, wide, least: least / full, reading: reading / full }), most)
+      return rounded(wanted, Math.min(floor, rounded(Math.min(across, down), PHONE_MIN_ZOOM)))
     }
     let at = 1
     let before = at
@@ -295,6 +303,8 @@ export function useCanvasView(
     }
     options.fitted?.(full * at, at)
     expandedFitZoom = at
+    const { across, down } = zooms(insets)
+    expandedWholeZoom = rounded(Math.min(across, down), PHONE_MIN_ZOOM)
     const centred = surfaceOf(project, scroll.value, areaInside(viewport.value, insets), at).scrollToCentre(footprint, 'canvas')
     const to = { x: centred.x - insets.left, y: centred.y - insets.top }
     rowsAxis = (['y', 'x'] as const).find((way) => runsOn(axisOf(project, footprint, insets, way, to, at)))
@@ -303,6 +313,29 @@ export function useCanvasView(
       to[rowsAxis] -= lookAlong(axisOf(project, footprint, insets, rowsAxis, to, at), lookingAt)
     }
     return { zoom: at, scroll: to }
+  }
+
+  /** Row done keeps the current pass in view: along a way it left the room, it is brought to the middle. */
+  function followPass(): void {
+    const project = currentProject()
+    const ref = options.expandedFrame?.()
+    landGlide()
+    const axes = shownAxes()
+    if (!project || !ref || !axes) return
+    const pass = currentPassRegion(project, surfaceOf(project, scroll.value, viewport.value, zoom.value, ref), ref)
+    if (!pass) return
+    const move = { x: 0, y: 0 }
+    for (const way of ['x', 'y'] as const) {
+      const axis = axes[way]
+      const start = way === 'x' ? pass.x : pass.y
+      const length = way === 'x' ? pass.width : pass.height
+      // A pass longer than the room runs along this way: nothing to bring in.
+      if (!runsOn(axis) || length >= axis.room.end - axis.room.start || (start >= axis.room.start && start + length <= axis.room.end)) continue
+      const at = (start + length / 2 - axis.start) / axis.length
+      move[way] = lookAlong(axis, at)
+      if (way === rowsAxis) lookingAt = at
+    }
+    if (move.x !== 0 || move.y !== 0) glideTo({ x: scroll.value.x - move.x, y: scroll.value.y - move.y }, false)
   }
 
   function fit({ glide = false, afresh = false }: { glide?: boolean; afresh?: boolean } = {}): void {
@@ -697,9 +730,10 @@ export function useCanvasView(
     zoomIn: (anchor?: Scroll) => setZoom(stepFrom(1), anchor),
     zoomOut: (anchor?: Scroll) => setZoom(stepFrom(-1), anchor),
     setZoom,
-    resetZoom: () => fit(),
+    resetZoom: (how?: { afresh?: boolean }) => fit(how),
     fit,
     showView,
+    followPass,
     panBy,
     carryBy,
     scrollBy,

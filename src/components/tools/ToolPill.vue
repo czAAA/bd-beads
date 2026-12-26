@@ -32,11 +32,8 @@ const props = withDefaults(defineProps<{
   /** No tool tile is lit while Pick color from canvas waits for a bead. */
   picking?: boolean
   position: PillPosition
-  /** How far in from the drawing area's left and right an expanded Frame begins: a pill on a side stands beside the
-   * Frame there, never further in than that. None on the Canvas. */
-  flank?: { left: number; right: number }
-  /** The expanded Frame and its numbers on a tablet, in the layer's px: the pill stands against it. Its places while
-   * dragged stay as `flank` has them. */
+  /** The expanded Frame and its numbers, in the layer's px: the pill stands against it, and its places while dragged
+   * stand round it. */
   beside?: PillRect
   colorHex?: string
   colorName?: string
@@ -81,6 +78,8 @@ const vertical = computed(() => isVerticalPill(props.position))
 const tiles = PILL_TOOLS.map((tool) => ({ tool, action: controlAction(`tool-${tool}`), key: pillTileKey(tool) }))
 const pinnedTile = tiles.find((tile) => tile.tool === 'paint')!
 const scrollingTiles = tiles.filter((tile) => tile !== pinnedTile)
+/** As `placesBox` reads them. */
+const PILL_POSITIONS_BY_SIDE = ['left', 'right', 'top', 'bottom'] as const
 const tooltipPlacement = computed(() => ({ placement: vertical.value ? undefined : props.position === 'top' ? ('bottom' as const) : ('top' as const) }))
 const pasteAction = controlAction('tool-paste')
 const turnPasteAction = controlAction('turn-paste')
@@ -109,13 +108,11 @@ const roving = useRovingFocus(pillEl, { selector: '.tool-pill__grip, .tool-pill_
 const buttonOf = (component: unknown) => (component as { $el?: HTMLElement } | null)?.$el?.querySelector('button') ?? undefined
 
 const zonesEl = ref<HTMLElement>()
-/** On screen: the layer's box, drawn in on a side to the place beside a narrow expanded Frame, so the pill snaps to
- * the place it is dragged to. */
+/** On screen: the box the four places span, so the pill snaps to the place it is dragged to. */
 function placesBox(layer: DOMRect): PillRect {
-  const [left, right, top] = ['left', 'right', 'top'].map((edge) => zonesEl.value?.querySelector(`.tool-pill-zone--${edge}`)?.getBoundingClientRect())
-  if (!left?.width || !right?.width || !top) return layer
-  const gap = top.top - layer.top
-  return { left: left.left - gap, top: layer.top, width: right.right - left.left + 2 * gap, height: layer.height }
+  const [left, right, top, bottom] = PILL_POSITIONS_BY_SIDE.map((edge) => zonesEl.value?.querySelector(`.tool-pill-zone--${edge}`)?.getBoundingClientRect())
+  if (!props.beside || !left?.width || !right?.width || !top?.height || !bottom?.height) return layer
+  return { left: left.left, top: top.top, width: right.right - left.left, height: bottom.bottom - top.top }
 }
 
 const drag = useToolPillDrag(pillEl, layerEl, gripEl, {
@@ -185,10 +182,20 @@ async function probeRoom() {
 }
 const pillSize = useElementSize(pillEl, { box: 'border-box' })
 const layerSize = useElementSize(layerEl)
+/** A place five pill thicknesses long, round the expanded Frame where the pill would stand. */
+function zoneStyle(edge: PillPosition) {
+  const thickness = Math.min(pillSize.width.value, pillSize.height.value)
+  if (!props.beside || !thickness) return undefined
+  const { pillGap, pillEdge } = MARGIN_PX.expanded
+  const long = (room: number) => Math.min(5 * thickness, room - 2 * pillGap)
+  const size = isVerticalPill(edge) ? { width: thickness, height: long(layerSize.height.value) } : { width: long(layerSize.width.value), height: thickness }
+  const { left, top } = pillBeside(edge, props.beside, size, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
+  return { left: `${left}px`, top: `${top}px`, width: `${size.width}px`, height: `${size.height}px`, right: 'auto', bottom: 'auto', transform: 'none' }
+}
 const pillStyle = computed(() => {
   if (drag.dragging.value) return { left: `${drag.corner.value.left}px`, top: `${drag.corner.value.top}px` }
   if (!props.beside || !pillSize.width.value) return undefined
-  const { pillGap, pillEdge } = MARGIN_PX.expanded.tablet
+  const { pillGap, pillEdge } = MARGIN_PX.expanded
   const { left, top } = pillBeside(props.position, props.beside, { width: pillSize.width.value, height: pillSize.height.value }, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
   return { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', transform: 'none' }
 })
@@ -199,7 +206,7 @@ watch(
 )
 // Not while dragged: the lifted pill is nowhere yet, and a Fit would count all under it as covered.
 watch(
-  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => props.flank?.left, () => props.flank?.right, () => pillStyle.value?.left, () => pillStyle.value?.top, drag.dragging],
+  [pillSize.width, pillSize.height, layerSize.width, layerSize.height, () => props.position, () => pillStyle.value?.left, () => pillStyle.value?.top, drag.dragging],
   () =>
     void nextTick(() => {
       if (!drag.dragging.value) emit('rect', measure())
@@ -213,7 +220,6 @@ watch(
     ref="layerEl"
     class="tool-pill-layer"
     :class="{ 'tool-pill-layer--away': away }"
-    :style="flank && { '--pill-flank-left': `${flank.left}px`, '--pill-flank-right': `${flank.right}px` }"
     data-testid="tool-pill-layer"
   >
     <div v-if="drag.showsZones.value" ref="zonesEl" class="tool-pill-zones" aria-hidden="true" data-testid="tool-pill-zones">
@@ -222,6 +228,7 @@ watch(
         :key="edge"
         class="tool-pill-zone"
         :class="[`tool-pill-zone--${edge}`, { 'tool-pill-zone--near': drag.dragging.value && drag.nearest.value === edge }]"
+        :style="zoneStyle(edge)"
         :data-testid="`tool-pill-zone-${edge}`"
       />
     </div>
@@ -396,9 +403,6 @@ watch(
   --pill-pad: var(--space-4);
   --pill-between: var(--space-2);
   --pill-icon: calc(var(--space-20) + var(--space-2));
-  /* At the layer's edge, or its room short of where an expanded Frame begins. */
-  --pill-off-left: max(0px, var(--pill-flank-left, 0px) - var(--pill-room));
-  --pill-off-right: max(0px, var(--pill-flank-right, 0px) - var(--pill-room));
   position: absolute;
   inset: 0;
   z-index: var(--z-canvas-overlay);
@@ -495,11 +499,11 @@ watch(
 }
 
 .tool-pill--left {
-  left: calc(var(--pill-off-left) + var(--pill-gap));
+  left: var(--pill-gap);
 }
 
 .tool-pill--right {
-  right: calc(var(--pill-off-right) + var(--pill-gap));
+  right: var(--pill-gap);
 }
 
 /* In a phone's expanded foot the layer is the pill's own row, its grip still. */
@@ -711,11 +715,11 @@ watch(
 }
 
 .tool-pill-zone--left {
-  left: calc(var(--pill-off-left) + var(--pill-gap));
+  left: var(--pill-gap);
 }
 
 .tool-pill-zone--right {
-  right: calc(var(--pill-off-right) + var(--pill-gap));
+  right: var(--pill-gap);
 }
 
 .tool-pill-zone--near {
