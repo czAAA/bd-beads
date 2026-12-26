@@ -324,6 +324,9 @@ describe.each([
 describe('a Fringe earring Custom frame (ticket 0597)', () => {
   const settings = { topWidth: 6, topRows: 4, fringeStyle: 'straight', fringeLength: 9 } as const
   const earring = (given: FrameSettings = settings) => changed(open(), { custom: { shape: 'fringeEarring', settings: given, centre: { row: 20, column: 30 } } })
+  /** One saved in peyote: none is switched to it (ticket 1511). */
+  const peyoteEarring = (given: FrameSettings, peyoteDrop = 1) =>
+    changed(open(), { custom: { shape: 'fringeEarring', settings: given, centre: { row: 20, column: 30 }, weave: { technique: 'peyote', techniqueSettings: { peyoteDrop } } } })
   /** The first bead of the base row, and the last bead of the first strand. */
   const base = { row: 0, column: 0 }
   const strandEnd = { row: 1008, column: 0 }
@@ -342,6 +345,25 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
   describe('with its top woven in another Technique (ticket 0814)', () => {
     const woven = (technique: 'peyote' | 'loom' | 'brick', techniqueSettings?: Record<string, number>, given: FrameSettings = settings) =>
       changed(open(), { custom: { shape: 'fringeEarring', settings: given, centre: { row: 20, column: 30 }, weave: { technique, ...(techniqueSettings ? { techniqueSettings } : {}) } } })
+
+    it('cannot be switched to peyote (ticket 1511)', () => {
+      for (const technique of ['brick', 'loom'] as const) {
+        const project = woven(technique)
+        expect(changeFrame(project, { technique: 'peyote' }, frameIdIn(project))).toMatchObject({ kind: 'refused' })
+      }
+    })
+
+    it('opens one saved in peyote as it was, still set in it, and switches it away for good (ticket 1511)', () => {
+      const saved = paintFrame(woven('peyote', undefined, { ...settings, topWidth: 7 }), [{ row: 1000, column: 0 }], RED)
+      const [read] = parseProjectsFile(serializeProject(saved)).projects
+      expect(read).toEqual(withColorsInPalette(saved))
+      const dropped = changed(read!, { techniqueSettings: { peyoteDrop: 2 } })
+      expect(frameOf(dropped)).toMatchObject({ technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } })
+      // As the app sends a setting: the Technique it has, with its settings.
+      expect(frameOf(changed(read!, { technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } }))!.techniqueSettings).toEqual({ peyoteDrop: 2 })
+      const brick = changed(read!, { technique: 'brick' })
+      expect(changeFrame(brick, { technique: 'peyote' }, frameIdIn(brick))).toMatchObject({ kind: 'refused' })
+    })
 
     it('keeps a peyote Width an odd number of blocks of Drop, stepping it by two blocks', () => {
       expect(frameOf(woven('peyote'))!.settings!.topWidth).toBe(5)
@@ -371,12 +393,6 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(loom)!.beads).toEqual({ [base.row]: { [base.column]: RED }, [strandEnd.row]: { [strandEnd.column]: RED } })
       expect(colorAt(frameOf(loom)!.folded!, 3, 1)).toBe(RED)
       expect(frameOf(changed(loom, { technique: 'brick' }))!.beads).toEqual(frameOf(loom)!.beads)
-      // Peyote makes the even Width odd.
-      const peyote = changed(project, { technique: 'peyote' })
-      expect(frameOf(peyote)!.settings!.topWidth).toBe(5)
-      // Saved and opened again, its settings are read in its own Weave.
-      const tall = changed(peyote, { settings: { topWidth: 7 } })
-      expect(parseProjectsFile(serializeProject(tall)).projects).toEqual([withColorsInPalette(tall)])
       // On 2-drop the base row's block is two rows of the Width.
       expect(frameLayoutOf(frameOf(changed(project, { techniqueSettings: { brickDrop: 2 } }))!)!.positions.filter(({ row }) => row === 1)).toHaveLength(6)
     })
@@ -517,7 +533,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     })
 
     it('grows a peyote top\'s Width on the side dragged alone, every column staying as far from the other (ticket 1460)', () => {
-      const project = paintedAll(changed(earring(starter), { technique: 'peyote' }))
+      const project = paintedAll(peyoteEarring(starter))
       for (const edge of ['left', 'right'] as const) {
         const across = (each: Project) => fromKeptEdge(each, edge).map((place) => place.split(':')[0])
         const grown = changed(project, { set: dragged(project, edge, 2) })
@@ -540,7 +556,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       })
 
       it('steps a peyote Width and a pair, which a bead of drag is too little for', () => {
-        const peyote = changed(earring(starter), { technique: 'peyote' })
+        const peyote = peyoteEarring(starter)
         expect(frameOf(changed(peyote, step(peyote, 'left', -1)!))!.settings!.topWidth).toBe(5)
         const pair = earring({ ...settings, pair: true })
         expect(frameOf(changed(pair, step(pair, 'right', 1)!))!.settings).toEqual({ ...settings, pair: true, topWidth: 7 })
@@ -722,7 +738,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     /** How many beads its outermost strand has. */
     const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
     /** An earring's top woven in a Technique, made in brick stitch. */
-    const wovenIn = (technique: 'brick' | 'loom' | 'peyote', project: Project) => (technique === 'brick' ? project : changed(project, { technique }))
+    const wovenIn = (technique: 'brick' | 'loom' | 'peyote', project: Project) =>
+      technique === 'brick' ? project : technique === 'loom' ? changed(project, { technique }) : peyoteEarring(settingsIn(project))
     const rangeOf = (project: Project, id: string) => {
       const { min, max } = settingValuesOf(frameOf(project)!).find(({ name }) => name === id)!
       return [min, max]
@@ -741,7 +758,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(rangeOf(project, 'bodyRows')).toEqual([0, 60])
       const twoDrop = changed(project, { techniqueSettings: { brickDrop: 2 } })
       expect([settingsIn(twoDrop).bodyRows, settingsIn(changed(twoDrop, { settings: { bodyRows: 13 } })).bodyRows]).toEqual([12, 16])
-      for (const technique of ['loom', 'peyote'] as const) expect(settingsIn(changed(changed(project, { technique }), { settings: { bodyRows: 15 } })).bodyRows, technique).toBe(15)
+      for (const technique of ['loom', 'peyote'] as const) expect(settingsIn(changed(wovenIn(technique, project), { settings: { bodyRows: 15 } })).bodyRows, technique).toBe(15)
     })
 
     it('leaves Top rows to its point, and a point top without a body', () => {
@@ -809,8 +826,8 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(range(project)).toEqual([1, 6])
       expect(range(changed(project, { techniqueSettings: { brickDrop: 2 } }))).toEqual([1, 12])
       expect(range(changed(project, { technique: 'loom' }))).toEqual([1, 3])
-      expect(range(changed(project, { technique: 'peyote' }))).toEqual([1, 3])
-      expect(range(changed(earring({ ...arrowhead, topWidth: 14, topRows: 14 }), { technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } }))).toEqual([1, 2])
+      expect(range(peyoteEarring(arrowhead))).toEqual([1, 3])
+      expect(range(peyoteEarring({ ...arrowhead, topWidth: 14, topRows: 14 }, 2))).toEqual([1, 2])
       expect(frameOf(changed(project, { settings: { topWidth: 5 } }))!.settings).toMatchObject({ topWidth: 5, topRows: 5, lowerRows: 2 })
       expect(frameOf(changed(earring({ ...arrowhead, lowerRows: 6 }), { technique: 'loom' }))!.settings).toMatchObject({ topWidth: 9, lowerRows: 3 })
     })
@@ -818,9 +835,9 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     it('is at least five beads wide, so a new Technique never has to widen it', () => {
       const narrowest = (project: Project) => valuesOf(project).find(({ name }) => name === 'topWidth')!.min
       expect(narrowest(earring(arrowhead))).toBe(5)
-      for (const technique of ['loom', 'peyote'] as const) expect(narrowest(changed(earring(arrowhead), { technique })), technique).toBe(5)
-      const peyote = (peyoteDrop: number) => changed(earring({ ...arrowhead, topWidth: 18, topRows: 18 }), { technique: 'peyote', techniqueSettings: { peyoteDrop } })
-      expect([2, 3].map((drop) => narrowest(peyote(drop)))).toEqual([10, 9])
+      expect(narrowest(changed(earring(arrowhead), { technique: 'loom' }))).toBe(5)
+      expect(narrowest(peyoteEarring(arrowhead))).toBe(5)
+      expect([2, 3].map((drop) => narrowest(peyoteEarring({ ...arrowhead, topWidth: 18, topRows: 18 }, drop)))).toEqual([10, 9])
     })
 
     it('keeps the fringe centred as Lower rows change, no painted strand moving more than half a bead across and none lost till its place goes', () => {

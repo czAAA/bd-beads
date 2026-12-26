@@ -1,5 +1,6 @@
 import { en } from '../../i18n/en'
 import { frameIdIn } from '../../testUtils/frameId'
+import { changeFrame } from '../../domain/changeFrame'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
@@ -901,6 +902,27 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     await control(wrapper, 'margin-frame-tools').trigger('click')
     await nextTick()
     expect(actionCalls(wrapper, 'saveMakerName')).toEqual([['Ada']])
+  })
+
+  it('offers a Fringe earring no peyote, but shows it on one saved in it (ticket 1511)', async () => {
+    const earring = (technique: 'brick' | 'peyote') => {
+      const base = framed()
+      const placed = changeFrame(base, { custom: { shape: 'fringeEarring', size: 7, centre: { row: 20, column: 20 }, weave: { technique } } }, frameIdIn(base))
+      if (placed.kind !== 'changed') throw new Error(placed.kind)
+      return placed.project
+    }
+    const offered = async (technique: 'brick' | 'peyote') => {
+      const wrapper = await open(earring(technique))
+      await unfold(wrapper, 'frame-popover-bead')
+      // Read before the sheet's list opens, which shuts the popover.
+      const tools = control(wrapper, 'frame-popover-bead').findAll('[role="radio"]').map((each) => each.text())
+      await control(wrapper, 'margin-technique-picker').get('button[aria-haspopup]').trigger('click')
+      const listed = { sheet: control(wrapper, 'margin-technique-picker').findAll('[role="menuitemradio"]').map((each) => each.attributes('data-value')), tools }
+      wrapper.unmount()
+      return listed
+    }
+    expect(await offered('brick')).toEqual({ sheet: ['loom', 'brick'], tools: [en.techniques.loom, en.techniques.brick] })
+    expect(await offered('peyote')).toEqual({ sheet: ['loom', 'peyote', 'brick'], tools: [en.techniques.loom, en.techniques.peyote, en.techniques.brick] })
   })
 
   it('asks the Bead and Technique through the sheet\'s own events', async () => {

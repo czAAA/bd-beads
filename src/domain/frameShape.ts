@@ -74,6 +74,8 @@ interface FrameRules {
 export interface FrameShape extends FrameRules {
   id: FrameShapeId
   techniques: readonly [Technique, ...Technique[]]
+  /** No longer offered: one saved in it still opens, shows and is set in it, until switched (ticket 1511). */
+  retired?: { technique: Technique }
   settings: readonly [FrameSetting, ...FrameSetting[]]
   styles?: readonly FringeStyle[]
   topShapes?: readonly TopShape[]
@@ -136,7 +138,7 @@ const LOOP_DROP: FrameSetting = { id: 'loopDrop', labelKey: 'loopDrop', min: 0, 
 /** Remove row/column needs plain rows. */
 const CUSTOM_ALLOWS: ReadonlySet<FrameAction> = new Set(['resize', 'from-selection', 'rotate', 'technique', 'select'])
 
-type ShapeOwn = Pick<FrameShape, 'techniques' | 'settings' | 'styles' | 'topShapes' | 'pairs' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
+type ShapeOwn = Pick<FrameShape, 'techniques' | 'retired' | 'settings' | 'styles' | 'topShapes' | 'pairs' | 'sides' | 'settle' | 'renamed' | 'layout'> & Partial<Pick<FrameShape, 'followsWeave'>>
 
 /** `lines`: Row order's passes are worked in rounds from the centre or rows from a point. */
 function frameShape(id: FrameShapeId, lines: 'round' | 'row', own: ShapeOwn): FrameShape {
@@ -242,7 +244,9 @@ const FRAME_SHAPES: Readonly<Record<FrameShapeId, FrameShape>> = {
   }),
   kite: frameShape('kite', 'row', { techniques: ['peyote'], settings: [KITE_ROWS], layout: ({ rows }, depth) => kiteLayout(rows!, depth) }),
   fringeEarring: frameShape('fringeEarring', 'row', {
-    techniques: ['brick', 'peyote', 'loom'],
+    techniques: ['brick', 'loom'],
+    // No guide was found for a peyote top, and its order weaves the upper beads before those that hold them.
+    retired: { technique: 'peyote' },
     settings: [TOP_WIDTH, TOP_ROWS, LOWER_ROWS, BODY_ROWS, FRINGE_LENGTH, FRINGE_STEP, TAIL_LENGTH, LOOP_DROP],
     styles: FRINGE_STYLES,
     topShapes: TOP_SHAPES,
@@ -283,9 +287,20 @@ export function frameAllows(project: Layered | undefined, action: FrameAction, r
   return rulesOf(frame ?? {}).allows.has(action)
 }
 
-/** With no Frame, any. */
+/** Those it may be switched to. With no Frame, any. */
 export function techniquesOf(frame: Pick<FrameSheet, 'shape'> | undefined): readonly Technique[] {
   return rulesOf(frame ?? {}).techniques
+}
+
+/** What an open Frame's Technique choice lists: every one, but a retired one only on a Frame still woven in it. */
+export function techniqueChoicesOf({ shape, technique }: Pick<FrameSheet, 'shape' | 'technique'>): readonly Technique[] {
+  const retired = frameShapeOf({ shape })?.retired?.technique
+  return TECHNIQUES.filter((each) => each === technique || each !== retired)
+}
+
+/** Whether a saved Frame may hold it: offered, or retired. */
+export function mayHold(frame: Pick<FrameSheet, 'shape'>, technique: Technique): boolean {
+  return techniquesOf(frame).includes(technique) || frameShapeOf(frame)?.retired?.technique === technique
 }
 
 /** With no Frame, as a Frame without a shape. */

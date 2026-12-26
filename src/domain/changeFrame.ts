@@ -322,7 +322,8 @@ function frameRefuses(project: Project, frame: FrameSheet, change: FrameChange, 
     ('removeLine' in change && !frameAllows(project, 'remove-line', ref)) ||
     ('make' in change && !frameAllows(project, 'from-selection', ref)) ||
     (('technique' in change || 'techniqueSettings' in change) && !frameAllows(project, 'technique', ref)) ||
-    ('technique' in change && !techniquesOf(frame).includes(change.technique))
+    // Its own passes, offered or not: a retired Technique's settings still change.
+    ('technique' in change && change.technique !== frame.technique && !techniquesOf(frame).includes(change.technique))
   )
 }
 

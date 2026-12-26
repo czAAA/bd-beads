@@ -5,11 +5,11 @@ import { useFrameSettings } from '../../composables/canvas/useFrameSettings'
 import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import { controlAction } from '../../composables/shell/controlRegistry'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { techniqueChoicesOf } from '../../domain/frameShape'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import type { Project } from '../../domain/project'
-import { TECHNIQUES } from '../../domain/weave'
 import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
@@ -49,7 +49,9 @@ const unfoldName = computed(() => fillBlanks(t.value.frame.margin.showTitleBlock
 /** Once a pass is done a Technique change asks first. */
 const { weave, settings } = useFrameSettings(() => props.project, () => props.frame)
 const technique = computed(() => weave.value.technique)
-const options = computed(() => TECHNIQUES.map((value) => ({ value, label: techniqueName(t.value, value) })))
+const options = computed(() =>
+  techniqueChoicesOf({ shape: frameById(props.project, props.frame)?.shape, technique: technique.value }).map((value) => ({ value, label: techniqueName(t.value, value) })),
+)
 
 /** "by {maker}", in the order of the language. */
 const makerLine = computed(() => {
