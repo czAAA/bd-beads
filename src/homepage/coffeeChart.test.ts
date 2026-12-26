@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHART, CHART_COLUMNS, CHART_ROWS, PROMISE_BEADS, beadCount, chartBeads } from './coffeeChart'
+import { CHART, CHART_COLUMNS, CHART_ROWS, PROMISE_BEADS, chartBeads } from './coffeeChart'
 
 describe("The pattern sheet's cup (ticket 1485)", () => {
   it('is 32 beads wide and 28 rows tall, every row whole', () => {
@@ -12,8 +12,8 @@ describe("The pattern sheet's cup (ticket 1485)", () => {
   })
 
   it("counts 458 beads among the seven promises", () => {
-    const ids = Object.keys(PROMISE_BEADS) as (keyof typeof PROMISE_BEADS)[]
-    expect(ids).toHaveLength(7)
-    expect(ids.reduce((sum, id) => sum + beadCount(id), 0)).toBe(458)
+    const letters = Object.values(PROMISE_BEADS).map(({ letter }) => letter)
+    expect(letters).toHaveLength(7)
+    expect(letters.reduce((sum, letter) => sum + chartBeads.get(letter)!.length, 0)).toBe(458)
   })
 })
