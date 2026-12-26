@@ -112,12 +112,12 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect(actionCalls(wrapper, 'setLetters')).toHaveLength(1)
   })
 
-  it('gives each color a row with Replace, side by side in a band (ticket 1471)', () => {
+  it('gives each color a row with Replace, in the legend, one column beside a long Frame (tickets 1471, 1499)', () => {
     for (const tablet of ['tall', 'wide'] as const) {
       const wrapper = laid(tablet)
       expect(wrapper.classes()).toContain(`margin-rails--${tablet}`)
       expect(wrapper.findAll('[data-testid="color-used-replace"]'), tablet).toHaveLength(1)
-      expect(wrapper.find('.replace-table--band').exists(), tablet).toBe(tablet === 'wide')
+      expect(wrapper.find('.bead-legend--column').exists(), tablet).toBe(tablet === 'tall')
     }
   })
 

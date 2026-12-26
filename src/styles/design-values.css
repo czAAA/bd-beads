@@ -94,6 +94,8 @@
   --handle-reach: 14px;
   --handle-reach-touch: 22px; /* Half the 44px touch-target. */
   --found-swatch: 20px;
+  --legend-column: 16rem; /* Beads needed beside a long expanded Frame. */
+  --legend-row-two-line: 3.25rem;
   --found-columns: 64px minmax(0, 1fr) 56px 56px 56px;
   --found-columns-sheet: 54px minmax(0, 1fr) 44px 32px 32px; /* The picture's swatch and the arrow, the bead, the beads, Change, Empty. */
   --found-columns-narrow: 20px minmax(0, 1fr) 56px 1.875rem 1.875rem; /* Under 360px wide: the picture's swatch alone (the arrow is the heading's), then Becomes, Beads, Change and Empty. */
@@ -115,7 +117,6 @@
   --replace-row-min: 15rem; /* The strip's Bead colors rows are four a row, fewer where each would be narrower. */
   --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* The color, its beads, Replace. */
   --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem;
-  --replace-band-row-min: 13rem; /* Beads needed along the expanded sheet's bottom, three rows across. */
   /* Read by the renderer (replaceDim.ts, which a test keeps equal): the beads that would not change, the current row's line meanwhile, and the two lines round the ones that would. */
   --replace-dim-opacity: 0.22;
   --replace-dim-row-mark: 0.3;
@@ -405,8 +406,6 @@
   --margin-bead-popover: 17rem;
   --margin-expanded-inset: 6px;
   --margin-expanded-inset-compact: 4px;
-  --margin-rail-tablet: 250px;
-  --margin-band: 752px;
   --margin-phone-gutter: 44px;
   --margin-phone-sheet: 360px;
   --margin-phone-clear: 53px;

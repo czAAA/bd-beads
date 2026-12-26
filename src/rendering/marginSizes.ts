@@ -31,5 +31,5 @@ export const MARGIN_PX = {
   pass: { pillPad: 2, tick: 3 },
   /** `inset` is the room round the Frame's line where no numbers stand, `numbers` the room between them and the
    * line, `pitch` the bead pitch the rows are woven at, narrow in a drawing area up to `narrowAt` wide. */
-  expanded: { inset: { full: 6, compact: 4 }, numbers: 3, pitch: { wide: 28, narrow: 26 }, narrowAt: 1500, tablet: { rails: 278, progress: 112, pillGap: 8, pillEdge: 4 }, phone: { gutter: 44, foot: { upright: 108, sideways: 64 }, numbers: { left: 22, top: 14 }, mostPitch: 26 } },
+  expanded: { inset: { full: 6, compact: 4 }, numbers: 3, pitch: { wide: 28, narrow: 26 }, narrowAt: 1500, tablet: { rails: 280, progress: 112, pillGap: 8, pillEdge: 4 }, phone: { gutter: 44, foot: { upright: 108, sideways: 64 }, numbers: { left: 22, top: 14 }, mostPitch: 26 } },
 } as const

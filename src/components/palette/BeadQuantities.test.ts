@@ -249,16 +249,21 @@ describe('BeadQuantities estimated weight (ticket 155)', () => {
       expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
     })
 
-    it('lists six in the expanded sheet\'s band', () => {
-      expect(mount(BeadQuantities, { props: { project: withColors(9), place: 'band' } }).findAll('[data-testid="quantity-row"]')).toHaveLength(6)
-    })
+  })
 
-    it('lists three colors in the expanded rail, the rest under the same button', async () => {
-      const wrapper = mount(BeadQuantities, { props: { project: withColors(5), place: 'rail' } })
+  describe('the expanded sheet\'s legend (ticket 1499)', () => {
+    it.each(['rail', 'band'] as const)('lists every color in the %s, with no "Show all colors", and says each one in its Tooltip', (place) => {
+      const painted = paintAt(project(), [{ row: 0, column: 0 }], RED.hex)
+      const seven = [BLUE.hex, '#22aa55', '#f5c518', '#8e44ad', '#ff8800', '#00bcd4'].reduce((all, hex, at) => paintAt(all, [{ row: 1, column: at }], hex), painted)
+      const wrapper = mount(BeadQuantities, { props: { project: { ...seven, paletteLetters: { [RED.hex]: 'C' } }, place, replaces: true } })
 
-      expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(3)
-      await wrapper.get('[data-testid="quantities-toggle"]').trigger('click')
-      expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(5)
+      expect(wrapper.findAll('[data-testid="quantity-row"]')).toHaveLength(7)
+      expect(wrapper.find('[data-testid="quantities-toggle"]').exists()).toBe(false)
+      const cell = wrapper.get(`[data-hex="${RED.hex}"]`)
+      const tooltip = wrapper.get(`#${cell.get('.bead-legend__button').attributes('aria-describedby')}`)
+      expect(tooltip.get('strong').text()).toContain(`C · ${RED.code}`)
+      expect(tooltip.text()).toContain('1 bead · ≈ 0.1 g')
+      expect(cell.find('[data-testid="color-used-replace"]').exists()).toBe(true)
     })
   })
 })
