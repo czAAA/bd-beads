@@ -17,8 +17,6 @@ export interface Rect {
   rows: number
 }
 
-/** `beads` are counted from the Frame's own first row and column, so moving the Frame moves them with it and changes
- * nothing else (ADR 0066). */
 /** Where a Frame's Row order starts, as chosen when its first row was marked done. */
 export interface RowStart {
   /** The first row woven, counted from the Frame's first. */
@@ -30,6 +28,8 @@ export interface RowStart {
   whole?: true
 }
 
+/** `beads` are counted from the Frame's own first row and column, so moving the Frame moves them with it and changes
+ * nothing else (ADR 0066). */
 export interface FrameSheet extends Pick<Rect, 'rows' | 'columns'>, Weave {
   beads: BeadMap
   /** Those it gave up when made smaller, beyond its edge in the same own rows and columns, out of sight until it

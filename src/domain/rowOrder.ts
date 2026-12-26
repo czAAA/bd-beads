@@ -109,15 +109,17 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
   // from the stagger's own top, so the first or last pass may hold fewer rows.
   const staggeredRows = description.shifted && description.staggers === 'rows' && !twoPasses
   const block = staggeredRows ? description.rowCycle / DROP_BLOCKS_A_CYCLE : 1
-  const blocks = new Map<number, number[]>()
+  // A row behind the first is woven back the other way, which turns a two-pass line's halves round.
+  const behind = (row: number) => (row - first) * (fromLast ? -1 : 1) < 0
+  const blocks = new Map<string, number[]>()
   for (const row of sequence) {
-    const at = Math.floor((row + description.staggerStart) / block)
+    // One painted behind the start after it was chosen never joins the pass the start finished.
+    const at = `${behind(row)},${Math.floor((row + description.staggerStart) / block)}`
     blocks.set(at, [...(blocks.get(at) ?? []), row])
   }
   const lines = [...blocks.values()]
   const lineOfRow = new Map(lines.flatMap((each, line) => each.map((row) => [row, line])))
-  // A row behind the first is woven back the other way, which turns a two-pass line's halves round.
-  const reversed = (row: number) => ((row - first) * (fromLast ? -1 : 1) >= 0 ? fromLast : !fromLast)
+  const reversed = (row: number) => (behind(row) ? !fromLast : fromLast)
   const passAt = ({ row, column }: GridPosition) => {
     const line = lineOfRow.get(row)
     const outside = column < woven.column || column >= woven.column + woven.columns

@@ -92,6 +92,15 @@ describe('the start (ticket 1506)', () => {
     expect(rowProgressOf(wider, frameIdIn(wider))).toBe(1)
   })
 
+  it('leaves the finished pass alone when a Drop block gains a row behind the start', () => {
+    const project = framed('brick', ['###', '###', '###', '...'], { techniqueSettings: { brickDrop: 2 } })
+    const started = moved(project, 1)
+    const more = redrawn(started, ['###', '###', '###', '###'])
+
+    expect(passes(more)[0]).toEqual(passes(started)[0])
+    expect(sizes(more)).toEqual([3, 6, 3])
+  })
+
   it('is chosen again after Reset progress, once no row is done, and after Delete all', () => {
     const wider = redrawn(moved(framed('brick', narrow), 1), ['.....', '.###.', '.###.', '#####'])
 

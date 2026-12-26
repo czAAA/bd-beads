@@ -4,6 +4,7 @@ import { rowOrderOf, turnedGrid } from '../domain/frameShape'
 import type { LayerGeometry } from '../domain/layerGeometry'
 import { beadsOfLayer, frameById } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
+import { frameRowOrder } from '../domain/rowProgress'
 import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, type ProjectTheme } from './beadLook'
@@ -111,8 +112,7 @@ export function passCells(project: DrawnProject, space: Space, geometry: LayerGe
   }
   const frame = frameById(project, ref)
   // In the Frame's own rows (turned, it lies in others), or over the Project drawn alone, measured as its space is.
-  const { rows, columns } = frame ?? space
-  const order = rowOrderOf({ ...frameWeave(project, ref), shape: frame?.shape, settings: frame?.settings, quarterTurns: frame?.quarterTurns, rows, columns })
+  const order = frame ? frameRowOrder(project, ref) : rowOrderOf({ ...frameWeave(project, ref), rows: space.rows, columns: space.columns })
   // Drawn along the line whichever end it is picked up from, so each ring lies over its neighbour's the same way.
   const alongLine = (pass: number) => (order.backwardOf?.(pass) ? order.positionsOf(pass).reverse() : order.positionsOf(pass))
   return cellsAt(project, space, geometry, passes.flatMap(alongLine), ref, view)
