@@ -26,12 +26,12 @@ Las notas bajo los colores dicen dónde está la fila 1 en el dibujo y, para el 
 
 ## Sigue tu sitio en la app
 
-Abre el proyecto en una tableta o un portátil junto a tus cuentas. Debajo del marco, en la hoja que lo rodea, está la tira del **progreso por filas**. Las cuentas de la fila en la que estás tienen un círculo alrededor y aparecen un poco levantadas; las filas que marcaste como terminadas se ven atenuadas.
+Abre el proyecto en una tableta o un portátil junto a tus cuentas. Debajo del marco, en la hoja que lo rodea, está la tira del **progreso por filas**. Las cuentas de la fila en la que estás tienen un círculo alrededor y aparecen un poco levantadas; las filas que marcaste como terminadas se ven atenuadas. Una agujita dibujada señala la cuenta por la que empieza la fila.
 
 - **«Fila terminada»** marca la fila en la que estás y pasa a la siguiente.
 - **«Atrás una fila»** retrocede una, si pulsaste «Fila terminada» demasiado pronto o deshiciste una fila.
 - El contador dice dónde estás, por ejemplo **«Fila 7 de 40»**, o **«7/40»** si la hoja es estrecha.
-- **«Ocultar marcas de fila»** quita los círculos y la atenuación, y **«Mostrar marcas de fila»** los devuelve. La cuenta sigue en ambos casos.
+- **«Ocultar marcas de fila»** quita los círculos, la agujita y la atenuación, y **«Mostrar marcas de fila»** los devuelve. La cuenta sigue en ambos casos.
 - **«Reiniciar progreso»** borra todas las marcas y empieza otra vez desde la primera fila. Antes pregunta, y tus cuentas se quedan como están.
 
 Cuando marcas la última fila como terminada, el contador muestra **«Esquema terminado»**.

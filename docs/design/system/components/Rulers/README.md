@@ -26,10 +26,12 @@ The BeadBoard and Frame cards show the piece and Frame rulers in place.
 
 Hand-written from the approved Rulers design (claude.ai, variant A). Replace this card with the claude.ai one when the design system is next synced (DESIGN.md §6).
 
-## Peyote's two columns (ticket 1508) and the line from the number (approved 2026-12-26, not yet in the app; ticket 1512)
+## Peyote's two columns (ticket 1508) and the line from the number (ticket 1512; approved 2026-12-26)
 
 - **Peyote (1508),** where a line of the picture holds two rows: `1&2`, then every row's number level with that row's own beads, half a bead apart, in two columns 5px apart, even rows in the inner one and odd rows in the outer. Every 5th line is bold (9 and 10, 19 and 20). The `marker` pill is on the one row you are on. Where two numbers don't fit, the Ruler step skips whole lines (both numbers of a line stay together); the current row's number is always drawn, and numbers too near it give way. A Frame lying sideways has the two columns as two rows above it. The PDF has the same two columns (printed-output.md). All other rulers look as above.
-- **The line from the number (1512):** on the current row only, a 1.5px `marker` line with 1px of the case color each side (BeadBoard card, Current row marks), from the row's number to the row's nearest bead; where the needle (BeadBoard card) comes in at that side it stops at the needle. None on a Frame lying sideways.
+- **The line from the number (1512):** on the current row only, a 1.5px `marker` line with 1px of the case color each side (BeadBoard card, Current row marks), from the row's number to the row's nearest bead; where the needle (BeadBoard card) comes in at that side it stops at the needle, and is left out under 3px long. None on a Frame lying sideways.
+- **Room for the needle (1512):** while row marks show, a Frame's row numbers and their dots on its left stand further off, their near edge 38px from the beads at scale 1 (2px gap, 32px needle, 3px, past the 1px raise), whichever end the current row starts from and after the last row is done too, so they never move as rows go. A strand's or a loop's current number moves past the needle instead, and a number it would then lie over gives way.
+- **A Frame lying sideways (1512):** its row numbers are on top (a new peyote Frame lies so). The expanded sheet's fit counts the same room there. The sheet at other sizes has its tools above and its foot below with no room for it, so there the needle is 0.6 of its size, the numbers stay where they were and only the current one moves past the needle.
 
 ## As built (ticket 0730)
 

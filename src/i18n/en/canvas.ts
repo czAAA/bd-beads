@@ -77,6 +77,10 @@ export const canvas = {
     announcePosition: '{unit} {current} of {total}',
     /** Where a pass holds two rows or more: {rows} is as "1&2" or "7–9". */
     rowsPosition: 'Rows {rows} of {total}',
+    /** Which end the current row or strand starts at, for a screen reader (ticket 1512). */
+    startsAt: { left: 'Starts at the left', top: 'Starts at the top', right: 'Starts at the right', bottom: 'Starts at the bottom' },
+    /** {position} is the counter's words, {start} one of `startsAt`. */
+    positionAndStart: '{position}. {start}',
     showRowMarks: 'Show row marks',
     hideRowMarks: 'Hide row marks',
   },

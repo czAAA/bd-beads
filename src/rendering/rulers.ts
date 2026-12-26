@@ -1,5 +1,8 @@
 import type { Rect } from '../domain/canvas'
 import { frameShapeOf, turnedGrid } from '../domain/frameShape'
+import { passStartOf, type PassStart } from '../domain/passStart'
+import { MARGIN_PX } from './marginSizes'
+import { RAISE_PX } from './passCells'
 import { laidRect } from '../domain/frameOrientation'
 import { nearestQuarterTurn } from '../domain/canvasOrientation'
 import { frameAngleOf } from '../domain/table'
@@ -8,7 +11,8 @@ import type { FrameRef, GridPosition } from '../domain/grid'
 import { canvasWeave, frameScale as frameBeadScale, frameWeave } from '../domain/layerWeave'
 import { hasGuides, type Selection } from '../domain/selection'
 import type { MarginForm } from './marginForm'
-import { rulerScale, type RulerScale } from './rulerScale'
+import { frameOutsetPx, rulerScale, type RulerScale } from './rulerScale'
+import { NEEDLE_PX, needleCovers, needleEnd, needleRoom, type Needle, type NumberLine } from './needle'
 import { ruledPieces, type RuledPieces } from './ruledPieces'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
@@ -37,6 +41,13 @@ const DOT_BAND_HALF_MAX = 0.6
 const RULER_NUMBER_GAP_PX = 4
 // Below this zoom a ruler drops the Ruler step and shows only its first and last numbers (ADR 0033).
 export const ENDS_ONLY_BELOW_ZOOM = 0.5
+/** Between a needle's thread and a strand's number beyond it. */
+const NUMBER_CLEAR_PX = 3
+/** Shorter than this a line from a number is left out. */
+const NUMBER_LINE_LEAST_PX = 3
+/** Of its size, the needle over or under a sheet's Frame lying sideways: the band there is too low for the whole of it. */
+const SIDEWAYS_NEEDLE_SHARE = 0.6
+
 // A stepped number this close to the last one, in beads, is left out so the two never touch.
 const NEAR_LAST_BEADS = 2
 
@@ -245,6 +256,8 @@ export interface RulerLayoutOptions {
   expanded?: boolean
   /** In px; the 100% size when left out. */
   expandedFontPx?: number
+  /** False where no needle stands and no number makes room for one: the Homepage's cuff. */
+  needle?: false
   /** Where the expanded Frame's room starts on the left and top, in viewport px: numbers its rows would carry past
    * there stay at it, over a header that hides the beads under them. The first and last numbers drawn are those
    * inside the room. */
@@ -275,6 +288,10 @@ export interface RulerLayout {
   dots: RulerDot[]
   /** The paper under the Frame's numbers held at the room's edge, drawn over the beads they run past. */
   headers: Region[]
+  /** At the current row's first bead (ticket 1512); none where the pass mark is not, nor once every pass is done. */
+  needle?: Needle
+  /** From the current row's numbers on the left to the row. */
+  numberLines: NumberLine[]
 }
 
 interface BoxLayout {
@@ -316,7 +333,7 @@ const TURNED_STEPS: Record<number, [[number, number], [number, number]]> = { 0: 
 
 // Each number is pushed off the line by half the widest number's size so it stands RULER_GAP_PX clear on one line at
 // any rotation; numbers stay upright, only column numbers from 100 up turn. The Ruler step is worked out once per axis.
-function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; own?: OwnGrid; rows?: RowNumbering; pin?: Pin }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
+function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; own?: OwnGrid; rows?: RowNumbering; pin?: Pin; room?: number }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
   const { fontPx, gap } = scale
   // Counted from the layer's first position, and where that sits in grid px.
   const own = place.own
@@ -442,9 +459,12 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     const base = outward(gridX, gridY, normal, bead)
     const { x, y, nx, ny } = base
 
-    const dotAway = box.outset + gap + dotHalf
     // Unlike in `pinned`, a side facing down counts: its numbers run across the screen too, but are held at no edge.
     const top = Math.abs(ny) > Math.abs(nx)
+    // Row numbers and their dots stand off by the needle's room (ticket 1512). Over a sheet's Frame lying sideways
+    // there is none: its tools are there. The expanded sheet (`stepped`) is fitted with it.
+    const room = column || (top && !place.stepped) ? 0 : (place.room ?? 0)
+    const dotAway = box.outset + gap + room + dotHalf
     const dot = pinned({ x: x + nx * dotAway, y: y + ny * dotAway }, nx, ny, column ? columnBand : rowSize)
     if (dotSeen(dot)) {
       const mark = { ...dot, fifth, numbered: false, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
@@ -455,7 +475,7 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
 
     /** A size's extent from the line outward. */
     const outwardExtent = (size: { width: number; height: number }) => Math.abs(nx) * size.width + Math.abs(ny) * size.height
-    const reach = gap + outwardExtent(band) / 2
+    const reach = gap + room + outwardExtent(band) / 2
     // The band's middle, the whole of it held at an expanded room's edge.
     const middleOfBand = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach) }, nx, ny, band)
     const written = (text: string, size: { width: number; height: number }, level: { x: number; y: number }, out: number, pass?: number) => {
@@ -589,7 +609,7 @@ function loopNumbers(candidates: readonly Numbered[], step: number, inView: (lab
 }
 
 // `surface` must be a Canvas view; drawing and picking read this one value. A 0 by 0 viewport has no edge to cut at.
-export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontPx, numbers, sheet = 'full', sheetScale, expanded = false, expandedFontPx, pin, pieces: given }: RulerLayoutOptions, ref: FrameRef): RulerLayout {
+export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontPx, numbers, sheet = 'full', sheetScale, expanded = false, expandedFontPx, pin, pieces: given, needle: needled }: RulerLayoutOptions, ref: FrameRef): RulerLayout {
   const pieces = given ?? ruledPieces(undefined, project, { numbers, stroking: false })
   const measured = surface.viewport.width > 0 && surface.viewport.height > 0
   const viewport = measured ? surface.viewport : { width: Infinity, height: Infinity }
@@ -652,10 +672,17 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     const own: OwnGrid = { row: 0, column: 0, rows: 1, columns: ends.length, turns: frame!.quarterTurns ?? 0, centre: ({ column }) => ends[column]!, shown, loopNumbers: ends.map(({ number }) => number) }
     return { weave: loops.find(({ base }) => base === box.part)!.weave, own, pin: pin && { ...pin, left: -Infinity, top: -Infinity } }
   }
+  const passMark = expanded || sheet !== 'bare'
+  const marked = needled !== false && passMark && rowMarksOn(project, ref) && rowProgressOn(project, ref)
+  // Expanded, the sheet is at 1.
+  const needleScale = expanded ? 1 : (sheetScale ?? 1)
+  const raise = frame ? RAISE_PX * surface.zoom * frameBeadScale(project, ref) : 0
+  // Held while row marks show, the last row done too, so the numbers never step in as the rows go.
+  const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameScale.frameOutset, gap: frameScale.gap }) : 0
   const laid = boxes.map((box) => {
     const held = pin ? { pin } : {}
     if (box.kind === 'piece') return { box, ...layBox(box, canvasWeave(project), { origin: { x: 0, y: 0 }, layer: 'canvas' }, surface, viewport, scale) }
-    const frameAt = { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded }
+    const frameAt = { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded, room }
     if (box.part !== undefined) {
       const { weave, pin: partPin, ...of } = box.loops ? loopPlace(box, box.loops) : partPlace(box)
       return { box, ...layBox(box, weave, { ...frameAt, ...of, ...(partPin ? { pin: partPin } : {}) }, surface, viewport, frameScale) }
@@ -671,18 +698,93 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const everyLabel = numbered.flatMap((each) => each.labels).filter((label) => !underHeader(label))
   const everyBead = numbered.flatMap((each) => each.beads.map((bead) => ({ ...bead, ...(each.box.part === undefined ? {} : { part: each.box.part }) }))).filter((bead) => !underHeader(bead))
 
+  const passSheetScale = expanded ? (expandedFontPx ?? fontPx) / fontPx : (sheetScale ?? 1)
+  const start = marked ? passStartOf(project, ref) : undefined
+  const threaded = start && needleLayout(project, surface, ref, start, everyLabel, { scale: needleScale, expanded: !!expanded, raise, pad: MARGIN_PX.pass.pillPad * passSheetScale })
+
   return {
     scale,
     frameScale,
     numbers,
     boxes,
     step: Math.max(1, ...laid.map((box) => box.step)),
-    passMark: expanded || sheet !== 'bare',
-    sheetScale: expanded ? (expandedFontPx ?? fontPx) / fontPx : (sheetScale ?? 1),
-    labels: everyLabel,
+    passMark,
+    sheetScale: passSheetScale,
+    labels: threaded?.labels ?? everyLabel,
     dots: everyBead.filter((dot) => !dot.numbered && (dot.fifth || dot.pitch >= DOT_EVERY_BEAD_FROM_PX)),
     headers,
+    ...(threaded ? { needle: threaded.needle } : {}),
+    numberLines: threaded?.numberLines ?? [],
   }
+}
+
+const dot = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x * b.x + a.y * b.y
+
+/** The way the current pass goes on screen from its first bead, along one of that bead's own two axes, and the bead's
+ * size along each. */
+function beadAxes(project: RuledProject, surface: SurfaceView, ref: FrameRef, start: PassStart) {
+  const frame = frameById(project, ref)!
+  const weave = frameWeave(project, ref)
+  const cell = cellSizePx(weave.technique, weave.cell)
+  const px = surface.zoom * frameBeadScale(project, ref)
+  // A Custom frame's bead lies at its panel's angle, a turned Frame's at the Frame's own quarters.
+  const angle = start.along ? (turnedGrid(frame) ? (frame.quarterTurns! * Math.PI) / 2 : 0) : (frameGeometryOf(project, ref).place(start.position)?.angle ?? 0)
+  const across = surface.gridDirection(Math.cos(angle), Math.sin(angle), ref)
+  const down = surface.gridDirection(-Math.sin(angle), Math.cos(angle), ref)
+  // A quarter turn's cosine is not quite 0.
+  const settled = (value: number) => Math.round(value * 1e9) / 1e9 || 0
+  const scaled = ({ x, y }: { x: number; y: number }, by: number) => ({ x: settled(x * by), y: settled(y * by) })
+  const first = surface.beadToPoint(start.position, ref)
+  const towards = () => {
+    if (start.along) return scaled(across, start.along)
+    // Hung from above, its beads read down; a loop goes down its near side first.
+    if (start.kind === 'strand' || start.kind === 'loop') return down
+    if (!start.next) return across
+    const next = surface.beadToPoint(start.next, ref)
+    const way = { x: next.x - first.x, y: next.y - first.y }
+    const [onAcross, onDown] = [dot(way, across), dot(way, down)]
+    return Math.abs(onAcross) >= Math.abs(onDown) ? scaled(across, Math.sign(onAcross)) : scaled(down, Math.sign(onDown))
+  }
+  /** Half the bead's extent from its middle, that way. */
+  const half = (way: { x: number; y: number }) => ((Math.abs(dot(way, across)) * cell.width + Math.abs(dot(way, down)) * cell.height) * px) / 2
+  return { along: towards(), half }
+}
+
+/** The needle, the current number it would lie over moved past it (a strand's, a loop's, a sideways row's), and the
+ * line from each of the row's numbers on the left. */
+function needleLayout(project: RuledProject, surface: SurfaceView, ref: FrameRef, start: PassStart, labels: RulerLabel[], { scale, expanded, raise, pad }: { scale: number; expanded: boolean; raise: number; pad: number }): { needle: Needle; labels: RulerLabel[]; numberLines: NumberLine[] } {
+  const { along, half } = beadAxes(project, surface, ref, start)
+  const first = surface.beadToPoint(start.position, ref)
+  const sideways = start.kind === 'row' && Math.abs(along.y) > Math.abs(along.x)
+  const size = sideways && !expanded ? scale * SIDEWAYS_NEEDLE_SHARE : scale
+  const back = half(along) + raise + NEEDLE_PX.off * size
+  const needle: Needle = { tip: { x: first.x - along.x * back, y: first.y - along.y * back }, along, scale: size }
+  const end = needleEnd(needle)
+  const inPass = (label: RulerLabel) => label.kind === 'frame' && label.pass === start.pass
+  const padded = (label: RulerLabel) => ({ ...label, width: label.width + pad * 2, height: label.height + pad * 2 })
+  const moved: RulerLabel[] = []
+  const placed = labels.map((label) => {
+    // A strand's or a loop's is a column's, a row's is the current pass's; the rest stand clear already.
+    if (label.kind !== 'frame' || !(label.axis === 'column' || inPass(label)) || !needleCovers(needle, padded(label))) return label
+    const clear = pad + (Math.abs(along.x) * label.width + Math.abs(along.y) * label.height) / 2 + NUMBER_CLEAR_PX * size
+    const past = { ...label, x: end.x - along.x * clear, y: end.y - along.y * clear }
+    moved.push(past)
+    return past
+  })
+  // As everywhere on a ruler, another number gives way to the current one.
+  const kept = placed.filter((label) => moved.includes(label) || !moved.some((past) => !clearOf(padded(past), label, 0)))
+
+  const centres = start.beads.map((position) => surface.beadToPoint(position, ref))
+  const across = half({ x: 1, y: 0 }) + raise
+  const leftmost = Math.min(...centres.map(({ x }) => x)) - across
+  const fromLeft = along.x > 0.9
+  const numberLines = kept.filter((label) => inPass(label) && label.axis === 'row').flatMap((label) => {
+    const numbers = label.x + label.width / 2 + pad + 1
+    const to = (fromLeft ? end.x : leftmost) - 1
+    // Only from a number on the left: a Frame lying sideways has its numbers above.
+    return numbers <= leftmost && to - numbers >= NUMBER_LINE_LEAST_PX ? [{ from: numbers, to, y: label.y }] : []
+  })
+  return { needle, labels: kept, numberLines }
 }
 
 /** At `fontPx`: the slim sheet of an expanded Frame is as wide there as its numbers. A Frame seen turned a quarter
@@ -698,14 +800,19 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const rows = parts.length ? Math.max(...parts.map(({ span }) => span.rows)) : frame.rows * (two ? 2 : 1)
   const columns = parts.length ? Math.max(...parts.map(({ span, strands }) => (strands ? span.columns : 0))) : frame.columns
   const across = nearestQuarterTurn(frameAngleOf(project, ref)) % 180 !== 0
-  const { band: row } = rowBand(rows, two, fontPx)
+  const { band: numbersBand } = rowBand(rows, two, fontPx)
+  // As `rulerLayout` stands them off: the expanded sheet at 1, its beads raised a px or so.
+  const atFull = rulerScale(1, fontPx)
+  const room = rowMarksOn(project, ref) && rowProgressOn(project, ref) ? needleRoom({ scale: 1, raise: RAISE_PX, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
-  return across ? { left: column.width, top: row.height } : { left: row.width, top: column.height }
+  return across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }
 }
 
 /** The Frame's rulers lie on its own surface, the Pieces' on the Canvas's. Only the Frame's mark the current pass. */
 export function rulersOf(layout: RulerLayout, kind: RuledBox['kind']): RulerLayout {
   const own = <T extends { kind: RuledBox['kind'] }>(items: readonly T[]): T[] => items.filter((item) => item.kind === kind)
-  return { ...layout, boxes: own(layout.boxes), labels: own(layout.labels), dots: own(layout.dots), headers: kind === 'frame' ? layout.headers : [], passMark: kind === 'frame' && layout.passMark }
+  const { needle, ...rest } = layout
+  const mine = kind === 'frame'
+  return { ...rest, boxes: own(layout.boxes), labels: own(layout.labels), dots: own(layout.dots), headers: mine ? layout.headers : [], passMark: mine && layout.passMark, numberLines: mine ? layout.numberLines : [], ...(mine && needle ? { needle } : {}) }
 }

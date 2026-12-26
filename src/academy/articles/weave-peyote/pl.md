@@ -68,7 +68,7 @@ Dalej idź od kroku 2 dla [parzystego paska](/academy/weave-peyote/#weave-an-eve
 
 ::demo[row-done]
 
-Podświetlone są koraliki, które trzeba dodać teraz, a gotowe rzędy są przygaszone. Naciskaj **Rząd gotowy** po każdym rzędzie, a zawsze będziesz wiedzieć, gdzie jesteś. Rzędy 1 i 2 nawleka się razem, więc to jedno naciśnięcie.
+Podświetlone są koraliki, które trzeba dodać teraz, a gotowe rzędy są przygaszone. Igła wskazuje koralik, od którego zacząć. Naciskaj **Rząd gotowy** po każdym rzędzie, a zawsze będziesz wiedzieć, gdzie jesteś. Rzędy 1 i 2 nawleka się razem, więc to jedno naciśnięcie.
 
 ## Upleć parzysty pasek
 

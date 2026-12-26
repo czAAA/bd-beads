@@ -3,6 +3,7 @@ import { rowLabel } from '../domain/rowNumbers'
 import type { Layered } from '../domain/layerRecord'
 import type { FrameRef } from '../domain/grid'
 import { frameRowOrder, rowProgressPosition } from '../domain/rowProgress'
+import { startSideOf } from '../domain/passStart'
 import { orderStepLabel } from './orderStep'
 import type { Translations } from './translations'
 
@@ -22,11 +23,12 @@ function customPassWords(words: Translations['rowProgress'], project: Layered, s
 }
 
 /** The counter in words (ticket 0972): `step` names it ("Row 7 of 10", "Rows 1&2 of 28", "Round 3 of 9", Pattern
- * done), a row by the number its rulers give it (ticket 1508); `short` is "7/10" for a narrow bar; `spoken` is what the
- * announcer says. */
+ * done), a row by the number its rulers give it (ticket 1508); `short` is "7/10" for a narrow bar; `start` is the end
+ * the needle stands at, in words (ticket 1512); `spoken` is what the announcer says. */
 export interface RowProgressCount {
   step: string
   short: string
+  start?: string
   spoken: string
 }
 
@@ -36,9 +38,11 @@ export function rowProgressCount(words: Translations['rowProgress'], project: La
   const { current, total } = rowProgressPosition(project, frame)
   if (current >= total) return { step: words.patternDone, short: words.patternDone, spoken: words.patternDone }
   const custom = customPassWords(words, project, current + 1, frame)
+  const side = startSideOf(project, frame)
+  const spoken = (step: string) => (side ? { start: words.startsAt[side], spoken: fillBlanks(words.positionAndStart, { position: step, start: words.startsAt[side] }) } : { spoken: step })
   if (custom) {
     const step = `${custom.label} ${custom.of}`
-    return { step, short: `${current + 1}/${total}`, spoken: step }
+    return { step, short: `${current + 1}/${total}`, ...spoken(step) }
   }
   const order = frameRowOrder(project, frame)
   const numbers = order.numbersOf(current)!
@@ -46,11 +50,13 @@ export function rowProgressCount(words: Translations['rowProgress'], project: La
   const step = numbers.last > numbers.first
     ? fillBlanks(words.rowsPosition, { rows, total: order.lastNumber! })
     : fillBlanks(words.announcePosition, { unit: words.positionLabel, current: rows, total: order.lastNumber! })
-  return { step, short: `${rows}/${order.lastNumber}`, spoken: step }
+  return { step, short: `${rows}/${order.lastNumber}`, ...spoken(step) }
 }
 
 /** What the announcer says after a move of the row pointer (ticket 0934; ScreenReaders card): the counter's words, of
- * the Frame given, else the first. */
-export function rowProgressAnnouncement(words: Translations['rowProgress'], project: Layered, frame: FrameRef): string {
-  return rowProgressCount(words, project, frame).spoken
+ * the Frame given, else the first, and then the end the row starts at; without it where no needle is drawn (the
+ * Homepage's cuff). */
+export function rowProgressAnnouncement(words: Translations['rowProgress'], project: Layered, frame: FrameRef, start = true): string {
+  const count = rowProgressCount(words, project, frame)
+  return start ? count.spoken : count.step
 }

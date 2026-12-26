@@ -43,9 +43,9 @@ function shown(project: Project, drop: 0 | 1 | 2 | 3 = 0): string[] {
 describe('Row progress strip as it runs out of room (MarginSheet card, 1221 option 4B)', () => {
   it('gives up its track first, never Back a row, Row done or the two icons', () => {
     const icons = ['strip-reset', 'strip-marks']
-    expect(shown(makeProject())).toEqual(['previous', 'compact-position', 'track', ...icons, 'next'])
-    expect(shown(makeProject(), 1)).toEqual(['previous', 'compact-position', ...icons, 'next'])
-    expect(shown(makeProject(), 3)).toEqual(['previous', 'compact-position', ...icons, 'next'])
+    expect(shown(makeProject())).toEqual(['previous', 'compact-position', 'start', 'track', ...icons, 'next'])
+    expect(shown(makeProject(), 1)).toEqual(['previous', 'compact-position', 'start', ...icons, 'next'])
+    expect(shown(makeProject(), 3)).toEqual(['previous', 'compact-position', 'start', ...icons, 'next'])
   })
 
   it('shows Back a row as its arrow alone at the last drop', () => {
