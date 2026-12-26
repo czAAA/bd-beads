@@ -42,6 +42,11 @@ export function articleIn(slug: string, locale: Locale): ShownArticle | undefine
   return { slug, article: own ?? languages.en!, fallback: !own }
 }
 
+/** Read from the English file only: a translation is not reviewed on its own. */
+export function articleReady(slug: string): boolean {
+  return ARTICLES.get(slug)?.en?.ready ?? false
+}
+
 export function articlesIn(locale: Locale): ShownArticle[] {
   return [...ARTICLES.keys()].map((slug) => articleIn(slug, locale)!).sort((a, b) => a.article.order - b.article.order || a.slug.localeCompare(b.slug))
 }

@@ -6,6 +6,7 @@ stage: weave
 technique: all
 readTime: 2
 order: 2
+status: ready
 ---
 
 Put your beading down for a cup of tea, and when you come back every row looks the same. Mark each row as you finish it, and the pattern keeps your place.

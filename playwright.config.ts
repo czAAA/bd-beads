@@ -49,6 +49,7 @@ export default defineConfig({
       threshold: 0.1,
       animations: 'disabled',
       caret: 'hide',
+      stylePath: './e2e/support/screenshot.css',
     },
   },
   webServer,

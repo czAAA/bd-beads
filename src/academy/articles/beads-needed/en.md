@@ -6,6 +6,7 @@ stage: export
 technique: all
 readTime: 3
 order: 21
+status: ready
 ---
 
 Nobody wants to run out of one color three rows before the end. The app counts every bead for you, color by color, as you draw.

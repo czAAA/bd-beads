@@ -7,6 +7,7 @@ icon: frame
 stage: draw
 readTime: 3
 order: 2
+status: draft
 ---
 
 ## What a Starter is

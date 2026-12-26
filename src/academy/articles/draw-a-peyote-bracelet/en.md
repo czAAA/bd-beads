@@ -6,6 +6,7 @@ stage: draw
 technique: peyote
 readTime: 2
 order: 20
+status: ready
 ---
 
 ::demo[peyote-bracelet]{still}
