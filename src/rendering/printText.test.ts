@@ -164,6 +164,18 @@ describe('printText Word chart (ticket 0574)', () => {
     expect(chart.rows.map((row) => row.label)).toEqual(['2', '1'])
   })
 
+  it.each([
+    ['peyote', 0, 'sides'], ['peyote', 90, 'sidesDown'], ['peyote', 180, 'sides'], ['peyote', 270, 'sidesDown'],
+    ['brick', 0, 'sides'], ['brick', 90, 'sidesDown'], ['brick', 270, 'sidesDown'],
+    ['loom', 0, 'loomRead'], ['loom', 90, 'loomReadDown'], ['loom', 180, 'loomRead'], ['loom', 270, 'loomReadDown'],
+  ] as const)('says which end a %s row starts at with the Frame at %i°, top or bottom where it lies sideways (ticket 1503)', (technique, orientation, key) => {
+    const base = createProject({ technique, beadId: 'miyuki-delica-11-0', size: { width: 4, height: 2, unit: 'beads' } })
+    const painted = paintAt(withLayers(base, { orientation }), [{ row: 0, column: 0 }, { row: 1, column: 3 }], red.hex)
+    const { notes } = printText(letters(painted), en, 'en', at, ROW_BY_ROW, frameIdIn(painted)).wordChart!
+    const words = en.print.wordChart
+    expect(notes.filter((note) => [words.sides, words.sidesDown, words.loomRead, words.loomReadDown].includes(note))).toEqual([words[key]])
+  })
+
   it('says Rows 1&2 and the count for peyote, and translates the words but not the letters', () => {
     const base = createProject({ technique: 'peyote', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 2, unit: 'beads' } })
     const chart = printText(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)), ru, 'ru', at, ROW_BY_ROW, frameIdIn(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)))).wordChart!

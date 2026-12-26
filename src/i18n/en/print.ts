@@ -69,9 +69,13 @@ export const print = {
       firstBottom: 'Row {row} is at the bottom of the picture.',
       firstLeft: 'Row {row} is at the left of the picture.',
       loomRead: 'All rows read left to right.',
+      /** For rows that run down the picture, a pattern lying sideways. */
+      loomReadDown: 'All rows read top to bottom.',
       evenCount: 'Even count.',
       oddCount: 'Odd count.',
       sides: '(L) starts at the left, (R) at the right.',
+      /** For rows that run down the picture, a pattern lying sideways. */
+      sidesDown: '(L) starts at the top, (R) at the bottom.',
       runNote: 'A run is a count and a bead: 2 {bead} is two beads of C.',
       firstCentre: 'Round 1 is at the centre; each round goes round the shape.',
       firstPoint: 'Row 1 is the pair at the point; the rows go back and forth.',

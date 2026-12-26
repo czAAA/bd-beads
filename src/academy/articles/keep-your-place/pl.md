@@ -17,7 +17,7 @@ Strony **„Rząd po rzędzie”** wydrukowanego schematu rozpisują każdy rzą
 Włącz **„Rząd po rzędzie”** w ustawieniach eksportu, zanim zapiszesz PDF. Te strony wymieniają rzędy w kolejności, w jakiej je robisz, po jednej linii na rząd:
 
 - Numer rzędu. Pierwsza linia peyote to **1&2**, dwa rzędy nawlekane razem.
-- **(L)** albo **(R)**: rząd zaczyna się z lewej albo z prawej strony obrazka. Na krośnie wszystkie rzędy czyta się od lewej do prawej i nie mają żadnego z tych oznaczeń.
+- **(L)** albo **(R)**: rząd zaczyna się z lewej albo z prawej strony obrazka. Na krośnie wszystkie rzędy czyta się od lewej do prawej i nie mają żadnego z tych oznaczeń. Jeśli wzór leży na boku, **(L)** to góra, **(R)** to dół, a na krośnie rzędy czyta się od góry do dołu.
 - Odcinki koralików: liczba i litera koloru, więc **3 C** to trzy koraliki koloru C, w kolejności, w jakiej je nawlekasz.
 
 Uwagi pod kolorami mówią, gdzie na obrazku jest rząd 1, a dla peyote także, czy liczba ściegów na szerokość jest parzysta, czy nieparzysta. Nawlecz koraliki jednego rzędu, sprawdź je z jego linią, wpleć je i odhacz pole.
