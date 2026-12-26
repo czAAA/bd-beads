@@ -26,6 +26,11 @@ The BeadBoard and Frame cards show the piece and Frame rulers in place.
 
 Hand-written from the approved Rulers design (claude.ai, variant A). Replace this card with the claude.ai one when the design system is next synced (DESIGN.md §6).
 
+## Peyote's two columns and the line from the number (approved 2026-12-26, not yet in the app; tickets 1508 and 1512)
+
+- **Peyote (1508),** where a line of the picture holds two rows: `1&2`, then every row's number level with that row's own beads, half a bead apart, in two columns 5px apart, even rows in the inner one and odd rows in the outer. Every 5th line is bold (9 and 10, 19 and 20). The `marker` pill is on the one row you are on. Where two numbers don't fit, the Ruler step skips whole lines (both numbers of a line stay together); the current row's number is always drawn, and numbers too near it give way. A Frame lying sideways has the two columns as two rows above it. The PDF has the same two columns (printed-output.md). All other rulers look as above.
+- **The line from the number (1512):** on the current row only, a 1.5px `marker` line with 1px of the case color each side (BeadBoard card, Current row marks), from the row's number to the row's nearest bead; where the needle (BeadBoard card) comes in at that side it stops at the needle. None on a Frame lying sideways.
+
 ## As built (ticket 0730)
 
 - **Gliding pill:** drawn on the canvas, the pill moves from the number of the pass left to the next one's in each band that numbers both, and the two numbers crossfade by drawing each in both styles at opposite opacities. In a band that numbers only the next pass the pill shows there at once. Once every pass is done the pill and its number fade back to the plain number over 150ms where they were.

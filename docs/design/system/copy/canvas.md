@@ -58,3 +58,20 @@ The counter names its step in the announcer's words: `{unit} {current} of {total
 | {step}, row {line} (announced, peyote) | {step}, ряд {line} | {step}, ряд {line} | {step}, рад {line} | {step}，第 {line} 行 | {step}, fila {line} | {step}, rząd {line} |
 
 English follows the audit (UX-059, UX-062, UX-063); whether a peyote beader says "pass" or "row" for a step is open for a beader's answer.
+
+## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26, not yet in the app)
+
+The two switches beside Letters (BeadBoard card), the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Color counts (switch) | Счёт по цветам | Лічба за кольорами | Лік па колерах | 颜色计数 | Cuentas por color | Liczba w kolorze |
+| Bead order (switch) | Порядок бисерин | Порядок бісерин | Парадак бісерын | 穿珠顺序 | Orden de las cuentas | Kolejność koralików |
+| Row marks are hidden (the switches' Tooltip while disabled) | Отметки рядов скрыты | Позначки рядів сховано | Адзнакі радоў схаваныя | 行标记已隐藏 | Las marcas de fila están ocultas | Oznaczenia rzędów są ukryte |
+| Show the thread (the needle) | Показать нить | Показати нитку | Паказаць нітку | 显示走线 | Mostrar el hilo | Pokaż nić |
+| The needle goes through this row once, the way you thread it. (its Tooltip's body) | Игла один раз пройдёт по этому ряду так, как идёт нить. | Голка один раз пройде цим рядом так, як іде нитка. | Іголка адзін раз пройдзе па гэтым радзе так, як ідзе нітка. | 针会按穿线的走向走一遍这一行。 | La aguja recorre esta fila una vez, tal como va el hilo. | Igła przejdzie raz przez ten rząd tak, jak biegnie nić. |
+| Clear the thread (the button in its place) | Убрать нить | Прибрати нитку | Прыбраць нітку | 清除走线 | Quitar el hilo | Usuń nić |
+| The row goes back to how it was. (its Tooltip's body) | Ряд станет таким, как был. | Ряд стане таким, як був. | Рад стане такім, як быў. | 这一行恢复原样。 | La fila vuelve a como estaba. | Rząd wróci do poprzedniego wyglądu. |
+| Rows {first}&{last} of {total} (counter) | Ряды {first}&{last} из {total} | Ряди {first}&{last} з {total} | Рады {first}&{last} з {total} | 第 {first}&{last} 行，共 {total} 行 | Filas {first}&{last} de {total} | Rzędy {first}&{last} z {total} |
+
+English is signed off (ticket 1514); the other languages are proposals for review with the build.

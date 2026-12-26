@@ -40,7 +40,7 @@
   --switch-off: #858585; /* The Switch track while off (3.5:1 light, 4.1:1 dark on box). */
   --board: #e8e3df; /* The rounded board the beads sit on (PatternTheme background). */
   --ruler: #6a6a6a; /* Row and column numbers on the canvas rulers (5.2:1 light, 4.9:1 dark on box); the current pass's number is canvas on a marker pill (ticket 0685). */
-  --marker: #1d4ed8; /* Current-row border (with a 1px canvas line inside it, ticket 1031), the pill behind its ruler number and the tick on the Frame's line where it has none, the Selection's line, Area sheet and hot corners; PatternTheme marker. Royal blue in light, 6.0:1 on the canvas backgrounds (ticket 369). */
+  --marker: #1d4ed8; /* Current-row border (with a 1px canvas line inside it, ticket 1031), the pill behind its ruler number and the tick on the Frame's line where it has none, the Selection's line, Area sheet and hot corners; PatternTheme marker. Royal blue in light, 6.0:1 on the canvas backgrounds (ticket 369). Approved 2026-12-26, not yet in the app: the current row's color group outlines and ties, and the line from its row number (tickets 1516, 1512); never thread. */
   --mirror: #c026d3; /* The Mirror's Area: its line, Area sheet, hot corners, Axis lines, Radial ring and hover outline (ContextBar card). Lighter than marker in light, darker in dark. */
   --kind-new: #17693a; /* A New Release note's kind label (KindLabel card, ticket 1047): its text, and its fill at --kind-label-tint. */
   --kind-changed: #2452c2; /* A Changed Release note's kind label (KindLabel card, ticket 1047). */
@@ -60,7 +60,7 @@
   --drawing-bead: #54a5a9; /* The base bead of an Academy Drawing, demo or app picture: Sea glass, Delica DB1576. A bead's own color, the same in every theme. */
   --drawing-bead-this: #e86e58; /* An Academy Drawing's "this one" bead and its ring, and the accent in a demo or app picture: Delica DB235. The same in every theme. */
   --drawing-bead-second: #d5ab7a; /* The second pattern color of an Academy Drawing, demo or app picture: Delica DB1131. The same in every theme. */
-  --drawing-thread: #7f5ee0; /* An Academy Drawing's thread, 2.5px: lavender, never ink or a bead color; at least 4.5:1 on canvas in every theme. */
+  --drawing-thread: #7f5ee0; /* An Academy Drawing's thread, 2.5px: lavender, never ink or a bead color; at least 4.5:1 on canvas in every theme. Approved 2026-12-26, not yet in the app: thread in the editor too, on the current row (tickets 1512, 1516, 1519). */
   --bead-empty: #d8d2cc; /* An empty bead position on the board (Derived). */
   --position-mark: #d8d2cc;  /* A Position mark on the open canvas: the outline of the square at an empty position outside the Frame (starts from bead-empty). */
   --bead-outline: #1f1f1f; /* Hover outline when no color is chosen. */
