@@ -89,7 +89,7 @@ export const homepage: HomepageTranslations = {
           beadsNeeded: 'Potrzebne koraliki, liczone dla każdego koloru, także w gramach',
           colors: 'Kolory {brands} wbudowane, {codes} sztuk',
           file: 'Twoje projekty jako plik .openbeads',
-          wordChart: 'Rząd po rzędzie: schemat rozpisany słowami',
+          wordChart: 'Opis rzędów: ile koralików którego koloru nabrać, rząd po rzędzie',
           mirror: 'Odbicie: rysujesz jedną stronę, druga podąża',
           starters: { one: '{count} starter: {categories}', few: '{count} startery: {categories}', many: '{count} starterów: {categories}', other: '{count} startera: {categories}' },
         },

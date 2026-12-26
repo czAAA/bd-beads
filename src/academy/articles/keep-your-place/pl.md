@@ -10,11 +10,11 @@ order: 2
 
 ## Papier, ekran albo jedno i drugie
 
-Strony **„Rząd po rzędzie”** wydrukowanego schematu rozpisują każdy rząd, każdy z polem do odhaczenia. W aplikacji **postęp rzędów** obrysowuje koraliki rzędu, nad którym pracujesz, i przyciemnia rzędy już zrobione. Korzystaj z tego, co masz bliżej pod ręką; wiele osób odhacza papier i oznacza rząd także w aplikacji.
+Strony **„Opis rzędów”** wydrukowanego schematu rozpisują każdy rząd, każdy z polem do odhaczenia. W aplikacji **postęp rzędów** obrysowuje koraliki rzędu, nad którym pracujesz, i przyciemnia rzędy już zrobione. Korzystaj z tego, co masz bliżej pod ręką; wiele osób odhacza papier i oznacza rząd także w aplikacji.
 
 ## Rząd na papierze
 
-Włącz **„Rząd po rzędzie”** w ustawieniach eksportu, zanim zapiszesz PDF. Te strony wymieniają rzędy w kolejności, w jakiej je robisz, po jednej linii na rząd:
+Włącz **„Opis rzędów”** w ustawieniach eksportu, zanim zapiszesz PDF. Te strony wymieniają rzędy w kolejności, w jakiej je robisz, po jednej linii na rząd:
 
 - Numer rzędu. Pierwsza linia peyote to **1&2**, dwa rzędy nawlekane razem.
 - **(L)** albo **(R)**: rząd zaczyna się z lewej albo z prawej strony obrazka. Na krośnie wszystkie rzędy czyta się od lewej do prawej i nie mają żadnego z tych oznaczeń. Jeśli wzór leży na boku, **(L)** to góra, **(R)** to dół, a na krośnie rzędy czyta się od góry do dołu.

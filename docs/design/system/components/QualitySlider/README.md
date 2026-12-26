@@ -16,7 +16,7 @@ Revised in the design session of 2026-10-27 (tickets 0585, 0588; the claude.ai c
 - Each export button shows its size in its **Tooltip** (ticket 1121; it was the PanelItem's value slot), under the file's name: "PNG ≈ 1.4 MB · 1 file" and "PDF ≈ 3.2 MB · 9 pages". The format word comes first, so the extension is still there.
 - The figure is the File size estimate (glossary), an upper bound. It is rounded **up** to 0.1 MB ("≈ 0.3 MB"); under 0.1 MB it reads "< 0.1 MB" with no "≈"; from 10 MB it is whole MB, rounded up ("≈ 12 MB").
 - The count is every file or page the button gives: the PNG is always "1 file" (the Cover page, ticket 1096); "4 pages", "9 pages", with singular and plural from the language.
-- The PNG line follows the slider's stop. The PDF line follows only the Frame, the colors (list pages) and the Printable chart's two switches (ticket 0916): Large beads (more chart pages) and Row by row (the Word chart pages). The PNG line follows none of them: the picture is the Cover page (ticket 1096). Letters changes neither.
+- The PNG line follows the slider's stop. The PDF line follows only the Frame, the colors (list pages) and the Printable chart's two switches (ticket 0916): Large beads (more chart pages) and Word chart (the Word chart pages). The PNG line follows none of them: the picture is the Cover page (ticket 1096). Letters changes neither.
 - Until the print code has arrived (offline before the offline copy had it) the Tooltip says ".png" and ".pdf". With no Frame there are no buttons (ExportPanel card).
 - At narrow widths, a value that does not fit beside its label moves under it as a second line, left-aligned with the label, never truncated. The figures never wrap inside themselves.
 

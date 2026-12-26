@@ -21,7 +21,7 @@ Nie masz jeszcze wzoru? [Narysuj swój pierwszy wzór peyote](/academy/draw-a-pe
 - Igły do koralików nr 11 albo 12 i drugiej takiej, jeśli masz
 - Nici do koralików, na przykład Nymo D, KO albo FireLine 4 lb, w kolorze zbliżonym do koralików
 - Ostrych nożyczek
-- Wzoru otwartego w [edytorze](/app/) obok koralików: pokazuje, w którym rzędzie jesteś. Możesz go też [wydrukować](/academy/print-the-pattern/), a jeśli chcesz mieć rozpisany każdy rząd, włącz **Rząd po rzędzie**.
+- Wzoru otwartego w [edytorze](/app/) obok koralików: pokazuje, w którym rzędzie jesteś. Możesz go też [wydrukować](/academy/print-the-pattern/), a jeśli chcesz mieć rozpisany każdy rząd, włącz **Opis rzędów**.
 
 ## Ile nici
 

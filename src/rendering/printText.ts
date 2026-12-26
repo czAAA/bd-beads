@@ -53,7 +53,7 @@ export interface PrintedWordRow {
   runs: PrintedRunUnit[]
 }
 
-/** Only with Row by row on. */
+/** Only with its switch on. */
 interface PrintedWordChart {
   title: string
   /** The key's last item, when the Schema has empty positions. */
@@ -63,14 +63,14 @@ interface PrintedWordChart {
 }
 
 /** Kept on the device. Cover page (on at first) opens the PDF on it, Black and white draws the pages after it in one
- * ink, Large beads keeps every chart bead at 3 mm or more, Row by row adds the Word chart's pages. */
+ * ink, Large beads keeps every chart bead at 3 mm or more, Word chart adds the written rows' pages. */
 export interface PrintChoices {
   cover?: boolean
   blackAndWhite?: boolean
   /** Off at first: an empty position is bare paper. */
   emptyGrid?: boolean
   largeBeads?: boolean
-  rowByRow?: boolean
+  wordChart?: boolean
 }
 
 // Worked out as words before drawing. It carries the print choices too, so the page count, the File size estimate and
@@ -184,7 +184,7 @@ function withFaceNote(chart: PrintedWordChart, project: Project, t: Translations
   return { ...chart, notes: [...chart.notes.slice(0, 1), note, ...chart.notes.slice(1)] }
 }
 
-/** An empty maker's name prints none (ADR 0060). The Word chart follows Row by row, never Letters. `catalogs` name the
+/** An empty maker's name prints none (ADR 0060). The Word chart follows its own switch, never Letters. `catalogs` name the
  * added codes in Beads needed; one that is missing leaves its colors their hex. */
 export function printText(shown: Project, t: Translations, locale: Locale, at: Date, choices: PrintChoices = {}, ref: FrameRef, catalogs: readonly ColorCatalog[] = []): PrintText {
   // Named by the Frame's own turn alone, as the export draws it.
@@ -205,7 +205,7 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
     return weight === undefined ? undefined : formatGrams(weight, t.quantities.gramsUnit, locale)
   }
 
-  const wordChart = choices.rowByRow ? wordChartOf(project, ref) : undefined
+  const wordChart = choices.wordChart ? wordChartOf(project, ref) : undefined
   const palette = projectPalette(project)
   const quantities = computeColorQuantities(project, palette, ref)
   const total = quantities.reduce((sum, quantity) => sum + quantity.count, 0)

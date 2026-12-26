@@ -38,7 +38,7 @@ const CASES = [
   { name: 'printBlackAndWhite', key: 'openbeads:print-black-and-white', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
   { name: 'printEmptyGrid', key: 'openbeads:print-empty-grid', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
   { name: 'printLargeBeads', key: 'openbeads:print-large-beads', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
-  { name: 'printRowByRow', key: 'openbeads:print-row-by-row', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
+  { name: 'printWordChart', key: 'openbeads:print-row-by-row', saved: 'on', read: true, other: true, stored: 'on', invalid: 'yes', fallback: false },
   { name: 'locale', key: 'openbeads:locale', saved: 'ru', read: 'ru', other: 'en', stored: 'en', invalid: 'fr', fallback: 'en' },
 ] as const satisfies readonly { name: PreferenceName; [k: string]: unknown }[]
 

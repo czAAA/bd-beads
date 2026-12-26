@@ -21,7 +21,7 @@ Una tira de peyote crece como una pared de ladrillos: cada cuenta nueva cae en e
 - Una aguja de abalorios del n.º 11 o 12, y otra igual si la tienes
 - Hilo para abalorios, como Nymo D, KO o FireLine 4 lb, de un color parecido al de tus cuentas
 - Unas tijeras afiladas
-- Tu patrón, abierto en el [editor](/app/) junto a tus cuentas: te muestra en qué fila estás. También puedes [imprimirlo](/academy/print-the-pattern/), y activar **Fila por fila** si además quieres cada fila escrita.
+- Tu patrón, abierto en el [editor](/app/) junto a tus cuentas: te muestra en qué fila estás. También puedes [imprimirlo](/academy/print-the-pattern/), y activar **Esquema escrito** si además quieres cada fila escrita.
 
 ## Cuánto hilo
 

@@ -89,7 +89,7 @@ export const homepage: HomepageTranslations = {
           beadsNeeded: 'Cuentas necesarias, por color y también en gramos',
           colors: 'Colores de {brands} incluidos, {codes} en total',
           file: 'Tus proyectos en un archivo .openbeads',
-          wordChart: 'Fila por fila: el esquema escrito fila a fila',
+          wordChart: 'Esquema escrito: cuántas cuentas de cada color, fila a fila',
           mirror: 'Espejo: dibuja un lado y el otro lo sigue',
           starters: { one: '{count} punto de partida para {categories}', many: '{count} puntos de partida para {categories}', other: '{count} puntos de partida para {categories}' },
         },

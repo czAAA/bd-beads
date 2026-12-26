@@ -166,7 +166,8 @@ export const PREFERENCES = {
   printBlackAndWhite: offUntilOn('openbeads:print-black-and-white'),
   printEmptyGrid: offUntilOn('openbeads:print-empty-grid'),
   printLargeBeads: offUntilOn('openbeads:print-large-beads'),
-  printRowByRow: offUntilOn('openbeads:print-row-by-row'),
+  /** The key is the switch's first name, kept so a device keeps its choice. */
+  printWordChart: offUntilOn('openbeads:print-row-by-row'),
   toolPillPosition: preference<PillPosition>({
     key: 'openbeads:tool-pill-position',
     fallback: DEFAULT_PILL_POSITION,

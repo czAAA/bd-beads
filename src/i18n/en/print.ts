@@ -56,7 +56,7 @@ export const print = {
     keyOnPage: 'Colors on this page',
     /** Words only: letters and numbers are not translated. */
     wordChart: {
-      title: 'Row by row',
+      title: 'Word chart',
       /** The key's item for an empty position, next to `*`. */
       empty: 'empty',
       nextRows: 'Rows {rows} on page {page} →',

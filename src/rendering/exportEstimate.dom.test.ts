@@ -11,7 +11,7 @@ const factsOf = (technique: Technique, columns: number, rows: number, choices: P
   const project = withLayers(fixtureProject({ technique, columns, rows }), { letters })
   return exportFacts(project, printText(project, en, 'en', new Date(), choices, frameIdIn(project)), frameIdIn(project))!
 }
-const ROW_BY_ROW = { rowByRow: true }
+const WORD_CHART = { wordChart: true }
 
 describe('exportFacts', () => {
   it('has none for a Project with no Frame', () => {
@@ -24,9 +24,9 @@ describe('exportFacts', () => {
     expect(factsOf('loom', 20, 30).overviewZoom).toBeUndefined()
   })
 
-  it('counts the Word chart pages with Row by row on, whatever Letters says, and none with it off (ticket 0916)', () => {
-    expect(factsOf('loom', 20, 30, ROW_BY_ROW)).toMatchObject({ wordPages: 1, pdfPages: 2 })
-    expect(factsOf('loom', 20, 30, ROW_BY_ROW, true)).toMatchObject({ wordPages: 1, pdfPages: 2 })
+  it('counts the Word chart pages with their switch on, whatever Letters says, and none with it off (ticket 0916)', () => {
+    expect(factsOf('loom', 20, 30, WORD_CHART)).toMatchObject({ wordPages: 1, pdfPages: 2 })
+    expect(factsOf('loom', 20, 30, WORD_CHART, true)).toMatchObject({ wordPages: 1, pdfPages: 2 })
     expect(factsOf('loom', 20, 30, {}, true)).toMatchObject({ wordPages: 0, pdfPages: 1 })
   })
 
@@ -92,7 +92,7 @@ describe('estimatePng (QualitySlider card)', () => {
 describe('estimatePdf', () => {
   it('counts every page: page 1, its list pages, the chart pages and the Word chart pages', () => {
     expect(estimatePdf(factsOf('loom', 150, 150), 300).count).toBe(1 + 0 + 4 + 0)
-    const rows = factsOf('loom', 150, 150, ROW_BY_ROW)
+    const rows = factsOf('loom', 150, 150, WORD_CHART)
     expect(rows.wordPages).toBeGreaterThan(0)
     expect(estimatePdf(rows, 300).count).toBe(1 + 0 + 4 + rows.wordPages)
   })
@@ -114,12 +114,12 @@ describe('estimatePdf', () => {
     expect(estimatePng(covered, 300)).toEqual(estimatePng(plain, 300))
   })
 
-  it('weighs the Word chart pages Row by row adds (ticket 0916)', () => {
-    expect(estimatePdf(factsOf('loom', 20, 30, ROW_BY_ROW), 300).bytes).toBeGreaterThan(estimatePdf(factsOf('loom', 20, 30), 300).bytes)
+  it('weighs the pages the Word chart adds (ticket 0916)', () => {
+    expect(estimatePdf(factsOf('loom', 20, 30, WORD_CHART), 300).bytes).toBeGreaterThan(estimatePdf(factsOf('loom', 20, 30), 300).bytes)
   })
 
   it('is smaller where the pictures are drawn at 150 dpi', () => {
-    const facts = factsOf('loom', 40, 60, ROW_BY_ROW)
+    const facts = factsOf('loom', 40, 60, WORD_CHART)
     expect(estimatePdf(facts, 150).bytes).toBeLessThan(estimatePdf(facts, 300).bytes)
   })
 })

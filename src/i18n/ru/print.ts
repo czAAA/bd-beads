@@ -47,7 +47,7 @@ export const print: PrintTranslations = {
     lastPart: 'Последняя часть',
     keyOnPage: 'Цвета на этой странице',
     wordChart: {
-      title: 'Ряд за рядом',
+      title: 'Описание по рядам',
       empty: 'пусто',
       nextRows: 'Ряды {rows} на странице {page} →',
       firstTop: 'Ряд {row} у верхнего края картинки.',

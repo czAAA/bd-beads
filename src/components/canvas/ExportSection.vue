@@ -55,7 +55,7 @@ const frame = computed(() => frameOf(props.project))
 /** PNG and PDF of a Custom frame still in beta carry the Beta chip. */
 const customFrame = computed(() => !!frame.value && !!frameShapeOf(frame.value) && customFrameInBeta(frame.value.shape))
 const quality = useExportQuality()
-const { cover, blackAndWhite, emptyGrid, largeBeads, rowByRow, choices } = usePrintChoices()
+const { cover, blackAndWhite, emptyGrid, largeBeads, wordChart, choices } = usePrintChoices()
 /** Asked for as the rows first show, not with the page. */
 const printCode = shallowRef<PrintCode>()
 loadPrintCode().then(
@@ -204,7 +204,7 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
     <PanelSwitchRow v-model="blackAndWhite" :label="t.frame.blackAndWhiteLabel" :info-label="t.frame.blackAndWhiteInfoLabel" :body="t.frame.blackAndWhiteLine" testid="export-black-and-white" />
     <PanelSwitchRow v-model="emptyGrid" :label="t.frame.emptyGridLabel" :info-label="t.frame.emptyGridInfoLabel" :body="t.frame.emptyGridLine" testid="export-empty-grid" />
     <PanelSwitchRow v-if="largeBeadsShown" v-model="largeBeads" :label="t.frame.largeBeadsLabel" :info-label="t.frame.largeBeadsInfoLabel" :body="t.frame.largeBeadsLine" testid="export-large-beads" />
-    <PanelSwitchRow v-model="rowByRow" :label="t.frame.rowByRowLabel" :info-label="t.frame.rowByRowInfoLabel" :body="t.frame.rowByRowLine" testid="export-row-by-row" />
+    <PanelSwitchRow v-model="wordChart" :label="t.frame.wordChartLabel" :info-label="t.frame.wordChartInfoLabel" :body="t.frame.wordChartLine" testid="export-row-by-row" />
   </PanelSection>
   <slot />
   <LoadingState v-if="exporting" class="export-section__loading" compact :text="exportingText" />

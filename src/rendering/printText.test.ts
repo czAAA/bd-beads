@@ -136,8 +136,7 @@ describe('printText with Letters (ticket 0573)', () => {
   })
 })
 
-/** Row by row on (ticket 0916): the Word chart is printed. */
-const ROW_BY_ROW = { rowByRow: true }
+const WORD_CHART = { wordChart: true }
 
 describe('printText Word chart (ticket 0574)', () => {
   const letters = (project: ReturnType<typeof delicaProject>) => withLetters({ ...project, paletteLetters: { [red.hex]: 'C' } }, FRAME_ID, true)
@@ -145,9 +144,9 @@ describe('printText Word chart (ticket 0574)', () => {
   it('writes the rows as words with the range, the notes and the runs', () => {
     const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 2, unit: 'beads' } })
     const painted = paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 1 }, { row: 1, column: 2 }], red.hex)
-    const chart = printText(letters(painted), en, 'en', at, ROW_BY_ROW, frameIdIn(painted)).wordChart!
+    const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
-    expect(chart.title).toBe('Row by row')
+    expect(chart.title).toBe('Word chart')
     expect(chart.notes).toEqual(['Row 2 is at the bottom of the picture.', en.print.wordChart.sides, runNote])
     expect(chart.rows).toEqual([
       { label: '2', first: 2, last: 2, marker: 'L', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
@@ -158,7 +157,7 @@ describe('printText Word chart (ticket 0574)', () => {
   it('says where the first row is by the number it carries: the ruler\'s, 2 at the bottom of a 2-row Frame as brick stitch is woven (ticket 1129)', () => {
     const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 2, height: 2, unit: 'beads' } })
     const upward = paintAt(base, [{ row: 0, column: 0 }, { row: 1, column: 1 }], red.hex)
-    const chart = printText(letters(upward), en, 'en', at, ROW_BY_ROW, frameIdIn(upward)).wordChart!
+    const chart = printText(letters(upward), en, 'en', at, WORD_CHART, frameIdIn(upward)).wordChart!
 
     expect(chart.notes[0]).toBe('Row 2 is at the bottom of the picture.')
     expect(chart.rows.map((row) => row.label)).toEqual(['2', '1'])
@@ -171,14 +170,14 @@ describe('printText Word chart (ticket 0574)', () => {
   ] as const)('says which end a %s row starts at with the Frame at %i°, top or bottom where it lies sideways (ticket 1503)', (technique, orientation, key) => {
     const base = createProject({ technique, beadId: 'miyuki-delica-11-0', size: { width: 4, height: 2, unit: 'beads' } })
     const painted = paintAt(withLayers(base, { orientation }), [{ row: 0, column: 0 }, { row: 1, column: 3 }], red.hex)
-    const { notes } = printText(letters(painted), en, 'en', at, ROW_BY_ROW, frameIdIn(painted)).wordChart!
+    const { notes } = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
     const words = en.print.wordChart
     expect(notes.filter((note) => [words.sides, words.sidesDown, words.loomRead, words.loomReadDown].includes(note))).toEqual([words[key]])
   })
 
   it('says Rows 1&2 and the count for peyote, and translates the words but not the letters', () => {
     const base = createProject({ technique: 'peyote', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 2, unit: 'beads' } })
-    const chart = printText(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)), ru, 'ru', at, ROW_BY_ROW, frameIdIn(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)))).wordChart!
+    const chart = printText(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)), ru, 'ru', at, WORD_CHART, frameIdIn(letters(paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 3 }], red.hex)))).wordChart!
 
     expect({ ...chart.rows[0], runs: asLine(chart.rows[0]!.runs) }).toEqual({ label: '1&2', first: 1, last: 2, marker: 'L', runs: '1C 2× 1C' })
     expect(chart.notes).toContain(ru.print.wordChart.evenCount)
@@ -190,7 +189,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const placed = changeFrame(open, { custom: { shape: 'star', size: 2, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Star')
     const painted = paintAt(placed.project, [{ row: 0, column: 0, layer: FRAME_ID }], red.hex)
-    const chart = printText(letters(painted), en, 'en', at, ROW_BY_ROW, frameIdIn(painted)).wordChart!
+    const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
     expect(chart.notes).toEqual([en.print.wordChart.partsThenJoins, runNote, en.print.wordChart.pairNote])
     expect(asLine(chart.rows[0]!.runs)).toBe('Part 1, round 1: 1× 2C 1×')
@@ -205,7 +204,7 @@ describe('printText Word chart (ticket 0574)', () => {
     // Round 3's first side's beads, its first pair's second bead among them.
     const cells = layout.positions.filter((position) => position.row === 2 && position.panel === 0).map((position) => ({ row: position.row, column: position.column, layer: FRAME_ID }))
     expect(cells.length).toBe(3)
-    const chart = printText(letters(paintAt(placed.project, cells, red.hex)), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(paintAt(placed.project, cells, red.hex)))).wordChart!
+    const chart = printText(letters(paintAt(placed.project, cells, red.hex)), en, 'en', at, WORD_CHART, frameIdIn(letters(paintAt(placed.project, cells, red.hex)))).wordChart!
     expect(chart.notes).toEqual([en.print.wordChart.firstCentre, runNote, en.print.wordChart.pairNote])
     expect(asLine(chart.rows[0]!.runs)).toBe('Round 1: 4×')
     expect(asLine(chart.rows[1]!.runs)).toBe('Round 2: (2×) | (2×) | (2×) | (2×)')
@@ -220,7 +219,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const settings = { topWidth: 3, topRows: 3, fringeStyle: 'straight', fringeLength: 4 } as const
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(placed.project))).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, frameIdIn(letters(placed.project))).wordChart!
 
     expect(chart.notes).toEqual([en.print.wordChart.firstBase, runNote])
     expect(asLine(chart.rows[3]!.runs)).toBe('Strand 1: 4×')
@@ -230,7 +229,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, bodyRows: 2, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 4, tailLength: 1 }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, FRAME_ID).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
     expect(chart.notes).toEqual([en.print.wordChart.firstLowestWidest, runNote])
     expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['Row 1: 3×', 'Row 2: 2×', 'Row 3: 3×', 'Row 4: 2×', 'Row 5: 1×', 'Row 6: 2×', 'Row 7: 1×', 'Strand 1: 5×', 'Strand 2: 4×', 'Strand 3: 5×'])
   })
@@ -239,7 +238,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, topShape: 'diamond', fringeStyle: 'v', fringeLength: 4 }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, FRAME_ID).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
     expect(chart.notes).toEqual([en.print.wordChart.firstWidest, runNote])
     expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['Row 1: 3×', 'Row 2: 2×', 'Row 3: 1×', 'Row 4: 2×', 'Row 5: 1×', 'Strand 1: 4×', 'Strand 2: 4×', 'Strand 3: 4×'])
   })
@@ -248,7 +247,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 4, topRows: 3, fringeStyle: 'looped' }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, FRAME_ID).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
     expect(chart.notes).toEqual([en.print.wordChart.firstBaseLoops, runNote])
     expect(asLine(chart.rows[3]!.runs)).toMatch(/^Loop 1, base beads 1 and 4: \d×$/)
   })
@@ -259,7 +258,7 @@ describe('printText Word chart (ticket 0574)', () => {
     if (placed.kind !== 'changed') throw new Error('expected a Kite')
     // The right wing's beads of row 3.
     const cells = frameLayoutOf(frameOf(placed.project)!)!.positions.filter((position) => position.row === 2 && position.panel === 1).map((position) => ({ row: position.row, column: position.column, layer: FRAME_ID }))
-    const chart = printText(letters(paintAt(placed.project, cells, red.hex)), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(paintAt(placed.project, cells, red.hex)))).wordChart!
+    const chart = printText(letters(paintAt(placed.project, cells, red.hex)), en, 'en', at, WORD_CHART, frameIdIn(letters(paintAt(placed.project, cells, red.hex)))).wordChart!
 
     expect(chart.notes).toEqual([en.print.wordChart.firstPoint, en.print.wordChart.sides, runNote, en.print.wordChart.middlePairNote])
     expect(chart.rows.map(({ marker, runs }) => `(${marker}) ${asLine(runs)}`)).toEqual([
@@ -275,7 +274,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } })) })
     const placed = changeFrame(open, { custom: { shape: 'kaleidocycle', size: 3, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Kaleidocycle')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(placed.project))).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, frameIdIn(letters(placed.project))).wordChart!
 
     const face = "This chart is one face: 6 of the Kaleidocycle's 24 triangles. Make a Frame for each other face to chart its design."
     expect(chart.notes).toEqual([en.print.wordChart.partsThenJoins, face, runNote, en.print.wordChart.pairNote])
@@ -285,7 +284,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 4, height: 4, unit: 'beads' } })) })
     const placed = changeFrame(open, { custom: { shape: 'kaleidocycle', size: 3, centre: { row: 20, column: 20 } } }, frameIdIn(open))
     if (placed.kind !== 'changed') throw new Error('expected a Kaleidocycle')
-    const chart = printText(letters(placed.project), en, 'en', at, ROW_BY_ROW, frameIdIn(letters(placed.project))).wordChart!
+    const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, frameIdIn(letters(placed.project))).wordChart!
 
     expect(chart.rows.slice(18).map(({ runs }) => asLine(runs))).toEqual([
       ...[1, 2, 3, 4, 5, 6].map((part) => `Strip and Tetra ${part}`),
@@ -298,11 +297,11 @@ describe('printText Word chart (ticket 0574)', () => {
     ])
   })
 
-  it('follows Row by row, whatever Letters says (ticket 0916)', () => {
+  it('follows its own switch, whatever Letters says (ticket 0916)', () => {
     for (const on of [false, true]) {
       const project = withLetters(delicaProject(3), FRAME_ID, on)
       expect(printText(project, en, 'en', at, undefined, frameIdIn(project)).wordChart).toBeUndefined()
-      expect(printText(project, en, 'en', at, ROW_BY_ROW, frameIdIn(project)).wordChart).toBeDefined()
+      expect(printText(project, en, 'en', at, WORD_CHART, frameIdIn(project)).wordChart).toBeDefined()
     }
   })
 
@@ -324,8 +323,8 @@ describe('the words follow the Frame alone, never the Canvas\'s turn (spec 1182,
   it('names the size, estimate and Rows run of a Frame the same over a Canvas turned under it alone', () => {
     const painted = paintAt(delicaProject(0), Array.from({ length: 12 }, (_, row) => ({ row, column: row % 5 })), red.hex)
     for (const project of [painted, rotateFrame(painted, frameIdIn(painted))!]) {
-      const words = printText(project, en, 'en', at, { rowByRow: true }, frameIdIn(project))
-      for (const turn of [90, 180, 270, 37.5]) expect(printText(withCanvas(project, { orientation: turn }), en, 'en', at, { rowByRow: true }, frameIdIn(project))).toEqual(words)
+      const words = printText(project, en, 'en', at, { wordChart: true }, frameIdIn(project))
+      for (const turn of [90, 180, 270, 37.5]) expect(printText(withCanvas(project, { orientation: turn }), en, 'en', at, { wordChart: true }, frameIdIn(project))).toEqual(words)
     }
     expect(printText(rotateFrame(painted, frameIdIn(painted))!, en, 'en', at, undefined, frameIdIn(painted)).metaLine).toMatch(/^12×5 · /)
   })

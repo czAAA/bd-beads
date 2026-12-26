@@ -16,7 +16,7 @@ La misma puntada cierra los bordes largos de una tira en un tubo, o une dos bord
 
 ## Comprueba que los extremos encajan
 
-Al principio de la tira sobresalen las cuentas de la fila 1; al final, las de la última fila. Encajan unas entre otras cuando la tira tiene un número par de filas. Un esquema de la app siempre lo tiene: sus páginas «Fila por fila» empiezan con 1&2, y cada línea más del marco añade dos filas. Si añadiste o te saltaste filas al tejer, cuéntalas.
+Al principio de la tira sobresalen las cuentas de la fila 1; al final, las de la última fila. Encajan unas entre otras cuando la tira tiene un número par de filas. Un esquema de la app siempre lo tiene: sus páginas «Esquema escrito» empiezan con 1&2, y cada línea más del marco añade dos filas. Si añadiste o te saltaste filas al tejer, cuéntalas.
 
 Mira también el esquema: en un aro la última fila se junta con la primera, así que un diseño pensado para dar toda la vuelta debe continuar a través de ellas.
 

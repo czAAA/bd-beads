@@ -38,7 +38,7 @@ function picked(line: string, sheet: Partial<FrameLayer>, orientation: Rotation 
 }
 
 describe('Word chart (ticket 0574)', () => {
-  it('has none with no Frame, and one with Letters off: Row by row asks for it (ticket 0916)', () => {
+  it('has none with no Frame, and one with Letters off: its own switch asks for it (ticket 0916)', () => {
     expect(wordChartOf(withLayers(framed('loom', ['AB']), { frame: undefined }), frameIdIn(withLayers(framed('loom', ['AB']), { frame: undefined })))).toBeUndefined()
     expect(lines(framed('loom', ['AB'], { letters: false }))).toEqual(['1: 1A,1B'])
   })

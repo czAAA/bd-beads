@@ -259,9 +259,9 @@ describe('ExportPanel (ticket 0652)', () => {
 describe('ExportPanel print choices (tickets 0916, 1096)', () => {
   const pages = (wrapper: Panel) => /· (\d+) pages?$/.exec(wrapper.get('[data-testid="export-pdf"]').attributes('aria-label') ?? '')?.[1]
 
-  it('offers Cover page on and Black and white, Large beads and Row by row off, each with what it does behind its Info button', async () => {
+  it('offers Cover page on and Black and white, Large beads and Word chart off, each with what it does behind its Info button', async () => {
     const wrapper = await mountPanel(big())
-    const switches = [['export-cover-page', en.frame.coverPageInfoLabel, 'true'], ['export-black-and-white', en.frame.blackAndWhiteInfoLabel, 'false'], ['export-large-beads', en.frame.largeBeadsInfoLabel, 'false'], ['export-row-by-row', en.frame.rowByRowInfoLabel, 'false']] as const
+    const switches = [['export-cover-page', en.frame.coverPageInfoLabel, 'true'], ['export-black-and-white', en.frame.blackAndWhiteInfoLabel, 'false'], ['export-large-beads', en.frame.largeBeadsInfoLabel, 'false'], ['export-row-by-row', en.frame.wordChartInfoLabel, 'false']] as const
 
     for (const [id, label, on] of switches) {
       expect(wrapper.get(`[data-testid="${id}"]`).attributes('aria-checked')).toBe(on)
@@ -339,7 +339,7 @@ describe('ExportPanel Empty grid (ticket 1127)', () => {
 })
 
 describe('ExportPanel Large beads only where it acts (ticket 1125)', () => {
-  it('leaves Large beads out for a piece that already prints at 3 mm or more, Row by row still there', async () => {
+  it('leaves Large beads out for a piece that already prints at 3 mm or more, Word chart still there', async () => {
     const wrapper = await mountPanel(framed())
 
     expect(has(wrapper, 'export-large-beads')).toBe(false)
@@ -376,13 +376,13 @@ describe('ExportPanel "Saves as" (ticket 1096)', () => {
     expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover')
 
     await wrapper.get('[data-testid="export-row-by-row"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_row-by-row')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_word-chart')
     await wrapper.get('[data-testid="export-large-beads"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_large-beads_row-by-row')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_large-beads_word-chart')
     await wrapper.get('[data-testid="export-black-and-white"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_black-and-white_large-beads_row-by-row')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_cover_black-and-white_large-beads_word-chart')
     await wrapper.get('[data-testid="export-cover-page"]').trigger('click')
-    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_black-and-white_large-beads_row-by-row')
+    expect(fileName(wrapper)).toBe('peacock-cuff-ada-lind_loom_black-and-white_large-beads_word-chart')
   })
 
   it('takes a typed name, adds no switch’s word to it, and passes it on with the export', async () => {

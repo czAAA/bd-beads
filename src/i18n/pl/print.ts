@@ -47,7 +47,7 @@ export const print: PrintTranslations = {
     lastPart: 'Ostatnia część',
     keyOnPage: 'Kolory na tej stronie',
     wordChart: {
-      title: 'Rząd po rzędzie',
+      title: 'Opis rzędów',
       empty: 'puste',
       nextRows: 'Rzędy {rows} na stronie {page} →',
       firstTop: 'Rząd {row} jest na górze obrazka.',

@@ -1,13 +1,13 @@
 # PrintWordChart
 
-The Word chart pages of the PDF, after the chart, only when Row by row is on in the Export panel (ticket 0916; it was Letters until then): the written rows a weaver follows beside the chart (tickets 0574, 0586; glossary: Word chart). There is no Word chart PNG.
+The Word chart pages of the PDF, after the chart, only when the Word chart switch is on in the Export panel (ticket 0916; named Row by row until ticket 1513): the written rows a weaver follows beside the chart (tickets 0574, 0586; glossary: Word chart). There is no Word chart PNG.
 
 Signed off in the design session of 2026-10-27 (the claude.ai canvas "Printed chart pages"). Sizes are on A4 portrait, measured from the page's top left corner; colors are tokens. The page is a picture like the list pages (300 dpi, 150 where the device cannot allocate it).
 
 ## Header
 
 - Line 1, baseline 14 mm: "loom · {name} · {maker}" in DM Mono 7.5 pt `muted` (an empty name or maker is left out with its " · ").
-- Line 2, baseline 22.4 mm: "Row by row" in Inter 600 16 pt `ink`, then 1.6 mm, then **this page's rows** ("1–82", "83–120"), from the first line's first row to the last line's last row (peyote's "1&2" line starts the range at 1) in Instrument Serif italic 17 pt `accent`. Never the whole Schema's range.
+- Line 2, baseline 22.4 mm: "Word chart" in Inter 600 16 pt `ink`, then 1.6 mm, then **this page's rows** ("1–82", "83–120"), from the first line's first row to the last line's last row (peyote's "1&2" line starts the range at 1) in Instrument Serif italic 17 pt `accent`. Never the whole Schema's range.
 - Right: the page number as on PrintChartPage (Inter 600 18 pt, "/ 9" in DM Mono 8 pt `muted`, baseline 18.6 mm).
 
 ## Color key
@@ -33,16 +33,16 @@ Signed off in the design session of 2026-10-27 (the claude.ai canvas "Printed ch
 - **A round side by side** (ticket 0873): a round of a part worked in rounds (Triangle, Warped Square, a Kaleidocycle's triangle, a Star's square) starts with its corner pair after the step-up and is written a side at a time: the side's corner pair in brackets, `(2A)` for two beads of A, `(1A 1B)` for two colors in the order they are picked up, then its singles' runs, the sides apart at ` | ` ("Round 3: (2A) 1A | (2A) 1A | (2A) 1A | (2A) 1A"). The bracket and the bar are plain DM Mono 400 `ink`, like the counts, so they read in black and white; a closing bracket stands 0.6 mm after the swatch. A pair stays in its brackets and the `|` with the run that ends its side, so a wrapped row never splits a pair or starts a line with a bar. Round 1, the ring, is a plain run ("Round 1: 4A"). When any row has a pair the notes end with what a pair and a `|` are ("(2A) is a corner pair: two beads picked up together. A side ends at |."). Each side is written out, never "×4": the weaver follows the beads one side at a time.
 - **A Kite's row** (ticket 0874): worked back and forth from the point, so each line carries (L) or (R) after its number as peyote's do (row 1 (L), row 2 (R) …), and its middle pair, the spine pair, is in brackets as a corner pair is, `(2A)` or `(1A 1B)` in the order picked up, between the runs of the wing it starts on and of the other: "Row 1: (2A)", "Row 3: 1A (2A) 1A", "Row 5: 2A (2A) 2A". The notes say "Row 1 is the pair at the point; the rows go back and forth.", what (L) and (R) are, and end with what the middle pair is.
 
-**Trimmed to the beads** (ticket 1128): Row by row writes the trimmed chart (PrintChartPage card): only the rows from the first bead to the last, each across the trimmed chart's columns only, so a row starts and ends where the chart does and its empty runs are the ones inside the drawing. A Custom frame's rounds and rows are written whole.
+**Trimmed to the beads** (ticket 1128): the Word chart writes the trimmed chart (PrintChartPage card): only the rows from the first bead to the last, each across the trimmed chart's columns only, so a row starts and ends where the chart does and its empty runs are the ones inside the drawing. A Custom frame's rounds and rows are written whole.
 
-**The ruler's numbers** (ticket 1129; signed off in ticket 1123): each row carries the number the chart's ruler gives it, counted from 1 at the trimmed chart's top (or left, for rows down the picture), so a maker reads one number for a row on the chart and here; the page title's range ("Row by row 1–30") and the footer use the same numbers. Rows worked from the bottom or the right of the picture (brick stitch and most peyote, woven from their last row, or the Schema turned) count down: "Row by row 30–1", and the note under the key says where the first is by its number ("Row 30 is at the bottom of the picture."). (L) and (R) alternate from the first row written, which is (L), but (R) on an even peyote count whose row 3 starts at the left: every row starts where the one before it ended (ticket 1487). Peyote is the exception: its rows are its passes, two to a ruler line, so it counts them from "1&2" at the trimmed chart's first line, that line woven in one pass even where the Frame's own first lines are trimmed away, then 3, 4…
+**The ruler's numbers** (ticket 1129; signed off in ticket 1123): each row carries the number the chart's ruler gives it, counted from 1 at the trimmed chart's top (or left, for rows down the picture), so a maker reads one number for a row on the chart and here; the page title's range ("Word chart 1–30") and the footer use the same numbers. Rows worked from the bottom or the right of the picture (brick stitch and most peyote, woven from their last row, or the Schema turned) count down: "Word chart 30–1", and the note under the key says where the first is by its number ("Row 30 is at the bottom of the picture."). (L) and (R) alternate from the first row written, which is (L), but (R) on an even peyote count whose row 3 starts at the left: every row starts where the one before it ended (ticket 1487). Peyote is the exception: its rows are its passes, two to a ruler line, so it counts them from "1&2" at the trimmed chart's first line, that line woven in one pass even where the Frame's own first lines are trimmed away, then 3, 4…
 
 ## Two columns
 
 - When the longest row's line (number, marker and runs) fits **91 mm**, the page runs in two columns: the left from 10 mm, the right from 109 mm, a `print-word-gap` (8 mm) gutter between them, **no rule** between them. The rows read down the left column, then down the right.
 - Otherwise one column, 190 mm wide, with the same row parts.
 - One decision per PDF: all Word chart pages of a Schema have the same columns.
-- Rows per column: as many whole rows as fit between the first row's top and 277 mm (41 on a page with a one-row key). A two-column page holds twice that ("Row by row 1–82").
+- Rows per column: as many whole rows as fit between the first row's top and 277 mm (41 on a page with a one-row key). A two-column page holds twice that ("Word chart 1–82").
 
 ## Footer
 
@@ -50,10 +50,10 @@ Signed off in the design session of 2026-10-27 (the claude.ai canvas "Printed ch
 
 ## Acceptance
 
-A build agent checks on a 35 × 120 loom bracelet and a 100 × 100 loom Schema, Row by row on:
+A build agent checks on a 35 × 120 loom bracelet and a 100 × 100 loom Schema, Word chart on:
 
 - [ ] No `_instructions` PNG is made. The Word chart pages are the last of the PDF.
-- [ ] Each page's title names its own rows: 35 × 120 gives "Row by row 1–82" then "83–120".
+- [ ] Each page's title names its own rows: 35 × 120 gives "Word chart 1–82" then "83–120".
 - [ ] 35 × 120 runs in two columns of 41 rows each (left x 10 mm, right x 109 mm, no rule between them). 100 × 100 runs in one column.
 - [ ] Rows are DM Mono 10 pt with a 5.6 mm pitch: the tick box, then the number (500, right-aligned), then the runs. No run count.
 - [ ] Each row has a `line-soft` hairline under it, and every 5th row a `line-strong` one.

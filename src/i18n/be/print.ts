@@ -47,7 +47,7 @@ export const print: PrintTranslations = {
     lastPart: 'Апошняя частка',
     keyOnPage: 'Колеры на гэтай старонцы',
     wordChart: {
-      title: 'Рад за радам',
+      title: 'Апісанне па радах',
       empty: 'пуста',
       nextRows: 'Рады {rows} на старонцы {page} →',
       firstTop: 'Рад {row} каля верхняга краю карцінкі.',

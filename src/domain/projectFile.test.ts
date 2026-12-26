@@ -302,8 +302,8 @@ describe('the export file names (tickets 73, 74, 0708, 0720)', () => {
   })
 
   it('adds an underscore and a word for each switch that is on, in the order given (ticket 1096)', () => {
-    expect(projectExportFileName(rose, 'pdf', ['large-beads', 'row-by-row'], frameIdIn(rose))).toBe('rose-ada-lovelace_large-beads_row-by-row.pdf')
-    expect(projectExportFileName(rose, 'pdf', ['ряд-за-рядом'], frameIdIn(rose))).toBe('rose-ada-lovelace_ряд-за-рядом.pdf')
+    expect(projectExportFileName(rose, 'pdf', ['large-beads', 'word-chart'], frameIdIn(rose))).toBe('rose-ada-lovelace_large-beads_word-chart.pdf')
+    expect(projectExportFileName(rose, 'pdf', ['описание-по-рядам'], frameIdIn(rose))).toBe('rose-ada-lovelace_описание-по-рядам.pdf')
     expect(projectExportFileName(rose, 'pdf', [], frameIdIn(rose))).toBe('rose-ada-lovelace.pdf')
   })
 })

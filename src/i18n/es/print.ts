@@ -47,7 +47,7 @@ export const print: PrintTranslations = {
     lastPart: 'Última parte',
     keyOnPage: 'Colores en esta página',
     wordChart: {
-      title: 'Fila por fila',
+      title: 'Esquema escrito',
       empty: 'vacío',
       nextRows: 'Filas {rows} en la página {page} →',
       firstTop: 'La fila {row} está arriba del dibujo.',

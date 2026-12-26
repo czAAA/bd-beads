@@ -108,7 +108,7 @@ The free list (ticket 0740), one row each, in this order. It names the app's fea
 | Beads needed, counted per color, in grams too | Нужно бисера: по каждому цвету и в граммах |
 | {brands} colors built in, {codes} of them | Цвета {brands} уже внутри, {codes} штук |
 | Your Projects as an .openbeads file | Ваши проекты в файле .openbeads |
-| Word chart: the pattern written out row by row | Ряд за рядом: схема, расписанная словами |
+| Word chart: the pattern written out row by row | Описание по рядам: сколько бисеринок какого цвета набирать |
 | Mirror: draw one side, the other follows | Отражение: рисуете одну сторону, вторая повторяет |
 | {n} Starters for {categories} (a counted word) | {n} шаблон / шаблона / шаблонов: {categories} |
 | More on the way (muted, with a plus) | Скоро будет больше |

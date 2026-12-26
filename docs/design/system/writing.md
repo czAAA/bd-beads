@@ -193,7 +193,7 @@ The Canvas color control (Russian "Цвет холста") offers five backgroun
 | {maker} · {date} · {time} | {maker} · {date} · {time} (Мария Ковалева · 26 сент. 2026 г. · 14:32) |
 | Lines: the chart parts, each on its own page with every row and column numbered. | Линии: части схемы, каждая на своей странице; все ряды и столбцы пронумерованы. |
 | Colors on this page | Цвета на этой странице |
-| Row by row {from}–{to} | Ряд за рядом {from}–{to} |
+| Word chart {from}–{to} | Описание по рядам {from}–{to} |
 | Rows {from}–{to} on page {n} → | Ряды {from}–{to} на странице {n} → |
 | Row 1 is at the top of the picture. All rows read left to right; 3D is three beads of D. | Ряд 1 вверху картинки. Все ряды читаются слева направо; 3D — три бисеринки D. |
 | PNG ≈ {size} · {n} files · PDF ≈ {size} · {n} pages · < 0.1 MB | PNG ≈ {size} · файлов: {n} · PDF ≈ {size} · страниц: {n} · < 0,1 МБ |

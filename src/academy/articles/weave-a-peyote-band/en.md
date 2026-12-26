@@ -21,7 +21,7 @@ No pattern yet? [Draw your first peyote pattern](/academy/draw-a-peyote-bracelet
 - A beading needle, size 11 or 12, and a second one if you have it
 - Beading thread, such as Nymo D, KO or FireLine 4 lb, in a color close to your beads
 - Sharp scissors
-- Your pattern, open in the [editor](/app/) beside your beads: it shows which row you are on. You can also [print it](/academy/print-the-pattern/), and turn on **Row by row** if you want every row written out too.
+- Your pattern, open in the [editor](/app/) beside your beads: it shows which row you are on. You can also [print it](/academy/print-the-pattern/), and turn on **Word chart** if you want every row written out too.
 
 ## How much thread
 

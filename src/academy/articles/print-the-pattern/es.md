@@ -37,7 +37,7 @@ Pulsa **Ajustes de exportación** para abrirlos:
 - **Portada**: activada por defecto. Desactívala para empezar en el gráfico. La imagen es esa página.
 - **Blanco y negro**: dibuja el gráfico para una impresora en blanco y negro, con tintes claros y negro sólido, para que cada letra se vea nítida.
 - **Cuadrícula vacía**: dibuja el contorno de cada posición vacía y la marca con una cruz pequeña.
-- **Fila por fila**: añade páginas que escriben cada fila como cantidades de letras, con una casilla para marcar al terminarla.
+- **Esquema escrito**: añade páginas con el esquema escrito, una línea por fila: cuántas cuentas de cada color tomar y en qué orden. Marca cada fila al terminarla.
 
 ## La imagen
 
