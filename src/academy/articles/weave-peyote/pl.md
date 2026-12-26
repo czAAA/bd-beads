@@ -1,5 +1,5 @@
 ---
-title: Jak upleść pasek ściegiem peyote
+title: Jak pleść ściegiem peyote
 lead: Od pustej nici do pierwszych rzędów, dla parzystej i nieparzystej liczby koralików, ściegiem peyote z Delica 11/0.
 category: pattern-to-piece
 stage: weave
@@ -40,7 +40,7 @@ To szacunek, więc weź trochę więcej.
 
 ## Parzysta czy nieparzysta?
 
-Peyote zaczyna się na jeden z dwóch sposobów, zależnie od tego, ile koralików ma szerokość: [parzysta liczba](/academy/weave-a-peyote-band/#weave-an-even-band) albo [nieparzysta](/academy/weave-a-peyote-band/#weave-an-odd-band).
+Peyote zaczyna się na jeden z dwóch sposobów, zależnie od tego, ile koralików ma szerokość: [parzysta liczba](/academy/weave-peyote/#weave-an-even-band) albo [nieparzysta](/academy/weave-peyote/#weave-an-odd-band).
 
 ## Nawlecz koralik stopujący
 
@@ -56,13 +56,13 @@ Pierwsze rzędy są luźne i się skręcają. Druga igła, bez nici, trzyma je w
 
 ::drawing[peyote-first-string]
 
-1. Nabierz koraliki na całą szerokość paska i zsuń je do koralika stopującego, jak zawsze. Naciśnij [Rząd gotowy](/academy/weave-a-peyote-band/#mark-each-row-in-the-app) w aplikacji.
+1. Nabierz koraliki na całą szerokość paska i zsuń je do koralika stopującego, jak zawsze. Naciśnij [Rząd gotowy](/academy/weave-peyote/#mark-each-row-in-the-app) w aplikacji.
 
 ::drawing[peyote-second-needle]
 
 2. Przesuń drugą igłę przez co drugi koralik, zaczynając od ostatniego nabranego: tutaj 6, 4 i 2. Koraliki między nimi się podnoszą, a linia przerywana pokazuje miejsca, w które trafi rząd 3.
 
-Dalej idź od kroku 2 dla [parzystego paska](/academy/weave-a-peyote-band/#weave-an-even-band) albo [nieparzystego](/academy/weave-a-peyote-band/#weave-an-odd-band), a po kilku rzędach wyciągnij drugą igłę.
+Dalej idź od kroku 2 dla [parzystego paska](/academy/weave-peyote/#weave-an-even-band) albo [nieparzystego](/academy/weave-peyote/#weave-an-odd-band), a po kilku rzędach wyciągnij drugą igłę.
 
 ## Zaznaczaj każdy rząd w aplikacji
 

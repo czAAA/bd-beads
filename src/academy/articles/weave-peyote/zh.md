@@ -1,5 +1,5 @@
 ---
-title: 怎样编一条佩奥织带
+title: 怎样编佩奥
 lead: 从一根空线到最初几行，偶数颗和奇数颗都有，用 Delica 11/0 编佩奥。
 category: pattern-to-piece
 stage: weave
@@ -40,7 +40,7 @@ order: 1
 
 ## 偶数还是奇数？
 
-佩奥有两种开头，取决于作品宽多少颗珠子：[偶数](/academy/weave-a-peyote-band/#weave-an-even-band)或[奇数](/academy/weave-a-peyote-band/#weave-an-odd-band)。
+佩奥有两种开头，取决于作品宽多少颗珠子：[偶数](/academy/weave-peyote/#weave-an-even-band)或[奇数](/academy/weave-peyote/#weave-an-odd-band)。
 
 ## 穿上止珠
 
@@ -56,13 +56,13 @@ order: 1
 
 ::drawing[peyote-first-string]
 
-1. 像平常一样，穿上整条宽度的珠子，推到止珠旁。在应用里点击[行已完成](/academy/weave-a-peyote-band/#mark-each-row-in-the-app)。
+1. 像平常一样，穿上整条宽度的珠子，推到止珠旁。在应用里点击[行已完成](/academy/weave-peyote/#mark-each-row-in-the-app)。
 
 ::drawing[peyote-second-needle]
 
 2. 从最后穿上的那颗开始，把第二根针每隔一颗穿过一颗：这里是 6、4 和 2。它们之间的珠子会立起来，虚线的位置就是第 3 行要放的地方。
 
-接着从[偶数织带](/academy/weave-a-peyote-band/#weave-an-even-band)或[奇数织带](/academy/weave-a-peyote-band/#weave-an-odd-band)的第 2 步继续，编几行后把第二根针抽出来。
+接着从[偶数织带](/academy/weave-peyote/#weave-an-even-band)或[奇数织带](/academy/weave-peyote/#weave-an-odd-band)的第 2 步继续，编几行后把第二根针抽出来。
 
 ## 在应用里标记每一行
 
