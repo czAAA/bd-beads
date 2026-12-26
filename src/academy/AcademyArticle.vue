@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
     <div class="academy-article__columns">
       <article class="academy-article__article" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-article">
         <p v-if="shown.fallback" class="academy-article__untranslated" :lang="locale" data-testid="academy-untranslated">{{ t.academy.notTranslated }}</p>
-        <ArticleStatus :slug="shown.slug" />
+        <ArticleStatus class="academy-article__status" :slug="shown.slug" />
         <ArticleMeta :shown="shown" />
         <h1 class="academy-article__title">{{ shown.article.title }}</h1>
         <p class="academy-article__lead">{{ shown.article.lead }}</p>
@@ -189,6 +189,11 @@ onBeforeUnmount(() => {
   margin: 0 0 var(--space-16);
   color: var(--muted);
   font: var(--type-small);
+}
+
+.academy-article__status {
+  display: block;
+  margin-bottom: var(--space-8);
 }
 
 .academy-article__title {

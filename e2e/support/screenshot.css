@@ -1,6 +1,4 @@
-/* Laid over every screenshot the visual check takes. */
-
 /* Draft or Ready on an Academy article shows only to the team, and finishing an article must not change a reference. */
 [data-testid='academy-status'] {
-  display: none;
+  display: none !important;
 }

@@ -42,7 +42,7 @@ export function articleIn(slug: string, locale: Locale): ShownArticle | undefine
   return { slug, article: own ?? languages.en!, fallback: !own }
 }
 
-/** Whether the owner finished editing it, in English: a translation is not reviewed on its own. */
+/** Read from the English file only: a translation is not reviewed on its own. */
 export function articleReady(slug: string): boolean {
   return ARTICLES.get(slug)?.en?.ready ?? false
 }

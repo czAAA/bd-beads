@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { onPreviewHost } from '../services/previewFeatures'
 import { articleReady } from './articles'
 
-// For the owner, to see what is left to review before a release: never on openbeads.com, so English only.
+// Never on openbeads.com, so English only.
 const props = defineProps<{ slug: string }>()
 const status = computed(() => (articleReady(props.slug) ? 'ready' : 'draft'))
 const shown = onPreviewHost()
