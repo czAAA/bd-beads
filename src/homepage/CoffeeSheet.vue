@@ -6,14 +6,14 @@ import { COFFEE_URL } from '../data/coffeeLink'
 import { fillBlanks } from '../domain/fillBlanks'
 import { useI18n } from '../i18n/useI18n'
 import CoffeeChart from './CoffeeChart.vue'
-import { CHART_COLUMNS, CHART_ROWS, PROMISE_BEADS, beadCount } from './coffeeChart'
+import { CHART_COLUMNS, CHART_ROWS, PROMISE_BEADS } from './coffeeChart'
 import { coffeePromises } from './coffeeCopy'
 
 // The coffee screen off a phone: a printed pattern of a cup, its legend the promises. The slot is the last row.
 const { t } = useI18n()
 const title = computed(() => fillBlanks(t.value.homepage.coffee.chart, { columns: String(CHART_COLUMNS), rows: String(CHART_ROWS) }))
 const legend = computed(() =>
-  coffeePromises(t.value).map((promise) => ({ ...promise, ...PROMISE_BEADS[promise.id], count: beadCount(promise.id) })),
+  coffeePromises(t.value).map((promise) => ({ ...promise, ...PROMISE_BEADS[promise.id] })),
 )
 
 /** The letter of the row pointed at. It goes by the pointer that came: a finger changes nothing. */
@@ -37,6 +37,7 @@ function point(event: PointerEvent, letter: string) {
           v-for="promise in legend"
           :key="promise.id"
           class="coffee-sheet__promise"
+          :class="{ 'coffee-sheet__promise--pointed': pointed === promise.letter }"
           :data-testid="`homepage-coffee-promise-${promise.id}`"
           @pointerenter="point($event, promise.letter)"
           @pointerleave="pointed = undefined"
@@ -46,7 +47,6 @@ function point(event: PointerEvent, letter: string) {
           <span class="coffee-sheet__name">{{ promise.name }}</span>
           <!-- The stop keeps a screen reader from running the name into its line. -->
           <span class="coffee-sheet__said">. {{ promise.text }}</span>
-          <span class="coffee-sheet__count" aria-hidden="true">{{ promise.count }}</span>
         </li>
       </ul>
     </div>
@@ -150,12 +150,27 @@ function point(event: PointerEvent, letter: string) {
 
 .coffee-sheet__promise {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--space-10);
   min-width: 0;
   min-height: 1.875rem;
   border-top: 1px solid var(--line);
+}
+
+/* The fill stands out past the row's ends, so the swatch keeps its place with room beside it. */
+.coffee-sheet__promise::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-10));
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.coffee-sheet__promise--pointed::before {
+  background: var(--hover-fill);
 }
 
 .coffee-sheet__swatch {
@@ -170,6 +185,11 @@ function point(event: PointerEvent, letter: string) {
   width: 1rem;
   height: 1rem;
   color: var(--muted);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.coffee-sheet__promise--pointed .coffee-sheet__icon {
+  color: var(--ink);
 }
 
 .coffee-sheet__name {
@@ -187,17 +207,17 @@ function point(event: PointerEvent, letter: string) {
   white-space: nowrap;
 }
 
-.coffee-sheet__count {
-  margin-inline-start: auto;
-  font: var(--type-meta-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
 .coffee-sheet__foot {
   grid-column: 1 / -1;
   min-width: 0;
   border-top: 1px solid var(--line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coffee-sheet__promise::before,
+  .coffee-sheet__icon {
+    transition: none;
+  }
 }
 
 /* The section's own room at its sides is narrower here than the crop marks stand out. */
