@@ -106,6 +106,15 @@ describe('useFrameExpand (ticket 1169)', () => {
     }
   })
 
+  it('opens a Frame whose rows run past its room at their start, not their middle', () => {
+    const project = framed(200, 12)
+    const { view, expand, stop } = setup(project)
+    expand.toggle()
+    const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+    expect(beadsOnScreen(project, view.zoom.value, view.scroll.value).x).toBeCloseTo(room.left, 0)
+    stop()
+  })
+
   it('stops a zoom out at the whole Frame', () => {
     const { view, expand, stop } = setup(framed(12, 200))
     expand.toggle()

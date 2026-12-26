@@ -253,14 +253,15 @@ export function useCanvasView(
       : { start: beads.y, length: beads.height, room: { start: insets.top, end: viewport.value.height - insets.bottom } }
   }
 
-  /** 0 to 1: where the current pass stands, the first before a row is done. */
+  /** 0 to 1: where the current pass stands, the first before a row is done. The start along a way the passes run. */
   function passAlong(project: Project, ref: FrameRef, footprint: Rect, way: 'x' | 'y', atZoom: number): number {
     if (!frameById(project, ref)) return 0
     const surface = surfaceOf(project, scroll.value, viewport.value, atZoom, ref)
     const pass = currentPassRegion(project, surface, ref)
     const beads = surface.beadBox(footprint, 'canvas')
     if (!pass) return 0
-    return way === 'x' ? (pass.x + pass.width / 2 - beads.x) / beads.width : (pass.y + pass.height / 2 - beads.y) / beads.height
+    const [from, length, start, whole] = way === 'x' ? [pass.x, pass.width, beads.x, beads.width] : [pass.y, pass.height, beads.y, beads.height]
+    return length > whole / 2 ? 0 : (from + length / 2 - start) / whole
   }
 
   /** The whole expanded Frame as large as the room allows, or, where that draws its beads smaller than they are
