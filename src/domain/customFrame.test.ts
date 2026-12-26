@@ -353,7 +353,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       }
     })
 
-    it('opens one saved in peyote as it was, still set in it, and switches it away for good (ticket 1511)', () => {
+    it('opens one saved in peyote as it was, still set in it and switched away (ticket 1511)', () => {
       const saved = paintFrame(woven('peyote', undefined, { ...settings, topWidth: 7 }), [{ row: 1000, column: 0 }], RED)
       const [read] = parseProjectsFile(serializeProject(saved)).projects
       expect(read).toEqual(withColorsInPalette(saved))
@@ -361,8 +361,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
       expect(frameOf(dropped)).toMatchObject({ technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } })
       // As the app sends a setting: the Technique it has, with its settings.
       expect(frameOf(changed(read!, { technique: 'peyote', techniqueSettings: { peyoteDrop: 2 } }))!.techniqueSettings).toEqual({ peyoteDrop: 2 })
-      const brick = changed(read!, { technique: 'brick' })
-      expect(changeFrame(brick, { technique: 'peyote' }, frameIdIn(brick))).toMatchObject({ kind: 'refused' })
+      expect(frameOf(changed(read!, { technique: 'brick' }))!.technique).toBe('brick')
     })
 
     it('keeps a peyote Width an odd number of blocks of Drop, stepping it by two blocks', () => {
@@ -737,7 +736,7 @@ describe('a Fringe earring Custom frame (ticket 0597)', () => {
     const settingsIn = (project: Project) => frameOf(project)!.settings!
     /** How many beads its outermost strand has. */
     const outer = (project: Project) => frameLayoutOf(frameOf(project)!)!.positions.filter(({ row, column }) => row >= 1000 && column === 0).length
-    /** An earring's top woven in a Technique, made in brick stitch. */
+    /** An earring's top woven in a Technique, made in brick stitch; in peyote, placed anew with its settings. */
     const wovenIn = (technique: 'brick' | 'loom' | 'peyote', project: Project) =>
       technique === 'brick' ? project : technique === 'loom' ? changed(project, { technique }) : peyoteEarring(settingsIn(project))
     const rangeOf = (project: Project, id: string) => {

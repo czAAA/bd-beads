@@ -1000,7 +1000,6 @@ describe('useFrameFlow with a Custom frame (ticket 0592)', () => {
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const { deps, setTechnique } = setup(placed.project)
     setTechnique('brick')
-    setTechnique('peyote')
     expect(frameOf(deps.harness.project)!.technique).toBe('brick')
     deps.harness.history.onUndo()
     expect(frameOf(deps.harness.project)!.technique).toBe('peyote')

@@ -298,7 +298,7 @@ export function techniqueChoicesOf({ shape, technique }: Pick<FrameSheet, 'shape
   return TECHNIQUES.filter((each) => each === technique || each !== retired)
 }
 
-/** Whether a saved Frame may hold it: offered, or retired. */
+/** For reading saved data, where a retired one passes too. */
 export function mayHold(frame: Pick<FrameSheet, 'shape'>, technique: Technique): boolean {
   return techniquesOf(frame).includes(technique) || frameShapeOf(frame)?.retired?.technique === technique
 }
