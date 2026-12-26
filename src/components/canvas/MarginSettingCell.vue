@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import { useAnchoredPosition } from '../../composables/ui/useAnchoredPosition'
-import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
+import { computed, ref } from 'vue'
+import { useChipPopover } from '../../composables/canvas/useChipPopover'
 import { fillBlanks } from '../../domain/fillBlanks'
 import type { SettingSpec } from '../../domain/settingSpec'
 import { weaveSettingWords } from '../../i18n/settingWords'
@@ -20,6 +19,7 @@ const props = defineProps<{
   value: number
   /** Its reason while a pass is done and the setting is locked. */
   disabledBody?: string
+  below?: boolean
 }>()
 const emit = defineEmits<{ set: [value: number] }>()
 
@@ -28,32 +28,9 @@ const words = computed(() => weaveSettingWords(t.value, props.setting))
 const testid = computed(() => settingTestid('margin', props.setting))
 const short = computed(() => fillBlanks(words.value.short, { count: props.value }))
 
-const open = ref(false)
 const rootEl = ref<HTMLElement>()
 const popupEl = ref<HTMLElement>()
-const anchored = useAnchoredPosition(rootEl, popupEl, () => 'start', () => 'above')
-
-async function show(): Promise<void> {
-  open.value = true
-  await nextTick()
-  anchored.follow()
-  popupEl.value?.querySelector<HTMLElement>('button:not([aria-disabled="true"])')?.focus({ preventScroll: true })
-}
-
-function close(returnFocus = true): void {
-  if (!open.value) return
-  open.value = false
-  anchored.stop()
-  if (returnFocus) rootEl.value?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
-}
-
-useOverlayLayer({
-  isOpen: () => open.value,
-  root: () => popupEl.value,
-  close: () => close(),
-  onOutsidePress: () => close(false),
-  isOpener: (target) => rootEl.value?.contains(target) ?? false,
-})
+const { open, style, toggle } = useChipPopover(rootEl, popupEl, () => (props.below ? 'below' : 'above'))
 </script>
 
 <template>
@@ -69,14 +46,14 @@ useOverlayLayer({
       :expanded="open"
       aria-haspopup="dialog"
       :data-testid="`${testid}-edit`"
-      @click="open ? close() : show()"
+      @click="toggle"
     >
       <span :data-testid="`${testid}-short`">{{ short }}</span>
       <AppIcon name="pencil" :size="12" />
     </AppButton>
     <!-- In the app shell: inside the sheet's scale, Safari keeps a top-layer popup where it first showed. -->
     <Teleport v-if="open" :to="teleportTo">
-      <div ref="popupEl" class="margin-setting__popover anchored-popup" popover="manual" :style="anchored.style.value" role="dialog" :aria-label="words.label" :data-testid="`${testid}-popover`">
+      <div ref="popupEl" class="margin-setting__popover anchored-popup" popover="manual" :style="style" role="dialog" :aria-label="words.label" :data-testid="`${testid}-popover`">
         <SettingStepper :setting="setting" :model-value="value" :testid="`${testid}-stepper`" @update:model-value="emit('set', $event)" />
       </div>
     </Teleport>

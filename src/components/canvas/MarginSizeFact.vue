@@ -27,7 +27,7 @@ onBeforeUnmount(() => sizing.value && props.actions.settleSettings())
 <template>
   <div class="margin-size-fact">
     <div class="margin-size-fact__line">
-      <AppButton variant="text" class="margin-chip" :aria-expanded="sizing" :aria-label="`${t.frame.sizeHeading}: ${size}`" data-testid="margin-rail-size" @click="sizing = !sizing">
+      <AppButton variant="text" class="margin-chip" :aria-expanded="sizing" :aria-label="`${t.frame.sizeHeading}: ${size}`" data-testid="margin-size-edit" @click="sizing = !sizing">
         <span class="margin-chip__text">{{ size }}</span>
         <AppIcon name="pencil" :size="12" />
       </AppButton>

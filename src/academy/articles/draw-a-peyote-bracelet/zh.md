@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-佩奥的珠子像墙上的砖，每一颗都嵌在相邻两颗之间。先在这里画出你的手链，再[把它编出来](/academy/start-a-peyote-band/)。佩奥的行不是直线，所以这里告诉你[怎么看出自己在哪一行](/academy/keep-your-place/#how-peyote-is-counted)。
+佩奥的珠子像墙上的砖，每一颗都嵌在相邻两颗之间。先在这里画出你的手链，再[把它编出来](/academy/weave-a-peyote-band/)。佩奥的行不是直线，所以这里告诉你[怎么看出自己在哪一行](/academy/keep-your-place/#how-peyote-is-counted)。
 
 ## 开始项目
 
@@ -59,6 +59,6 @@ order: 20
 
 ::picture[](peyote-frame-zh-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
-接下来[导出图样](/academy/print-the-pattern/)，打印出来，或以 .png、.pdf 或 .openbeads 分享。.pdf 里还列出了[你需要多少珠子](/academy/count-your-beads/)。
+接下来[导出图样](/academy/print-the-pattern/)，打印出来，或以 .png、.pdf 或 .openbeads 分享。.pdf 里还列出了[你需要多少珠子](/academy/beads-needed/)。
 
 项目会自动保存在这个浏览器里。也[把它存成文件放在你的设备上](/academy/saved-projects-and-files/)，这样就不会丢失。

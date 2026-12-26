@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/start-a-peyote-band/). Rows in peyote are not straight lines, so here is [how to tell which row you are on](/academy/keep-your-place/#how-peyote-is-counted).
+Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/weave-a-peyote-band/). Rows in peyote are not straight lines, so here is [how to tell which row you are on](/academy/keep-your-place/#how-peyote-is-counted).
 
 ## Start the Project
 
@@ -59,6 +59,6 @@ On the [editor](/app/)'s grid it lies on its side, one bead in each cell. The th
 
 ::picture[](peyote-frame-en-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
-Next, [export the pattern](/academy/print-the-pattern/) to print or share it as .png, .pdf or .openbeads. The .pdf also lists [how many beads you need](/academy/count-your-beads/).
+Next, [export the pattern](/academy/print-the-pattern/) to print or share it as .png, .pdf or .openbeads. The .pdf also lists [how many beads you need](/academy/beads-needed/).
 
 The Project saves itself in this browser. [Save it as a file on your device](/academy/saved-projects-and-files/) too, so you never lose it.

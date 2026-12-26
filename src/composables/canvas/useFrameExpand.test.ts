@@ -34,8 +34,8 @@ function setup(project: Project, touch = false, phone = false) {
   const covered = () => ({ top: 0, right: 0, bottom: 0, left: 120 })
   const scope = effectScope()
   const { view, expand } = scope.run(() => {
-    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedWhole: () => !!(made?.tablet.value || made?.phone.value), expandedMostPitch: () => (made?.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => fitted(pitch, at) })
-    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), phone: ref(phone), fit: view.fit, showView: view.showView })
+    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedFitPitches: () => made!.fitPitches(), expandedMostPitch: () => (made?.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => fitted(pitch, at) })
+    const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), phone: ref(phone), fit: view.fit, showView: view.showView, followPass: view.followPass })
     made = expand
     room = () => (expand.expanded.value ? expand.room : undefined)
     fitted = expand.fitted
@@ -81,15 +81,65 @@ describe('useFrameExpand (ticket 1169)', () => {
     stop()
   })
 
-  it('fits a long Frame whole on a tablet, where a mouse’s sheet runs its rows on (ticket 1277)', () => {
-    for (const touch of [false, true]) {
-      const { view, expand, stop } = setup(framed(12, 200), touch)
+  it('shows a long Frame whole from 12px a bead on touch and 26px with a mouse, else at the reading size', () => {
+    for (const [rows, touch, pitch] of [[30, true, 0], [200, true, 26], [30, false, 28], [15, false, 0]] as const) {
+      const { view, expand, stop } = setup(framed(12, rows), touch)
       expand.toggle()
-      const beads = beadsOnScreen(framed(12, 200), view.zoom.value, view.scroll.value)
-      expect(beads.height <= 600).toBe(touch)
-      expect(expand.content.value!.tablet).toBe(touch ? 'tall' : undefined)
+      const beads = beadsOnScreen(framed(12, rows), view.zoom.value, view.scroll.value)
+      if (pitch) expect(pitchOf(view.zoom.value), `${rows} ${touch}`).toBeCloseTo(pitch, 0)
+      else expect(beads.height, `${rows} ${touch}`).toBeLessThanOrEqual(600)
       stop()
     }
+  })
+
+  it('stands the middle of a long Frame in the middle of the sheet, a wide one midway between the top line and Row progress', () => {
+    const parts = { top: 50, bottom: 60, legend: 272, pill: 50 }
+    for (const [columns, rows, position] of [[12, 60, 'left'], [60, 14, 'bottom']] as const) {
+      const { view, expand, stop } = setup(framed(columns, rows))
+      expand.toggle()
+      expand.measuredParts({ ...parts, legend: rows > columns ? 272 : 100, position })
+      view.fit()
+      const beads = beadsOnScreen(framed(columns, rows), view.zoom.value, view.scroll.value)
+      if (rows > columns) expect(beads.x + beads.width / 2).toBeCloseTo(500, 0)
+      else expect(beads.y + beads.height / 2).toBeCloseTo((parts.top + 600 - parts.bottom) / 2, 0)
+      stop()
+    }
+  })
+
+  it('opens a Frame whose rows run past its room at their start, not their middle', () => {
+    const project = framed(200, 12)
+    const { view, expand, stop } = setup(project)
+    expand.toggle()
+    const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+    expect(beadsOnScreen(project, view.zoom.value, view.scroll.value).x).toBeCloseTo(room.left, 0)
+    stop()
+  })
+
+  it('stops a zoom out at the whole Frame', () => {
+    const { view, expand, stop } = setup(framed(12, 200))
+    expand.toggle()
+    view.setZoom(0.001)
+    const beads = beadsOnScreen(framed(12, 200), view.zoom.value, view.scroll.value)
+    const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+    expect(beads.height).toBeLessThanOrEqual(600 - room.top - room.bottom + 1)
+    expect(beads.height).toBeGreaterThan((600 - room.top - room.bottom) * 0.9)
+    stop()
+  })
+
+  it('brings the current pass to the middle once Row done carries it out of the room', async () => {
+    fakeTimers()
+    const project = framed(20, 120)
+    const { current, view, expand, stop } = setup(project)
+    expand.toggle()
+    await nextTick()
+    current.value = moveToRow(project, 60, frameIdIn(project))
+    await nextTick()
+    vi.advanceTimersByTime(1000)
+    const beads = beadsOnScreen(project, view.zoom.value, view.scroll.value)
+    const row = beads.y + (60.5 / 120) * beads.height
+    expect(row).toBeGreaterThan(200)
+    expect(row).toBeLessThan(400)
+    stop()
   })
 
   it('grows a small Frame past Fit\'s 48px bead and the 400% zoom, to the room\'s edge (tickets 1176, 1194)', () => {
@@ -154,7 +204,7 @@ describe('useFrameExpand (ticket 1169)', () => {
     expand.toggle()
     await nextTick()
     const wide = view.zoom.value
-    expand.measured({ top: 0, right: 150, bottom: 40, left: 150 }, NO_INSETS)
+    expand.measuredParts({ top: 40, bottom: 40, legend: 300, pill: 50 })
     await nextTick()
     expect(view.zoom.value).toBeLessThan(wide)
     stop()
@@ -188,10 +238,10 @@ describe('useFrameExpand (ticket 1169)', () => {
     /** A 20 × 120 loom Frame: too long for the room at the pitch it is woven by. */
     const tall = () => framed(20, 120)
 
-    it('is fitted at 26px a bead from its first row, its rows running on below the room', () => {
+    it('is fitted at 28px a bead with a mouse from its first row, its rows running on below the room', () => {
       const { view, expand, stop } = setup(tall())
       expand.toggle()
-      expect(pitchOf(view.zoom.value)).toBeCloseTo(26, 0)
+      expect(pitchOf(view.zoom.value)).toBeCloseTo(28, 0)
       const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
       const beads = beadsOnScreen(tall(), view.zoom.value, view.scroll.value)
       expect(beads.y).toBeCloseTo(room.top, 0)
@@ -301,10 +351,10 @@ describe('useFrameExpand (ticket 1169)', () => {
       const { view, expand, stop } = made
       expand.toggle()
       const fit = view.zoom.value
-      view.setZoom(fit * 0.5, { x: 100, y: 100 })
+      view.setZoom(fit * 0.2, { x: 100, y: 100 })
       vi.advanceTimersByTime(2000)
       expect(expand.expanded.value).toBe(true)
-      expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+      expect(view.zoom.value).toBeLessThan(fit)
       const { room, beads } = seen(made, project)
       expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
       expect(beads.y + beads.height / 2).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
@@ -318,13 +368,13 @@ describe('useFrameExpand (ticket 1169)', () => {
       const { view, expand, stop } = made
       expand.toggle()
       const fit = view.zoom.value
-      view.pinchStep({ zoom: fit * 0.5, pan: { x: 90, y: 40 }, anchor: { x: 200, y: 100 } })
+      view.pinchStep({ zoom: fit * 0.2, pan: { x: 90, y: 40 }, anchor: { x: 200, y: 100 } })
       vi.advanceTimersByTime(2000)
       const held = { ...view.scroll.value }
       view.endTwist({ x: 200, y: 100 })
       vi.advanceTimersByTime(2000)
       expect(expand.expanded.value).toBe(true)
-      expect(view.zoom.value).toBeCloseTo(fit * 0.5, 5)
+      expect(view.zoom.value).toBeLessThan(fit)
       expect(view.scroll.value).not.toEqual(held)
       const { room, beads } = seen(made, project)
       expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
@@ -409,7 +459,7 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
     viewport.value = { width: 844, height: 390 }
     await nextTick()
     expand.toggle(frameIdIn(project))
-    expect(expand.tablet.value).toBeUndefined()
+    expect(expand.form.value).toBeUndefined()
     expect(expand.content.value?.phone).toEqual({ sideways: true, bar: 'sides' })
     viewport.value = { width: 390, height: 844 }
     await nextTick()
@@ -418,15 +468,34 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
   })
 
   it('counts as zoomed only past the fit, not when the view is merely carried', () => {
-    const project = framed(24, 70)
+    const project = framed(60, 14)
     const { viewport, view, expand, stop } = setup(project, true, true)
-    viewport.value = { width: 390, height: 844 }
+    viewport.value = { width: 844, height: 390 }
     expand.toggle(frameIdIn(project))
     view.carryBy(0, 20)
-    expect(expand.content.value?.phone?.bar).toBe('sides')
-    view.setZoom(view.zoom.value * 2)
     expect(expand.content.value?.phone?.bar).toBe('row')
+    view.setZoom(view.zoom.value * 2)
+    expect(expand.content.value?.phone?.bar).toBe('sides')
     stop()
+  })
+
+  // MarginSheet card, Expanded on a phone; ticket 1501.
+  it('opens a wide band at 26px a bead, and a long pattern at the full width', () => {
+    const band = framed(60, 14)
+    const wide = setup(band, true, true)
+    wide.viewport.value = { width: 390, height: 844 }
+    wide.expand.toggle(frameIdIn(band))
+    expect(pitchOf(wide.view.zoom.value)).toBeCloseTo(26, 0)
+    wide.stop()
+
+    const long = framed(24, 90)
+    const tall = setup(long, true, true)
+    tall.viewport.value = { width: 390, height: 844 }
+    tall.expand.toggle(frameIdIn(long))
+    const width = pitchOf(tall.view.zoom.value) * 24
+    expect(width).toBeGreaterThan(320)
+    expect(width).toBeLessThanOrEqual(390)
+    tall.stop()
   })
 
   it('fits a small Frame at no more than 26px a bead', () => {
@@ -437,11 +506,13 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
     stop()
   })
 
-  it('shows a very long Frame whole, past the usual zoom floor', () => {
+  it('zooms a very long Frame out to the whole of it, past the usual zoom floor', () => {
     const project = framed(120, 300)
     const { viewport, view, expand, stop } = setup(project, true, true)
     viewport.value = { width: 844, height: 390 }
     expand.toggle(frameIdIn(project))
+    expect(pitchOf(view.zoom.value) * 300).toBeGreaterThan(390)
+    view.setZoom(0)
     expect(pitchOf(view.zoom.value) * 300).toBeLessThanOrEqual(390)
     stop()
   })

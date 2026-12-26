@@ -123,6 +123,8 @@
   --handle-reach: 14px; /* Handle card: how far from its centre a mouse or pen grabs a handle. */
   --handle-reach-touch: 22px; /* Handle card: the same for a finger, half the 44px touch-target. */
   --found-swatch: 20px; /* FoundColorRow card: the picture and matched color swatches. */
+  --legend-column: 16rem; /* BeadsNeeded card, The expanded sheet's legend: its column beside a long Frame. */
+  --legend-row-two-line: 3.25rem; /* The same: a cell with the catalog's name under the code. */
   --found-columns: 64px minmax(0, 1fr) 56px 56px 56px; /* FoundColorRow card: the found-colors table's columns, in its heading row and every row. */
   --found-columns-sheet: 54px minmax(0, 1fr) 44px 32px 32px; /* ConvertImage card (DS-4, ticket 0919): the columns in a docked layout's sheet: the picture's swatch and the arrow, the bead, the beads, Change, Empty. */
   --found-columns-narrow: 20px minmax(0, 1fr) 56px 1.875rem 1.875rem; /* FoundColorRow card (ticket 0782): the columns while the table is under 360px wide: the picture's swatch alone (the arrow is the heading's), then Becomes, Beads, and Change and Empty as wide as their buttons. */
@@ -144,7 +146,6 @@
   --replace-row-min: 15rem; /* ReplaceColor card: the narrowest row of the strip's Bead colors, four a row, fewer where each would be narrower. */
   --replace-columns: minmax(0, 1fr) 56px 4.5rem; /* FoundColorRow card: the columns outside Convert image: the color, its beads, Replace. */
   --replace-columns-narrow: minmax(0, 1fr) max-content 1.875rem; /* FoundColorRow card: the same in a table under 360px wide. */
-  --replace-band-row-min: 13rem; /* BeadsNeeded card: the narrowest row in the expanded sheet's bottom band, three across. */
   --replace-dim-opacity: 0.22; /* ReplaceColor card: a bead that would not change, over the Canvas's background. */
   --replace-dim-row-mark: 0.3; /* ReplaceColor card: the current row's line meanwhile. */
   --replace-outline-width: 2px; /* ReplaceColor card: `bead-outline` round the beads that would change, inside their edge. */
@@ -256,7 +257,6 @@
   --hold-duration: 450ms; /* RadialToolbox card: how long a hold on the Canvas is before the ring opens (a control's Tooltip has its own long-press, 500ms). */
   --hold-quiet: 300ms; /* RadialToolbox card: how long a hold on the Canvas shows nothing, past the bead a Pencil paints at contact. */
   --radial-out: 150ms; /* RadialToolbox card: the ring fades out, on --ease-in; --duration-fast under reduced motion. */
-  --pill-room: calc(var(--pill-thickness) + 2px + 2 * var(--pill-gap)); /* ToolPill card (ticket 1259): what the pill takes from a side of an expanded Frame, its line and the gap on both its sides. */
   --pill-tile-focus-offset: 1px;
   --key-notch-ring: 0 0 0 var(--space-2) var(--elevated); /* ToolPill card: the ring of the pill's fill round a tile's hotkey digit; with its 10px box, a notch 14px across. */
   --key-notch-layer: 1; /* ToolPill card: the notch lies above its tile's focus ring. */
@@ -332,8 +332,6 @@
   --margin-bead-popover: 17rem; /* MarginSheet card: the Bead chip's popover, holding the three pickers on one row. */
   --margin-expanded-inset: 6px; /* MarginSheet card, Expand the Frame: the room round the Frame's line where no numbers stand. */
   --margin-expanded-inset-compact: 4px; /* MarginSheet card, Expand the Frame: the same under bp-tablet. */
-  --margin-rail: 300px; /* MarginSheet card, Calmer sheet 3: the expanded sheet's rails, its facts' and its tools'. */
-  --margin-rail-compact: 232px; /* MarginSheet card, Calmer sheet 3: the rails in a window up to 1500px wide. */
   --margin-phone-gutter: 44px; /* MarginSheet card, Expanded on a phone: the row or side columns its corner buttons stand in. */
   --margin-phone-sheet: 360px; /* MarginSheet card, Expanded on a phone: the Frame tools sheet's width on its side. */
   --margin-phone-clear: 53px; /* MarginSheet card, Expanded on a phone: the least of the screen the upright Frame tools sheet leaves over it. */

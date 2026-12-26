@@ -132,7 +132,7 @@ On a coarse pointer every control on the sheet has a 44px hit area centred on it
 
 ## Expand the Frame
 
-**Approved 2026-12-26, not yet in the app (tickets to follow 1497).** Until they land, the app has side rails, top and bottom bands and its earlier fit.
+**Approved 2026-12-26.** In the app at every width: the top line (ticket 1498), the legend (ticket 1499), the centred Frame, its fit and moves and the Tool pill (ticket 1500), and the phone (ticket 1501).
 
 For weaving from the screen: the Frame at a size that reads, in the middle of the sheet. One layout at every width, with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
 
@@ -144,7 +144,7 @@ For weaving from the screen: the Frame at a size that reads, in the middle of th
 
 ### The top line
 
-One row: Back to the Canvas fixed in the corner (the icon alone), the facts as one sentence, the tools at the right end. Under 960px wide the facts take a second row.
+One row: Back to the Canvas fixed in the corner (the icon alone), the facts as one sentence, the tools at the right end. Under 960px wide the facts take a second row. On touch each part's box is its 44px hit area, so none overlap.
 
 - **Facts,** no chip fills, 6px apart: the **name** (`--margin-roomy-name`, `ink`), **"by {maker}"** (12px more after it), the **Technique** and its settings ("Peyote, 1-drop"), "·", the **size** in beads, the **estimated size**, "·", the **Bead**. All but the name are `type-small` `muted`. There is one pencil (12px), after the Bead.
 - **Each part is its own button** and opens the editor its chip opens today (The chips), in a popover under it; hover turns its words `ink` and underlines them (`field-line`, 0.25em off). "Name this Frame" and "Your name" stand where one is empty.
@@ -182,11 +182,11 @@ The pill (56px thick, ToolPill card) goes to the free side whatever its Canvas e
 A device led by touch whose window is under 600px on its shorter side, either way up. The same layout with less on it:
 
 - **The Canvas strip is hidden** until Back to the Canvas. No Move bar; the sheet runs to the screen's edges inside the safe-area insets.
-- **Top row** (`--margin-phone-gutter`, 44px, icon only, no fill): Back to the Canvas, the name as plain text, then Undo, Redo and **Frame tools** (`more`), the first two the Canvas strip's own actions.
+- **Top row** (`--margin-phone-gutter`, 44px, icon only, no fill): Back to the Canvas, the name as plain text (`control`, ending in "…"; none while empty or with Name and size off), then Undo, Redo and **Frame tools** (`more`), the first two the Canvas strip's own actions.
 - **The Frame** is centred in the room, with only the rulers and 4px of paper round it. It fits as above, a whole Frame at most 26px a bead. Run past the window, the numbers stay at its edges and no button lies over a bead.
-- **Beads needed** is one line of discs and counts that scrolls along, over the Tool pill, for a wide and a long Frame alike. A press on it opens the Frame tools sheet at Beads needed.
+- **Beads needed** is one line of discs and counts that scrolls along, over the Tool pill, for a wide and a long Frame alike: the 20px swatch with its Swatch letter and the count (`meta`), 6px apart and 16px between colors, `touch-target` tall, its height kept while the Frame has no bead. A press on a color opens the Frame tools sheet scrolled to Beads needed, which takes the focus; closed, the focus goes back to that color. The line is one Tab stop, ←/→ along it.
 - **Tool pill:** full size, horizontal, at the bottom whatever its Canvas edge, not moved, back on its edge after; cut upright as on any phone (ToolPill card), every tool sideways, no recent colors.
 - **Row progress:** the strip's controls at 44px, Back a row as its arrow; no settings button. **Upright** a line under the pill, the track a `--margin-phone-track` (4px) groove along its top edge, inset 12px; the counter shortens. Back a row and Row done are never dropped.
-- **On its side** (not drawn) the pill and Row progress keep one row, the pill at the left; the track is the first to go, then the counter shortens. The corner buttons keep their places too: Back to the Canvas top-left; ···, Undo and Redo in a column at the right, or in a row over the Frame where that draws bigger beads. The fit is the one above, and the legend line stands over the pill's row.
-- **Frame tools sheet** (the ··· button): a bottom sheet upright, at most the screen less `--margin-phone-clear` (53px); sideways a sheet from the right, `--margin-phone-sheet` (360px) wide, full height. `elevated`, `line`, `elevation-3`, over a scrim, entering in `--duration-slow`; a modal dialog that keeps Tab, closed by Close, Escape or a press outside, focus back on ···. It scrolls: the heading "Frame tools" with Close; the facts, a line each with a pencil always visible (name; "by {maker}"; size in beads and cm; Technique and Bead side by side), opening the chips' editors; the tools as the ··· popover's tiles, acting as they do; Beads needed with its total, Letters and every color as a row with Replace (BeadsNeeded card). Name and size off leaves the tools, Beads needed and Letters.
+- **On its side** (not drawn) the pill and Row progress keep one row, the pill at the left; the track is the first to go, then the counter shortens. The corner buttons keep their places too: Back to the Canvas top-left; ···, Undo and Redo in a column at the right, or in a row over the Frame, with the name, where that draws bigger beads. The fit is the one above, and the legend line stands over the pill's row.
+- **Frame tools sheet** (the ··· button): a bottom sheet upright, at most the screen less `--margin-phone-clear` (53px); sideways a sheet from the right, `--margin-phone-sheet` (360px) wide, full height. `elevated`, `line`, `elevation-3`, over a scrim, entering in `--duration-slow`; a modal dialog that keeps Tab, closed by Close, Escape or a press outside, focus back on what opened it. It scrolls: the heading "Frame tools" with Close; the facts, a line each with a pencil always visible (name; "by {maker}"; size in beads and cm; Technique and Bead side by side), opening the chips' editors; the tools as the ··· popover's tiles, acting as they do; Beads needed with its total, Letters and every color as a row with Replace (BeadsNeeded card). Name and size off leaves the tools, Beads needed and Letters.
 - The strip's Menu, Project, Rulers, zoom, Fit, Rotate canvas, language and Export are reached after Back to the Canvas (Export also from the sheet). A long pattern across the screen (120 × 14 upright) opens at the reading size and runs on; turning the pattern on expand was not approved.

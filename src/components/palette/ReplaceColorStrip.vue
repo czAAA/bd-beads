@@ -76,7 +76,7 @@ const CANVAS = '[data-testid="canvas-scroll"]'
 /** What it was opened from, which works on beside it, as the zoom buttons do. */
 const OPENED_FROM: Partial<Record<ReplaceOpener, string>> = {
   'colors-used': '[data-testid="panel-dropdown"]',
-  'beads-needed': '[data-testid="frame-popover"], .margin-rails__facts, .margin-rails__beads',
+  'beads-needed': '[data-testid="frame-popover"], .margin-expanded__beads',
   selection: '[data-testid="context-bar-replace-color"]',
 }
 /** A finger on the Canvas may be the first of a pinch: one

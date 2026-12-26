@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearestPillEdge, pillInsets, pillPositionForKey, popoverPlacement, pushRecentColor, recentsBeside, expandedPattern, expandedPillPosition, pillBeside, turnedAbout } from './toolPill'
+import { nearestPillEdge, pillInsets, pillPositionForKey, popoverPlacement, pushRecentColor, recentsBeside, expandedPattern, pillBeside, turnedAbout } from './toolPill'
 
 describe('pushRecentColor (ticket 439)', () => {
   it('puts a colour at the front, moves a repeat to the front and keeps eight', () => {
@@ -86,18 +86,6 @@ describe('pillInsets (ticket 0850)', () => {
 })
 
 describe('the pill against a tablet’s expanded Frame (ticket 1277)', () => {
-  it('goes to the free axis: left of a tall Frame, under a wide one', () => {
-    expect(expandedPillPosition('bottom', true)).toBe('left')
-    expect(expandedPillPosition('top', true)).toBe('left')
-    expect(expandedPillPosition('left', false)).toBe('bottom')
-    expect(expandedPillPosition('right', false)).toBe('bottom')
-  })
-
-  it('keeps an edge of its own that already frees what binds', () => {
-    expect(expandedPillPosition('right', true)).toBe('right')
-    expect(expandedPillPosition('top', false)).toBe('top')
-  })
-
   const pattern = { left: 300, top: 200, width: 100, height: 600 }
   const area = { width: 1000, height: 1000 }
 

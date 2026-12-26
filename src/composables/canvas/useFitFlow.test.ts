@@ -37,7 +37,7 @@ describe('useFitFlow (ticket 1227, spec 1234)', () => {
     onFit()
     expect(tableTurnOf(harness.project!)).toBe(0)
     expect(orientationOf(harness.project)).toBe(0)
-    expect(fitView).toHaveBeenCalledOnce()
+    expect(fitView).toHaveBeenCalledExactlyOnceWith({ afresh: true })
     expect(harness.history.canUndo.value).toBe(false)
   })
 

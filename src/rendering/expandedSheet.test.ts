@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, restAlong, expandedLayout, expandedPitch, expandedSides, expandedZoom, phoneLayout, tabletLayout, tabletSheet, lookAlong, runsOn } from './expandedSheet'
+import { carryAlong, restAlong, expandedForm, expandedSides, expandedWindow, expandedZoom, phoneLayout, lookAlong, runsOn } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -12,24 +12,25 @@ describe('expandedSides', () => {
   })
 })
 
-describe('expandedZoom (ticket 1260)', () => {
-  it('fits the whole Frame where that draws its beads at the weaving pitch or larger', () => {
-    expect(expandedZoom({ across: 5, down: 3, comfort: 1.4 })).toBe(3)
+describe('expandedZoom (tickets 1260, 1500)', () => {
+  const pitches = { least: 0.6, reading: 1.3 }
+
+  it('shows the whole Frame where that draws a bead at the least size or larger', () => {
+    expect(expandedZoom({ across: 5, down: 3, wide: false, ...pitches })).toBe(3)
+    expect(expandedZoom({ across: 5, down: 0.6, wide: false, ...pitches })).toBe(0.6)
   })
 
-  it('weaves at the comfortable pitch where the whole Frame would be smaller, the rows running on', () => {
-    // 24 × 70: across holds 2×, the whole height only 0.5×.
-    expect(expandedZoom({ across: 2, down: 0.5, comfort: 1.4 })).toBe(1.4)
+  it('opens at the reading size under it, the rows running on', () => {
+    expect(expandedZoom({ across: 2, down: 0.5, wide: false, ...pitches })).toBe(1.3)
   })
 
-  it('never runs past what the other way holds', () => {
-    expect(expandedZoom({ across: 1.1, down: 0.5, comfort: 1.4 })).toBe(1.1)
-    expect(expandedZoom({ across: 0.3, down: 0.8, comfort: 1.4 })).toBe(0.8)
+  it('never runs past what the Frame’s short way holds', () => {
+    expect(expandedZoom({ across: 1.1, down: 0.5, wide: false, ...pitches })).toBe(1.1)
+    expect(expandedZoom({ across: 0.3, down: 0.8, wide: true, ...pitches })).toBe(0.8)
   })
 
-  it('weaves at 28px a bead in a wide drawing area, 26px up to 1500px', () => {
-    expect(expandedPitch(1710)).toBe(28)
-    expect(expandedPitch(1366)).toBe(26)
+  it('shows a wide Frame whole where its height holds less than the reading size', () => {
+    expect(expandedZoom({ across: 0.55, down: 0.5, wide: true, ...pitches })).toBe(0.5)
   })
 })
 
@@ -61,21 +62,6 @@ describe('the expanded rows’ axis (ticket 1260)', () => {
   })
 })
 
-describe('expandedLayout (ticket 1260)', () => {
-  const desktop = { width: 1710, height: 860 }
-
-  it('stands two rails beside a tall or square Frame', () => {
-    expect(expandedLayout({ width: 240, height: 700 }, desktop)).toBe('rails')
-    expect(expandedLayout({ width: 400, height: 400 }, desktop)).toBe('rails')
-  })
-
-  it('lays a band along the top for a Frame wider for its height than the area, or an area with no room for rails', () => {
-    expect(expandedLayout({ width: 1000, height: 110 }, desktop)).toBe('band')
-    expect(expandedLayout({ width: 240, height: 700 }, { width: 744, height: 900 })).toBe('band')
-    expect(expandedLayout({ width: 240, height: 700 }, { width: 390, height: 700 })).toBe('narrow')
-  })
-})
-
 describe('restAlong', () => {
   const room = { start: 100, end: 500 }
 
@@ -90,32 +76,47 @@ describe('restAlong', () => {
   })
 })
 
-describe('a tablet’s expanded sheet (Expanded on an iPad, ticket 1277)', () => {
-  const portrait = { width: 1024, height: 1325 }
+describe('the expanded sheet’s form (MarginSheet card, Wide and long Frames; ticket 1500)', () => {
   const landscape = { width: 1366, height: 983 }
 
-  it('is a touch-led drawing area wider than a phone’s', () => {
-    expect(tabletSheet(1024, true)).toBe(true)
-    expect(tabletSheet(1024, false)).toBe(false)
-    expect(tabletSheet(390, true)).toBe(false)
-    expect(tabletSheet(600, true)).toBe(true)
+  it('is wide where the Frame is wider for its height than the room between the top line and Row progress', () => {
+    expect(expandedForm({ width: 200, height: 12 }, landscape)).toBe('wide')
+    expect(expandedForm({ width: 24, height: 70 }, landscape)).toBe('long')
+    expect(expandedForm({ width: 160, height: 100 }, landscape)).toBe('wide')
+    expect(expandedForm({ width: 150, height: 100 }, landscape)).toBe('long')
   })
 
-  it('gives a Frame its height binds the two rails, on a drawing area too narrow for a desktop’s too', () => {
-    expect(tabletLayout({ width: 12, height: 200 }, portrait)).toBe('tall')
-    expect(tabletLayout({ width: 24, height: 70 }, landscape)).toBe('tall')
-    expect(tabletLayout({ width: 12, height: 200 }, { width: 744, height: 1060 })).toBe('tall')
+  it('puts Beads needed under a long Frame too in a window under 960px', () => {
+    expect(expandedForm({ width: 12, height: 200 }, { width: 960, height: 1060 })).toBe('long')
+    expect(expandedForm({ width: 12, height: 200 }, { width: 959, height: 1060 })).toBe('stacked')
+  })
+})
+
+describe('expandedWindow (ticket 1500)', () => {
+  const parts = { top: 50, bottom: 60, legend: 270, pill: 50 }
+  const sides = { top: 17, right: 6, bottom: 6, left: 22 }
+  /** The room for the beads: the window less what the numbers take in it. */
+  const room = (form: 'wide' | 'long' | 'stacked', position: 'left' | 'right' | 'bottom' | 'top') => {
+    const window = expandedWindow(form, { ...parts, position }, sides)
+    return { top: window.top + sides.top - parts.top, right: window.right + sides.right, bottom: window.bottom + sides.bottom - parts.bottom, left: window.left + sides.left }
+  }
+
+  it('keeps the same room left and right of a long Frame, the column or the pill taking the more', () => {
+    expect(room('long', 'left')).toMatchObject({ left: 276, right: 276 })
+    expect(room('long', 'right')).toMatchObject({ left: 338, right: 338 })
   })
 
-  it('gives a Frame its width binds the two bands', () => {
-    expect(tabletLayout({ width: 200, height: 12 }, landscape)).toBe('wide')
-    expect(tabletLayout({ width: 20, height: 20 }, portrait)).toBe('wide')
+  it('keeps the same room above and below a wide one: the pill, 24px and the legend', () => {
+    // 6 + 50 + 8 + 4 for the pill, 24 and the legend's 270.
+    expect(room('wide', 'bottom')).toEqual({ top: 362, bottom: 362, left: 22, right: 6 })
   })
 
-  it('counts the rails: a square Frame in a wider area is bound by its height between them only where it still is', () => {
-    expect(tabletLayout({ width: 100, height: 100 }, landscape)).toBe('tall')
-    // Wider for its height than the room between the rails, though not than the whole area.
-    expect(tabletLayout({ width: 130, height: 100 }, landscape)).toBe('wide')
+  it('counts a pill moved to a side', () => {
+    expect(room('wide', 'left')).toEqual({ top: 300, bottom: 300, left: 84, right: 6 })
+  })
+
+  it('gives the legend under a long Frame the foot alone', () => {
+    expect(room('stacked', 'left')).toEqual({ top: 17, bottom: 276, left: 84, right: 84 })
   })
 })
 
@@ -123,21 +124,30 @@ describe('a phone’s expanded sheet (Expanded on a phone, ticket 1290)', () => 
   const upright = { width: 390, height: 844 }
   const sideways = { width: 844, height: 390 }
 
-  it('stands the corner buttons in columns beside a Frame the height binds', () => {
-    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, false)).toEqual({ sideways: false, bar: 'sides' })
-    expect(phoneLayout({ width: 24, height: 70 }, sideways, 26, false)).toEqual({ sideways: true, bar: 'sides' })
+  const zooms = { most: 26, least: 12, reading: 26 }
+  const layout = (frame: { width: number; height: number }, area = sideways, zoomed = false) => phoneLayout(frame, area, zooms, zoomed)
+
+  it('stands the corner buttons in a top row upright, whatever the Frame', () => {
+    for (const frame of [{ width: 24, height: 70 }, { width: 120, height: 14 }, { width: 4, height: 4 }]) {
+      expect(layout(frame, upright)).toEqual({ sideways: false, bar: 'row' })
+    }
   })
 
-  it('stands them in a row over a Frame whose beads the columns would make smaller', () => {
-    expect(phoneLayout({ width: 120, height: 14 }, upright, 26, false).bar).toBe('row')
+  it('sideways, stands them in columns beside a Frame the height binds', () => {
+    expect(layout({ width: 24, height: 70 })).toEqual({ sideways: true, bar: 'sides' })
   })
 
-  it('keeps the columns where the largest bead is reached either way', () => {
-    expect(phoneLayout({ width: 4, height: 4 }, upright, 26, false).bar).toBe('sides')
+  it('sideways, stands them in a row over a Frame whose beads the columns would make smaller', () => {
+    expect(phoneLayout({ width: 120, height: 14 }, sideways, { most: 26, least: 0, reading: 0 }, false).bar).toBe('row')
+  })
+
+  it('keeps the columns where the largest bead is reached either way, or both open at the reading size', () => {
+    expect(layout({ width: 4, height: 4 }).bar).toBe('sides')
+    expect(phoneLayout({ width: 120, height: 14 }, sideways, { most: 1.3, least: 12, reading: 1.3 }, false).bar).toBe('sides')
   })
 
   it('zoomed in, takes the row upright and the columns sideways', () => {
-    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, true).bar).toBe('row')
-    expect(phoneLayout({ width: 120, height: 14 }, sideways, 26, true).bar).toBe('sides')
+    expect(layout({ width: 24, height: 70 }, upright, true).bar).toBe('row')
+    expect(layout({ width: 120, height: 14 }, sideways, true).bar).toBe('sides')
   })
 })

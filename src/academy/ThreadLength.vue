@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { findBead } from '../domain/beads'
 import { useI18n } from '../i18n/useI18n'
-import { EXAMPLE_BAND } from './articles/start-a-peyote-band/exampleBand'
+import { EXAMPLE_BAND } from './articles/weave-a-peyote-band/exampleBand'
 import { wobblyLine } from './handDrawn'
 
 // How much thread a band takes, as a formula with the example band's figure under each letter. Decoration only: the

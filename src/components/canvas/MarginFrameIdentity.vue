@@ -32,10 +32,9 @@ const props = defineProps<{
   forms: readonly IdentityForm[]
   /** In the sheet's drafting px. */
   room: number
-  /** The expanded sheet's rail: these chips alone, whole and wrapping, with no fold. */
+  /** These chips alone, with no fold, each cut with an ellipsis before its pencil leaves. */
   only?: readonly IdentityPart[]
-  /** With `only`: one line, each chip cut with an ellipsis before its pencil leaves. */
-  capped?: boolean
+  below?: boolean
 }>()
 
 const { t } = useI18n()
@@ -95,9 +94,9 @@ const shows = computed(() => {
 </script>
 
 <template>
-  <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--stacked': only && !capped, 'margin-identity--capped': capped }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
+  <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--capped': only }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
     <div v-if="shows.name" class="margin-identity__name">
-      <EditableLine v-bind="nameLine" @save="actions.rename" />
+      <EditableLine v-bind="nameLine" :below="below" @save="actions.rename" />
     </div>
     <PanelPicker
       v-if="shows.technique"
@@ -119,11 +118,12 @@ const shows = computed(() => {
         :setting="setting"
         :value="value"
         :disabled-body="disabledBody"
+        :below="below"
         @set="actions.setSetting(setting.id, $event)"
       />
     </template>
     <div v-if="shows.maker" class="margin-identity__part">
-      <EditableLine v-bind="makerLine" @save="actions.saveMakerName" />
+      <EditableLine v-bind="makerLine" :below="below" @save="actions.saveMakerName" />
     </div>
     <span v-if="shows.fold" class="margin-identity__part margin-identity__fold">
       <IconButton
@@ -164,25 +164,6 @@ const shows = computed(() => {
 .margin-identity__part {
   display: flex;
   flex: none;
-}
-
-.margin-identity--stacked {
-  flex-wrap: wrap;
-  white-space: normal;
-}
-
-.margin-identity--stacked .margin-identity__name {
-  flex-basis: 100%;
-  max-width: 100%;
-}
-
-.margin-identity--stacked .margin-identity__name :deep(.margin-chip__text) {
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-.margin-identity--stacked .margin-identity__name :deep(button.margin-chip) {
-  font: var(--margin-roomy-name);
 }
 
 /* One line, the name and "by {maker}" giving way; every pencil stays. */

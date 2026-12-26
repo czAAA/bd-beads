@@ -778,7 +778,7 @@ describe('Edit Frame on a turned Frame (ticket 1016)', () => {
 })
 
 describe('Expand the Frame (MarginSheet card, ticket 1169)', () => {
-  it('asks to expand, with no aria-pressed: the expanded sheet is `MarginRails`', async () => {
+  it('asks to expand, with no aria-pressed: the expanded sheet is `MarginExpanded`', async () => {
     const wrapper = mountSheet()
     const button = control(wrapper, 'margin-expand-frame')
     expect(button.attributes('aria-label')).toBe('Expand the Frame')

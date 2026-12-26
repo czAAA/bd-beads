@@ -1,7 +1,7 @@
 import type { Hand } from '../../../homepage/inside/hand'
-import { LOOK } from '../start-a-peyote-band/row-done.demo'
+import { LOOK } from '../weave-a-peyote-band/row-done.demo'
 
-export { project } from '../start-a-peyote-band/row-done.demo'
+export { project } from '../weave-a-peyote-band/row-done.demo'
 
 export default async function keepYourPlace(hand: Hand): Promise<void> {
   await hand.wait(LOOK)

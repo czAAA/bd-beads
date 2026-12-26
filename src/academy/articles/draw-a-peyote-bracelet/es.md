@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-En el peyote las cuentas se colocan como los ladrillos de una pared, cada una encajada entre dos vecinas. Dibuja primero tu pulsera aquí y luego [téjela](/academy/start-a-peyote-band/). Las filas del peyote no son líneas rectas, así que mira [cómo saber en qué fila estás](/academy/keep-your-place/#how-peyote-is-counted).
+En el peyote las cuentas se colocan como los ladrillos de una pared, cada una encajada entre dos vecinas. Dibuja primero tu pulsera aquí y luego [téjela](/academy/weave-a-peyote-band/). Las filas del peyote no son líneas rectas, así que mira [cómo saber en qué fila estás](/academy/keep-your-place/#how-peyote-is-counted).
 
 ## Empieza el proyecto
 
@@ -59,6 +59,6 @@ En la cuadrícula del [editor](/app/) está tumbada de lado, una cuenta en cada 
 
 ::picture[](peyote-frame-es-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
-Ahora [exporta el patrón](/academy/print-the-pattern/) para imprimirlo o compartirlo como .png, .pdf u .openbeads. El .pdf también indica [cuántas cuentas necesitas](/academy/count-your-beads/).
+Ahora [exporta el patrón](/academy/print-the-pattern/) para imprimirlo o compartirlo como .png, .pdf u .openbeads. El .pdf también indica [cuántas cuentas necesitas](/academy/beads-needed/).
 
 El proyecto se guarda solo en este navegador. [Guárdalo también como archivo en tu dispositivo](/academy/saved-projects-and-files/) para no perderlo nunca.

@@ -15,6 +15,7 @@ import PanelSection from '../shell/PanelSection.vue'
 import type { ColorCatalog } from '../../domain/colorCatalog'
 import type { LabelledColor } from '../../i18n/colorLabel'
 import BeadChip from './BeadChip.vue'
+import BeadLegend from './BeadLegend.vue'
 import ReplaceColorTable from './ReplaceColorTable.vue'
 import { fillBlanks } from '../../domain/fillBlanks'
 
@@ -34,8 +35,10 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 
-/** A band's are two lines of three. */
-const summaryRows = computed(() => (props.place ? { rail: 3, band: 6, phone: 3 }[props.place] : 5))
+const legend = computed(() => props.place === 'rail' || props.place === 'band')
+/** The expanded sheet's legend and the phone's sheet list every color. */
+const every = computed(() => !!props.place)
+const SUMMARY_ROWS = 5
 
 const replaceColor = useReplaceColor()
 const frame = computed(() => {
@@ -88,12 +91,12 @@ const piece = computed(() => {
 })
 
 const expanded = ref(false)
-const shown = computed(() => (expanded.value ? quantities.value : quantities.value.slice(0, summaryRows.value)))
+const shown = computed(() => (every.value || expanded.value ? quantities.value : quantities.value.slice(0, SUMMARY_ROWS)))
 const needed = computed(() => (props.replaces && frame.value ? { frame: frame.value, colors: shown.value.map(({ hex, count }) => ({ hex, count, weight: weightOf(count) })) } : undefined))
 </script>
 
 <template>
-  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="!!place" class="bead-quantities__section" :class="{ 'bead-quantities__section--sheet': place }" data-testid="bead-quantities">
+  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" keep-summary :closed-first="closedFirst" :folded="folded" :always-open="!!place" class="bead-quantities__section" :class="{ 'bead-quantities__section--sheet': place, 'bead-quantities__section--legend': legend, 'bead-quantities__section--column': place === 'rail' }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0 && info" #info>
       <InfoTooltipButton :label="info.label" :body="info.body" data-testid="quantities-info" />
     </template>
@@ -111,7 +114,8 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
         {{ t.quantities.noColorsMessage }}
       </p>
 
-      <ReplaceColorTable v-else-if="needed" :project="project" :needed="needed" :band="place === 'band'" />
+      <BeadLegend v-else-if="needed && legend" :project="project" :needed="needed" :column="place === 'rail'" />
+      <ReplaceColorTable v-else-if="needed" :project="project" :needed="needed" />
       <ul v-else class="bead-quantities__chips">
         <li v-for="quantity in shown" :key="quantity.hex" class="bead-quantities__chip">
           <BeadChip
@@ -124,7 +128,7 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
           />
         </li>
       </ul>
-      <button v-if="quantities.length > summaryRows" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
+      <button v-if="!every && quantities.length > SUMMARY_ROWS" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
         <span>{{ expanded ? t.quantities.showFewer : fillBlanks(t.quantities.showAll, { count: quantities.length }) }}</span>
         <AppIcon name="chevron-down" :size="14" class="bead-quantities__chevron" :class="{ 'bead-quantities__chevron--up': expanded }" />
       </button>
@@ -221,6 +225,36 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
   flex-wrap: wrap;
   font: var(--type-small);
   text-transform: none;
+}
+
+.bead-quantities__section--legend :deep(.panel-section__label) {
+  font: var(--type-control);
+  color: var(--ink);
+}
+
+/* The total, then its Info button. */
+.bead-quantities__section--legend :deep(.panel-section__summary) {
+  order: 1;
+}
+
+.bead-quantities__section--legend :deep(.panel-section__info),
+.bead-quantities__section--legend :deep(.panel-section__end) {
+  order: 2;
+}
+
+/* Over two lines beside a long Frame: the name with its Info button, then the total and Letters. */
+.bead-quantities__section--column :deep(.panel-section__heading) {
+  row-gap: 0;
+}
+
+.bead-quantities__section--column :deep(.panel-section__info) {
+  order: 0;
+}
+
+.bead-quantities__section--column :deep(.panel-section__heading)::after {
+  content: '';
+  order: 0;
+  flex-basis: 100%;
 }
 
 .bead-quantities__more {

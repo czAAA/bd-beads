@@ -4,6 +4,7 @@ import { controlAction, controlDeps } from '../../composables/shell/controlRegis
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import type { FrameId } from '../../domain/grid'
+import { frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import type { Insets } from '../../domain/toolPill'
 import { useI18n } from '../../i18n/useI18n'
@@ -11,6 +12,7 @@ import type { PhoneLayout } from '../../rendering/expandedSheet'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import IconButton from '../ui/IconButton.vue'
 import MarginColorPopover from './MarginColorPopover.vue'
+import MarginPhoneLegend from './MarginPhoneLegend.vue'
 import MarginPhoneProgress from './MarginPhoneProgress.vue'
 import MarginPhoneSheet from './MarginPhoneSheet.vue'
 import { handBackExpandFocus } from './expandFocus'
@@ -57,21 +59,36 @@ const windowEl = ref<HTMLElement>()
 const pillRowEl = ref<HTMLElement>()
 const moreButton = () => rootEl.value?.querySelector<HTMLElement>('[data-testid="margin-frame-tools"]') ?? undefined
 
-const sheetOpen = ref(false)
+const sheet = ref<{ atBeads: boolean }>()
+const sheetOpen = computed(() => !!sheet.value)
+/** What opened the sheet last, which a color replaced meanwhile may have taken off the line. */
+let openedFrom: HTMLElement | undefined
+const opener = () => (openedFrom?.isConnected ? openedFrom : moreButton())
+function openSheet(from?: HTMLElement) {
+  openedFrom = from
+  sheet.value = { atBeads: !!from }
+}
+function toggleSheet() {
+  if (sheet.value) sheet.value = undefined
+  else openSheet()
+}
 const colorOpen = ref(false)
 function closeSheet() {
-  if (!sheetOpen.value) return
-  sheetOpen.value = false
-  moreButton()?.focus({ preventScroll: true })
+  if (!sheet.value) return
+  sheet.value = undefined
+  opener()?.focus({ preventScroll: true })
 }
 
-/** The Replace color strip needs the beads in sight, so the sheet that opened it goes; the focus comes back to ···. */
+const name = computed(() => (canvas.margin.titleBlock.value ? frameById(props.project, props.frame)?.name : undefined))
+
+/** The Replace color strip needs the beads in sight, so the sheet that opened it goes; the focus comes back to what
+ * opened the sheet. */
 const replaceColor = useReplaceColor()
 watch(() => replacingFrom(replaceColor, { frame: props.frame }), async (open) => {
-  sheetOpen.value = false
+  sheet.value = undefined
   if (open) return
   await nextTick()
-  if (document.activeElement === document.body) moreButton()?.focus({ preventScroll: true })
+  if (document.activeElement === document.body) opener()?.focus({ preventScroll: true })
 })
 
 const tools = useFrameTools(() => props.project, () => props.frame, {
@@ -91,7 +108,7 @@ watch(
   () => props.popoverAsked,
   (asked) => {
     if (!asked) return
-    sheetOpen.value = true
+    openSheet()
     emit('popover-opened')
   },
   { immediate: true },
@@ -141,14 +158,19 @@ onBeforeUnmount(() => {
           :expanded="sheetOpen"
           :data-frame="frame"
           data-testid="margin-frame-tools"
-          @click="sheetOpen = !sheetOpen"
+          @click="toggleSheet"
         />
         <IconButton v-else-if="button === 'undo'" variant="plain" :action="undo" :deps="deps" data-testid="margin-phone-undo" @click="emit('undo')" />
         <IconButton v-else variant="plain" :action="redo" :deps="deps" data-testid="margin-phone-redo" @click="emit('redo')" />
       </template>
     </div>
-    <div ref="windowEl" class="margin-phone__window" data-testid="margin-rails-window" />
+    <!-- Paper, so the rows scroll under the top row. -->
+    <div v-if="layout.bar === 'row'" class="margin-phone__top">
+      <span v-if="name" class="margin-phone__name" data-testid="margin-phone-name">{{ name }}</span>
+    </div>
+    <div ref="windowEl" class="margin-phone__window" data-testid="margin-expanded-window" />
     <div class="margin-phone__foot">
+      <MarginPhoneLegend class="margin-phone__legend" :project="project" :frame="frame" @open="openSheet" />
       <!-- Paper, so no bead lies under the pill. -->
       <div ref="pillRowEl" class="margin-phone__pill" />
       <MarginPhoneProgress
@@ -162,14 +184,15 @@ onBeforeUnmount(() => {
       />
     </div>
     <MarginPhoneSheet
-      v-if="sheetOpen"
+      v-if="sheet"
       :project="project"
       :frame="frame"
       :actions="sheetActions"
       :items="tools.items.value"
       :deps="deps"
       :sideways="layout.sideways"
-      :opener="moreButton"
+      :at-beads="sheet.atBeads"
+      :opener="opener"
       @close="closeSheet"
       @tool="onTool"
     />
@@ -203,11 +226,22 @@ onBeforeUnmount(() => {
     'foot foot foot';
 }
 
-.margin-phone--row::before {
-  content: '';
+.margin-phone__top {
+  display: flex;
   grid-area: top;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--space-4);
   background: var(--margin-fill);
   pointer-events: auto;
+}
+
+.margin-phone__name {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--type-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .margin-phone__back,
@@ -266,11 +300,15 @@ onBeforeUnmount(() => {
   padding-block: var(--space-4);
 }
 
-.margin-phone--sideways .margin-phone__pill {
+.margin-phone--sideways .margin-phone__legend {
   grid-area: 1 / 1 / 2 / -1;
 }
 
+.margin-phone--sideways .margin-phone__pill {
+  grid-area: 2 / 1 / 3 / -1;
+}
+
 .margin-phone--sideways .margin-phone__progress {
-  grid-area: 1 / 2;
+  grid-area: 2 / 2;
 }
 </style>

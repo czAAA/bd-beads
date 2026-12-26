@@ -15,7 +15,7 @@ import RadialToolbox from '../tools/RadialToolbox.vue'
 import ReplaceColorStrip from '../palette/ReplaceColorStrip.vue'
 import ToolPill from '../tools/ToolPill.vue'
 import MarginPhone from './MarginPhone.vue'
-import MarginRails from './MarginRails.vue'
+import MarginExpanded from './MarginExpanded.vue'
 import MarginSheet from './MarginSheet.vue'
 import type { FrameActions } from './frameActions'
 import EmptyCanvas from './EmptyCanvas.vue'
@@ -37,7 +37,7 @@ import { catalogOfColor, loadCatalogsOf, useBeadColorsList } from '../../composa
 import { controlAction } from '../../composables/shell/controlRegistry'
 import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { expandedPattern, expandedPillPosition, litPillTool, turnedAbout, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
+import { expandedPattern, litPillTool, turnedAbout, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import { expandedSides } from '../../rendering/expandedSheet'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useShellScope } from '../../composables/ui/shellScope'
@@ -315,15 +315,15 @@ useDrawingScrollGuard(drawingEl)
 /** Kept until Back to the Canvas, the device's own edge left as it is. */
 const expandedPillMove = ref<PillPosition>()
 watch(() => canvasView.frameExpanded, (expanded) => expanded || (expandedPillMove.value = undefined))
-/** Its own edge, or on a tablet the free axis of the sheet as it lies. */
+/** Its own edge, or the free side of an expanded Frame: under a wide one, left of a long one. */
 const expandedPillOwn = computed<PillPosition>(() => {
   if (canvasView.expandedContent?.phone) return 'bottom'
-  const layout = canvasView.expandedContent?.tablet
-  return layout ? expandedPillPosition(toolPill.toolPillPosition, layout === 'tall') : toolPill.toolPillPosition
+  const form = canvasView.expandedContent?.form
+  return form ? (form === 'wide' ? 'bottom' : 'left') : toolPill.toolPillPosition
 })
 /** None off a phone: there the Canvas strip is hidden meanwhile and the pill is held in the sheet's foot. */
 const expandedPhone = computed(() => canvasView.expandedContent?.phone)
-const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginRails)
+const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginExpanded)
 /** Bound once: a new object each render would draw the sheet's parts again with every pan. */
 const boundActions: Record<FrameId, FrameActions> = {}
 const actionsOf = (frame: FrameId): FrameActions =>
@@ -364,25 +364,19 @@ const insetStyle = (sides: Insets | undefined) => (sides ? { top: `${sides.top}p
 /** Inside the rails, over Row progress and clear of the Tool pill's place. */
 const rowsInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.chrome))
 const pillInsetStyle = computed(() => insetStyle(canvasView.expandedContent?.round))
-/** How far in from that box's left and right the expanded Frame and its numbers begin: a pill on a side stands
- * beside a narrow Frame, not out at the rails. */
-const pillFlank = computed(() => {
-  const content = canvasView.expandedContent
-  const box = frameAnchor.value?.box
-  if (!content || content.phone || !box) return undefined
-  const { left, right } = expandedSides(content)
-  const end = drawingSize.width.value - content.round.right
-  return { left: Math.max(0, box.left - left - content.round.left), right: Math.max(0, end - (box.left + box.width + right)) }
+/** The expanded Frame as it is seen, in the drawing area's px. */
+const expandedFrameBox = computed(() => {
+  const anchor = frameAnchor.value
+  return canvasView.expandedContent?.form && anchor ? turnedAbout(anchor.box, anchor.tilt ?? 0, anchor.viewport) : undefined
 })
-/** On a tablet, in the box the pill docks round. */
+/** In the box the pill docks round. */
 const pillPattern = computed(() => {
   const content = canvasView.expandedContent
-  const anchor = frameAnchor.value
-  if (!content?.tablet || !anchor) return undefined
+  const frame = expandedFrameBox.value
+  if (!content || !frame) return undefined
   const sides = expandedSides(content)
   const inset = MARGIN_PX.expanded.inset[content.compact ? 'compact' : 'full']
   const numbers = { left: content.numbers.left ? sides.left - inset : 0, top: content.numbers.top ? sides.top - MARGIN_PX.expanded.numbers : 0 }
-  const frame = turnedAbout(anchor.box, anchor.tilt ?? 0, anchor.viewport)
   return expandedPattern(frame, numbers, content.chrome, content.round, { width: drawingSize.width.value, height: drawingSize.height.value })
 })
 /** As it last measured itself, in the box it docks round. */
@@ -682,7 +676,6 @@ const drawingStyle = computed(() => {
             @select-color="toolAndColor.onSelectColor"
             @select-custom-color="onSelectCustomColor"
             :style="pillInsetStyle"
-            :flank="pillFlank"
             :beside="pillPattern"
             @rect="onPillRect"
           />
@@ -811,10 +804,11 @@ const drawingStyle = computed(() => {
             :selection="selectionAnchor?.box"
             :mirror-on-frame="mirror.onFrameOf(id)"
             :placing="!canvasView.viewPlaced"
-            :exporting="canvasView.expandedFrame === id ? exportFlow.exporting : undefined"
             :under-ring="canvasView.expandedFrame === id ? ringShown : undefined"
             :pill-edge="canvasView.expandedFrame === id ? shownPillPosition : undefined"
-            :tablet="canvasView.expandedFrame === id ? canvasView.expandedContent?.tablet : undefined"
+            :form="canvasView.expandedFrame === id ? canvasView.expandedContent?.form : undefined"
+            :window="canvasView.expandedFrame === id ? canvasView.expandedContent?.chrome : undefined"
+            :frame-box="canvasView.expandedFrame === id ? expandedFrameBox : undefined"
             :popover-asked="frameFlow.popoverAsked === id"
             :layout="canvasView.expandedFrame === id ? expandedPhone : undefined"
             :pill-width="canvasView.expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"
@@ -824,6 +818,7 @@ const drawingStyle = computed(() => {
             @redo="undoHistory.onRedo"
             @popover-opened="frameFlow.popoverAsked = undefined"
             @measured="canvasView.onExpandedMeasured"
+            @parts="canvasView.onExpandedParts"
             @move-press="surfaceRef?.pressMoveHandle($event, id)"
             @key="onFrameKey($event, id)"
           />

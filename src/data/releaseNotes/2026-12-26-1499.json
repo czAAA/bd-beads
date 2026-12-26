@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "changed",
+  "line": {
+    "en": "The expanded Frame lists every color it needs, with its count and Replace, without “Show all colors”",
+    "ru": "Развёрнутая рамка показывает все нужные цвета с количеством и заменой, без «Показать все цвета»",
+    "uk": "Розгорнута рамка показує всі потрібні кольори з кількістю та заміною, без «Показати всі кольори»",
+    "be": "Разгорнутая рамка паказвае ўсе патрэбныя колеры з колькасцю і заменай, без «Паказаць усе колеры»",
+    "zh": "展开的边框列出所需的全部颜色，带数量和替换，无需“显示所有颜色”",
+    "es": "El marco expandido muestra todos los colores que necesita, con su cantidad y Reemplazar, sin «Mostrar todos»",
+    "pl": "Rozwinięta ramka pokazuje wszystkie potrzebne kolory z liczbą i zamianą, bez „Pokaż wszystkie kolory”"
+  }
+}

@@ -37,6 +37,35 @@ const press = async (testid: string) => {
 const corner = () => [...document.querySelectorAll('.margin-phone__buttons button')].map((button) => button.getAttribute('data-testid'))
 
 describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; ticket 1290)', () => {
+  it('opens the sheet at Beads needed from a color of the line, and gives it the focus back (ticket 1501)', async () => {
+    mountPhone()
+    const color = inPage('margin-phone-legend-color')!
+    expect(color.getAttribute('aria-label')).toContain('1')
+    await press('margin-phone-legend-color')
+    expect(document.activeElement).toBe(inPage('margin-phone-sheet-beads'))
+    await press('margin-phone-sheet-close')
+    expect(document.activeElement).toBe(color)
+    await press('margin-frame-tools')
+    expect(document.activeElement).toBe(inPage('margin-phone-sheet'))
+  })
+
+  it('lists every color in its sheet, with no “Show all colors” (ticket 1501)', async () => {
+    const colors = ['#c83737', '#27ae60', '#2f6fed', '#f2c94c', '#2fb6ae', '#f2994a']
+    const project = colors.reduce((painted, color, column) => paintAt(painted, [{ row: 0, column }], color), framed())
+    mountPhone({ project, frame: frameIdIn(project) })
+    await press('margin-frame-tools')
+    expect(document.querySelectorAll('[data-testid="margin-phone-sheet"] [data-testid="quantity-row"]')).toHaveLength(colors.length)
+    expect(inPage('quantities-toggle')).toBeNull()
+  })
+
+  it('names the Frame in the top row, not with Name and size on the margin off', async () => {
+    mountPhone({ layout: { sideways: false, bar: 'row' } })
+    expect(inPage('margin-phone-name')!.textContent).toBe('Sun band')
+    useCanvasBackground().margin.setTitleBlock(false)
+    await nextTick()
+    expect(inPage('margin-phone-name')).toBeNull()
+  })
+
   it('stands ··· over Undo and Redo in a column, and last in a row', async () => {
     const wrapper = mountPhone()
     expect(corner()).toEqual(['margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo'])
