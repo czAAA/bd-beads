@@ -126,11 +126,12 @@ const OVERVIEW_BYTES = {
 
 /** 15 pieces measured 2026-11-20 at each dpi, 5 × 5 to 250 × 250, 1 to 90 colors: a constant, then by the bead's
  * size in device px: the beads, their area, the color edges, the edges again by the bead's size up to
- * `COVER_SHORT_EDGE_MM`, and the area by the colors (up to 100). */
+ * `COVER_SHORT_EDGE_MM`, and the area by the colors (up to 100). The constants were raised on 2026-12-26 for the footer's
+ * bigger code and mark (ticket 1522). */
 const COVER_PAGE_BYTES = {
-  150: [155_000, 0, 0.0794, 0, 0.292, 2.02],
-  300: [350_000, 0.63, 0, 0.898, 0.225, 0.462],
-  450: [620_000, 0.146, 0, 1.36, 0.129, 0.373],
+  150: [162_000, 0, 0.0794, 0, 0.292, 2.02],
+  300: [362_000, 0.63, 0, 0.898, 0.225, 0.462],
+  450: [637_000, 0.146, 0, 1.36, 0.129, 0.373],
 } as const
 const COVER_COLORS = 100
 const COVER_SHORT_EDGE_MM = 2.5
