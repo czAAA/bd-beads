@@ -16,7 +16,7 @@ Una tira de peyote crece como una pared de ladrillos: cada cuenta nueva cae en e
 
 ## Qué necesitas
 
-- Cuentas Miyuki Delica 11/0 en los colores de tu patrón. La app [cuenta cuántas necesitas](/academy/count-your-beads/).
+- Cuentas Miyuki Delica 11/0 en los colores de tu patrón. La app [cuenta cuántas necesitas](/academy/beads-needed/).
 - Una cuenta suelta de tamaño parecido, de cualquier cosa que te haya sobrado. Es la cuenta de tope: evita que las demás se salgan del hilo y se quita al final. Elige un color que no esté en tu patrón, para no tejerla por error.
 - Una aguja de abalorios del n.º 11 o 12, y otra igual si la tienes
 - Hilo para abalorios, como Nymo D, KO o FireLine 4 lb, de un color parecido al de tus cuentas
@@ -40,7 +40,7 @@ Es una estimación, así que toma un poco más.
 
 ## ¿Par o impar?
 
-El peyote empieza de una de dos maneras, según cuántas cuentas de ancho tenga tu pieza: [par](/academy/start-a-peyote-band/#weave-an-even-band) o [impar](/academy/start-a-peyote-band/#weave-an-odd-band).
+El peyote empieza de una de dos maneras, según cuántas cuentas de ancho tenga tu pieza: [par](/academy/weave-a-peyote-band/#weave-an-even-band) o [impar](/academy/weave-a-peyote-band/#weave-an-odd-band).
 
 ## Pon la cuenta de tope
 
@@ -56,13 +56,13 @@ Las primeras filas quedan flojas y se retuercen. Una segunda aguja, sin hilo, le
 
 ::drawing[peyote-first-string]
 
-1. Recoge todo el ancho de tu tira y deslízalo hasta la cuenta de tope, como siempre. Pulsa [Fila terminada](/academy/start-a-peyote-band/#mark-each-row-in-the-app) en la app.
+1. Recoge todo el ancho de tu tira y deslízalo hasta la cuenta de tope, como siempre. Pulsa [Fila terminada](/academy/weave-a-peyote-band/#mark-each-row-in-the-app) en la app.
 
 ::drawing[peyote-second-needle]
 
 2. Pasa la segunda aguja por una cuenta sí y otra no, empezando por la última que recogiste: aquí la 6, la 4 y la 2. Las cuentas de en medio se levantan, y los sitios con línea discontinua son donde irá la fila 3.
 
-Sigue desde el paso 2 de [la tira par](/academy/start-a-peyote-band/#weave-an-even-band) o de [la tira impar](/academy/start-a-peyote-band/#weave-an-odd-band), y saca la segunda aguja después de unas filas.
+Sigue desde el paso 2 de [la tira par](/academy/weave-a-peyote-band/#weave-an-even-band) o de [la tira impar](/academy/weave-a-peyote-band/#weave-an-odd-band), y saca la segunda aguja después de unas filas.
 
 ## Marca cada fila en la app
 

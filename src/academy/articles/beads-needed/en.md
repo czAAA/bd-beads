@@ -12,7 +12,7 @@ Nobody wants to run out of one color three rows before the end. The app counts e
 
 It counts any bead you work with, of any brand, shape and size. The pictures here show a bracelet and a ring in Miyuki Delica 11/0; yours show your own bead, with its codes and its weight.
 
-Pick what you want to count: [one piece](/academy/count-your-beads/#one-piece) or [the whole Project](/academy/count-your-beads/#the-whole-project).
+Pick what you want to count: [one piece](/academy/beads-needed/#one-piece) or [the whole Project](/academy/beads-needed/#the-whole-project).
 
 ## One piece
 

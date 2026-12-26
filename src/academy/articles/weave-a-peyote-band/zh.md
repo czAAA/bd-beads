@@ -16,7 +16,7 @@ order: 1
 
 ## 需要准备
 
-- 图样所用颜色的 Miyuki Delica 11/0 珠子。应用会[算好你需要多少](/academy/count-your-beads/)。
+- 图样所用颜色的 Miyuki Delica 11/0 珠子。应用会[算好你需要多少](/academy/beads-needed/)。
 - 一颗大小差不多的多余珠子，以前剩下的就行。它是止珠：挡住其他珠子不让它们滑出线，最后再取下来。选一种图样里没有的颜色，免得不小心编进去。
 - 一根 11 号或 12 号串珠针，有的话再备一根
 - 串珠线，例如 Nymo D、KO 或 FireLine 4 lb，颜色接近珠子
@@ -40,7 +40,7 @@ order: 1
 
 ## 偶数还是奇数？
 
-佩奥有两种开头，取决于作品宽多少颗珠子：[偶数](/academy/start-a-peyote-band/#weave-an-even-band)或[奇数](/academy/start-a-peyote-band/#weave-an-odd-band)。
+佩奥有两种开头，取决于作品宽多少颗珠子：[偶数](/academy/weave-a-peyote-band/#weave-an-even-band)或[奇数](/academy/weave-a-peyote-band/#weave-an-odd-band)。
 
 ## 穿上止珠
 
@@ -56,13 +56,13 @@ order: 1
 
 ::drawing[peyote-first-string]
 
-1. 像平常一样，穿上整条宽度的珠子，推到止珠旁。在应用里点击[行已完成](/academy/start-a-peyote-band/#mark-each-row-in-the-app)。
+1. 像平常一样，穿上整条宽度的珠子，推到止珠旁。在应用里点击[行已完成](/academy/weave-a-peyote-band/#mark-each-row-in-the-app)。
 
 ::drawing[peyote-second-needle]
 
 2. 从最后穿上的那颗开始，把第二根针每隔一颗穿过一颗：这里是 6、4 和 2。它们之间的珠子会立起来，虚线的位置就是第 3 行要放的地方。
 
-接着从[偶数织带](/academy/start-a-peyote-band/#weave-an-even-band)或[奇数织带](/academy/start-a-peyote-band/#weave-an-odd-band)的第 2 步继续，编几行后把第二根针抽出来。
+接着从[偶数织带](/academy/weave-a-peyote-band/#weave-an-even-band)或[奇数织带](/academy/weave-a-peyote-band/#weave-an-odd-band)的第 2 步继续，编几行后把第二根针抽出来。
 
 ## 在应用里标记每一行
 

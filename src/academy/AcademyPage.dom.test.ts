@@ -131,7 +131,7 @@ describe('AcademyPage (ticket 1392)', () => {
   })
 
   it('shows a Weave article’s steps, its hand-drawn drawings and its link to a Finish article (ticket 1401)', () => {
-    const wrapper = page('start-a-peyote-band')
+    const wrapper = page('weave-a-peyote-band')
     expect(wrapper.get('h1').text()).toBe('How to weave a peyote band')
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['What you need', 'How much thread', 'Even or odd?', 'Put on the stop bead', 'Optional: hold the first row with a second needle', 'Mark each row in the app', 'Weave an even band', 'Weave an odd band', 'Every row after', 'Finish the band'])
     expect(wrapper.findAll('[data-testid="academy-article"] p a').map((link) => link.attributes('href'))).toContain('/academy/zip-the-ends/')
