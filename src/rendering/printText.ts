@@ -50,8 +50,8 @@ export interface PrintedWordRow {
   first: number
   last: number
   marker?: 'L' | 'R'
-  /** Printed above the row, never apart from it. */
-  note?: string
+  /** Where the rows turn back to the other side of the first: printed above the row, never apart from it. */
+  otherEndNote?: string
   runs: PrintedRunUnit[]
 }
 
@@ -178,7 +178,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
       first: row.number,
       last: row.both ? 2 : row.number,
       ...(row.marker ? { marker: row.marker } : {}),
-      ...(row.otherEnd ? { note: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
+      ...(row.otherEnd ? { otherEndNote: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
       runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : runUnits(row.runs)),
     })),
   }

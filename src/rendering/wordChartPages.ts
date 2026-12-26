@@ -47,7 +47,7 @@ interface PlacedPart {
 
 interface PlacedRow {
   row: PrintedWordRow
-  /** Its note's lines, above the row in its column. */
+  /** Its `otherEndNote`'s lines, above the row in its column. */
   note: string[]
   /** Wrapped to the room beside the number, at a run: never a run from its swatch, a pair or a side's bar. */
   parts: PlacedPart[]
@@ -150,9 +150,9 @@ function wrapNotes(context: CanvasRenderingContext2D, notes: readonly string[], 
   return lines
 }
 
-/** `4–1, 5–7` where the page's rows go back to the other side of the first (a row with a note starts them). */
+/** `4–1, 5–7` where the page's rows turn back to the other side of the first. */
 function rangeOf(rows: PlacedRow[]): string {
-  const back = rows.findIndex(({ row }) => row.note)
+  const back = rows.findIndex(({ row }) => row.otherEndNote)
   if (back > 0) return `${rangeOf(rows.slice(0, back))}, ${rangeOf(rows.slice(back))}`
   const first = rows[0]!.row.first
   const last = rows[rows.length - 1]!.row.last
@@ -178,7 +178,7 @@ function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, pa
 
   const placed = chart.rows.map((row): PlacedRow => {
     const { parts, lines } = placeRuns(context, row.runs, columnWidth - runsX)
-    const note = row.note ? wrapNotes(context, [row.note], columnWidth) : []
+    const note = row.otherEndNote ? wrapNotes(context, [row.otherEndNote], columnWidth) : []
     return { row, note, parts, height: note.length * NOTE_LINE + lines * PITCH }
   })
   const bottom = page.height - BOTTOM

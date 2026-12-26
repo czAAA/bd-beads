@@ -161,7 +161,8 @@ function wayAt(project: Layered, ref: FrameRef, quarters: number): SeenWay {
   if (!frameById(project, ref)) return seenFrom(false, quarters)
   const { fromLast, otherEndFrom = Number.POSITIVE_INFINITY } = frameRowOrder(project, ref)
   // The rows behind the first run the other way, the last row before them already pointing to them.
-  return seenFrom(fromLast !== rowProgressOf(project, ref) + 1 >= otherEndFrom, quarters)
+  const turnedBack = rowProgressOf(project, ref) + 1 >= otherEndFrom
+  return seenFrom(fromLast !== turnedBack, quarters)
 }
 
 /** The way from the current row to the next, turned as the Frame lies on its nearest quarter turn, the Table's twist

@@ -108,7 +108,7 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
     ;[top, bottom] = [Math.min(top, row), Math.max(bottom, row)]
   }
 
-  // A Drop's blocks stay whole where the box cuts none, so the first or last pass may hold fewer rows.
+  // Where the box cuts a Drop's block, the first or last pass holds fewer rows.
   const block = blockRows(description)
   // A row behind the first is woven back the other way, which turns a two-pass line's halves round.
   const behind = (row: number) => (row - first) * (fromLast ? -1 : 1) < 0

@@ -15,7 +15,6 @@ import { wordChartOf } from './wordChart'
 
 const RED = '#e63746'
 
-/** 7 rows, the widest the 4th. */
 const DIAMOND = ['...#...', '..###..', '.#####.', '#######', '.#####.', '..###..', '...#...']
 
 const drawn = (rows: string[]): BeadMap => beadsFromColors(rows.map((row) => [...row].map((bead) => (bead === '#' ? RED : null))))
@@ -142,6 +141,25 @@ describe('brick stitch starts at the widest row (ticket 1507)', () => {
 
     expect(rowsWoven(without(started, 1))).toEqual([2, 3])
     expect(rowProgressOf(without(started, 1), frameIdIn(started))).toBe(1)
+  })
+
+  it('keeps the start when a wider row is painted after the first Row done', () => {
+    const started = moved(framed(['.#.', '###', '.#.', '.#.']), 1)
+    const wider = withLayers(started, { frame: { ...frameOf(started)!, beads: drawn(['.#.', '.#.', '.#.', '###']) } })
+
+    expect(rowsWoven(wider)).toEqual([2, 1, 3, 4])
+    expect(rowProgressOf(wider, frameIdIn(wider))).toBe(1)
+  })
+
+  it('keeps the progress and the start when removing a column moves the widest row', () => {
+    // Without its first column the bottom row is narrower than the top one.
+    const project = moved(framed(['.###', '.##.', '###.']), 1)
+    const result = changeFrame(project, { removeLine: { axis: 'column', index: 0 } }, frameIdIn(project))
+    const removed = result.kind === 'changed' ? result.project : project
+
+    expect(frameOf(removed)!.columns).toBe(3)
+    expect(rowsWoven(removed)).toEqual([3, 2, 1])
+    expect(rowProgressOf(removed, frameIdIn(removed))).toBe(1)
   })
 
   it('goes back a row from below the start to the top row', () => {

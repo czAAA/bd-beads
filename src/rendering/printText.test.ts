@@ -160,10 +160,10 @@ describe('printText Word chart (ticket 0574)', () => {
     const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
     expect(chart.notes[0]).toBe('Start at row 2 and work to the top of the picture. Then go on from row 3 with the other end of the thread.')
-    expect(chart.rows.map(({ label, marker, note }) => ({ label, marker, note }))).toEqual([
+    expect(chart.rows.map(({ label, marker, otherEndNote }) => ({ label, marker, otherEndNote }))).toEqual([
       { label: '2', marker: 'L' },
       { label: '1', marker: 'R' },
-      { label: '3', marker: 'L', note: 'Go on with the other end of the thread, at the first bead of row 2.' },
+      { label: '3', marker: 'L', otherEndNote: 'Go on with the other end of the thread, at the first bead of row 2.' },
     ])
   })
 
