@@ -164,7 +164,10 @@ export function withFrameResized(project: Project, rectangle: Rect, ref: FrameRe
     ...(current.settings ? { settings: current.settings } : {}),
     ...(current.quarterTurns ? { quarterTurns: current.quarterTurns } : {}),
   }
-  return touchFrameSheet(project, { ...frame, rowProgress: clampProgress(current.rowProgress, frame) }, { frame: ref })
+  // Rows stay done through a resize only as a line is removed, which has already moved the start.
+  const rowStart = current.rowProgress > 0 ? current.rowStart : undefined
+  const rowProgress = clampProgress(current.rowProgress, { ...frame, rowStart })
+  return touchFrameSheet(project, { ...frame, rowStart, rowProgress }, { frame: ref })
 }
 
 /** Woven as the Canvas and lying where those positions lie on the Table, so it starts where its copied beads are.

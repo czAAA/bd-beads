@@ -44,7 +44,7 @@ export function selectionExportProject(project: Project, selection: Selection, p
     const area = framePartArea(project, selection)
     if (!area) return undefined
     const beads = beadsInside(beadsOfLayer(project, layer)!, area, selection.cells)
-    const { shape: _shape, settings: _settings, folded: _folded, quarterTurns: _turns, staggerStart: _start, ...kept } = frame
+    const { shape: _shape, settings: _settings, folded: _folded, quarterTurns: _turns, staggerStart: _start, rowStart: _rowStart, ...kept } = frame
     const cut: FrameSheet & Partial<typeof frame> = { ...kept, ...weaveStartedAt(heldWeave(project, layer)!, area.row, area.column), rows: area.rows, columns: area.columns, beads }
     return withLayer(withFrameSheet(withLayer(project, 'canvas', { beads: {} }), cut, { frame: layer }), layer, { name: partName })
   }

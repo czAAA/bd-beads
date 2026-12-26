@@ -130,7 +130,8 @@ describe('moveLayerSelection (ticket 1013)', () => {
   })
 
   it('makes no move out of or into a row marked done', () => {
-    const inFrame = beadsFromColors([[RED]], { row: 3, column: 1 })
+    // A bead in the first row too, so the rows above the one moved are woven.
+    const inFrame = { ...beadsFromColors([[BLUE]]), ...beadsFromColors([[RED]], { row: 3, column: 1 }) }
     const project = canvasWith({}, { frame: { technique: 'loom', row: 20, column: 20, rows: 5, columns: 5, beads: inFrame }, rowProgress: 2 })
     const selection = pieceSelectionOnLayer(project, { row: 3, column: 1, layer: FRAME_ID })!
 

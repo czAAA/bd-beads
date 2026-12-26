@@ -51,7 +51,8 @@ function customFramed(): Project {
 }
 
 function decoratedProject(): Project {
-  const painted = paintAt(makeProject(), [{ row: 2, column: 3 }], '#e63746')
+  // Painted on the first and third rows, so the five passes of three rows are there to be marked done.
+  const painted = paintAt(makeProject(), [{ row: 0, column: 3 }, { row: 2, column: 3 }], '#e63746')
   return moveToRow(painted, 4, frameIdIn(painted))
 }
 
@@ -211,17 +212,17 @@ describe('single-Project roundtrip', () => {
     expect(rowProgressOf(restored, frameIdIn(restored))).toBe(4)
   })
 
-  it('writes version 21 with the layer list, the Background list it is in (ticket 1000), each layer\'s beads compact, and the openbeads kind (ADR 0048, 0066, 0079)', () => {
+  it('writes version 22 with the layer list, the Background list it is in (ticket 1000), each layer\'s beads compact, and the openbeads kind (ADR 0048, 0066, 0079)', () => {
     const file = JSON.parse(serializeProject(decoratedProject()))
 
     expect(file.kind).toBe('openbeads/project')
-    expect(file.version).toBe(21)
+    expect(file.version).toBe(22)
     expect(file.patterns).toBeUndefined()
     expect(Object.keys(file.projects[0]).sort()).toEqual(['backgroundPositions', 'createdAt', 'id', 'layers', 'lettersByLayer', 'palette', 'paletteCodes', 'paletteLetters', 'progressByDrop', 'updatedAt'])
     expect(file.projects[0].backgroundPositions).toBe(3)
     expect(file.projects[0].layers[0].beads).toBeUndefined()
     expect(file.projects[0].layers[0]).toMatchObject({ name: 'Fox', technique: 'peyote', orientation: 90, encodedBeads: { colors: [], rows: {} } })
-    expect(file.projects[0].layers[1].encodedBeads.rows).toEqual({ 2: '3:1' })
+    expect(file.projects[0].layers[1].encodedBeads.rows).toEqual({ 0: '3:1', 2: '3:1' })
     expect(file.projects[0].layers[1].beads).toBeUndefined()
     expect(JSON.parse(serializeLibrary([decoratedProject()])).kind).toBe('openbeads/library')
   })
@@ -235,8 +236,8 @@ describe('single-Project roundtrip', () => {
 
   it('refuses a file of the next version rather than read it as this one (ADR 0066)', () => {
     const file = JSON.parse(serializeProject(decoratedProject()))
-    file.version = 22
-    expect(() => parseProjectsFile(JSON.stringify(file))).toThrow('Unsupported openbeads file version: 22')
+    file.version = 23
+    expect(() => parseProjectsFile(JSON.stringify(file))).toThrow('Unsupported openbeads file version: 23')
   })
 
   it('carries the Palette through a file (ticket 0525), and reads one whose Palette is missing as its Bead\'s built-in colors', () => {

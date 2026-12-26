@@ -111,7 +111,8 @@ describe('a Frame named by its id (ticket 1216)', () => {
   })
 
   it('keeps Row progress, its lock and Beads needed per Frame', () => {
-    const project = withLayer(twoFrames(), SECOND, { beads: withColors({}, [{ row: 0, column: 0, color: RED }]) })
+    // Its first and third rows painted, so three are woven.
+    const project = withLayer(twoFrames(), SECOND, { beads: withColors({}, [{ row: 0, column: 0, color: RED }, { row: 2, column: 0, color: RED }]) })
     const woven = moveToRow(project, 2, SECOND)
     firstUntouched(project, woven)
     expect(rowProgressOf(woven, SECOND)).toBe(2)
@@ -120,7 +121,7 @@ describe('a Frame named by its id (ticket 1216)', () => {
     expect(selectionInFinishedRows(woven, { top: 0, left: 0, rows: 1, columns: 1, layer: SECOND })).toBe(true)
 
     const palette = createPalette([RED])
-    expect(computeColorQuantities(project, palette, SECOND).map(({ count }) => count)).toEqual([1])
+    expect(computeColorQuantities(project, palette, SECOND).map(({ count }) => count)).toEqual([2])
     expect(computeColorQuantities(project, palette, frameIdIn(project))).toEqual([])
   })
 

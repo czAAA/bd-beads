@@ -177,6 +177,16 @@ describe('renderOverlay', () => {
       expect(outline.map((call) => call.args)).toEqual([[0, 20, 20, 20, 0], [20, 20, 20, 20, 0], [40, 20, 20, 20, 0]])
     })
 
+    it('rings the painted beads alone, an empty edge column left out (ticket 1506)', () => {
+      const project = projectOf('peyote', 8, 3, { currentRow: 0 })
+      const beads = Object.fromEntries([0, 1, 2].map((row) => [row, Object.fromEntries(Array.from({ length: 7 }, (_, column) => [column, '#e63746']))]))
+      const { context, calls } = recordingContext()
+
+      renderOverlay(context, { project: withLayers(project, { frame: { ...frameOf(project)!, beads } }), region: whole(project), zoom: 1 })
+
+      expect(ringRects(calls)).toHaveLength(7)
+    })
+
     it('rings only the peyote beads woven in the current pass (ticket 375)', () => {
       // Pass 1 is the first half of the second row woven: the beads at even positions.
       const project = projectOf('peyote', 5, 3, { currentRow: 1 })
@@ -219,7 +229,7 @@ describe('renderOverlay', () => {
 
     it('marks the whole row, its empty positions too (ticket 1251)', () => {
       const base = projectOf('loom', 3, 3, { currentRow: 1 })
-      const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 1: { 0: '#e63746', 2: '#e63746' } } } })
+      const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: { 1: '#e63746' }, 1: { 0: '#e63746', 2: '#e63746' } } } })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
@@ -229,7 +239,7 @@ describe('renderOverlay', () => {
 
     it("rings a round bead's empty position in the painted one's shape (ticket 1252)", () => {
       const made = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 3, unit: 'beads' } })
-      const project = withLayers(made, { frame: { ...frameOf(made)!, beads: { 1: { 0: '#e63746' } } }, rowProgress: 1 })
+      const project = withLayers(made, { frame: { ...frameOf(made)!, beads: { 0: { 2: '#e63746' }, 1: { 0: '#e63746' } } }, rowProgress: 1 })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
@@ -584,7 +594,7 @@ describe('renderOverlay', () => {
 
     it('rings a touching round bead by its own corner, not as a pill (ticket 1252)', () => {
       const made = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 3, unit: 'beads' } })
-      const painted = onLayer(made, frameIdIn(made), (view) => paintCells(view, [{ row: 1, column: 0 }], '#e63746'))
+      const painted = onLayer(made, frameIdIn(made), (view) => paintCells(view, [{ row: 0, column: 0 }, { row: 1, column: 0 }], '#e63746'))
       const project = moveToRow(painted, 1, frameIdIn(painted))
       const { context, calls } = recordingContext()
 

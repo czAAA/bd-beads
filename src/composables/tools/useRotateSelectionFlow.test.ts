@@ -21,7 +21,8 @@ const strip: Selection = { top: 10, left: 10, rows: 1, columns: 3 }
 /** The same strip as the Frame's own cells (its first row and column are 0, 0 wherever it lies). */
 const frameStrip: Selection = { ...strip, layer: FRAME_ID }
 const framed: Project = withLayers(base, {
-frame: { technique: 'loom' as const, row: 0, column: 0, rows: 40, columns: 40, beads: withColors({}, [10, 11, 12].map((column) => ({ row: 10, column, color: RED }))) },
+// And one bead above the strip, so the rows from the Frame's first are woven too.
+  frame: { technique: 'loom' as const, row: 0, column: 0, rows: 40, columns: 40, beads: withColors({}, [{ row: 0, column: 30, color: RED }, ...[10, 11, 12].map((column) => ({ row: 10, column, color: RED }))]) },
   beads: {},
 })
 

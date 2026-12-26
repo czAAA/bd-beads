@@ -42,11 +42,11 @@ describe('useProjectLabels', () => {
   describe('projectLabel', () => {
     it('names the Project, its size and its colors', () => {
       const painted = withColors(base, ['#ff0000', '#00ff00', '#ff0000'])
-      expect(setup(painted).projectLabel.value).toBe('Logo panel, 4 by 3 beads, 2 colors, row 0 of 3 done')
+      expect(setup(painted).projectLabel.value).toBe('Logo panel, 4 by 3 beads, 2 colors, row 0 of 1 done')
     })
 
     it('says one color in the singular', () => {
-      expect(setup(withColors(base, ['#ff0000'])).projectLabel.value).toBe('Logo panel, 4 by 3 beads, 1 color, row 0 of 3 done')
+      expect(setup(withColors(base, ['#ff0000'])).projectLabel.value).toBe('Logo panel, 4 by 3 beads, 1 color, row 0 of 1 done')
     })
 
     it('swaps the axes once the Project is turned a quarter', () => {

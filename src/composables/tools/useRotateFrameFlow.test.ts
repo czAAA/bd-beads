@@ -21,7 +21,8 @@ const RED = '#e63746'
 const base = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 3, height: 2, unit: 'beads' } })
 /** A 4 x 6 Frame at (20, 20) with a red bead in its first row, over a Canvas holding a green one under it. */
 const framed: Project = withLayers(base, {
-frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: withColors({}, [{ row: 0, column: 0, color: RED }]) },
+// A bead in the first row and one in the last, so all 4 rows are woven.
+  frame: { technique: 'loom' as const, row: 20, column: 20, rows: 4, columns: 6, beads: withColors({}, [{ row: 0, column: 0, color: RED }, { row: 3, column: 0, color: RED }]) },
   beads: withColors({}, [{ row: 21, column: 21, color: GREEN }]),
 })
 

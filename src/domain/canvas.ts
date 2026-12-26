@@ -17,6 +17,17 @@ export interface Rect {
   rows: number
 }
 
+/** Where a Frame's Row order starts, as chosen when its first row was marked done. */
+export interface RowStart {
+  /** The first row woven, counted from the Frame's first. */
+  row: number
+  fromLast: boolean
+  /** That row is picked up from the Frame's last column. */
+  backward: boolean
+  /** Saved with rows done before empty edges were left out (file version 21): the whole Frame is woven. */
+  whole?: true
+}
+
 /** `beads` are counted from the Frame's own first row and column, so moving the Frame moves them with it and changes
  * nothing else (ADR 0066). */
 export interface FrameSheet extends Pick<Rect, 'rows' | 'columns'>, Weave {
@@ -27,6 +38,8 @@ export interface FrameSheet extends Pick<Rect, 'rows' | 'columns'>, Weave {
   name?: string
   shape?: FrameShapeId
   settings?: FrameSettings
+  /** Held while rows are marked done; a Custom frame's order is its shape's own, so it holds none. */
+  rowStart?: RowStart
   /** Clockwise. Absent: none. */
   quarterTurns?: QuarterTurns
   /** Only on a Frame made to export a Selection: the displayed row and column the whole chart counts as 1 lie this
@@ -114,14 +127,21 @@ export function projectBeadCount(project: Project): number {
 }
 
 const boundsCache = new WeakMap<BeadMap, { box: Rect | undefined }>()
-/** Kept because an edit's next set shares every row it did not touch, so its box is grown from this one's by the
- * changed rows alone (ADR 0080). */
-let lastBounds: { beads: BeadMap; box: Rect | undefined } | undefined
+/** The last sets asked about, the latest first: an edit's next set shares every row it did not touch, so its box is
+ * grown from the one it shares them with by the changed rows alone (ADR 0080). */
+let recentBounds: { beads: BeadMap; box: Rect | undefined }[] = []
+/** The Canvas's and a Frame's sets are asked about in turn, so one is not enough. */
+const MOST_RECENT_BOUNDS = 4
+
+function rememberBounds(beads: BeadMap, box: Rect | undefined): void {
+  if (recentBounds[0]?.beads === beads) return
+  recentBounds = [{ beads, box }, ...recentBounds.filter((each) => each.beads !== beads)].slice(0, MOST_RECENT_BOUNDS)
+}
 
 /** Decoding knows the box from the stored runs, so a huge layer is never walked for it. */
 export function knownBounds(beads: BeadMap, box: Rect | undefined): void {
   boundsCache.set(beads, { box })
-  lastBounds = { beads, box }
+  rememberBounds(beads, box)
 }
 
 /** Past this many changed rows a set is measured afresh. */
@@ -130,14 +150,22 @@ const MOST_ROWS_TO_GROW_BOUNDS = 64
 export function beadBounds(beads: BeadMap): Rect | undefined {
   const known = boundsCache.get(beads)
   if (known) {
-    lastBounds = { beads, box: known.box }
+    rememberBounds(beads, known.box)
     return known.box
   }
-  const grown = lastBounds && grownBounds(lastBounds.beads, lastBounds.box, beads)
+  const from = recentBounds.find((each) => sharesARow(each.beads, beads)) ?? recentBounds[0]
+  const grown = from && grownBounds(from.beads, from.box, beads)
   const box = grown === undefined ? measuredBounds(beads) : grown.box
   boundsCache.set(beads, { box })
-  lastBounds = { beads, box }
+  rememberBounds(beads, box)
   return box
+}
+
+function sharesARow(was: BeadMap, now: BeadMap): boolean {
+  for (const row in now) {
+    if (now[row] === was[row]) return true
+  }
+  return false
 }
 
 /** A column at an edge that lost a bead is looked up in every row. Undefined when that would not be cheaper than
