@@ -9,7 +9,7 @@ import { onCanvas } from '../../src/testUtils/onCanvas'
 const SECOND = frameIdOf({ id: 'second' })
 
 // Expand the Frame (MarginSheet card; tickets 1260, 1498): the top line over a tall and a wide Frame, on the owner's
-// desktop and an iPad, Export's panel under its button, a wheel along the rows keeping the Frame expanded and the Tool
+// desktop and an iPad, the Frame in the middle (ticket 1500), Export's panel under its button, a wheel along the rows keeping the Frame expanded and the Tool
 // pill's four places round it (ticket 1259).
 const SIZES = { desktop: { width: 1710, height: 907 }, ipad: { width: 1366, height: 1024 } } as const
 const SHAPES = { tall: { columns: 24, rows: 70 }, wide: { columns: 100, rows: 11 } } as const
@@ -20,8 +20,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.setViewportSize(viewport)
       await openApp(page, [fixtureProject({ technique: 'loom', ...shape, rowProgress: 3 })])
       await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().click()
-      const rails = page.getByTestId('margin-rails')
-      await expect(rails).toHaveClass(new RegExp(`margin-rails--${layout}`))
+      const rails = page.getByTestId('margin-expanded')
+      await expect(rails).toHaveClass(new RegExp(`margin-expanded--${layout === 'tall' ? 'long' : layout}`))
       await page.mouse.move(viewport.width / 2, viewport.height * 0.7)
       await page.mouse.wheel(layout === 'tall' ? 0 : 300, layout === 'tall' ? 300 : 0)
       await page.getByTestId('margin-export').click()
@@ -87,26 +87,29 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await openApp(page, [fixtureProject({ technique: 'loom', columns: 10, rows: 70 })])
     await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().click()
     const pill = page.getByTestId('tool-pill')
-    await expect(page.getByTestId('margin-rails')).toBeVisible()
-    await expect(pill).toHaveAttribute('data-position', 'bottom')
+    await expect(page.getByTestId('margin-expanded')).toBeVisible()
+    await expect(pill).toHaveAttribute('data-position', 'left')
     await settle(page)
     const grip = (await page.getByTestId('tool-pill-grip').boundingBox())!
     await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
     await page.mouse.down()
     await page.mouse.move(grip.x, grip.y - 40, { steps: 4 })
-    const left = (await page.getByTestId('tool-pill-zone-left').boundingBox())!
-    await page.mouse.move(left.x + left.width / 2, left.y + left.height / 2, { steps: 8 })
-    await expect(page.getByTestId('tool-pill-zone-left')).toHaveClass(/tool-pill-zone--near/)
+    const right = (await page.getByTestId('tool-pill-zone-right').boundingBox())!
+    await page.mouse.move(right.x + right.width / 2, right.y + right.height / 2, { steps: 8 })
+    await expect(page.getByTestId('tool-pill-zone-right')).toHaveClass(/tool-pill-zone--near/)
     await settle(page)
     await expect(page).toHaveScreenshot(`expanded-pill-places-${size}.png`, { maxDiffPixelRatio: 0.002 })
     await page.mouse.up()
-    await expect(pill).toHaveAttribute('data-position', 'left')
+    await expect(pill).toHaveAttribute('data-position', 'right')
     await page.mouse.move(0, 0)
     await settle(page)
-    await expect(page).toHaveScreenshot(`expanded-pill-left-${size}.png`, { maxDiffPixelRatio: 0.002 })
-    // Beside the narrow Frame, not out at the rail.
-    const [box, rows] = [(await pill.boundingBox())!, (await page.getByTestId('margin-rails-window').boundingBox())!]
-    expect(box.x).toBeGreaterThan(rows.x)
+    await expect(page).toHaveScreenshot(`expanded-pill-right-${size}.png`, { maxDiffPixelRatio: 0.002 })
+    // Beside the narrow Frame, not out over Beads needed.
+    const [box, legend] = [(await pill.boundingBox())!, (await page.getByTestId('bead-quantities').boundingBox())!]
+    expect(box.x + box.width).toBeLessThan(legend.x)
+    // Back to the Canvas puts the pill on its own edge.
+    await page.keyboard.press('Escape')
+    await expect(pill).toHaveAttribute('data-position', 'bottom')
   })
 }
 
@@ -127,8 +130,8 @@ for (const [name, { viewport, shape, side, orientation }] of Object.entries(TABL
       await openApp(page, [fixtureProject({ technique: 'loom', ...shape })])
       // A long Frame's sheet is bare at its fit, its button under the Canvas strip: pressed by script.
       await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
-      const layout = name.split('-')[0]
-      await expect(page.getByTestId('margin-rails')).toHaveClass(new RegExp(`margin-rails--${layout}`))
+      const layout = name.startsWith('wide') ? 'wide' : 'long'
+      await expect(page.getByTestId('margin-expanded')).toHaveClass(new RegExp(`margin-expanded--${layout}`))
       const pill = page.getByTestId('tool-pill')
       await expect(pill).toHaveAttribute('data-position', side)
       // The press by script leaves the focus on Back to the Canvas, whose Tooltip would come and go in the picture.
@@ -191,7 +194,7 @@ test.describe('zoomed out of an expanded Frame', () => {
     await page.mouse.up()
     await expect(page.getByTestId('context-bar')).toBeVisible()
     await page.locator(`[data-frame="${frameIdOf(base.layers[1]!)}"] [data-testid$="expand-frame"]`).first().dispatchEvent('click')
-    await expect(page.getByTestId('margin-rails')).toBeVisible()
+    await expect(page.getByTestId('margin-expanded')).toBeVisible()
     await expect(page.getByTestId('context-bar')).toHaveCount(0)
     const zoomOut = page.getByTestId('zoom-out')
     for (let press = 0; press < 12; press += 1) if (await zoomOut.isEnabled()) await zoomOut.click()
@@ -237,7 +240,7 @@ for (const [way, viewport] of Object.entries(PHONES)) {
         await page.getByTestId('margin-expand-frame').blur()
         await settle(page)
         // Nothing of the foot or the corners is off screen or over the rows' window.
-        const rows = (await page.getByTestId('margin-rails-window').boundingBox())!
+        const rows = (await page.getByTestId('margin-expanded-window').boundingBox())!
         for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'tool-pill', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
           const box = (await page.getByTestId(id).boundingBox())!
           expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, `${id} on screen`).toBe(true)

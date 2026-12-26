@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
         <IconButton v-else variant="plain" :action="redo" :deps="deps" data-testid="margin-phone-redo" @click="emit('redo')" />
       </template>
     </div>
-    <div ref="windowEl" class="margin-phone__window" data-testid="margin-rails-window" />
+    <div ref="windowEl" class="margin-phone__window" data-testid="margin-expanded-window" />
     <div class="margin-phone__foot">
       <!-- Paper, so no bead lies under the pill. -->
       <div ref="pillRowEl" class="margin-phone__pill" />

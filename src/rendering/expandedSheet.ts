@@ -4,17 +4,16 @@ import { orientationOf } from '../domain/layerRecord'
 import { canvasWeave } from '../domain/layerWeave'
 import type { Project } from '../domain/project'
 import { coversOf } from '../domain/sheets'
-import type { Insets } from '../domain/toolPill'
+import type { Insets, PillPosition } from '../domain/toolPill'
 import { cellSizePx, type Size } from './cellSize'
 import { MARGIN_PX } from './marginSizes'
 
-/** Screen px. `chrome` is the sides the rails, Row progress and the Tool pill's place take, `round` the same without
- * that place; `numbers` is their thickness on the left and top as seen (0 where none). `compact` is under bp-tablet. */
+/** Screen px. `chrome` is the sides of the window the expanded Frame's rows are seen in (its numbers inside it),
+ * `round` the box the Tool pill docks in. `compact` is under bp-tablet. */
 export interface ExpandedContent {
   compact: boolean
-  /** None off a tablet: with it the fit is the whole Frame and the pill stands against it. A mouse's sheet takes its
-   * layout by the same rule, its fit and pill as they were. */
-  tablet?: TabletLayout
+  /** None on a phone, whose sheet lays itself out. */
+  form?: ExpandedForm
   /** None off a phone. */
   phone?: PhoneLayout
   chrome: Insets
@@ -23,38 +22,57 @@ export interface ExpandedContent {
   fontPx: number
 }
 
+/** A wide Frame has Beads needed under it, a long one beside it, and under it where the window is narrow. */
+export type ExpandedForm = 'wide' | 'long' | 'stacked'
+
+/** The sheet's fixed parts as measured, in screen px: the top line, Row progress, the Tool pill's thickness and its
+ * place, and Beads needed's column width beside a long Frame, else the height kept for it under the Frame. */
+export interface ExpandedParts {
+  top: number
+  bottom: number
+  legend: number
+  pill: number
+  position?: PillPosition
+}
+
+export const NO_PARTS: ExpandedParts = { top: 0, bottom: 0, legend: 0, pill: 0 }
+
 export function expandedSides({ compact, numbers }: Pick<ExpandedContent, 'compact' | 'numbers'>): Insets {
   const inset = MARGIN_PX.expanded.inset[compact ? 'compact' : 'full']
   const gap = MARGIN_PX.expanded.numbers
   return { top: numbers.top ? gap + numbers.top + gap : inset, left: numbers.left ? inset + numbers.left + gap : inset, right: inset, bottom: inset }
 }
 
-export function expandedPitch(width: number): number {
-  const { pitch, narrowAt } = MARGIN_PX.expanded
-  return width > narrowAt ? pitch.wide : pitch.narrow
+/** From the zoom each axis alone fits at: the whole Frame from `least` up, else `reading` with the rows running on,
+ * never past what the Frame's short way holds: `down` under a wide one, `across` for a long one. */
+export function expandedZoom({ across, down, wide, least, reading }: { across: number; down: number; wide: boolean; least: number; reading: number }): number {
+  const whole = Math.min(across, down)
+  return whole >= least ? whole : Math.max(whole, Math.min(wide ? down : across, reading))
 }
 
-/** From the zoom each axis alone fits at: the whole Frame where that is large enough, else `comfort` with the rows
- * running on along the longer way, never past what the other way holds. */
-export function expandedZoom({ across, down, comfort }: { across: number; down: number; comfort: number }): number {
-  return Math.max(Math.min(across, down), Math.min(Math.max(across, down), comfort))
-}
-
-/** Narrower than this, a drawing area takes no tablet's sheet. */
-const NARROW_PX = 600
 /** Narrower than this, Beads needed goes under a long Frame too. */
 const BESIDE_PX = 960
 
-export function tabletSheet(areaWidth: number, touch: boolean): boolean {
-  return touch && areaWidth >= NARROW_PX
+/** Wide where the Frame is wider for its height than the room between the top line and Row progress. */
+export function expandedForm(frame: Size, area: Size): ExpandedForm {
+  if (frame.width * (area.height - MARGIN_PX.expanded.fixed) > frame.height * area.width) return 'wide'
+  return area.width < BESIDE_PX ? 'stacked' : 'long'
 }
 
-/** Beads needed in a column where the height binds the Frame beside it, between the top line and Row progress, else in
- * a band under it. */
-export function tabletLayout(frame: Size, area: Size): TabletLayout {
-  const { rails, progress } = MARGIN_PX.expanded.tablet
-  if (area.width < BESIDE_PX) return 'wide'
-  return frame.width * (area.height - progress) > frame.height * (area.width - rails) ? 'wide' : 'tall'
+/** The window the Frame's rows are seen in. The room for its beads is the same on both sides, up and down under a
+ * wide Frame and across a long one, so the Frame itself stands in the middle whatever stands beside it. `sides` is
+ * what its numbers take (`expandedSides`). */
+export function expandedWindow(form: ExpandedForm, parts: ExpandedParts, sides: Insets): Insets {
+  const { pillGap, pillEdge, legendGap } = MARGIN_PX.expanded
+  const pill = (side: PillPosition) => (parts.position === side ? parts.pill + pillGap + pillEdge : 0)
+  const need: Insets = { top: sides.top + pill('top'), right: sides.right + pill('right'), bottom: sides.bottom + pill('bottom'), left: sides.left + pill('left') }
+  if (form === 'long') need.right += parts.legend
+  if (form === 'stacked') need.bottom += parts.legend
+  if (form === 'wide') {
+    need.bottom += legendGap + parts.legend
+    need.top = need.bottom = Math.max(need.top, need.bottom)
+  } else need.left = need.right = Math.max(need.left, need.right)
+  return { top: parts.top + need.top - sides.top, right: need.right - sides.right, bottom: parts.bottom + need.bottom - sides.bottom, left: need.left - sides.left }
 }
 
 export interface PhoneLayout {
@@ -84,9 +102,6 @@ export function frameShapeAsSeen(project: Project, ref: FrameId): Size {
   const size = { width: footprint.columns * cell.width, height: footprint.rows * cell.height }
   return nearestQuarterTurn(orientationOf(project) ?? 0) % 180 === 0 ? size : { width: size.height, height: size.width }
 }
-
-/** Beads needed beside a tall Frame, or under a wide one. */
-export type TabletLayout = 'tall' | 'wide'
 
 export interface ExpandedAxis {
   start: number

@@ -51,4 +51,4 @@ Hand-written from DESIGN.md §5.8; static rendition.
 | A mouse's window under 600px | 2 | one | 24px |
 | Phone | one scrolling line | disc and count | 16px |
 
-Beside a long Frame the heading takes two lines: Beads needed with the Info button, then the total and Letters. The phone's line has no heading, code, name, rule or Replace, and a press on it opens the Frame tools sheet at Beads needed (not yet in the app, ticket 1501). The column growing past 16rem, as far as the first tool's icon, comes with the centred Frame (not yet in the app, ticket 1500).
+Beside a long Frame the heading takes two lines: Beads needed with the Info button, then the total and Letters. The phone's line has no heading, code, name, rule or Replace, and a press on it opens the Frame tools sheet at Beads needed (not yet in the app, ticket 1501). The column beside a long Frame grows past 16rem, as far as the first tool's icon, where the centred Frame leaves the room.

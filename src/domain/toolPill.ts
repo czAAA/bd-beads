@@ -41,13 +41,6 @@ export function isVerticalPill(position: PillPosition): boolean {
   return position === 'left' || position === 'right'
 }
 
-/** On the free axis as a tablet expands a Frame: a side for a tall Frame and the bottom for a wide one. An own edge
- * that already frees what binds is kept. */
-export function expandedPillPosition(own: PillPosition, tall: boolean): PillPosition {
-  if (tall) return isVerticalPill(own) ? own : 'left'
-  return isVerticalPill(own) ? 'bottom' : own
-}
-
 /** On the device. */
 export const RECENT_COLORS_KEPT = 8
 /** Beside the chosen colour. */
