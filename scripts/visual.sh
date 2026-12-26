@@ -5,6 +5,8 @@
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 cd "$root"
+# One heavy run at a time on this machine: wait for its turn, then start again under the lock.
+[ -n "${BD_HEAVY_RUN:-}" ] || exec bash scripts/heavy-run.sh bash scripts/visual.sh "$@"
 # What playwright.config.ts and e2e/support read from the environment. Not E2E_PORT: the container has its own ports.
 pass=(UPDATE_REFERENCES VISUAL_WORKERS VISUAL_PART SKIP_BUILD)
 
