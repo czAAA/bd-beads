@@ -10,7 +10,6 @@ import FrameSizeSection from './FrameSizeSection.vue'
 import { frameSizeWords } from './frameEstimate'
 import { closingBeforeQuestions, type FrameActions } from './frameActions'
 
-// The size in the expanded sheet's top line, with a mouse: the size fields in a popover under it.
 const props = defineProps<{
   project: Project
   frame: FrameId

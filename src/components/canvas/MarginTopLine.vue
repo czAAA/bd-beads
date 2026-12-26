@@ -77,4 +77,11 @@ const { t } = useI18n()
     flex: 0 1 auto;
   }
 }
+
+/* The second row clears the 44px hit areas reaching under the first row's smaller buttons. */
+@media (max-width: 959.98px) and (pointer: coarse) {
+  .margin-top-line {
+    row-gap: var(--space-8);
+  }
+}
 </style>

@@ -32,5 +32,5 @@ export function useChipPopover(rootEl: Ref<HTMLElement | undefined>, popupEl: Re
     isOpener: (target) => rootEl.value?.contains(target) ?? false,
   })
 
-  return { open, style: anchored.style, show, close, toggle }
+  return { open, style: anchored.style, close, toggle }
 }

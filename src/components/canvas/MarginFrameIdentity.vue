@@ -34,7 +34,6 @@ const props = defineProps<{
   room: number
   /** These chips alone, with no fold, each cut with an ellipsis before its pencil leaves. */
   only?: readonly IdentityPart[]
-  /** Their editors open under them. */
   below?: boolean
 }>()
 

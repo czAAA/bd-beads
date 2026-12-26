@@ -19,7 +19,6 @@ const props = defineProps<{
   value: number
   /** Its reason while a pass is done and the setting is locked. */
   disabledBody?: string
-  /** The popover opens under the chip, as on the expanded sheet's top line. */
   below?: boolean
 }>()
 const emit = defineEmits<{ set: [value: number] }>()

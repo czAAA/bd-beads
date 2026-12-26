@@ -30,7 +30,6 @@ const props = defineProps<{
   small?: boolean
   /** A chip on the margin sheet: no label, and the field floats over the sheet, since the chip is one row of text. */
   bare?: boolean
-  /** The bare chip's field floats under it, not over it. */
   below?: boolean
   /** A chip's words before its value, as "by" before the maker's name. */
   prefix?: string

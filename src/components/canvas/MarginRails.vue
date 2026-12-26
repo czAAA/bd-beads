@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlDeps } from '../../composables/shell/controlRegistry'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { ownLength } from '../../composables/ui/cssZoom'
+import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import type { FrameId } from '../../domain/grid'
@@ -45,6 +46,8 @@ const emit = defineEmits<{
   measured: [chrome: Insets, round: Insets]
 }>()
 
+// Without a tablet's sheet too, as a touch device's drawing area can be too narrow to be one.
+const coarse = useMediaQuery('(pointer: coarse)')
 const canvas = useCanvasBackground(() => props.project)
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
 const tools = useFrameTools(() => props.project, () => props.frame, {
@@ -120,7 +123,7 @@ onBeforeUnmount(() => {
         :items="tools.items.value"
         :deps="deps"
         :named="named"
-        :touch="!!tablet"
+        :touch="!!tablet || coarse"
         :editing="editing"
         :export-open="exportOpen"
       />

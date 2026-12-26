@@ -43,7 +43,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
 // The top line in narrow windows (ticket 1498): under 960px the facts take a second row, a long name and maker are cut
 // first, and no two of its buttons lie over each other, on touch at their 44px.
-for (const [name, { viewport, hasTouch }] of Object.entries({ mouse: { viewport: { width: 800, height: 1000 }, hasTouch: false }, touch: { viewport: { width: 1024, height: 1366 }, hasTouch: true } })) {
+const TOP_LINES = { mouse: { width: 800, height: 1000 }, touch: { width: 1024, height: 1366 }, 'small touch': { width: 744, height: 1133 } } as const
+
+for (const [name, viewport] of Object.entries(TOP_LINES)) {
+  const hasTouch = name !== 'mouse'
   test.describe(`the top line with ${name}`, () => {
     test.use({ viewport, hasTouch })
 
@@ -55,16 +58,25 @@ for (const [name, { viewport, hasTouch }] of Object.entries({ mouse: { viewport:
       const line = page.getByTestId('margin-top-line')
       await expect(line).toBeVisible()
       await settle(page)
-      const boxes = await line.locator('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().toJSON() as DOMRect))
+      // On touch a button is pressed over 44px at least, centred on what is drawn.
+      const boxes = await line.locator('button').evaluateAll(
+        (buttons, least) =>
+          buttons.map((button) => {
+            const { x, y, width, height } = button.getBoundingClientRect()
+            const [wide, tall] = [Math.max(width, least), Math.max(height, least)]
+            return { x: x - (wide - width) / 2, y: y - (tall - height) / 2, width: wide, height: tall }
+          }),
+        hasTouch ? 44 : 0,
+      )
       for (const [at, box] of boxes.entries()) {
-        if (hasTouch) expect(Math.max(box.height, 44)).toBeGreaterThanOrEqual(44)
         for (const other of boxes.slice(at + 1)) expect(box.x < other.x + other.width - 0.5 && other.x < box.x + box.width - 0.5 && box.y < other.y + other.height - 0.5 && other.y < box.y + box.height - 0.5).toBe(false)
       }
       const [facts, back] = [(await page.getByTestId('margin-top-facts').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
       expect(facts.y >= back.y + back.height - 1).toBe(viewport.width < 960)
       // Whole, the Technique; cut, the name.
       const cut = (testid: string) => page.getByTestId(testid).evaluate((el) => el.scrollWidth > el.clientWidth)
-      if (name === 'touch') expect(await cut('margin-frame-name')).toBe(true)
+      expect(await page.getByTestId('margin-technique-picker').locator('.margin-chip__text').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false)
+      if (name !== 'mouse') expect(await cut('margin-frame-name')).toBe(true)
     })
   })
 }
