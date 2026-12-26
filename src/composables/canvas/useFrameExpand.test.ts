@@ -468,12 +468,13 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
   })
 
   it('counts as zoomed only past the fit, not when the view is merely carried', () => {
-    const project = framed(24, 70)
+    const project = framed(60, 14)
     const { viewport, view, expand, stop } = setup(project, true, true)
     viewport.value = { width: 844, height: 390 }
     expand.toggle(frameIdIn(project))
-    view.setZoom(view.zoom.value / 2)
     view.carryBy(0, 20)
+    expect(expand.content.value?.phone?.bar).toBe('row')
+    view.setZoom(view.zoom.value * 2)
     expect(expand.content.value?.phone?.bar).toBe('sides')
     stop()
   })

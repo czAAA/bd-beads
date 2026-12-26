@@ -10,8 +10,6 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import RowSwatches from '../palette/RowSwatches.vue'
 
-// Beads needed on a phone's expanded sheet (BeadsNeeded card, The expanded sheet's legend): one line of swatches and
-// counts, most needed first, that scrolls along.
 const props = defineProps<{ project: Project; frame: FrameId }>()
 const emit = defineEmits<{ open: [from: HTMLElement] }>()
 
@@ -28,7 +26,6 @@ const { rows } = useColorRows(
   rootEl,
 )
 
-/** One Tab stop, ←/→ along the colors (ADR 0075). */
 const roving = useRovingFocus(rootEl, { axis: () => 'horizontal', managesTabIndex: true })
 </script>
 

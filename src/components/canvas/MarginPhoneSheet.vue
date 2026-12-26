@@ -26,7 +26,6 @@ const props = defineProps<{
   sideways: boolean
   /** Opened scrolled to Beads needed, which takes the focus. */
   atBeads?: boolean
-  /** What opened it. */
   opener: () => HTMLElement | undefined
 }>()
 

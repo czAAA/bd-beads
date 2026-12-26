@@ -59,15 +59,14 @@ const windowEl = ref<HTMLElement>()
 const pillRowEl = ref<HTMLElement>()
 const moreButton = () => rootEl.value?.querySelector<HTMLElement>('[data-testid="margin-frame-tools"]') ?? undefined
 
-/** Set while the Frame tools sheet is open: what opened it, a color of the line, else ···. */
-const sheet = ref<{ from?: HTMLElement; atBeads?: boolean }>()
+const sheet = ref<{ atBeads: boolean }>()
 const sheetOpen = computed(() => !!sheet.value)
 /** What opened the sheet last, which a color replaced meanwhile may have taken off the line. */
 let openedFrom: HTMLElement | undefined
 const opener = () => (openedFrom?.isConnected ? openedFrom : moreButton())
 function openSheet(from?: HTMLElement) {
   openedFrom = from
-  sheet.value = { from, atBeads: !!from }
+  sheet.value = { atBeads: !!from }
 }
 function toggleSheet() {
   if (sheet.value) sheet.value = undefined

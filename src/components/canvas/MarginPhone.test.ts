@@ -49,6 +49,15 @@ describe('the expanded Frame on a phone (MarginSheet card, Expanded on a phone; 
     expect(document.activeElement).toBe(inPage('margin-phone-sheet'))
   })
 
+  it('lists every color in its sheet, with no “Show all colors” (ticket 1501)', async () => {
+    const colors = ['#c83737', '#27ae60', '#2f6fed', '#f2c94c', '#2fb6ae', '#f2994a']
+    const project = colors.reduce((painted, color, column) => paintAt(painted, [{ row: 0, column }], color), framed())
+    mountPhone({ project, frame: frameIdIn(project) })
+    await press('margin-frame-tools')
+    expect(document.querySelectorAll('[data-testid="margin-phone-sheet"] [data-testid="quantity-row"]')).toHaveLength(colors.length)
+    expect(inPage('quantities-toggle')).toBeNull()
+  })
+
   it('names the Frame in the top row, not with Name and size on the margin off', async () => {
     mountPhone({ layout: { sideways: false, bar: 'row' } })
     expect(inPage('margin-phone-name')!.textContent).toBe('Sun band')
