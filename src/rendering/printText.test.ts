@@ -234,7 +234,7 @@ describe('printText Word chart (ticket 0574)', () => {
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
     const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, frameIdIn(letters(placed.project))).wordChart!
 
-    expect(chart.notes).toEqual([en.print.wordChart.firstBase, runNote])
+    expect(chart.notes).toEqual([en.print.wordChart.markedBase, en.print.wordChart.sides, runNote])
     expect(asLine(chart.rows[3]!.runs)).toBe('Strand 1: 4×')
   })
 
@@ -243,7 +243,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, bodyRows: 2, topShape: 'longDiamond', fringeStyle: 'tail', fringeLength: 4, tailLength: 1 }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
     const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
-    expect(chart.notes).toEqual([en.print.wordChart.firstLowestWidest, runNote])
+    expect(chart.notes).toEqual([en.print.wordChart.markedLowestWidest, en.print.wordChart.sides, runNote])
     expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['Row 1: 3×', 'Row 2: 2×', 'Row 3: 3×', 'Row 4: 2×', 'Row 5: 1×', 'Row 6: 2×', 'Row 7: 1×', 'Strand 1: 5×', 'Strand 2: 4×', 'Strand 3: 5×'])
   })
 
@@ -252,8 +252,22 @@ describe('printText Word chart (ticket 0574)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, topShape: 'diamond', fringeStyle: 'v', fringeLength: 4 }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
     const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
-    expect(chart.notes).toEqual([en.print.wordChart.firstWidest, runNote])
+    expect(chart.notes).toEqual([en.print.wordChart.markedWidest, en.print.wordChart.sides, runNote])
     expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['Row 1: 3×', 'Row 2: 2×', 'Row 3: 1×', 'Row 4: 2×', 'Row 5: 1×', 'Strand 1: 4×', 'Strand 2: 4×', 'Strand 3: 4×'])
+    expect(chart.rows.flatMap(({ label, otherEndNote }) => (otherEndNote ? [[label, otherEndNote]] : []))).toEqual([['4', 'Go on with the other end of the thread, at the first bead of row 1.']])
+  })
+
+  it('keeps a loom earring\'s notes, and writes a turned one\'s sides top and bottom (ticket 1510)', () => {
+    const earring = (technique: 'brick' | 'loom') => {
+      const open = withFrameSheet(createProject({ technique, beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+      const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 3, fringeStyle: 'v', fringeLength: 4 }, centre: { row: 20, column: 20 }, weave: { technique } } }, FRAME_ID)
+      if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
+      return placed.project
+    }
+    const chart = (project: Parameters<typeof letters>[0]) => printText(letters(project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
+
+    expect(chart(earring('loom')).notes).toEqual([en.print.wordChart.firstBase, runNote])
+    expect(chart(rotateFrame(earring('brick'), FRAME_ID)!).notes).toEqual([en.print.wordChart.markedBase, en.print.wordChart.sidesDown, runNote])
   })
 
   it('names a Looped fringe\'s loops by the base beads they join, and says how they are read (ticket 1436)', () => {
@@ -261,7 +275,7 @@ describe('printText Word chart (ticket 0574)', () => {
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 4, topRows: 3, fringeStyle: 'looped' }, centre: { row: 20, column: 20 } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Fringe earring')
     const chart = printText(letters(placed.project), en, 'en', at, WORD_CHART, FRAME_ID).wordChart!
-    expect(chart.notes).toEqual([en.print.wordChart.firstBaseLoops, runNote])
+    expect(chart.notes).toEqual([en.print.wordChart.markedBaseLoops, en.print.wordChart.sides, runNote])
     expect(asLine(chart.rows[3]!.runs)).toMatch(/^Loop 1, base beads 1 and 4: \d×$/)
   })
 
@@ -340,5 +354,18 @@ describe('the words follow the Frame alone, never the Canvas\'s turn (spec 1182,
       for (const turn of [90, 180, 270, 37.5]) expect(printText(withCanvas(project, { orientation: turn }), en, 'en', at, { wordChart: true }, frameIdIn(project))).toEqual(words)
     }
     expect(printText(rotateFrame(painted, frameIdIn(painted))!, en, 'en', at, undefined, frameIdIn(painted)).metaLine).toMatch(/^12×5 · /)
+  })
+
+  it('writes a brick stitch Drop\'s line stack by stack in brackets, a stack of one color too, with what a bracket is under the key (ticket 1509)', () => {
+    const open = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 4, unit: 'beads' } })
+    const beads = Object.fromEntries([0, 1, 2, 3].map((row) => [row, { 0: red.hex, 1: red.hex, 2: red.hex }]))
+    const project = withLayers(open, { frame: { ...frameOf(open)!, beads, techniqueSettings: { brickDrop: 2 } } })
+    const chart = printText(project, en, 'en', at, { wordChart: true }, frameIdIn(project)).wordChart!
+
+    expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['(2C) (2C) (2C)', '(2C) (2C) (2C)'])
+    expect(chart.rows[0]!.runs).toHaveLength(3)
+    expect(chart.notes).toContain(en.print.wordChart.stackNote)
+    const plain = paintAt(open, [{ row: 0, column: 0 }], red.hex)
+    expect(printText(plain, en, 'en', at, { wordChart: true }, frameIdIn(plain)).wordChart!.notes).not.toContain(en.print.wordChart.stackNote)
   })
 })

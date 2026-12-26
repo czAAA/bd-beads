@@ -87,10 +87,17 @@ export const print = {
       firstWidest: 'Row 1 is the top\'s widest row; the rows go up from it to the point, then down from it to the lowest, each read left to right; then each strand from the left, top to bottom.',
       firstLowestWidest: 'Row 1 is the lowest of the top\'s widest rows; the rows go up from it to the point, then down from it to the lowest, each read left to right; then each strand from the left, top to bottom.',
       firstBaseLoops: 'Row 1 is the top\'s base row; each row reads left to right, then each loop from the outermost in, from its left base bead round to its right one. Base beads count from the left.',
+      /** The same four for a top whose rows carry (L) and (R), brick stitch's. */
+      markedBase: 'Row 1 is the top\'s base row; the rows go back and forth up from it. Then each strand from the left, top to bottom.',
+      markedWidest: 'Row 1 is the top\'s widest row; the rows go back and forth, up from it to the point, then down from it to the lowest; then each strand from the left, top to bottom.',
+      markedLowestWidest: 'Row 1 is the lowest of the top\'s widest rows; the rows go back and forth, up from it to the point, then down from it to the lowest; then each strand from the left, top to bottom.',
+      markedBaseLoops: 'Row 1 is the top\'s base row; the rows go back and forth up from it. Then each loop from the outermost in, from its left base bead round to its right one. Base beads count from the left.',
       partsThenJoins: 'Each part is beaded round by round from its centre, in making order, then the joins.',
       faceNote: 'This chart is one face: {parts} of the Kaleidocycle\'s {total} triangles. Make a Frame for each other face to chart its design.',
       pairNote: '(2A) is a corner pair: two beads picked up together. A side ends at |.',
       middlePairNote: '(2A) is the middle pair: two beads picked up together.',
+      /** On brick stitch with a Drop. */
+      stackNote: 'A bracket is one stack, its beads in the order you pick them up. Other ways to make the first row, the ladder, may change the order inside its stacks.',
       earringsCopy: 'Make this earring twice: the second is an exact copy of the first.',
       earringsTwo: 'Two earrings: make the first, then the second, which follows it with its own rows.',
     },

@@ -6,8 +6,9 @@ import { onLayer } from './layers'
 import { createProject } from './createProject'
 import { paintCells } from './drawing'
 import type { FrameLayer, Project } from './project'
-import type { Rotation } from './grid'
+import type { GridPosition, Rotation } from './grid'
 import type { Technique } from './weave'
+import { rotateFrame } from './rotate'
 import { wordChartOf } from './wordChart'
 import { rowLabel } from './rowNumbers'
 import { frameOf } from './layerRecord'
@@ -247,15 +248,15 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     ])
   })
 
-  it('writes a brick stitch top\'s block of Drop rows as one line, each row in turn, numbered row by row (tickets 1438, 1508)', () => {
+  it('writes a brick stitch top\'s block of Drop rows as one line, stack by stack, numbered row by row (tickets 1438, 1508, 1509)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 5, fringeStyle: 'straight', fringeLength: 4 }, centre: { row: 20, column: 20 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     // The second row of each block painted.
     const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => paintCells(view, view.geometry.positions().filter(({ row }) => row === 1 || row === 3), HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
     expect(words(project)).toEqual([
-      '1 {"kind":"row","number":1,"last":2}: 3*,3A',
-      '2 {"kind":"row","number":3,"last":4}: 2*,2A',
+      '1 {"kind":"row","number":1,"last":2}: 1*,2A,2*,1A',
+      '2 {"kind":"row","number":3,"last":4}: 1*,2A,1*',
       '3 {"kind":"row","number":5}: 1*',
       ...[1, 2, 3].map((number) => `${number + 3} {"kind":"strand","number":${number}}: 4*`),
     ])
@@ -305,5 +306,174 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     expect(sided(marked, 4)).toEqual(['(2A),1B,1A', '(2A),1A,1B', '(2A),2A', '(2A),2A'])
     const last = wordChartOf(marked, frameIdIn(marked))!.rows[4]!.sides!.map(({ singles }) => singles.map((run) => `${run.count}${run.letter}`).join(','))
     expect(last).toEqual(['1A,1B,2A', '3A,1B', '1A'])
+  })
+})
+
+describe('Word chart of brick stitch with a Drop, stack by stack (ticket 1509)', () => {
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTU'
+  const hexOf = (letter: string) => `#0000${(LETTERS.indexOf(letter) + 16).toString(16)}`
+
+  /** A brick stitch Frame of `rows`, a letter per bead, `.` for an empty cell. */
+  function dropped(drop: number, rows: string[], sheet: Partial<FrameLayer> = {}, orientation: Rotation = 0): Project {
+    const beads: Record<number, Record<number, string>> = {}
+    rows.forEach((row, r) => [...row].forEach((letter, c) => {
+      if (letter !== '.') (beads[r] ??= {})[c] = hexOf(letter)
+    }))
+    const base = createProject({ technique: 'brick', beadId: 'toho-cube-1.5mm', size: { width: rows[0]!.length, height: rows.length, unit: 'beads' } })
+    return withLayers(base, { frame: { ...frameOf(base)!, beads, techniqueSettings: { brickDrop: drop }, ...sheet }, rowProgress: 0, orientation, paletteLetters: Object.fromEntries([...LETTERS].map((letter) => [hexOf(letter), letter])) })
+  }
+
+  /** A stack in brackets, a bead a letter; a row of one bead row as its beads alone. */
+  const written = (project: Project) => wordChartOf(project, frameIdIn(project))!.rows.map((row) => {
+    const beads = (runs: typeof row.runs) => runs.flatMap((run) => Array<string>(run.count).fill(run.letter ?? '*')).join(' ')
+    return row.stacks ? row.stacks.map((stack) => `(${beads(stack)})`).join(' ') : beads(row.runs)
+  })
+
+  const SWATCH = ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST']
+
+  it('writes the swatch the owner picked up: a ladder, then a row from the right', () => {
+    expect(written(dropped(2, SWATCH))).toEqual(['(P K) (L Q) (R M) (N S) (T O)', '(J E) (D I) (C H) (B G) (A F)'])
+  })
+
+  it('starts the ladder of an even number of stacks downward, so that its last stack goes up', () => {
+    expect(written(dropped(2, ['ABCD', 'EFGH', 'IJKL', 'MNOP']))).toEqual(['(I M) (N J) (K O) (P L)', '(H D) (C G) (B F) (A E)'])
+  })
+
+  it('takes a Drop of 3, a top block of one bead row written without brackets', () => {
+    expect(written(dropped(3, ['AB', 'CD', 'EF', 'GH', 'IJ', 'KL', 'MN']))).toEqual(['M N', '(L J H) (G I K)', '(E C A) (B D F)'])
+  })
+
+  it('counts the blocks from the stagger\'s own start', () => {
+    expect(written(dropped(2, ['AB', 'CD', 'EF', 'GH']))).toEqual(['(E G) (H F)', '(D B) (A C)'])
+    expect(written(dropped(2, ['AB', 'CD', 'EF', 'GH'], { staggerStart: 2 }))).toEqual(['(E G) (H F)', '(D B) (A C)'])
+    expect(written(dropped(2, ['AB', 'CD', 'EF', 'GH'], { staggerStart: 1 }))).toEqual(['G H', '(F D) (C E)', 'A B'])
+  })
+
+  it.each([90, 180, 270] as const)('writes the same stacks at %s°', (rotation) => {
+    expect(written(dropped(2, SWATCH, {}, rotation))).toEqual(written(dropped(2, SWATCH)))
+  })
+
+  it('writes a stack of one color as one run, and an empty position inside the drawing', () => {
+    const rows = wordChartOf(dropped(2, ['AB', 'A.']), frameIdIn(dropped(2, ['AB', 'A.'])))!.rows
+    expect(rows[0]!.stacks).toEqual([[{ count: 2, letter: 'A' }], [{ count: 1, letter: undefined }, { count: 1, letter: 'B' }]])
+  })
+
+  it('goes on from a widest row in the middle, the rows under it nearer bead first downward, an empty stack taking no turn', () => {
+    expect(written(dropped(2, ['.AB.', '.CD.', 'EFGH', 'IJKL', '.MN.', '.OP.']))).toEqual(['(E I) (J F) (G K) (L H)', '(* *) (D B) (A C) (* *)', '(* *) (M O) (P N) (* *)'])
+  })
+
+  it('weaves downward from a widest row at the top, the ladder ending at the bottom', () => {
+    expect(written(dropped(2, ['ABC', 'DEF', '.G.', '.H.']))).toEqual(['(A D) (E B) (C F)', '(* *) (G H) (* *)'])
+  })
+
+  it('brackets nothing on 1-drop brick stitch, loom or peyote', () => {
+    for (const project of [dropped(1, SWATCH), framed('loom', ['AB', 'CD']), framed('peyote', ['AAAA', 'BBBB'])]) {
+      expect(wordChartOf(project, frameIdIn(project))!.rows.every((row) => !row.stacks)).toBe(true)
+    }
+  })
+
+  it.each([
+    ['point', { topWidth: 3, topRows: 6 }],
+    ['diamond', { topWidth: 3, topRows: 6, topShape: 'diamond' as const }],
+  ])('writes an earring\'s %s top stack by stack, its first block a ladder and each later one, above or below, away from it', (_shape, settings) => {
+    const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { ...settings, fringeStyle: 'straight', fringeLength: 2 }, centre: { row: 20, column: 20 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+    // The row of each block nearer the work A, the farther one B: nearer is the smaller row name.
+    const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => {
+      const [near, far] = [0, 1].map((half) => view.geometry.positions().filter(({ row }) => Math.abs(row % 2) === half))
+      return paintCells({ ...view, beads: paintCells(view, near!, HEX.A) }, far!, HEX.B)
+    }), { paletteLetters: { [HEX.A]: 'A', [HEX.B]: 'B' } })
+    const top = written(project).filter((_line, at) => wordChartOf(project, frameIdIn(project))!.rows[at]!.step!.kind === 'row')
+    expect(top[0]).toBe('(A B) (B A) (A B)')
+    expect(top.slice(1).every((line) => /^\(A B\)( \(B A\))*$/.test(line))).toBe(true)
+    expect(top.length).toBeGreaterThan(2)
+  })
+})
+
+describe('Word chart of a Fringe earring, its brick stitch rows back and forth (ticket 1510)', () => {
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij'
+  const hexOf = (index: number) => `#${(index + 16).toString(16).padStart(6, '0')}`
+  const PALETTE = Object.fromEntries([...LETTERS].map((letter, index) => [hexOf(index), letter]))
+  type Top = Partial<{ topWidth: number; topRows: number; topShape: 'diamond' | 'arrowhead' | 'longDiamond'; lowerRows: number; bodyRows: number; fringeStyle: 'straight' | 'slanted'; pair: true }>
+  type Painted = Partial<{ technique: 'brick' | 'loom'; drop: number; secondFrom: number; letterOf: (position: GridPosition, index: number) => number }>
+
+  /** An earring whose top has a letter a bead, from its first row's left on, or `letterOf`'s; a pair's second earring
+   * is lettered from `secondFrom`. */
+  function earring(settings: Top, { technique = 'brick', drop, secondFrom = 0, letterOf = (_position, index) => index }: Painted = {}): Project {
+    const open = withFrameSheet(createProject({ technique, beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
+    const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 5, topRows: 4, fringeStyle: 'straight', fringeLength: 2, ...settings }, centre: { row: 30, column: 30 }, weave: { technique, ...(drop ? { techniqueSettings: { brickDrop: drop } } : {}) } } }, FRAME_ID)
+    if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
+    const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => {
+      // By name: the body's rows, the point's, the lower ones'; the strands are left empty.
+      const top = view.geometry.positions().filter(({ row }) => row < 1000).sort((a, b) => a.row - b.row || a.column - b.column)
+      let beads = view.beads
+      for (const second of [false, true]) {
+        top.filter(({ column }) => column >= 1000 === second).forEach((position, index) => {
+          beads = paintCells({ ...view, beads }, [position], hexOf(letterOf(position, index) + (second ? secondFrom : 0)))
+        })
+      }
+      return beads
+    }), { letters: true, paletteLetters: PALETTE })
+    return project
+  }
+  const chartOf = (project: Project) => wordChartOf(project, frameIdIn(project))!
+  const topRows = (project: Project) =>
+    chartOf(project).rows.filter((row) => row.step!.kind === 'row').map((row) => `${row.marker ? `(${row.marker}) ` : ''}${row.runs.flatMap((run) => Array<string>(run.count).fill(run.letter ?? '*')).join(' ')}`)
+
+  it('writes a 5 wide, 4 row top as the thread goes', () => {
+    expect(topRows(earring({}))).toEqual(['(L) A B C D E', '(R) I H G F', '(L) J K L', '(R) N M'])
+    expect(chartOf(earring({})).marked).toBe(true)
+  })
+
+  it.each<[string, Top, string[], number]>([
+    // Its widest row, up to the point, then from under it down: A to E the widest, F to I, J to L, then M to P.
+    ['Diamond', { topShape: 'diamond', topRows: 3 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L', '(L) M N O P', '(R) S R Q', '(L) T U', '(R) V'], 4],
+    ['Arrowhead', { topShape: 'arrowhead', topRows: 3, lowerRows: 2 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L', '(L) M N O P', '(R) S R Q'], 4],
+    ['Long diamond', { topShape: 'longDiamond', topRows: 2, bodyRows: 2 }, ['(L) A B C D E', '(R) I H G F', '(L) J K L M N', '(R) R Q P O', '(L) S T U', '(L) V W X Y', '(R) b a Z', '(L) c d', '(R) e'], 6],
+  ])('starts each half of a %s top at the side the thread is at', (_shape, settings, rows, lower) => {
+    const project = earring(settings)
+    expect(topRows(project)).toEqual(rows)
+    expect(chartOf(project).rows.flatMap(({ number, otherEnd }) => (otherEnd ? [[number, otherEnd]] : []))).toEqual([[lower, 1]])
+  })
+
+  it('starts each earring of a pair whose earrings differ on the left again', () => {
+    const project = earring({ pair: true, topShape: 'diamond', topWidth: 3, topRows: 2 }, { secondFrom: 14 })
+    const chart = chartOf(project)
+    expect(chart.earrings).toBe('two')
+    expect(topRows(project)).toEqual(['(L) A B C', '(R) E D', '(L) F', '(L) G H', '(R) I', '(L) O P Q', '(R) S R', '(L) T', '(L) U V', '(R) W'])
+    // The lower half of each is worked with that earring's own other end.
+    const second = chart.rows.findIndex((row) => row.step!.kind === 'row' && row.step!.part === 2)
+    expect(chart.rows.flatMap(({ number, otherEnd }) => (otherEnd ? [[number, otherEnd]] : []))).toEqual([[4, 1], [second + 4, second + 1]])
+  })
+
+  it('writes the mirrored earring of a Slanted fringe the same way round as the first', () => {
+    const project = earring({ pair: true, fringeStyle: 'slanted' })
+    expect(topRows(project)).toEqual(Array<string[]>(2).fill(['(L) A B C D E', '(R) I H G F', '(L) J K L', '(R) N M']).flat())
+  })
+
+  it('starts each row at the same bead however the Frame is turned, the letter following how it lies', () => {
+    const turns: Project[] = [earring({})]
+    for (let turn = 0; turn < 3; turn += 1) turns.push(rotateFrame(turns[turn]!, frameIdIn(turns[turn]!))!)
+    expect(turns.map((project) => topRows(project).slice(0, 2))).toEqual([
+      ['(L) A B C D E', '(R) I H G F'],
+      ['(L) A B C D E', '(R) I H G F'],
+      ['(R) A B C D E', '(L) I H G F'],
+      ['(R) A B C D E', '(L) I H G F'],
+    ])
+    expect(turns.map((project) => !!chartOf(project).down)).toEqual([false, true, false, true])
+  })
+
+  it('takes a Drop\'s stacks from the right on an (R) row', () => {
+    // A letter a column.
+    const project = earring({ topWidth: 3, topRows: 6 }, { drop: 2, letterOf: ({ column }) => column })
+    const stacks = chartOf(project).rows.flatMap((row) => (row.step!.kind === 'row' ? [`(${row.marker}) ${row.stacks!.map((stack) => stack.map((run) => `${run.count}${run.letter}`).join(' ')).join(' | ')}`] : []))
+    expect(stacks.slice(0, 2)).toEqual(['(L) 2A | 2B | 2C', '(R) 2B | 2A'])
+  })
+
+  it('leaves a loom top reading left to right', () => {
+    const chart = chartOf(earring({}, { technique: 'loom' }))
+    expect(chart.marked).toBe(false)
+    expect(topRows(earring({}, { technique: 'loom' })).map((row) => row[0])).toEqual(['A', 'F', 'I'])
   })
 })

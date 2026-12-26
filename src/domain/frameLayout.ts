@@ -80,6 +80,10 @@ export interface FrameLayout {
   /** In the blocks `blockStart` counts: a Fringe earring's brick stitch top at a Drop above 1; none where every row
    * is a pass of its own. */
   rowsAPass?: number
+  /** A Fringe earring's brick stitch top, its rows worked back and forth: each starts where the one before ended, and
+   * the rows named from `otherEndRow` on, under the widest, start over with the thread's other end, at the side the
+   * first row did. */
+  backAndForth?: { otherEndRow: number }
   /** Each row runs from one wing's end to the spine pair, its beads named 0 and 1, and out along the other wing, the
    * next row back; a Kite's. */
   acrossSpine?: true
@@ -220,7 +224,7 @@ function joinedParts(parts: readonly RoundsPart[]): { positions: LayoutPosition[
 /** From round 0, 0 to a box that hugs the beads (half a bead's diagonal round their centres), not the empty points
  * of the shape's corners. Its Seams stop at the box. */
 function boxed(
-  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'rowsAPass' | 'back' | 'pair' | 'slack'> & { joins?: readonly LayoutJoin[] },
+  raw: Pick<FrameLayout, 'positions' | 'panels' | 'seams' | 'beadDepth' | 'links' | 'symmetry' | 'twoPasses' | 'rowsAPass' | 'backAndForth' | 'back' | 'pair' | 'slack'> & { joins?: readonly LayoutJoin[] },
   middle: LayoutPoint = { x: 0, y: 0 },
 ): FrameLayout {
   const pad = Math.hypot(0.5, raw.beadDepth / 2)
@@ -249,6 +253,7 @@ function boxed(
     ...(raw.symmetry ? { symmetry: raw.symmetry } : {}),
     ...(raw.twoPasses ? { twoPasses: raw.twoPasses } : {}),
     ...(raw.rowsAPass ? { rowsAPass: raw.rowsAPass } : {}),
+    ...(raw.backAndForth ? { backAndForth: raw.backAndForth } : {}),
     ...(raw.back ? { back: raw.back } : {}),
     ...(raw.pair ? { pair: raw.pair } : {}),
     ...(raw.slack ? { slack: raw.slack } : {}),
@@ -683,7 +688,7 @@ export function fringeLayout(settings: FringeSettings, top: FringeTop = BRICK_TO
     // hang by.
     const slack = { x: 0, y: gap - (1 - Math.min(depth, 1)) }
     return boxed(
-      { positions, panels, seams, slack, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(top.lines === 'shiftedRows' && top.drop > 1 ? { rowsAPass: top.drop } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
+      { positions, panels, seams, slack, beadDepth: depth, symmetry: MIRRORED_ACROSS, ...(top.twoPasses ? { twoPasses: { lower } } : {}), ...(top.lines === 'shiftedRows' && top.drop > 1 ? { rowsAPass: top.drop } : {}), ...(top.lines === 'shiftedRows' ? { backAndForth: { otherEndRow: LOWER_ROW } } : {}), ...(pair ? { pair: { x: shift, y: 0 } } : {}) },
       middle,
     )
   })

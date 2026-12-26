@@ -120,6 +120,9 @@ const MIDDLE_START_KEY = { top: 'middleToBottom', right: 'middleToLeft', bottom:
 
 const START_KEY = { centre: 'firstCentre', point: 'firstPoint', base: 'firstBase', widest: 'firstWidest', lowestWidest: 'firstLowestWidest', loops: 'firstBaseLoops', parts: 'partsThenJoins' } as const
 
+/** A Fringe earring's starts where its top's rows go back and forth (brick stitch); the others keep their own. */
+const MARKED_START_KEY = { ...START_KEY, base: 'markedBase', widest: 'markedWidest', lowestWidest: 'markedLowestWidest', loops: 'markedBaseLoops' } as const
+
 /** Where the Word chart's line on runs draws a bead: an outlined swatch with the letter C. */
 export const RUN_NOTE_BEAD = '\ufffc'
 
@@ -148,6 +151,11 @@ function spineUnits({ before, pair, after }: WordSpine): PrintedRunUnit[] {
   return [...runUnits(before), ...pairUnits(pair), ...runUnits(after)]
 }
 
+/** A Drop's line: each stack in its brackets, a run of one color too (`(2 ▢)`). */
+function stackUnits(stacks: readonly WordRun[][]): PrintedRunUnit[] {
+  return stacks.flatMap(pairUnits)
+}
+
 /** Led by a Custom frame's pass in words ("Round 3:"), or the pass alone where it lists no beads (a join). */
 function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunUnit[] {
   if (!step) return runs
@@ -160,9 +168,10 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
   const row = chart.rows[0]?.number ?? 1
   const next = chart.rows.find((each) => each.otherEnd)?.number
   const edgeNote = next === undefined ? fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row }) : fillBlanks(t[MIDDLE_START_KEY[chart.firstEdge]], { row, next })
-  const notes = [chart.start ? t[START_KEY[chart.start]] : edgeNote]
-  // Row 1 at the left or right: the rows run down the picture. A Custom frame's `firstEdge` is always the top.
-  const down = chart.firstEdge === 'left' || chart.firstEdge === 'right'
+  const notes = [chart.start ? t[(chart.marked ? MARKED_START_KEY : START_KEY)[chart.start]] : edgeNote]
+  // Row 1 at the left or right: the rows run down the picture. A Custom frame's `firstEdge` is always the top, and it
+  // says so itself.
+  const down = chart.down || chart.firstEdge === 'left' || chart.firstEdge === 'right'
   if (!chart.marked && !chart.start) notes.push(down ? t.loomReadDown : t.loomRead)
   if (chart.count) notes.push(chart.count === 'even' ? t.evenCount : t.oddCount)
   if (chart.marked) notes.push(down ? t.sidesDown : t.sides)
@@ -170,6 +179,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
   if (chart.earrings) notes.push(chart.earrings === 'copy' ? t.earringsCopy : t.earringsTwo)
   if (chart.rows.some((row) => row.sides)) notes.push(t.pairNote)
   if (chart.rows.some((row) => row.spine)) notes.push(t.middlePairNote)
+  if (chart.rows.some((row) => row.stacks)) notes.push(t.stackNote)
   return {
     title: t.title,
     ...(chart.hasEmpty ? { empty: t.empty } : {}),
@@ -179,8 +189,8 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
       first: row.number,
       last: row.last ?? row.number,
       ...(row.marker ? { marker: row.marker } : {}),
-      ...(row.otherEnd ? { otherEndNote: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
-      runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : runUnits(row.runs)),
+      ...(row.otherEnd ? { otherEndNote: fillBlanks(t.otherEnd, { row: row.otherEnd }) } : {}),
+      runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : row.stacks ? stackUnits(row.stacks) : runUnits(row.runs)),
     })),
   }
 }
