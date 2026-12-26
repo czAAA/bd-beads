@@ -247,19 +247,12 @@ const arrowDone = computed(() => props.drop >= 3)
   display: inline;
 }
 
-/* The track fills what is left, never under 64. */
-.row-progress__back,
-.row-progress__reset,
-.row-progress__marks,
-.row-progress__done {
-  flex: none;
-}
-
 .row-progress__track--margin {
   flex: none;
   width: var(--margin-track);
 }
 
+/* The track fills what is left, never under 64. */
 .row-progress__track--strip {
   flex: 1 0 var(--margin-track);
   width: auto;
@@ -314,7 +307,7 @@ const arrowDone = computed(() => props.drop >= 3)
   border: 1px solid var(--switch-off);
 }
 
-.row-progress__done--icon {
+.row-progress :deep(.row-progress__done--icon) {
   padding-inline: var(--space-6);
 }
 
@@ -322,15 +315,16 @@ const arrowDone = computed(() => props.drop >= 3)
   display: none;
 }
 
-.row-progress__arrow--right :deep(svg) {
+/* Under `:deep`, as a button inside its Tooltip's wrapper carries no scope id of this file. */
+.row-progress :deep(.row-progress__arrow--right svg) {
   transform: rotate(-90deg);
 }
 
-.row-progress__arrow--up :deep(svg) {
+.row-progress :deep(.row-progress__arrow--up svg) {
   transform: rotate(180deg);
 }
 
-.row-progress__arrow--left :deep(svg) {
+.row-progress :deep(.row-progress__arrow--left svg) {
   transform: rotate(90deg);
 }
 

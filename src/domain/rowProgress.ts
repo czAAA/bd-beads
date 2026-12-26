@@ -140,10 +140,9 @@ export function seenWayOf(project: Layered, ref: FrameRef): SeenWay {
   return wayAt(project, ref, frameQuarterTurnOf(project, ref) / 90)
 }
 
-/** Top to bottom, then right to left, bottom to top, left to right, a quarter turn on screen at a time, the Frame's
- * and the Table's together, whatever the Technique. */
+/** From the current row to the next on screen: `seenWayOf` with the Table's quarter turns counted too. */
 export function arrowWayOf(project: Layered, ref: FrameRef): SeenWay {
-  return CLOCKWISE[nearestQuarterTurn(frameAngleOf(project, ref)) / 90]!
+  return wayAt(project, ref, nearestQuarterTurn(frameAngleOf(project, ref)) / 90)
 }
 
 /** In passes. */
