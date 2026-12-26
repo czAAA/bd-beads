@@ -18,7 +18,8 @@ Two rules bind the smell baseline:
 - (b) any baseline smell, named;
 - (c) for each test the diff adds, whether it is FIRST and worth having (flag overtesting as firmly as missing tests);
 - (d) each comment on an added or changed line that "Comment a non-obvious why" (`CODING_STANDARDS.md`, Naming and comments) would drop, with the reason it goes: **hard** when it plainly restates the code or only cites a ticket, else judgement. Never a comment on a line the diff leaves alone;
-- (e) for each App test (`src/App*.test.ts`) the diff adds or grows, which lower level already asserts the behaviour: search the tests of the domain rule, the flow and the component it goes through. If one does, the App test keeps only the wiring (the control reaches its flow, one happy path); name that lower test and the assertions to drop. An App test that repeats a lower level is **hard** (`docs/testing.md`, Where a test goes).
+- (e) for each App test (`src/App*.test.ts`) the diff adds or grows, which lower level already asserts the behaviour: search the tests of the domain rule, the flow and the component it goes through. If one does, the App test keeps only the wiring (the control reaches its flow, one happy path); name that lower test and the assertions to drop. An App test that repeats a lower level is **hard** (`docs/testing.md`, Where a test goes);
+- (f) if the diff changes something a maker sees or does, whether an Academy Article still names or shows the old way (`CODING_STANDARDS.md`, The Academy shows the app as it is): search `src/academy/articles/*/en.md` for the changed controls' labels, and look at the pictures those Articles show of that screen. The diff won't show it, as what is wrong is the file it leaves alone. An Article or picture left out of date is **hard**.
 
 **Hard:** a documented-standard breach, or an unambiguous bug. **Judgement:** every smell, and anything you are unsure of.
 

@@ -30,9 +30,11 @@ Specs are not tickets: a spec is kept in `docs/specs/` (`NNNN-<slug>.md`), never
 
 - [ ] One checkable outcome per line
 - [ ] ...
+- [ ] Every Academy Article that names or shows what changed is updated, or none does
 - [ ] The ticket is archived in the docs repo and pushed
 ```
 
+- The Academy box is on every ticket that changes something a maker sees or does (`CODING_STANDARDS.md`, The Academy shows the app as it is); leave it out of the rest.
 - `**Status:**` holds exactly one triage label (`docs/agents/triage-labels.md`); a ticket with a branch or worktree being worked on is at least `ready-for-agent` or `ready-for-human`.
 - Sections a larger ticket may add under the checklist: `### <group>` headings to split the checklist, and `### Done when` for the checks that close it.
 - On closing, tick every box that was done, say in the ticket what was left out and why, set `**Status:** done`, and move the file to `.archive/` in the docs repo, committed and pushed at once (all one command: Archiving, below). Closing happens when the PR that completes the ticket is open and ready for review, not at the merge; a PR that is one step of a larger ticket doesn't close it. If review finds something wrong or missing, the ticket comes back: moved out of `.archive/`, `**Status:** ready-for-agent`, what is open unticked.
