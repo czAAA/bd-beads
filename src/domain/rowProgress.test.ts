@@ -140,7 +140,6 @@ describe('the one way each Technique is woven (ticket 1292)', () => {
       expect(rowProgressOf(project, frameIdIn(project))).toBe(0)
       expect(firstRow(project)).toEqual([row])
       expect(seenWayOf(project, frameIdIn(project))).toBe(seen[turns])
-      // The arrows count the Table's quarter turns as well (ticket 1504).
       for (const table of [0, 1, 2, 3]) expect(arrowWayOf(withCanvas(project, { tableTurn: table * 90 }), frameIdIn(project)), `${turns} ${table}`).toBe(seen[(turns + table) % 4])
     }
   })
