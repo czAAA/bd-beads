@@ -41,6 +41,8 @@ interface WordRow {
   /** For peyote, brick stitch and a Kite: L reads left to right, R right to left; top to bottom and bottom to top
    * where rows run down the picture. */
   marker?: 'L' | 'R'
+  /** The first row worked with the thread's other end (brick stitch below its widest row). */
+  otherEnd?: true
   /** A Custom frame's. A join lists no runs. */
   step?: OrderStep
   runs: WordRun[]
@@ -118,6 +120,7 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   const rulerNumber = rulerNumberOf(shown, box, frame)
   const numbered = frame.numberFrom ? numberedFrom(shown, frame, frame.numberFrom) : rulerNumber
 
+  const otherEnd = kept.findIndex(({ pass }) => pass >= (order.otherEndFrom ?? Number.POSITIVE_INFINITY))
   const rows: WordRow[] = kept.map(({ pass, positions }, index) => {
     const colors = positions.map(({ row, column }) => {
       const hex = colorAt(beads, row, column)
@@ -129,7 +132,7 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
     const line = order.lineOf(pass)
     // Peyote counts its passes, two a line, from Rows 1&2; a line woven in one pass carries its ruler's number.
     const number = twoPasses ? (index === 0 ? 1 : index + 2) : line === undefined ? index + 1 : numbered(line)
-    return { number, both: twoPasses && index === 0, ...(marker ? { marker } : {}), runs: runsOf(colors) }
+    return { number, both: twoPasses && index === 0, ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors) }
   })
 
   return {

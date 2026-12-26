@@ -143,14 +143,27 @@ describe('printText Word chart (ticket 0574)', () => {
 
   it('writes the rows as words with the range, the notes and the runs', () => {
     const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 2, unit: 'beads' } })
-    const painted = paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 0, column: 1 }, { row: 1, column: 2 }], red.hex)
+    const painted = paintAt(withLayers(base, { rowProgress: 0 }), [{ row: 0, column: 0 }, { row: 1, column: 2 }], red.hex)
     const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
     expect(chart.title).toBe('Word chart')
     expect(chart.notes).toEqual(['Row 2 is at the bottom of the picture.', en.print.wordChart.sides, runNote])
     expect(chart.rows).toEqual([
       { label: '2', first: 2, last: 2, marker: 'L', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
-      { label: '1', first: 1, last: 1, marker: 'R', runs: [[{ count: 1 }], [{ count: 2, letter: 'C' }]] },
+      { label: '1', first: 1, last: 1, marker: 'R', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
+    ])
+  })
+
+  it('says to start in the middle where brick stitch\'s widest row is there, and when to take the other end of the thread (ticket 1507)', () => {
+    const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 3, unit: 'beads' } })
+    const painted = paintAt(base, [{ row: 0, column: 1 }, { row: 1, column: 0 }, { row: 1, column: 2 }, { row: 2, column: 1 }], red.hex)
+    const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
+
+    expect(chart.notes[0]).toBe('Start at row 2 and work to the top of the picture. Then go on from row 3 with the other end of the thread.')
+    expect(chart.rows.map(({ label, marker, note }) => ({ label, marker, note }))).toEqual([
+      { label: '2', marker: 'L' },
+      { label: '1', marker: 'R' },
+      { label: '3', marker: 'L', note: 'Go on with the other end of the thread, at the first bead of row 2.' },
     ])
   })
 

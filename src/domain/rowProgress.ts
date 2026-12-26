@@ -7,6 +7,7 @@ import { touchFrameSheet } from './frameSheet'
 import { frameGeometryOf } from './frameGeometryOf'
 import type { LayerGeometry } from './layerGeometry'
 import { frameWeave } from './layerWeave'
+import { describeWeave } from './weave'
 import type { Project } from './project'
 import type { RowOrder } from './rowOrder'
 import { nearestQuarterTurn } from './canvasOrientation'
@@ -81,7 +82,8 @@ function seenFrom(fromLast: boolean, quarters: number): SeenWay {
 function countKept(held: Partial<OwnRowProgress & SeenRowProgress> | undefined, sheet: ShapedSheet, quarters: number): unknown {
   // A Custom frame's order is its shape's own, so its one count along its rows stays whatever its Technique.
   if (frameShapeOf(sheet)) return held && 'way' in held ? held.down : held?.currentRow
-  const { fromLast } = rowOrderOf(sheet)
+  // Such a count is of a Frame woven whole (readRowStart).
+  const { fromLast } = rowOrderOf({ ...sheet, rowStart: { whole: true } })
   if (held && 'way' in held) {
     const woven = seenFrom(fromLast, quarters)
     return held.way === woven ? held[woven] : 0
@@ -137,14 +139,16 @@ export function progressWithoutLine(project: Layered, line: AreaLine, ref: Frame
   const held = frame.rowStart
   if (line.axis === 'row') {
     const rowProgress = rowProgressOf(project, ref) - finishedOnLine(project, line, ref).passes
-    // The start moves up with the rows after the line; where the line is the start, on to the row woven next.
-    const before = held && (line.index < held.row || (line.index === held.row && held.fromLast))
-    const row = held && Math.min(frame.rows - 2, Math.max(0, held.row - (before ? 1 : 0)))
-    return { rowProgress, rowStart: rowProgress > 0 && held ? { ...held, row: row! } : undefined }
+    if (rowProgress <= 0 || !held) return { rowProgress, rowStart: undefined }
+    // Where the line is the start, it goes to the row woven next; then up with the rows after the line.
+    const start = line.index === held.row ? (frameRowOrder(project, ref).wovenRows![1] ?? held.row) : held.row
+    return { rowProgress, rowStart: { ...held, row: Math.min(frame.rows - 2, Math.max(0, start - (start > line.index ? 1 : 0))) } }
   }
+  // Only two passes a line make the end follow the width; brick stitch's widest row may move, the start is held.
   // As each would be started now: only the removal moves the end, not what was painted since the start.
   const startedFrom = (columns: number, its: BeadMap) => rowOrderOf({ ...frame, ...frameWeave(project, ref), columns, beads: its, rowStart: held?.whole ? { whole: true } : undefined }).fromLast
-  return startedFrom(frame.columns, frame.beads) === startedFrom(frame.columns - 1, beads) ? { rowProgress: rowProgressOf(project, ref), rowStart: held } : { rowProgress: 0, rowStart: undefined }
+  const sameEnd = !describeWeave(frameWeave(project, ref)).twoPasses || startedFrom(frame.columns, frame.beads) === startedFrom(frame.columns - 1, beads)
+  return sameEnd ? { rowProgress: rowProgressOf(project, ref), rowStart: held } : { rowProgress: 0, rowStart: undefined }
 }
 
 /** The grid is untouched. */
@@ -154,10 +158,13 @@ export function resetRowProgress(project: Project, ref: FrameRef): Project {
 
 /** When the Frame lies `quarters` quarter turns round. */
 function wayAt(project: Layered, ref: FrameRef, quarters: number): SeenWay {
-  return seenFrom(!!frameById(project, ref) && frameRowOrder(project, ref).fromLast, quarters)
+  if (!frameById(project, ref)) return seenFrom(false, quarters)
+  const { fromLast, otherEndFrom = Number.POSITIVE_INFINITY } = frameRowOrder(project, ref)
+  // The rows behind the first run the other way, the last row before them already pointing to them.
+  return seenFrom(fromLast !== rowProgressOf(project, ref) + 1 >= otherEndFrom, quarters)
 }
 
-/** From the end its Technique is woven from, turned as the Frame lies on its nearest quarter turn, the Table's twist
+/** The way from the current row to the next, turned as the Frame lies on its nearest quarter turn, the Table's twist
  * not counted. @internal Tests ask it in Table terms; the arrows take `arrowWayOf`. */
 export function seenWayOf(project: Layered, ref: FrameRef): SeenWay {
   return wayAt(project, ref, frameQuarterTurnOf(project, ref) / 90)

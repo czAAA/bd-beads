@@ -50,6 +50,8 @@ export interface PrintedWordRow {
   first: number
   last: number
   marker?: 'L' | 'R'
+  /** Printed above the row, never apart from it. */
+  note?: string
   runs: PrintedRunUnit[]
 }
 
@@ -112,6 +114,9 @@ export function headerMaker(maker: string): string {
 
 const FIRST_ROW_KEY = { top: 'firstTop', right: 'firstRight', bottom: 'firstBottom', left: 'firstLeft' } as const
 
+/** By where Row 1 would be, so the rows from a start in the middle go to the other edge. */
+const MIDDLE_START_KEY = { top: 'middleToBottom', right: 'middleToLeft', bottom: 'middleToTop', left: 'middleToRight' } as const
+
 const START_KEY = { centre: 'firstCentre', point: 'firstPoint', base: 'firstBase', widest: 'firstWidest', lowestWidest: 'firstLowestWidest', loops: 'firstBaseLoops', parts: 'partsThenJoins' } as const
 
 /** Where the Word chart's line on runs draws a bead: an outlined swatch with the letter C. */
@@ -151,7 +156,10 @@ function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunU
 /** Letters and numbers stay as they are. A Custom frame's line names its round, row, part or join before its runs. */
 function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], steps: Translations['rowProgress']): PrintedWordChart {
   // By the ruler's number, so a Schema worked from the bottom or the right starts at its last row.
-  const notes = [chart.start ? t[START_KEY[chart.start]] : fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row: chart.rows[0]?.number ?? 1 })]
+  const row = chart.rows[0]?.number ?? 1
+  const next = chart.rows.find((each) => each.otherEnd)?.number
+  const edgeNote = next === undefined ? fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row }) : fillBlanks(t[MIDDLE_START_KEY[chart.firstEdge]], { row, next })
+  const notes = [chart.start ? t[START_KEY[chart.start]] : edgeNote]
   // Row 1 at the left or right: the rows run down the picture. A Custom frame's `firstEdge` is always the top.
   const down = chart.firstEdge === 'left' || chart.firstEdge === 'right'
   if (!chart.marked && !chart.start) notes.push(down ? t.loomReadDown : t.loomRead)
@@ -170,6 +178,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
       first: row.number,
       last: row.both ? 2 : row.number,
       ...(row.marker ? { marker: row.marker } : {}),
+      ...(row.otherEnd ? { note: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
       runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : runUnits(row.runs)),
     })),
   }
