@@ -1,4 +1,4 @@
-import { forEachBead, type BeadMap, type Rect } from './canvas'
+import type { Rect } from './canvas'
 import type { WeaveGeometry } from './weaveGeometry'
 
 /** The first and last of a run of rows, as the Frame numbers them. */
@@ -9,10 +9,13 @@ interface RowSpan {
 
 type FirstRowWeave = Pick<WeaveGeometry, 'twoPasses' | 'passes' | 'shifted' | 'staggers' | 'rowCycle'> & { staggerStart: number }
 
+/** Visits the position of every bead. */
+type EachBead = (visit: (row: number, column: number) => void) => void
+
 /** A Technique's two answers about a drawing: which of its rows is woven first, and which is next. */
 export interface RowSteps {
-  /** `fromLast` where the weaving goes on toward the Frame's first row. Without `beads`, every row is as wide. */
-  first(drawing: Rect, weave: FirstRowWeave, beads?: BeadMap): { row: number; fromLast: boolean }
+  /** `fromLast` where the weaving goes on toward the Frame's first row. Without `eachBead`, every row is as wide. */
+  first(drawing: Rect, weave: FirstRowWeave, eachBead?: EachBead): { row: number; fromLast: boolean }
   /** The row after those `woven`, of a drawing that holds more. */
   next(woven: RowSpan, drawing: RowSpan, fromLast: boolean): number
 }
@@ -38,17 +41,15 @@ export function blockRows({ shifted, staggers, twoPasses, rowCycle }: Omit<First
 
 /** From the widest block of rows (the lowest of several), first bead to last, gaps included, so the work only narrows:
  * toward the first row, or away from it where that block is the drawing's first and there is nothing above. */
-export const fromWidest: RowSteps['first'] = ({ row: top, rows }, weave, beads) => {
+export const fromWidest: RowSteps['first'] = ({ row: top, rows }, weave, eachBead) => {
   const bottom = top + rows - 1
   const block = blockRows(weave)
   const blockOf = (row: number) => Math.floor((row + weave.staggerStart) / block)
   const ends = new Map<number, { left: number; right: number }>()
-  if (beads) {
-    forEachBead(beads, (row, column) => {
-      const known = ends.get(blockOf(row))
-      ends.set(blockOf(row), { left: Math.min(column, known?.left ?? column), right: Math.max(column, known?.right ?? column) })
-    })
-  }
+  eachBead?.((row, column) => {
+    const known = ends.get(blockOf(row))
+    ends.set(blockOf(row), { left: Math.min(column, known?.left ?? column), right: Math.max(column, known?.right ?? column) })
+  })
   const reach = (at: number) => {
     const known = ends.get(at)
     return known ? known.right - known.left + 1 : 0

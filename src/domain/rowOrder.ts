@@ -1,4 +1,4 @@
-import { beadBounds, type BeadMap, type Rect, type RowStart } from './canvas'
+import { beadBounds, forEachBead, type BeadMap, type Rect, type RowStart } from './canvas'
 import { nearestQuarterTurn } from './canvasOrientation'
 import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
 import type { GridPosition, Rotation } from './grid'
@@ -98,7 +98,8 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
   const woven = held?.whole ? whole : reachingRow(drawing, held?.row)
   const span = { top: woven.row, bottom: woven.row + woven.rows - 1 }
   // A Frame woven whole was started by its box alone, whatever is painted in it.
-  const chosen = rowSteps.first(woven, description, held?.whole ? undefined : sheet.beads)
+  const beads = held?.whole ? undefined : sheet.beads
+  const chosen = rowSteps.first(woven, description, beads && ((visit) => forEachBead(beads, visit)))
   const fromLast = held?.fromLast ?? chosen.fromLast
   const first = Math.min(span.bottom, Math.max(span.top, held?.row ?? chosen.row))
   const sequence = woven.rows > 0 ? [first] : []
