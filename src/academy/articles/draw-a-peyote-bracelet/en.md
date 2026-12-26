@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/weave-a-peyote-band/). Rows in peyote are not straight lines, so here is [how to tell which row you are on](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
+Peyote beads sit like bricks in a wall, each one tucked between two neighbours. Draw your bracelet here first, then [weave it](/academy/weave-a-peyote-band/). Rows in peyote are not straight lines, so here is [how to tell which row you are on](/academy/keep-your-place/#how-peyote-is-counted).
 
 ## Start the Project
 

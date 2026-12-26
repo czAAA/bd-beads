@@ -2,7 +2,7 @@ import type { Article } from '../domain/academyArticle'
 import { BEAD_SKETCHES, type BeadSketchLayout } from './beadSketch'
 
 /** Articles about what the app shows: a piece of it, `public/academy/pictures/card-<slug>-<theme>.webp`. */
-const PICTURED = ['draw-a-peyote-bracelet', 'beads-needed', 'print-the-pattern', 'starters', 'convert-image', 'saved-projects-and-files']
+const PICTURED = ['draw-a-peyote-bracelet', 'keep-your-place', 'beads-needed', 'print-the-pattern', 'starters', 'convert-image', 'saved-projects-and-files']
 
 /** A drawing is scaled to fit in this, in px (the picture on an iPad's card), but no smaller than `SMALLEST`. */
 const ROOM = { width: 236, height: 100 }

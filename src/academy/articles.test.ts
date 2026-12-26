@@ -13,7 +13,7 @@ import { DRAWINGS } from './drawings'
 const SAMPLE = 'draw-a-peyote-bracelet'
 /** Articles whose English was rewritten and whose translations still hold the text before it: translate them and take the
  * slug off. */
-const AWAITING_TRANSLATION = ['beads-needed']
+const AWAITING_TRANSLATION = ['beads-needed', 'keep-your-place']
 
 describe('the Academy’s articles (ticket 1392)', () => {
   // Each line is an article a language shows in English: translating it removes its line here, a new English-only
