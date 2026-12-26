@@ -22,21 +22,21 @@ function picture(matrix: QrMatrix, scale = 6): { data: Uint8ClampedArray; width:
 }
 
 describe('qrMatrix', () => {
-  it('is a 25 × 25 code that a QR reader decodes to the address', () => {
+  it('is a 29 × 29 code that a QR reader decodes to the address', () => {
     const matrix = qrMatrix('https://openbeads.com')
-    expect(matrix).toHaveLength(25)
+    expect(matrix).toHaveLength(29)
     const { data, width } = picture(matrix)
     expect(jsQR(data, width, width)?.data).toBe('https://openbeads.com')
   })
 
   it('reads back other strings too, so the encoder is not tuned to one', () => {
-    for (const value of ['a', 'https://example.org/x?y=1', 'openbeads.com/app/']) {
+    for (const value of ['a', 'https://example.org/?y=1', 'openbeads.com/app/', 'x'.repeat(24)]) {
       const { data, width } = picture(qrMatrix(value))
       expect(jsQR(data, width, width)?.data).toBe(value)
     }
   })
 
   it('refuses a string that does not fit', () => {
-    expect(() => qrMatrix('x'.repeat(27))).toThrow()
+    expect(() => qrMatrix('x'.repeat(25))).toThrow()
   })
 })

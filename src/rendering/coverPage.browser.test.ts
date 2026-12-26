@@ -3,13 +3,19 @@ import jsQR from 'jsqr'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { fixtureProject } from '../../e2e/support/projects'
 import { toHex } from '../domain/color'
+import { be } from '../i18n/be'
 import { en } from '../i18n/en'
+import { es } from '../i18n/es'
+import { pl } from '../i18n/pl'
+import { ru } from '../i18n/ru'
+import { uk } from '../i18n/uk'
+import { zh } from '../i18n/zh'
 import { drawCoverPage } from './coverPage'
 import { COVER_URL, coverFooterBox } from './coverFooter'
 import { coverPageLayout } from './coverPageLayout'
 import { mm } from './printPlan'
 import { pageOneLayout } from './pageOneLayout'
-import { loadPrintFonts } from './printPages'
+import { font, loadPrintFonts, MONO, SANS } from './printPages'
 import { PRINT_COLORS } from './printColors'
 import { A4_PORTRAIT } from './printPlan'
 import { printText } from './printText'
@@ -132,11 +138,39 @@ describe("the Cover page's footer (ticket 1233; PrintCover card, The address)", 
     expect(values).toEqual(expect.arrayContaining(['Made with ', 'openbeads.com', words.labels.coverTag, words.exportedAt, '1 / 2']))
   })
 
-  it('has a QR code that reads https://openbeads.com, in the picture, also in Black and white', () => {
-    for (const words of [wordsOf(project), { ...wordsOf(project), blackAndWhite: true }]) {
-      const { canvas } = drawCoverPage(project, words, A4_PORTRAIT, 1, 2, 2)
-      const { data, width, height } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
-      expect(jsQR(data, width, height)?.data).toBe(COVER_URL)
+  it('has a QR code that reads https://openbeads.com, logo and all, at each Export quality, also in Black and white', () => {
+    const { qr } = coverFooterBox(A4_PORTRAIT)
+    const quiet = mm(2.5)
+    // 150, 300 and 450 dpi.
+    for (const scale of [1, 2, 3]) {
+      for (const words of [wordsOf(project), { ...wordsOf(project), blackAndWhite: true }]) {
+        const { canvas } = drawCoverPage(project, words, A4_PORTRAIT, 1, 2, scale)
+        const side = Math.round((qr.size + quiet * 2) * scale)
+        const { data, width, height } = canvas.getContext('2d')!.getImageData(Math.round((qr.x - quiet) * scale), Math.round((qr.y - quiet) * scale), side, side)
+        expect(jsQR(data, width, height)?.data, `${scale * 150} dpi, black and white ${'blackAndWhite' in words}`).toBe(COVER_URL)
+      }
+    }
+  })
+
+  it('keeps the three lines clear of the page number and the code in every language', async () => {
+    const box = coverFooterBox(A4_PORTRAIT)
+    for (const messages of [en, be, es, pl, ru, uk, zh]) {
+      const words = { ...wordsOf(project), labels: printText(project, messages, 'en', new Date(), { cover: true }, frameIdIn(project)).labels, exportedAt: 'Nov 24, 2026 · 14:35' }
+      const fillText = vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText')
+      const { canvas, links } = drawCoverPage(project, words, A4_PORTRAIT, 12, 12)
+      const calls = [...fillText.mock.calls]
+      fillText.mockRestore()
+      const context = canvas.getContext('2d')!
+      const endOf = (value: string, style: string) => {
+        context.font = style
+        return (calls.find(([written]) => written === value)?.[1] as number) + context.measureText(value).width
+      }
+      context.font = font('400', 7, MONO)
+      const numberStart = (calls.find(([value]) => value === '12 / 12')?.[1] as number) - context.measureText('12 / 12').width
+
+      expect(endOf(words.exportedAt, font('400', 7, MONO))).toBeLessThan(numberStart)
+      expect(endOf(words.labels.coverTag, font('400', 7.5, SANS))).toBeLessThan(box.qr.x)
+      expect(links[0]!.x + links[0]!.width).toBeLessThan(box.qr.x)
     }
   })
 
@@ -145,6 +179,11 @@ describe("the Cover page's footer (ticket 1233; PrintCover card, The address)", 
 
     expect(page.links.map((link) => link.uri)).toEqual([COVER_URL, COVER_URL])
     expect(page.drawing).toContain(' c h f')
+    expect(page.drawing).toContain('1 J 1 j')
+    const { qr, brandBaseline, textX } = coverFooterBox(A4_PORTRAIT)
+    expect(page.links[1]).toMatchObject({ x: qr.x, y: qr.y, width: qr.size, height: qr.size })
+    expect(page.links[0]!.x).toBeGreaterThan(textX)
+    expect(page.links[0]!.y).toBeLessThan(brandBaseline)
     expect(drawCoverPage(project, wordsOf(project), A4_PORTRAIT, 1, 2).drawing).toBeUndefined()
   })
 
@@ -156,8 +195,6 @@ describe("the Cover page's footer (ticket 1233; PrintCover card, The address)", 
     fillText.mockRestore()
     const box = coverFooterBox(A4_PORTRAIT)
 
-    // The code's top is level with the "Made with" row, and the number sits left of it.
-    expect(box.qr.y).toBe(box.markTop)
     // The date's line ends before the page number starts.
     const date = calls.find(([value]) => value === words.exportedAt)!
     const probe = document.createElement('canvas').getContext('2d')!

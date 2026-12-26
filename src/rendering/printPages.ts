@@ -58,12 +58,13 @@ const MARK_PARTS = [
   })),
 ]
 
-export function drawMark(context: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+/** `strokeWidth` is of the mark's 48 box; left out, a big mark is drawn with the thinner stroke. */
+export function drawMark(context: CanvasRenderingContext2D, x: number, y: number, size: number, color: string, strokeWidth = size >= 64 ? 3.2 : 3.8): void {
   context.save()
   context.translate(x, y)
   context.scale(size / 48, size / 48)
   context.strokeStyle = color
-  context.lineWidth = size >= 64 ? 3.2 : 3.8
+  context.lineWidth = strokeWidth
   context.lineCap = 'round'
   context.lineJoin = 'round'
   for (const part of MARK_PARTS) {
@@ -77,6 +78,45 @@ export function drawMark(context: CanvasRenderingContext2D, x: number, y: number
     }
   }
   context.restore()
+}
+
+type Point = readonly [number, number]
+
+/** As a share of the radius: where a cubic's control points sit to draw a quarter circle. */
+const QUARTER = 0.5522847498
+
+function circleCurve(cx: number, cy: number, r: number): Point[] {
+  const k = r * QUARTER
+  return [
+    [cx + r, cy],
+    [cx + r, cy + k], [cx + k, cy + r], [cx, cy + r],
+    [cx - k, cy + r], [cx - r, cy + k], [cx - r, cy],
+    [cx - r, cy - k], [cx - k, cy - r], [cx, cy - r],
+    [cx + k, cy - r], [cx + r, cy - k], [cx + r, cy],
+  ]
+}
+
+/** A path of the mark's file, which uses only absolute M, V and C. */
+function pathCurve(path: string): Point[] {
+  const points: Point[] = []
+  for (const [, command, values] of path.matchAll(/([MVC])([^MVC]+)/g)) {
+    const numbers = values!.trim().split(/[\s,]+/).map(Number)
+    if (command === 'V') {
+      // A straight line as a cubic: its control points on its ends.
+      const from = points.at(-1)!
+      const to: Point = [from[0], numbers[0]!]
+      points.push(from, to, to)
+    } else {
+      for (let at = 0; at < numbers.length; at += 2) points.push([numbers[at]!, numbers[at + 1]!])
+    }
+  }
+  return points
+}
+
+/** The mark `drawMark` draws, for a PDF: each curve its start, then three points a cubic. */
+export function markCurves(x: number, y: number, size: number): Point[][] {
+  const place = ([px, py]: Point): Point => [x + (px * size) / 48, y + (py * size) / 48]
+  return MARK_PARTS.map((part) => ('path' in part ? pathCurve(part.path) : circleCurve(...part.circle)).map(place))
 }
 
 export function text(context: CanvasRenderingContext2D, value: string, x: number, y: number, style: string, color: string, align: CanvasTextAlign = 'left', maxWidth?: number): number {
