@@ -220,10 +220,11 @@ test('the focus goes with Expand the Frame to Back to the Canvas and back', asyn
   }
 })
 
-// A phone's expanded view (MarginSheet card, Expanded on a phone; ticket 1290): the whole Frame between the corner
-// buttons and the foot, the full Tool pill and Row progress under or beside it, and the sheet behind ···.
+// A phone's expanded view (MarginSheet card, Expanded on a phone; tickets 1290, 1501): the Frame at a reading size
+// between the corner buttons and the line of colors, the full Tool pill and Row progress under or beside it, and the
+// sheet behind ··· and the line.
 const PHONES = { upright: { width: 390, height: 844 }, sideways: { width: 844, height: 390 } } as const
-const PHONE_SHAPES = { mid: { columns: 24, rows: 70 }, wide: { columns: 120, rows: 14 } } as const
+const PHONE_SHAPES = { mid: { columns: 24, rows: 90 }, wide: { columns: 60, rows: 14 } } as const
 
 for (const [way, viewport] of Object.entries(PHONES)) {
   test.describe(`on a phone ${way}`, () => {
@@ -241,7 +242,7 @@ for (const [way, viewport] of Object.entries(PHONES)) {
         await settle(page)
         // Nothing of the foot or the corners is off screen or over the rows' window.
         const rows = (await page.getByTestId('margin-expanded-window').boundingBox())!
-        for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'tool-pill', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
+        for (const id of ['margin-expand-frame', 'margin-frame-tools', 'margin-phone-undo', 'margin-phone-redo', 'margin-phone-legend', 'tool-pill', 'margin-progress-previous', 'margin-progress-strip-reset', 'margin-progress-strip-marks', 'margin-progress-next']) {
           const box = (await page.getByTestId(id).boundingBox())!
           expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width && box.y + box.height <= viewport.height, `${id} on screen`).toBe(true)
           const over = box.x < rows.x + rows.width - 1 && box.x + box.width > rows.x + 1 && box.y < rows.y + rows.height - 1 && box.y + box.height > rows.y + 1

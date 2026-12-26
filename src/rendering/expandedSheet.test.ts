@@ -124,21 +124,30 @@ describe('a phone’s expanded sheet (Expanded on a phone, ticket 1290)', () => 
   const upright = { width: 390, height: 844 }
   const sideways = { width: 844, height: 390 }
 
-  it('stands the corner buttons in columns beside a Frame the height binds', () => {
-    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, false)).toEqual({ sideways: false, bar: 'sides' })
-    expect(phoneLayout({ width: 24, height: 70 }, sideways, 26, false)).toEqual({ sideways: true, bar: 'sides' })
+  const zooms = { most: 26, least: 12, reading: 26 }
+  const layout = (frame: { width: number; height: number }, area = sideways, zoomed = false) => phoneLayout(frame, area, zooms, zoomed)
+
+  it('stands the corner buttons in a top row upright, whatever the Frame', () => {
+    for (const frame of [{ width: 24, height: 70 }, { width: 120, height: 14 }, { width: 4, height: 4 }]) {
+      expect(layout(frame, upright)).toEqual({ sideways: false, bar: 'row' })
+    }
   })
 
-  it('stands them in a row over a Frame whose beads the columns would make smaller', () => {
-    expect(phoneLayout({ width: 120, height: 14 }, upright, 26, false).bar).toBe('row')
+  it('sideways, stands them in columns beside a Frame the height binds', () => {
+    expect(layout({ width: 24, height: 70 })).toEqual({ sideways: true, bar: 'sides' })
   })
 
-  it('keeps the columns where the largest bead is reached either way', () => {
-    expect(phoneLayout({ width: 4, height: 4 }, upright, 26, false).bar).toBe('sides')
+  it('sideways, stands them in a row over a Frame whose beads the columns would make smaller', () => {
+    expect(phoneLayout({ width: 120, height: 14 }, sideways, { most: 26, least: 0, reading: 0 }, false).bar).toBe('row')
+  })
+
+  it('keeps the columns where the largest bead is reached either way, or both open at the reading size', () => {
+    expect(layout({ width: 4, height: 4 }).bar).toBe('sides')
+    expect(phoneLayout({ width: 120, height: 14 }, sideways, { most: 1.3, least: 12, reading: 1.3 }, false).bar).toBe('sides')
   })
 
   it('zoomed in, takes the row upright and the columns sideways', () => {
-    expect(phoneLayout({ width: 24, height: 70 }, upright, 26, true).bar).toBe('row')
-    expect(phoneLayout({ width: 120, height: 14 }, sideways, 26, true).bar).toBe('sides')
+    expect(layout({ width: 24, height: 70 }, upright, true).bar).toBe('row')
+    expect(layout({ width: 120, height: 14 }, sideways, true).bar).toBe('sides')
   })
 })

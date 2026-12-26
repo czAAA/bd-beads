@@ -470,13 +470,31 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
   it('counts as zoomed only past the fit, not when the view is merely carried', () => {
     const project = framed(24, 70)
     const { viewport, view, expand, stop } = setup(project, true, true)
-    viewport.value = { width: 390, height: 844 }
+    viewport.value = { width: 844, height: 390 }
     expand.toggle(frameIdIn(project))
+    view.setZoom(view.zoom.value / 2)
     view.carryBy(0, 20)
     expect(expand.content.value?.phone?.bar).toBe('sides')
-    view.setZoom(view.zoom.value * 2)
-    expect(expand.content.value?.phone?.bar).toBe('row')
     stop()
+  })
+
+  // MarginSheet card, Expanded on a phone; ticket 1501.
+  it('opens a wide band at 26px a bead, and a long pattern at the full width', () => {
+    const band = framed(60, 14)
+    const wide = setup(band, true, true)
+    wide.viewport.value = { width: 390, height: 844 }
+    wide.expand.toggle(frameIdIn(band))
+    expect(pitchOf(wide.view.zoom.value)).toBeCloseTo(26, 0)
+    wide.stop()
+
+    const long = framed(24, 90)
+    const tall = setup(long, true, true)
+    tall.viewport.value = { width: 390, height: 844 }
+    tall.expand.toggle(frameIdIn(long))
+    const width = pitchOf(tall.view.zoom.value) * 24
+    expect(width).toBeGreaterThan(320)
+    expect(width).toBeLessThanOrEqual(390)
+    tall.stop()
   })
 
   it('fits a small Frame at no more than 26px a bead', () => {
@@ -487,11 +505,13 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
     stop()
   })
 
-  it('shows a very long Frame whole, past the usual zoom floor', () => {
+  it('zooms a very long Frame out to the whole of it, past the usual zoom floor', () => {
     const project = framed(120, 300)
     const { viewport, view, expand, stop } = setup(project, true, true)
     viewport.value = { width: 844, height: 390 }
     expand.toggle(frameIdIn(project))
+    expect(pitchOf(view.zoom.value) * 300).toBeGreaterThan(390)
+    view.setZoom(0)
     expect(pitchOf(view.zoom.value) * 300).toBeLessThanOrEqual(390)
     stop()
   })

@@ -204,9 +204,8 @@ export function useCanvasView(
    * 400%. */
   function limitZoom(value: number): number {
     const ceiling = options.expanded?.() && expandedFitZoom !== undefined ? Math.max(MAX_ZOOM, expandedFitZoom * EXPANDED_ZOOM_IN_SHARE) : MAX_ZOOM
-    // A phone's zoom goes under its fit to the usual floor, which its fit may be under.
-    const phone = options.expandedMostPitch?.() !== undefined
-    const floor = !options.expanded?.() || expandedFitZoom === undefined ? MIN_ZOOM : phone ? Math.min(MIN_ZOOM, expandedFitZoom) : Math.min(expandedFitZoom, expandedWholeZoom ?? expandedFitZoom)
+    // Out as far as the whole Frame, whatever the fit opened at.
+    const floor = !options.expanded?.() || expandedFitZoom === undefined ? MIN_ZOOM : Math.min(expandedFitZoom, expandedWholeZoom ?? expandedFitZoom)
     return Math.max(floor, Math.min(ceiling, value))
   }
 

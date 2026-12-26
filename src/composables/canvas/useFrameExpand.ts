@@ -58,9 +58,11 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     if (!project || !frame || !deps.phone?.value) return undefined
     const weave = canvasWeave(project)
     const cell = cellSizePx(weave.technique, weave.cell)
-    const most = MARGIN_PX.expanded.phone.mostPitch / Math.max(cell.width, cell.height)
+    const pitch = Math.max(cell.width, cell.height)
+    const { least, reading } = MARGIN_PX.expanded.fit.touch
+    const zooms = { most: MARGIN_PX.expanded.phone.mostPitch / pitch, least: least / pitch, reading: reading / pitch }
     const zoomed = !deps.isAtFit.value && deps.zoom.value > fitZoom.value
-    return phoneLayout(frameShapeAsSeen(project, frame), deps.viewport.value, most, zoomed)
+    return phoneLayout(frameShapeAsSeen(project, frame), deps.viewport.value, zooms, zoomed)
   })
 
   /** Decided here once, for the fit, the sheet and the pill. */
@@ -71,8 +73,8 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     return expandedForm(frameShapeAsSeen(project, frame), deps.viewport.value)
   })
 
-  /** A phone shows the whole Frame at any size. */
-  const fitPitches = () => (deps.phone?.value ? { least: 0, reading: 0 } : MARGIN_PX.expanded.fit[deps.touch?.value ? 'touch' : 'mouse'])
+  /** A phone is led by touch. */
+  const fitPitches = () => MARGIN_PX.expanded.fit[deps.phone?.value || deps.touch?.value ? 'touch' : 'mouse']
 
   const content = computed<ExpandedContent | undefined>(() => {
     const project = deps.currentProject()

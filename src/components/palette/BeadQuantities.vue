@@ -36,7 +36,9 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 
 const legend = computed(() => props.place === 'rail' || props.place === 'band')
-const summaryRows = computed(() => (props.place === 'phone' ? 3 : 5))
+/** The expanded sheet's legend and the phone's sheet list every color. */
+const every = computed(() => !!props.place)
+const SUMMARY_ROWS = 5
 
 const replaceColor = useReplaceColor()
 const frame = computed(() => {
@@ -89,7 +91,7 @@ const piece = computed(() => {
 })
 
 const expanded = ref(false)
-const shown = computed(() => (legend.value || expanded.value ? quantities.value : quantities.value.slice(0, summaryRows.value)))
+const shown = computed(() => (every.value || expanded.value ? quantities.value : quantities.value.slice(0, SUMMARY_ROWS)))
 const needed = computed(() => (props.replaces && frame.value ? { frame: frame.value, colors: shown.value.map(({ hex, count }) => ({ hex, count, weight: weightOf(count) })) } : undefined))
 </script>
 
@@ -126,7 +128,7 @@ const needed = computed(() => (props.replaces && frame.value ? { frame: frame.va
           />
         </li>
       </ul>
-      <button v-if="!legend && quantities.length > summaryRows" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
+      <button v-if="!every && quantities.length > SUMMARY_ROWS" class="ui-control bead-quantities__more" :class="{ 'bead-quantities__more--folded': !expanded }" type="button" :aria-expanded="expanded" data-testid="quantities-toggle" @click="expanded = !expanded">
         <span>{{ expanded ? t.quantities.showFewer : fillBlanks(t.quantities.showAll, { count: quantities.length }) }}</span>
         <AppIcon name="chevron-down" :size="14" class="bead-quantities__chevron" :class="{ 'bead-quantities__chevron--up': expanded }" />
       </button>
