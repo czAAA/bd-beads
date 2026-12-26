@@ -814,10 +814,10 @@ describe('ProjectSurface', () => {
 
   it('draws the Row progress marker on the overlay, over a pass with beads or none', async () => {
     const progress = 2
-    const beads = { 2: { 0: '#e63746', 1: '#e63746' } }
+    const beads = { 0: { 0: '#e63746' }, 2: { 0: '#e63746', 1: '#e63746' } }
 
-    // Row 1, where the pointer starts, holds no bead.
-    await mountSurface(projectOf(20, 10, { beads, rowProgress: 0 }))
+    // The second row woven holds no bead.
+    await mountSurface(projectOf(20, 10, { beads, rowProgress: 1 }))
     const empty = context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)
     expect(empty).toHaveLength(1)
 
