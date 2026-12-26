@@ -6,6 +6,7 @@ area: start
 icon: library
 readTime: 3
 order: 4
+status: draft
 ---
 
 ## Saved by itself

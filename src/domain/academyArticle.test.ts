@@ -19,6 +19,12 @@ describe('an Academy article (ticket 1392)', () => {
     })
   })
 
+  it('is a draft until its front matter says status: ready', () => {
+    expect(parseArticle(file(APP_FACTS), 'a.md').ready).toBeUndefined()
+    expect(parseArticle(file([...APP_FACTS, 'status: draft']), 'a.md').ready).toBeUndefined()
+    expect(parseArticle(file([...APP_FACTS, 'status: ready']), 'a.md').ready).toBe(true)
+  })
+
   it('files a pattern-to-piece article by its stage and its technique, or all of them', () => {
     const facts = (technique: string) => ['title: Weave it', 'lead: Off the screen.', 'category: pattern-to-piece', 'stage: weave', `technique: ${technique}`, 'readTime: 8', 'order: 1']
     expect(parseArticle(file(facts('all')), 'a.md').category).toEqual({ kind: 'pattern-to-piece', stage: 'weave', technique: 'all' })
@@ -43,6 +49,7 @@ describe('an Academy article (ticket 1392)', () => {
     ['a stage that is no name', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: 3', 'technique: all', 'readTime: 1', 'order: 1'])],
     ['an unknown technique', file(['title: T', 'lead: L', 'category: pattern-to-piece', 'stage: draw', 'technique: knitting', 'readTime: 1', 'order: 1'])],
     ['a read time that is no number', file(APP_FACTS.map((line) => line.replace('readTime: 3', 'readTime: soon')))],
+    ['an unknown status', file([...APP_FACTS, 'status: done'])],
     ['a # heading, which is the title’s', file(APP_FACTS, '# Again')],
     ['a link to a script', file(APP_FACTS, 'See [this](javascript:alert(1)).')],
     ['a misspelt named block', file(APP_FACTS, '::pictur[Caption](a.webp)')],

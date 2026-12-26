@@ -4,6 +4,7 @@ import AppIcon from '../components/ui/AppIcon.vue'
 import type { Stage } from '../domain/academyArticle'
 import { pagesBase } from '../i18n/addressLocale'
 import ArticleMeta from './ArticleMeta.vue'
+import ArticleStatus from './ArticleStatus.vue'
 import BeadPiece from './BeadPiece.vue'
 import MatchedText from './MatchedText.vue'
 import { useResolvedTheme } from '../theme/useResolvedTheme'
@@ -30,6 +31,7 @@ const theme = useResolvedTheme()
       <AppIcon v-else-if="icon" :name="icon" :size="40" />
       <BeadPiece v-else-if="category.kind === 'pattern-to-piece'" :technique="category.technique" />
     </span>
+    <ArticleStatus class="article-card__status" :slug="shown.slug" />
     <span class="article-card__title"><MatchedText :text="shown.article.title" :terms="terms" /></span>
     <ArticleMeta class="article-card__meta" :shown="shown" :terms="terms" />
   </a>
@@ -37,6 +39,7 @@ const theme = useResolvedTheme()
 
 <style scoped>
 .article-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -94,6 +97,13 @@ const theme = useResolvedTheme()
   left: 50%;
   max-width: none;
   translate: -50% -50%;
+}
+
+/* On the picture's corner, but not in it: what the picture cuts off is never the tag. */
+.article-card__status {
+  position: absolute;
+  top: calc(var(--space-8) + var(--space-6));
+  right: calc(var(--space-8) + var(--space-6));
 }
 
 /* Wraps, never cut. */

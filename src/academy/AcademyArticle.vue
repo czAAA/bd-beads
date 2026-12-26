@@ -10,6 +10,7 @@ import { academyUrl } from './academyRoute'
 import ArticleMeta from './ArticleMeta.vue'
 import ArticlePicture from './ArticlePicture.vue'
 import ArticleRuns from './ArticleRuns.vue'
+import ArticleStatus from './ArticleStatus.vue'
 import ArticleStepBar from './ArticleStepBar.vue'
 import EnlargeablePicture from './EnlargeablePicture.vue'
 import { headingBeingRead, neighbours, outlineOf, readingPosition, stepsOf } from './articlePage'
@@ -106,6 +107,7 @@ onBeforeUnmount(() => {
     <div class="academy-article__columns">
       <article class="academy-article__article" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-article">
         <p v-if="shown.fallback" class="academy-article__untranslated" :lang="locale" data-testid="academy-untranslated">{{ t.academy.notTranslated }}</p>
+        <ArticleStatus :slug="shown.slug" />
         <ArticleMeta :shown="shown" />
         <h1 class="academy-article__title">{{ shown.article.title }}</h1>
         <p class="academy-article__lead">{{ shown.article.lead }}</p>

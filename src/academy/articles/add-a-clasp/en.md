@@ -6,6 +6,7 @@ stage: finish
 technique: all
 readTime: 5
 order: 3
+status: draft
 ---
 
 ## How long the bracelet should be
