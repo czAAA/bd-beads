@@ -1,4 +1,4 @@
-import { beadBounds, forEachBead, type BeadMap, type Rect, type RowStart } from './canvas'
+import { beadBounds, colorAt, forEachBead, type BeadMap, type Rect, type RowStart } from './canvas'
 import { nearestQuarterTurn } from './canvasOrientation'
 import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
 import type { GridPosition, Rotation } from './grid'
@@ -37,6 +37,9 @@ export interface RowOrder {
   sidesOf?(pass: number): readonly RoundSide[] | undefined
   /** For the Word chart; none for any pass but a row worked across a spine. */
   spineOf?(pass: number): SpineRow | undefined
+  /** For the Word chart: a brick stitch Drop's block cut into stacks in the order they go on the needle, which
+   * `positionsOf` lists row by row. Of `among`, else the whole pass; none where that is one row of beads. */
+  stacksOf?(pass: number, among?: readonly GridPosition[]): GridPosition[][] | undefined
   /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
    * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
@@ -76,6 +79,22 @@ type RowsSheet = Weave & { rows: number; columns: number; beads?: BeadMap; rowSt
 /** By bead map (ADR 0080), with what else it was worked out from. */
 const rowsOrders = new WeakMap<BeadMap, { key: string; order: RowOrder }>()
 
+/** A Drop's block stack by stack (ticket 1509), along the row as `positions` runs; `toward` is 1 where the work grows
+ * to higher rows. The first block is a ladder, its stacks in turn and the last one `toward`, so the thread leaves
+ * there; a later block's first stack is nearer bead first, the others farther. A stack with no bead takes no turn. */
+function inStacks(positions: readonly GridPosition[], toward: 1 | -1, ladder: boolean, strung: (position: GridPosition) => boolean = () => true): GridPosition[][] | undefined {
+  if (new Set(positions.map(({ row }) => row)).size < 2) return undefined
+  const columns = new Map<number, GridPosition[]>()
+  for (const position of positions) columns.set(position.column, [...(columns.get(position.column) ?? []), position])
+  const stacks = [...columns.values()]
+  const taken = stacks.filter((stack) => stack.some(strung))
+  return stacks.map((stack) => {
+    const at = taken.indexOf(stack)
+    const ahead = ladder ? (taken.length - 1 - at) % 2 === 0 : at === 0
+    return [...stack].sort((a, b) => (a.row - b.row) * (ahead ? toward : -toward))
+  })
+}
+
 /** Loom and brick stitch one pass a row (brick stitch from the widest), peyote two after the first, over the box round
  * the Frame's beads. */
 export function rowsOrder(sheet: RowsSheet): RowOrder {
@@ -103,7 +122,8 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
   const { passes, twoPasses, rowSteps } = description
   const held = sheet.rowStart
   const whole = { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns }
-  const drawing = (sheet.beads && beadBounds(sheet.beads)) ?? whole
+  const painted = sheet.beads && beadBounds(sheet.beads)
+  const drawing = painted ?? whole
   const woven = held?.whole ? whole : reachingRow(drawing, held?.row)
   const span = { top: woven.row, bottom: woven.row + woven.rows - 1 }
   // A Frame woven whole was started by its box alone, whatever is painted in it.
@@ -169,8 +189,8 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
       : lines[passes.lineOf(pass)]!.flatMap((row) => Array.from({ length: woven.columns }, (_, at) => ({ row, column: woven.column + at })).filter((position) => passAt(position) === pass))
 
   // A Frame woven whole may start on empty rows: its sides are counted from the first painted one, as printed.
-  const painted = (row: number) => row >= drawing.row && row < drawing.row + drawing.rows
-  const lead = held?.whole ? Math.max(0, lines.findIndex((each) => each.some(painted))) : 0
+  const drawn = (row: number) => row >= drawing.row && row < drawing.row + drawing.rows
+  const lead = held?.whole ? Math.max(0, lines.findIndex((each) => each.some(drawn))) : 0
   const lastOfFirst = twoPasses && lead > 0 ? 2 * lead : lead
   // The next row starts over an end of the first: over the last bead strung, and from the Frame's first column where
   // both ends or neither would do.
@@ -189,12 +209,19 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
         return backward !== ((pass - from) % 2 === 1)
       }
 
+  const positionsOf = (pass: number) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass))
+  // A Frame with no beads is woven whole, so all of it is strung.
+  const strung = painted ? ({ row, column }: GridPosition) => colorAt(sheet.beads!, row, column) !== null : undefined
+  const stacksOf = (pass: number, among: readonly GridPosition[] = positionsOf(pass)) =>
+    among.length > 0 ? inStacks(among, reversed(among[0]!.row) ? -1 : 1, passes.lineOf(pass) === lead, strung) : undefined
+
   return {
     fromLast,
     ...(otherEndFrom !== undefined ? { otherEndFrom } : {}),
     count,
     passAt,
-    positionsOf: (pass) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass)),
+    positionsOf,
+    ...(block > 1 ? { stacksOf } : {}),
     lineOf: (pass) => lines[passes.lineOf(pass)]?.[0],
     numbersOf,
     marksOf,
@@ -211,6 +238,7 @@ interface LayoutPass {
   sides?: RoundSide[]
   spine?: SpineRow
   words?: GridPosition[]
+  stacks?: GridPosition[][]
 }
 
 /** The step-up leads into the corner pair across the Seam into its first panel, so its last panel's last bead comes
@@ -317,7 +345,9 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         rowsBefore += rows
         const step: OrderStep = { kind: lines, ...numbered, ...(several ? { part: partNumber(part) } : {}) }
         const named = (beads: readonly LayoutPosition[]) => beads.map(({ row, column }) => ({ row, column }))
-        passes.push({ step, positions: named(read), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
+        // An earring's top names its rows the way the work grows, away from its first block.
+        const stacks = lines === 'row' && layout.rowsAPass ? inStacks(named(read), 1, index === 0) : undefined
+        passes.push({ step, positions: named(read), ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }
     }
   }
@@ -365,6 +395,7 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     stepOf: (pass) => passes[pass]?.step,
     sidesOf: (pass) => passes[pass]?.sides,
     spineOf: (pass) => passes[pass]?.spine,
+    stacksOf: (pass) => passes[pass]?.stacks,
     wordsOf: (pass) => passes[pass]?.words,
   }
   layoutOrders.set(layout, order)

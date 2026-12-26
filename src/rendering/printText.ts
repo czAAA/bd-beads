@@ -148,6 +148,11 @@ function spineUnits({ before, pair, after }: WordSpine): PrintedRunUnit[] {
   return [...runUnits(before), ...pairUnits(pair), ...runUnits(after)]
 }
 
+/** A Drop's line: each stack in its brackets, a run of one color too (`(2 ▢)`). */
+function stackUnits(stacks: readonly WordRun[][]): PrintedRunUnit[] {
+  return stacks.flatMap(pairUnits)
+}
+
 /** Led by a Custom frame's pass in words ("Round 3:"), or the pass alone where it lists no beads (a join). */
 function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunUnit[] {
   if (!step) return runs
@@ -170,6 +175,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
   if (chart.earrings) notes.push(chart.earrings === 'copy' ? t.earringsCopy : t.earringsTwo)
   if (chart.rows.some((row) => row.sides)) notes.push(t.pairNote)
   if (chart.rows.some((row) => row.spine)) notes.push(t.middlePairNote)
+  if (chart.rows.some((row) => row.stacks)) notes.push(t.stackNote)
   return {
     title: t.title,
     ...(chart.hasEmpty ? { empty: t.empty } : {}),
@@ -180,7 +186,7 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
       last: row.last ?? row.number,
       ...(row.marker ? { marker: row.marker } : {}),
       ...(row.otherEnd ? { otherEndNote: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
-      runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : runUnits(row.runs)),
+      runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : row.stacks ? stackUnits(row.stacks) : runUnits(row.runs)),
     })),
   }
 }

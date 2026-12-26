@@ -341,4 +341,17 @@ describe('the words follow the Frame alone, never the Canvas\'s turn (spec 1182,
     }
     expect(printText(rotateFrame(painted, frameIdIn(painted))!, en, 'en', at, undefined, frameIdIn(painted)).metaLine).toMatch(/^12×5 · /)
   })
+
+  it('writes a brick stitch Drop\'s line stack by stack in brackets, a stack of one color too, with what a bracket is under the key (ticket 1509)', () => {
+    const open = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 3, height: 4, unit: 'beads' } })
+    const beads = Object.fromEntries([0, 1, 2, 3].map((row) => [row, { 0: red.hex, 1: red.hex, 2: red.hex }]))
+    const project = withLayers(open, { frame: { ...frameOf(open)!, beads, techniqueSettings: { brickDrop: 2 } } })
+    const chart = printText(project, en, 'en', at, { wordChart: true }, frameIdIn(project)).wordChart!
+
+    expect(chart.rows.map(({ runs }) => asLine(runs))).toEqual(['(2C) (2C) (2C)', '(2C) (2C) (2C)'])
+    expect(chart.rows[0]!.runs).toHaveLength(3)
+    expect(chart.notes).toContain(en.print.wordChart.stackNote)
+    const plain = paintAt(open, [{ row: 0, column: 0 }], red.hex)
+    expect(printText(plain, en, 'en', at, { wordChart: true }, frameIdIn(plain)).wordChart!.notes).not.toContain(en.print.wordChart.stackNote)
+  })
 })

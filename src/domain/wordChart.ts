@@ -50,6 +50,8 @@ interface WordRow {
   sides?: WordSide[]
   /** The same beads as `runs`. */
   spine?: WordSpine
+  /** The same beads as `runs`, a brick stitch Drop's block cut into its stacks. */
+  stacks?: WordRun[][]
 }
 
 type Edge = 'top' | 'right' | 'bottom' | 'left'
@@ -129,15 +131,17 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
 
   const otherEnd = kept.findIndex(({ pass }) => pass >= (order.otherEndFrom ?? Number.POSITIVE_INFINITY))
   const rows: WordRow[] = kept.map(({ pass, joined, positions }, index) => {
-    const colors = positions.map(({ row, column }) => {
+    const lettersOf = (each: readonly GridPosition[]) => each.map(({ row, column }) => {
       const hex = colorAt(beads, row, column)
       return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
     })
+    const stacks = order.stacksOf?.(pass, positions)
+    const colors = lettersOf(stacks?.flat() ?? positions)
     // L where it is picked up from the picture's left, or top.
     const marker = wordChart.marked ? (ascends !== order.backwardOf!(pass) ? 'L' : 'R') : undefined
     hasEmpty ||= colors.includes(undefined)
     const { first, last } = joinedNumbers([...numbersOf(pass, positions), ...(joined === undefined ? [] : numbersOf(joined, positions))])!
-    return { number: first, ...(last > first ? { last } : {}), ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors) }
+    return { number: first, ...(last > first ? { last } : {}), ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors), ...(stacks ? { stacks: stacks.map((stack) => runsOf(lettersOf(stack))) } : {}) }
   })
 
   return {
@@ -203,17 +207,17 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     parts ||= step.kind === 'join' || (step.kind !== 'strand' && step.kind !== 'loop' && step.part !== undefined)
     strands ||= step.kind === 'strand'
     loops ||= step.kind === 'loop'
-    const letters = step.kind === 'join'
-      ? []
-      : (order.wordsOf?.(pass) ?? order.positionsOf(pass)).map(({ row, column }) => {
-          const hex = colorAt(beads, row, column)
-          return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
-        })
+    const lettersOf = (positions: readonly GridPosition[]) => positions.map(({ row, column }) => {
+      const hex = colorAt(beads, row, column)
+      return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
+    })
+    const stacks = order.stacksOf?.(pass)
+    const letters = step.kind === 'join' ? [] : lettersOf(stacks?.flat() ?? order.wordsOf?.(pass) ?? order.positionsOf(pass))
     hasEmpty ||= letters.includes(undefined)
     const sides = order.sidesOf?.(pass)
     const spine = order.spineOf?.(pass)
     const across = spine ? { marker: spine.from === 'left' ? ('L' as const) : ('R' as const), spine: roundThePair(letters, spine) } : {}
-    rows.push({ number: rows.length + 1, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across })
+    rows.push({ number: rows.length + 1, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across, ...(stacks ? { stacks: stacks.map((stack) => runsOf(lettersOf(stack))) } : {}) })
   }
   const first = order.stepOf!(0)
   return {
