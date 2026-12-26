@@ -162,7 +162,10 @@ const canvasSummary = computed(() => layerSummary(t.value, canvas.value))
   border-top: 1px solid var(--line-soft);
 }
 
+/* The panel's faded edges would dim a heading or a Total standing there, so both scroll with the rows. */
 .project-panel__colors {
+  --beads-table-top: auto;
+  --beads-table-bottom: auto;
   padding: 0 var(--space-10) var(--space-8);
 }
 

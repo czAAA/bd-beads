@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { onBeforeUnmount, ref } from 'vue'
 import AppTooltip from '../ui/AppTooltip.vue'
 import type { BeadsTableForm } from './beadsTableTypes'
 
-defineProps<{
+const props = defineProps<{
   form: BeadsTableForm
   /** A color with no name is its hex. */
   name?: string
@@ -19,11 +20,17 @@ defineProps<{
   /** What pointing at the row does, for `v-on`. */
   pointing?: Record<string, (event: never) => void>
 }>()
+
+const pointed = ref(false)
+/** A row the table moves to another block is made again, and one taken from under the pointer gets no leave. */
+onBeforeUnmount(() => {
+  if (pointed.value) props.pointing?.pointerleave?.(new PointerEvent('pointerleave') as never)
+})
 </script>
 
 <template>
   <li class="beads-row" :class="{ 'beads-row--open': open, 'beads-row--folded': form.folded }">
-    <div class="beads-row__cells" role="group" :aria-label="label" v-on="pointing ?? {}">
+    <div class="beads-row__cells" role="group" :aria-label="label" v-on="pointing ?? {}" @pointerenter="pointed = true" @pointerleave="pointed = false">
       <span class="beads-row__color">
         <slot name="swatches" />
         <span class="beads-row__lines">

@@ -84,6 +84,8 @@ onBeforeUnmount(() => props.actions.settleSettings())
 <style scoped>
 .frame-popover {
   --panel-item-height: var(--panel-row);
+  --beads-table-top: calc(-1 * var(--space-4));
+  --beads-table-bottom: calc(-1 * var(--space-4));
 
   display: flex;
   flex-direction: column;
