@@ -290,7 +290,6 @@ export interface RulerLayout {
   headers: Region[]
   /** At the current row's first bead (ticket 1512); none where the pass mark is not, nor once every pass is done. */
   needle?: Needle
-  /** From the current row's numbers on the left to the row. */
   numberLines: NumberLine[]
 }
 
@@ -700,7 +699,7 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
 
   const passSheetScale = expanded ? (expandedFontPx ?? fontPx) / fontPx : (sheetScale ?? 1)
   const start = marked ? passStartOf(project, ref) : undefined
-  const threaded = start && needleLayout(project, surface, ref, start, everyLabel, { scale: needleScale, expanded: !!expanded, raise, pad: MARGIN_PX.pass.pillPad * passSheetScale })
+  const atStart = start && needleLayout(project, surface, ref, start, everyLabel, { scale: needleScale, expanded: !!expanded, raise, pad: MARGIN_PX.pass.pillPad * passSheetScale })
 
   return {
     scale,
@@ -710,15 +709,15 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     step: Math.max(1, ...laid.map((box) => box.step)),
     passMark,
     sheetScale: passSheetScale,
-    labels: threaded?.labels ?? everyLabel,
+    labels: atStart?.labels ?? everyLabel,
     dots: everyBead.filter((dot) => !dot.numbered && (dot.fifth || dot.pitch >= DOT_EVERY_BEAD_FROM_PX)),
     headers,
-    ...(threaded ? { needle: threaded.needle } : {}),
-    numberLines: threaded?.numberLines ?? [],
+    ...(atStart ? { needle: atStart.needle } : {}),
+    numberLines: atStart?.numberLines ?? [],
   }
 }
 
-const dot = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x * b.x + a.y * b.y
+const dotProduct = (a: { x: number; y: number }, b: { x: number; y: number }) => a.x * b.x + a.y * b.y
 
 /** The way the current pass goes on screen from its first bead, along one of that bead's own two axes, and the bead's
  * size along each. */
@@ -742,11 +741,11 @@ function beadAxes(project: RuledProject, surface: SurfaceView, ref: FrameRef, st
     if (!start.next) return across
     const next = surface.beadToPoint(start.next, ref)
     const way = { x: next.x - first.x, y: next.y - first.y }
-    const [onAcross, onDown] = [dot(way, across), dot(way, down)]
+    const [onAcross, onDown] = [dotProduct(way, across), dotProduct(way, down)]
     return Math.abs(onAcross) >= Math.abs(onDown) ? scaled(across, Math.sign(onAcross)) : scaled(down, Math.sign(onDown))
   }
   /** Half the bead's extent from its middle, that way. */
-  const half = (way: { x: number; y: number }) => ((Math.abs(dot(way, across)) * cell.width + Math.abs(dot(way, down)) * cell.height) * px) / 2
+  const half = (way: { x: number; y: number }) => ((Math.abs(dotProduct(way, across)) * cell.width + Math.abs(dotProduct(way, down)) * cell.height) * px) / 2
   return { along: towards(), half }
 }
 
@@ -787,10 +786,10 @@ function needleLayout(project: RuledProject, surface: SurfaceView, ref: FrameRef
   return { needle, labels: kept, numberLines }
 }
 
-/** At `fontPx`: the slim sheet of an expanded Frame is as wide there as its numbers. A Frame seen turned a quarter
- * (its own turn and the Table's, never the Canvas's) numbers its columns on the left and its rows on top. None for a
- * Custom frame but one drawn in parts, whose longest rulers count. */
-export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef): { left: number; top: number } {
+/** At `fontPx`: an expanded Frame's slim sheet is as wide there as its numbers. A Frame seen turned a quarter (not by the
+ * Canvas) numbers columns on the left, rows on top. None for a Custom frame but one in parts. `right` or `bottom`: the
+ * needle's room past the rows' far end, where a row may start, while row marks show. */
+export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef): { left: number; top: number; right?: number; bottom?: number } {
   const frame = frameById(project, ref)
   if (!frame) return { left: 0, top: 0 }
   const parts = partsOf(project, ref)?.all ?? []
@@ -803,10 +802,13 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const { band: numbersBand } = rowBand(rows, two, fontPx)
   // As `rulerLayout` stands them off: the expanded sheet at 1, its beads raised a px or so.
   const atFull = rulerScale(1, fontPx)
-  const room = rowMarksOn(project, ref) && rowProgressOn(project, ref) ? needleRoom({ scale: 1, raise: RAISE_PX, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
+  const marked = rowMarksOn(project, ref) && rowProgressOn(project, ref)
+  const room = marked ? needleRoom({ scale: 1, raise: RAISE_PX, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
+  const farEnd = Math.max(0, RAISE_PX + NEEDLE_PX.off + NEEDLE_PX.reach - frameOutsetPx(1) - MARGIN_PX.expanded.inset.full)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
-  return across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }
+  const bands = across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }
+  return marked ? { ...bands, [across ? 'bottom' : 'right']: farEnd } : bands
 }
 
 /** The Frame's rulers lie on its own surface, the Pieces' on the Canvas's. Only the Frame's mark the current pass. */

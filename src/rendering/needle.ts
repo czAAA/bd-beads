@@ -83,14 +83,12 @@ export function drawNeedle(context: DrawingContext, needle: Needle, theme: Proje
   context.restore()
 }
 
-/** From the current row's number to the row's nearest bead, or to the needle. */
 export interface NumberLine {
   from: number
   to: number
   y: number
 }
 
-/** `marker` with 1px of the case color each side. */
 export function drawNumberLine(context: DrawingContext, { from: start, to, y }: NumberLine, theme: ProjectTheme): void {
   context.save()
   context.setLineDash([])

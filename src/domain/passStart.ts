@@ -6,7 +6,6 @@ import { beadsOfLayer, frameById, type Layered } from './layerRecord'
 import { frameRowOrder, rowProgressOf } from './rowProgress'
 import { frameAngleOf } from './table'
 
-/** Where the current pass starts (ticket 1512). */
 export interface PassStart {
   pass: number
   /** The first bead the Word chart lists for it, from the same Row order: an empty position is not one. */
@@ -16,7 +15,7 @@ export interface PassStart {
   along?: 1 | -1
   /** A Custom frame's pass goes on to this bead; none for a pass of one. */
   next?: GridPosition
-  /** Every bead of the pass. */
+  /** The painted beads of the pass, `position` the first. */
   beads: readonly GridPosition[]
 }
 

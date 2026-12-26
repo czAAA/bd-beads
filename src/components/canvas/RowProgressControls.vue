@@ -81,6 +81,7 @@ const items = computed(() => {
     track: props.drop >= 1 && props.phone !== 'upright',
     reset: woven.value,
     marks: woven.value,
+    start: woven.value,
   }
   // The margin's strip stands on the sheet with no rules; the cuff keeps them.
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
@@ -137,7 +138,7 @@ const arrowDone = computed(() => props.drop >= 3)
       v-else-if="item === 'start'"
       class="row-progress__start"
       :data-testid="`${testid}-start`"
-    >{{ woven ? '' : count.start }}</span>
+    >{{ count.start }}</span>
     <ProgressTrack
       v-else-if="item === 'track'"
       class="row-progress__track row-progress__track--margin"

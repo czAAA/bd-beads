@@ -9,6 +9,7 @@ import { moveToRow } from '../../domain/rowProgress'
 import { changeFrame } from '../../domain/changeFrame'
 import { frameOf, withCanvas } from '../../domain/layerRecord'
 import { ru } from '../../i18n/ru'
+import { withLayers } from '../../testUtils/layerFields'
 import type { Project } from '../../domain/project'
 import type { RowPress } from '../../composables/project/useRowOps'
 
@@ -252,6 +253,15 @@ describe('the track’s spark (ProgressBar card, ticket 0730)', () => {
     expect(spark(wrapper).classes()).toContain('progress-track__spark--flaring-alt')
     expect(spark(wrapper).classes()).toContain('progress-track__spark--compact')
     expect(spark(wrapper).classes()).toContain('progress-track__spark--glints')
+  })
+})
+
+describe('the end the row starts at (ticket 1512)', () => {
+  it('is written for a screen reader after the counter, and not on the Homepage cuff', () => {
+    const blank = makeProject()
+    const painted = withLayers(blank, { frame: { ...frameOf(blank)!, beads: { 0: { 0: '#e63746', 1: '#e63746' } } } })
+    expect(strip(painted).get(id('start')).text()).toBe(ru.rowProgress.startsAt.left)
+    expect(strip(painted, { form: 'woven' }).find(id('start')).exists()).toBe(false)
   })
 })
 
