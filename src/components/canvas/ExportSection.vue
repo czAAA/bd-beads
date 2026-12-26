@@ -2,14 +2,11 @@
 import { computed, ref, shallowRef } from 'vue'
 import EditableLine from '../project/EditableLine.vue'
 import AppButton from '../ui/AppButton.vue'
-import CutText from '../ui/CutText.vue'
 import MotifFileButton from './MotifFileButton.vue'
 import PanelSection from '../shell/PanelSection.vue'
-import PanelItem from '../shell/PanelItem.vue'
 import PanelSwitchRow from '../shell/PanelSwitchRow.vue'
 import QualitySlider from '../ui/QualitySlider.vue'
 import LoadingState from '../ui/LoadingState.vue'
-import { usePanelSection } from '../../composables/shell/usePanelSection'
 import { useExportQuality } from '../../composables/export/useExportQuality'
 import { usePrintChoices } from '../../composables/export/usePrintChoices'
 import type { Project } from '../../domain/project'
@@ -37,8 +34,6 @@ const props = defineProps<{
   exporting?: ExportChoice
   /** Marked as the panel's entry, so it takes the focus. */
   opensOn?: ExportChoice
-  /** Unfolded in the expanded sheet's rail: plain rows, the file's name read only. */
-  rail?: boolean
   /** `strip` the Export panel's, with the Project file beside PNG, PDF and Motif; `frame` a Frame's or a
    * Selection's, those three alone; `settings` the Project panel's, Name on exports and the settings. */
   scope?: 'strip' | 'frame' | 'settings'
@@ -136,33 +131,13 @@ const makerLine = computed(() => ({
 function onRename(name: string) {
   typedName.value = name || undefined
 }
-/** Kept on this device: the rail's row and the panel's section are one. */
-const settings = usePanelSection(() => 'export:settings', () => true)
-const makerOpen = ref(false)
 const motifEmpty = computed(() => Object.keys(frame.value?.beads ?? {}).length === 0)
-const files = computed(() => !props.rail && props.scope !== 'settings')
+const files = computed(() => props.scope !== 'settings')
 const exportBusy = computed(() => !!props.exporting)
 const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.value.saveBox.makingPdf : t.value.saveBox.makingPng, { name: projectNameOf(props.project) }))
 </script>
 
 <template>
-  <div v-if="rail" class="export-section__rows" data-testid="export-files">
-    <PanelItem :disabled="!frame || exportBusy" :name="t.frame.exportPicture" :body="pngValue" :disabled-body="pngValue" :aria-label="spoken(t.frame.exportPicture, pngValue)" data-testid="export-png" @select="emit('export-png')">
-      PNG
-      <BetaChip v-if="customFrame" feature="customFrameExports" name="PNG export" />
-    </PanelItem>
-    <PanelItem :disabled="!frame || exportBusy" :name="t.frame.exportChart" :body="pdfValue" :disabled-body="pdfValue" :aria-label="spoken(t.frame.exportChart, pdfValue)" data-testid="export-pdf" @select="emit('export-pdf')">
-      PDF
-      <BetaChip v-if="customFrame" feature="customFrameExports" name="PDF export" />
-    </PanelItem>
-    <MotifFileButton row :disabled="motifEmpty" @save-motif-file="emit('save-motif-file')" />
-    <CutText class="export-section__name" :text="exportStem" data-testid="export-file-name" />
-    <PanelItem :expanded="makerOpen" data-testid="export-maker-row" @select="makerOpen = !makerOpen">{{ t.frame.nameOnExports }}</PanelItem>
-    <div v-if="makerOpen" class="export-section__file">
-      <EditableLine v-bind="makerLine" bare @save="emit('save-maker-name', $event)" />
-    </div>
-    <PanelItem :expanded="settings.open.value" data-testid="export-settings-row" @select="settings.toggle()">{{ t.frame.exportSettings }}</PanelItem>
-  </div>
   <div v-if="files" class="export-section__files" :class="{ 'export-section__files--four': scope === 'strip' }" data-testid="export-files">
     <AppButton
       variant="accent-2"
@@ -206,16 +181,14 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
       {{ t.frame.exportFile }}
     </AppButton>
   </div>
-  <template v-if="!rail">
-    <div v-if="files" class="export-section__file">
-      <EditableLine v-bind="fileLine" @save="onRename" />
-    </div>
-    <div class="export-section__file">
-      <EditableLine v-bind="makerLine" @save="emit('save-maker-name', $event)" />
-    </div>
-  </template>
-  <!-- Folded until opened, then kept on this device; in the rail its row folds it. -->
-  <component :is="rail ? 'div' : PanelSection" v-if="!rail || settings.open.value" v-bind="rail ? { class: 'export-section__settings' } : { id: 'export:settings', folded: true, label: t.frame.exportSettings }">
+  <div v-if="files" class="export-section__file">
+    <EditableLine v-bind="fileLine" @save="onRename" />
+  </div>
+  <div class="export-section__file">
+    <EditableLine v-bind="makerLine" @save="emit('save-maker-name', $event)" />
+  </div>
+  <!-- Folded until opened, then kept on this device. -->
+  <PanelSection id="export:settings" folded :label="t.frame.exportSettings">
     <div class="export-section__quality">
       <QualitySlider
         :label="t.frame.exportQuality"
@@ -232,53 +205,12 @@ const exportingText = computed(() => fillBlanks(props.exporting === 'pdf' ? t.va
     <PanelSwitchRow v-model="emptyGrid" :label="t.frame.emptyGridLabel" :info-label="t.frame.emptyGridInfoLabel" :body="t.frame.emptyGridLine" testid="export-empty-grid" />
     <PanelSwitchRow v-if="largeBeadsShown" v-model="largeBeads" :label="t.frame.largeBeadsLabel" :info-label="t.frame.largeBeadsInfoLabel" :body="t.frame.largeBeadsLine" testid="export-large-beads" />
     <PanelSwitchRow v-model="rowByRow" :label="t.frame.rowByRowLabel" :info-label="t.frame.rowByRowInfoLabel" :body="t.frame.rowByRowLine" testid="export-row-by-row" />
-  </component>
+  </PanelSection>
   <slot />
   <LoadingState v-if="exporting" class="export-section__loading" compact :text="exportingText" />
 </template>
 
 <style scoped>
-.export-section__rows > * {
-  --panel-item-indent: calc(var(--space-6) + var(--space-16) + var(--space-8));
-}
-
-.export-section__rows :deep(.panel-item) {
-  padding-inline: var(--panel-item-indent) var(--space-6);
-}
-
-.export-section__rows .export-section__file {
-  padding-inline: var(--panel-item-indent) var(--space-6);
-}
-
-.export-section__rows :deep(.export-section__name) {
-  padding: var(--space-4) var(--space-6) var(--space-4) var(--panel-item-indent);
-  font: var(--type-meta-small);
-  color: var(--muted);
-}
-
-.export-section__settings {
-  padding-inline-start: var(--space-16);
-}
-
-/* In a narrow rail a long word breaks inside its stop, and the chosen one's name goes under the label. */
-.export-section__settings :deep(.qs-head) {
-  flex-wrap: wrap;
-}
-
-.export-section__settings :deep(.qs-chosen) {
-  margin-inline-start: auto;
-}
-
-.export-section__settings :deep(.qs-stop > *) {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.export-section__settings .export-section__quality,
-.export-section__settings :deep(.panel-switch-row) {
-  padding-inline: var(--space-4) var(--space-6);
-}
-
 .export-section__files {
   display: grid;
   grid-template-columns: repeat(3, minmax(min-content, 1fr));

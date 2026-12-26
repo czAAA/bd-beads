@@ -13,8 +13,6 @@ const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'setBackground'>
-  /** Labels in the rail's style, without the line saying what the margin is. */
-  rail?: boolean
 }>()
 const backgrounds = useCanvasBackground(() => props.project)
 const margin = backgrounds.margin
@@ -23,7 +21,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="margin-color" :class="{ 'margin-color--rail': rail }">
+  <div class="margin-color">
     <span class="margin-color__label">{{ t.frame.margin.colorLabel }}</span>
     <MarginColorPicker :project="project" />
     <span class="margin-color__label">{{ t.layerSettings.background }}</span>
@@ -32,7 +30,7 @@ const { t } = useI18n()
       <span class="margin-color__switch-label">{{ t.frame.margin.titleBlock }}</span>
       <AppSwitch :model-value="margin.titleBlock.value" :label="t.frame.margin.titleBlock" data-testid="margin-title-block-switch" @update:model-value="margin.setTitleBlock" />
     </div>
-    <p v-if="!rail" class="margin-color__line" data-testid="margin-line">{{ t.frame.margin.line }}</p>
+    <p class="margin-color__line" data-testid="margin-line">{{ t.frame.margin.line }}</p>
   </div>
 </template>
 
@@ -67,10 +65,5 @@ const { t } = useI18n()
   font: var(--type-label);
   color: var(--muted);
   text-transform: lowercase;
-}
-
-.margin-color--rail .margin-color__label {
-  font: var(--type-small);
-  text-transform: none;
 }
 </style>

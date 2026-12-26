@@ -12,7 +12,8 @@ import { MARGIN_PX } from './marginSizes'
  * that place; `numbers` is their thickness on the left and top as seen (0 where none). `compact` is under bp-tablet. */
 export interface ExpandedContent {
   compact: boolean
-  /** None off a tablet: with it the fit is the whole Frame and the pill stands against it. */
+  /** None off a tablet: with it the fit is the whole Frame and the pill stands against it. A mouse's sheet takes its
+   * layout by the same rule, its fit and pill as they were. */
   tablet?: TabletLayout
   /** None off a phone. */
   phone?: PhoneLayout
@@ -39,18 +40,18 @@ export function expandedZoom({ across, down, comfort }: { across: number; down: 
   return Math.max(Math.min(across, down), Math.min(Math.max(across, down), comfort))
 }
 
-/** Narrower than this, the drawing area has no room for two rails beside the rows; narrower than `NARROW_PX` the
- * band parts in two. */
-const RAILS_FROM_PX = 800
+/** Narrower than this, no column of Beads needed stands beside the rows. */
 const NARROW_PX = 600
 
 export function tabletSheet(areaWidth: number, touch: boolean): boolean {
   return touch && areaWidth >= NARROW_PX
 }
 
-/** Slim rails where the height binds the Frame between them and over Row progress, else a band above and one below. */
+/** Beads needed in a column where the height binds the Frame beside it, between the top line and Row progress, else in
+ * a band under it. */
 export function tabletLayout(frame: Size, area: Size): TabletLayout {
   const { rails, progress } = MARGIN_PX.expanded.tablet
+  if (area.width < NARROW_PX) return 'wide'
   return frame.width * (area.height - progress) > frame.height * (area.width - rails) ? 'wide' : 'tall'
 }
 
@@ -72,14 +73,6 @@ export function phoneLayout(frame: Size, area: Size, most: number, zoomed: boole
   return { sideways, bar: row > sides ? 'row' : 'sides' }
 }
 
-/** A band for a Frame wider for its height than the drawing area (its rows would be squeezed between rails) or an
- * area too narrow for them. */
-export function expandedLayout(frame: Size, area: Size): 'rails' | 'band' | 'narrow' {
-  if (area.width < NARROW_PX) return 'narrow'
-  const wide = frame.width * area.height > frame.height * area.width
-  return wide || area.width < RAILS_FROM_PX ? 'band' : 'rails'
-}
-
 /** In Canvas positions, turned with the Table. */
 export function frameShapeAsSeen(project: Project, ref: FrameId): Size {
   const footprint = coversOf(project).find((cover) => cover.ref === ref)?.frame
@@ -90,10 +83,7 @@ export function frameShapeAsSeen(project: Project, ref: FrameId): Size {
   return nearestQuarterTurn(orientationOf(project) ?? 0) % 180 === 0 ? size : { width: size.height, height: size.width }
 }
 
-/** A desktop's `rails` and `band`, a phone's `narrow`, a tablet's `tall` and `wide`. */
-export type ExpandedLayout = 'rails' | 'band' | 'narrow' | TabletLayout
-
-/** Slim rails beside a tall Frame, or bands above and below a wide one. */
+/** Beads needed beside a tall Frame, or under a wide one. */
 export type TabletLayout = 'tall' | 'wide'
 
 export interface ExpandedAxis {

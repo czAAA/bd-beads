@@ -30,6 +30,8 @@ const props = defineProps<{
   small?: boolean
   /** A chip on the margin sheet: no label, and the field floats over the sheet, since the chip is one row of text. */
   bare?: boolean
+  /** The bare chip's field floats under it, not over it. */
+  below?: boolean
   /** A chip's words before its value, as "by" before the maker's name. */
   prefix?: string
   suffix?: string
@@ -49,7 +51,7 @@ const form = ref<HTMLFormElement>()
 const rootEl = ref<HTMLElement>()
 // Bare, the field floats in the top layer, so the margin sheet's scale never shrinks it, and sits in the app shell:
 // inside the scale, Safari keeps it where it first showed (the top-left corner) and drops keys.
-const anchored = useAnchoredPosition(rootEl, form, () => 'start', () => 'above')
+const anchored = useAnchoredPosition(rootEl, form, () => 'start', () => (props.below ? 'below' : 'above'))
 const fieldId = useId()
 const errorId = useId()
 const tooLong = computed(() => draft.value.trim().length > props.maxlength)

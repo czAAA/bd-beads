@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import PanelItem from '../shell/PanelItem.vue'
 import AppButton from '../ui/AppButton.vue'
 import { useI18n } from '../../i18n/useI18n'
 
-/** `row`: a row of the expanded sheet's rail in place of the button; `disabled` waits for beads. */
-const props = defineProps<{ row?: boolean; disabled?: boolean }>()
+/** `disabled` waits for beads. */
+const props = defineProps<{ disabled?: boolean }>()
 const emit = defineEmits<{ 'save-motif-file': [] }>()
 
 const { t } = useI18n()
@@ -13,11 +12,7 @@ const body = computed(() => (props.disabled ? t.value.frame.exportMotifFileEmpty
 </script>
 
 <template>
-  <PanelItem v-if="row" icon="shelf" :disabled="disabled" :name="t.projects.saveMotifFile" :body="t.frame.exportMotifFileBody" :disabled-body="t.frame.exportMotifFileEmpty" data-testid="export-motif-file" @select="emit('save-motif-file')">
-    {{ t.frame.exportMotif }}
-  </PanelItem>
   <AppButton
-    v-else
     variant="accent-2"
     icon="shelf"
     :label="t.projects.saveMotifFile"

@@ -132,7 +132,7 @@ On a coarse pointer every control on the sheet has a 44px hit area centred on it
 
 ## Expand the Frame
 
-**Approved 2026-12-26, not yet in the app (tickets to follow 1497).** Until they land, the app has side rails, top and bottom bands and its earlier fit.
+**Approved 2026-12-26.** **The top line** is in the app, with a mouse and on touch (ticket 1498). The rest is **not yet in the app**: the legend (ticket 1499), the centred Frame, its fit and moves and the Tool pill (ticket 1500), the phone (ticket 1501). Until they land, a mouse's sheet and an iPad's have Beads needed as a column left of a tall Frame or a band under a wide one, a mouse keeps its earlier fit and the Tool pill its Canvas edge, and the phone is as ticket 1290 had it.
 
 For weaving from the screen: the Frame at a size that reads, in the middle of the sheet. One layout at every width, with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
 
@@ -144,7 +144,7 @@ For weaving from the screen: the Frame at a size that reads, in the middle of th
 
 ### The top line
 
-One row: Back to the Canvas fixed in the corner (the icon alone), the facts as one sentence, the tools at the right end. Under 960px wide the facts take a second row.
+One row: Back to the Canvas fixed in the corner (the icon alone), the facts as one sentence, the tools at the right end. Under 960px wide the facts take a second row. On touch each part's box is its 44px hit area, so none overlap.
 
 - **Facts,** no chip fills, 6px apart: the **name** (`--margin-roomy-name`, `ink`), **"by {maker}"** (12px more after it), the **Technique** and its settings ("Peyote, 1-drop"), "·", the **size** in beads, the **estimated size**, "·", the **Bead**. All but the name are `type-small` `muted`. There is one pencil (12px), after the Bead.
 - **Each part is its own button** and opens the editor its chip opens today (The chips), in a popover under it; hover turns its words `ink` and underlines them (`field-line`, 0.25em off). "Name this Frame" and "Your name" stand where one is empty.

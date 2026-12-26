@@ -16,7 +16,6 @@ const props = defineProps<{
   actions: FrameActions
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
-  column?: boolean
   editing: boolean
   exportOpen?: boolean
 }>()
@@ -48,13 +47,13 @@ function press(item: FrameToolItem) {
 </script>
 
 <template>
-  <div ref="rootEl" class="margin-tablet-tools" :class="{ 'margin-tablet-tools--column': column }" role="group" :aria-label="t.frame.margin.frameTools" data-testid="margin-tablet-tools">
+  <div ref="rootEl" class="margin-top-tools" role="group" :aria-label="t.frame.margin.frameTools" data-testid="margin-top-tools">
     <template v-for="button in buttons" :key="button.item.id">
-      <span v-if="button.item.id === 'remove'" class="margin-tablet-tools__divider" aria-hidden="true" />
+      <span v-if="button.item.id === 'remove'" class="margin-top-tools__divider" aria-hidden="true" />
       <IconButton
         variant="plain"
-        class="margin-tablet-tools__tool"
-        :class="{ 'margin-tablet-tools__mirror--on': button.pressed, 'margin-tablet-tools__remove': button.item.id === 'remove' }"
+        class="margin-top-tools__tool"
+        :class="{ 'margin-top-tools__mirror--on': button.pressed, 'margin-top-tools__remove': button.item.id === 'remove' }"
         :icon-size="MARGIN_PX.icon.full"
         :action="button.item.action"
         :deps="deps"
@@ -73,56 +72,53 @@ function press(item: FrameToolItem) {
 </template>
 
 <style scoped>
-/* 28px buttons, their 44px hit areas side by side and never over each other. */
-.margin-tablet-tools {
+.margin-top-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: calc(var(--touch-target) - var(--margin-tool));
+  gap: var(--space-4);
 }
 
-.margin-tablet-tools--column {
-  flex-direction: column;
-  justify-content: flex-start;
+/* 28px buttons, their 44px hit areas side by side and never over each other. */
+@media (pointer: coarse) {
+  .margin-top-tools {
+    gap: calc(var(--touch-target) - var(--margin-tool));
+  }
 }
 
-.margin-tablet-tools :deep(.icon-btn-wrap) {
+.margin-top-tools :deep(.icon-btn-wrap) {
   flex: none;
 }
 
-.margin-tablet-tools :deep(.icon-btn) {
+.margin-top-tools :deep(.icon-btn) {
   width: var(--margin-tool);
   height: var(--margin-tool);
   border-radius: var(--radius-md);
 }
 
-.margin-tablet-tools :deep(.icon-btn:not(.icon-btn--selected):hover) {
+.margin-top-tools :deep(.icon-btn:not(.icon-btn--selected):hover) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-.margin-tablet-tools :deep(.margin-tablet-tools__mirror--on.icon-btn),
-.margin-tablet-tools :deep(.margin-tablet-tools__mirror--on.icon-btn:hover) {
+.margin-top-tools :deep(.margin-top-tools__mirror--on.icon-btn),
+.margin-top-tools :deep(.margin-top-tools__mirror--on.icon-btn:hover) {
   color: var(--on-accent);
   background: var(--accent);
 }
 
-.margin-tablet-tools :deep(.margin-tablet-tools__mirror--on.icon-btn:focus-visible) {
+.margin-top-tools :deep(.margin-top-tools__mirror--on.icon-btn:focus-visible) {
   outline-color: var(--focus-ring-on-accent);
 }
 
-.margin-tablet-tools :deep(.margin-tablet-tools__remove.icon-btn:hover) {
+.margin-top-tools :deep(.margin-top-tools__remove.icon-btn:hover) {
   color: var(--danger);
 }
 
-.margin-tablet-tools__divider {
+.margin-top-tools__divider {
   flex: none;
   width: 1px;
   height: var(--space-24);
   background: var(--margin-line);
-}
-
-.margin-tablet-tools--column .margin-tablet-tools__divider {
-  width: var(--space-24);
-  height: 1px;
 }
 </style>

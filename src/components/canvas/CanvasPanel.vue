@@ -811,7 +811,6 @@ const drawingStyle = computed(() => {
             :selection="selectionAnchor?.box"
             :mirror-on-frame="mirror.onFrameOf(id)"
             :placing="!canvasView.viewPlaced"
-            :exporting="canvasView.expandedFrame === id ? exportFlow.exporting : undefined"
             :under-ring="canvasView.expandedFrame === id ? ringShown : undefined"
             :pill-edge="canvasView.expandedFrame === id ? shownPillPosition : undefined"
             :tablet="canvasView.expandedFrame === id ? canvasView.expandedContent?.tablet : undefined"

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useShellScope } from '../../composables/ui/shellScope'
-import { useAnchoredPosition } from '../../composables/ui/useAnchoredPosition'
-import { useOverlayLayer } from '../../composables/ui/useOverlayLayer'
+import { useChipPopover } from '../../composables/canvas/useChipPopover'
 import { beadChoices, beadLabel, type Bead } from '../../domain/beads'
 import { useI18n } from '../../i18n/useI18n'
 import BeadSection from '../project/BeadSection.vue'
@@ -12,7 +11,7 @@ import AppIcon from '../ui/AppIcon.vue'
 const teleportTo = useShellScope().teleportTo
 
 // A pick only asks: the shell confirms Replace Bead.
-const props = defineProps<{ bead: Bead }>()
+const props = defineProps<{ bead: Bead; below?: boolean }>()
 const emit = defineEmits<{ pick: [beadId: string] }>()
 
 const { t } = useI18n()
@@ -20,24 +19,9 @@ const choices = computed(() => beadChoices(props.bead))
 /** Change, and the Bead whole, however short the label is cut. */
 const changeName = computed(() => `${t.value.form.beadPicker.change}: ${beadLabel(props.bead)}`)
 
-const open = ref(false)
 const rootEl = ref<HTMLElement>()
 const popupEl = ref<HTMLElement>()
-const anchored = useAnchoredPosition(rootEl, popupEl, () => 'start', () => 'above')
-
-async function show(): Promise<void> {
-  open.value = true
-  await nextTick()
-  anchored.follow()
-  popupEl.value?.querySelector<HTMLElement>('button:not([aria-disabled="true"])')?.focus({ preventScroll: true })
-}
-
-function close(returnFocus = true): void {
-  if (!open.value) return
-  open.value = false
-  anchored.stop()
-  if (returnFocus) rootEl.value?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
-}
+const { open, style, close, toggle } = useChipPopover(rootEl, popupEl, () => (props.below ? 'below' : 'above'))
 
 /** A pick closes the pickers and asks: the confirmation takes the focus from here. */
 function pick(beadId: string): void {
@@ -45,13 +29,6 @@ function pick(beadId: string): void {
   emit('pick', beadId)
 }
 
-useOverlayLayer({
-  isOpen: () => open.value,
-  root: () => popupEl.value,
-  close: () => close(),
-  onOutsidePress: () => close(false),
-  isOpener: (target) => rootEl.value?.contains(target) ?? false,
-})
 </script>
 
 <template>
@@ -65,14 +42,14 @@ useOverlayLayer({
       :expanded="open"
       aria-haspopup="dialog"
       data-testid="margin-bead-change"
-      @click="open ? close() : show()"
+      @click="toggle"
     >
       <span class="margin-chip__text" data-testid="margin-bead-name">{{ beadLabel(bead) }}</span>
       <AppIcon name="pencil" :size="12" />
     </AppButton>
     <!-- In the app shell: inside the sheet's scale, Safari keeps a top-layer popup where it first showed. -->
     <Teleport v-if="open" :to="teleportTo">
-      <div ref="popupEl" class="margin-bead__popover anchored-popup" popover="manual" :style="anchored.style.value" role="dialog" :aria-label="t.replaceBead.selectLabel" data-testid="margin-bead-popover">
+      <div ref="popupEl" class="margin-bead__popover anchored-popup" popover="manual" :style="style" role="dialog" :aria-label="t.replaceBead.selectLabel" data-testid="margin-bead-popover">
         <span class="margin-bead__heading">{{ beadLabel(bead) }}</span>
         <BeadSection :bead="bead" :candidates="choices.candidates" :outdated="choices.outdated" @pick="pick" />
         <p class="margin-bead__hint">{{ t.form.beadPicker.hint }}</p>
