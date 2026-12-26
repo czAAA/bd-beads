@@ -66,10 +66,11 @@ describe('Beads needed with Replace (ticket 1471)', () => {
     const frame = frameIdIn(harness.harness.project)
     wrapper = mountWithReplaceColor(BeadQuantities, harness, () => ({ project: soloFrame(harness.harness.project, frame), place: 'rail', replaces: true }))
     const rows = () => wrapper.findAll('[data-testid="quantity-row"]').map((row) => row.attributes('aria-label'))
-    const button = () => wrapper.get(`[data-hex="${OLD}"] button`)
+    const button = () => wrapper.get(`[data-hex="${OLD}"] [data-testid="color-used-replace"]`)
     const before = rows()
     expect(before).toHaveLength(2)
-    expect(wrapper.get(`[data-hex="${OLD}"] [data-testid="color-used-weight"]`).text()).toMatch(/^≈ .* g$/)
+    // The legend's cell leaves the weight to its Tooltip.
+    expect(wrapper.get(`[data-hex="${OLD}"] [role="tooltip"]`).text()).toMatch(/≈ .* g$/)
 
     await button().trigger('click')
     expect(button().attributes('aria-expanded')).toBe('true')
