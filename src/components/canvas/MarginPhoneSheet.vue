@@ -24,7 +24,8 @@ const props = defineProps<{
   items: readonly FrameToolItem[]
   deps: ReturnType<typeof controlDeps>
   sideways: boolean
-  /** The ··· button, which toggles the sheet itself. */
+  /** Opened scrolled to Beads needed, which takes the focus. */
+  atBeads?: boolean
   opener: () => HTMLElement | undefined
 }>()
 
@@ -45,7 +46,15 @@ useOverlayLayer({
   isOpener: (target) => props.opener()?.contains(target) ?? false,
 })
 
-onMounted(() => sheetEl.value?.focus({ preventScroll: true }))
+const headEl = ref<HTMLElement>()
+const beadsEl = ref<HTMLElement>()
+onMounted(() => {
+  const [sheet, head, beads] = [sheetEl.value, headEl.value, beadsEl.value]
+  if (!props.atBeads || !sheet || !head || !beads) return sheet?.focus({ preventScroll: true })
+  // Under the sticky head.
+  sheet.scrollTop = beads.offsetTop - head.offsetHeight
+  beads.focus({ preventScroll: true })
+})
 
 /** Tab stays in the sheet while it is open, as in a dialog. */
 function onTab(event: KeyboardEvent) {
@@ -73,7 +82,7 @@ function onTab(event: KeyboardEvent) {
       data-testid="margin-phone-sheet"
       @keydown.tab="onTab"
     >
-      <header class="margin-phone-sheet__head">
+      <header ref="headEl" class="margin-phone-sheet__head">
         <h2 class="margin-phone-sheet__title">{{ t.frame.margin.frameTools }}</h2>
         <IconButton variant="plain" icon="close" :label="t.form.beadPicker.close" data-testid="margin-phone-sheet-close" @click="emit('close')" />
       </header>
@@ -87,7 +96,9 @@ function onTab(event: KeyboardEvent) {
         </div>
       </div>
       <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
-      <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="phone" />
+      <div ref="beadsEl" class="margin-phone-sheet__beads" tabindex="-1" data-testid="margin-phone-sheet-beads">
+        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="phone" />
+      </div>
     </section>
   </Teleport>
 </template>
@@ -153,6 +164,11 @@ function onTab(event: KeyboardEvent) {
 .margin-phone-sheet__title {
   margin: 0;
   font: var(--type-control);
+}
+
+.margin-phone-sheet__beads:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 .margin-phone-sheet__facts {

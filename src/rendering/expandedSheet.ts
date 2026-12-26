@@ -80,14 +80,22 @@ export interface PhoneLayout {
   bar: 'sides' | 'row'
 }
 
-/** Zoomed in, the row upright and the columns sideways; at the fit, the columns unless a top row draws the whole
- * Frame's beads larger. `frame` is its size at zoom 1 and `most` the zoom the fit stops at. */
-export function phoneLayout(frame: Size, area: Size, most: number, zoomed: boolean): PhoneLayout {
+/** The zooms a phone's fit is worked out from: it stops at `most`, and `least` and `reading` are `expandedZoom`'s. */
+export interface PhoneFitZooms {
+  most: number
+  least: number
+  reading: number
+}
+
+/** Upright the corner buttons are a top row. Sideways, zoomed in they are columns; at the fit they are columns unless
+ * a top row opens the Frame with larger beads. `frame` is its size at zoom 1. */
+export function phoneLayout(frame: Size, area: Size, { most, least, reading }: PhoneFitZooms, zoomed: boolean): PhoneLayout {
   const sideways = area.width > area.height
-  if (zoomed) return { sideways, bar: sideways ? 'sides' : 'row' }
-  const { gutter, foot, numbers } = MARGIN_PX.expanded.phone
-  const height = area.height - foot[sideways ? 'sideways' : 'upright'] - numbers.top
-  const fit = (across: number, down: number) => Math.min(most, across / frame.width, down / frame.height)
+  if (!sideways || zoomed) return { sideways, bar: sideways ? 'sides' : 'row' }
+  const { gutter, footSideways, numbers } = MARGIN_PX.expanded.phone
+  const height = area.height - footSideways - numbers.top
+  const wide = frame.width >= frame.height
+  const fit = (across: number, down: number) => Math.min(most, expandedZoom({ across: across / frame.width, down: down / frame.height, wide, least, reading }))
   const sides = fit(area.width - 2 * gutter - numbers.left, height)
   const row = fit(area.width - numbers.left, height - gutter)
   return { sideways, bar: row > sides ? 'row' : 'sides' }
