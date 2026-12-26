@@ -82,4 +82,10 @@ describe('how large a picture opens (ticket 1523)', () => {
     expect(enlargedScale(shown, { width: 600, height: 900 })).toBe(2)
     expect(enlargedScale(shown, { width: 3000, height: 300 })).toBe(2)
   })
+
+  it('is as wide as its file there, where that is more', () => {
+    expect(enlargedScale(shown, { width: 600, height: 900 }, 1800)).toBe(3)
+    expect(enlargedScale(shown, { width: 600, height: 900 }, 700)).toBe(2)
+    expect(enlargedScale(shown, { width: 900, height: 900 }, 1800)).toBe(1.5)
+  })
 })

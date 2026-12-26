@@ -5,7 +5,6 @@ import { mountAt } from '../testUtils/browserFit'
 import EnlargeablePicture from './EnlargeablePicture.vue'
 
 const WIDTH = 340
-/** A picture `WIDTH` px wide. */
 const Pictured = defineComponent(() => () =>
   h(EnlargeablePicture, { title: 'The chart' }, () => h('span', { style: { display: 'block', width: `${WIDTH}px`, height: '200px' } }, 'chart')))
 

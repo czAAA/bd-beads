@@ -104,7 +104,7 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   is the `zoom-in` icon, 20px, on a 32px disc (`elevated`, 1px `line-strong` edge), 8px in from the picture's bottom right corner. A
   Drawing's stands at the column's right edge, never over a bead, and under the Drawing on a phone (under 30rem). A press opens the
   Modal at its `picture` size, titled with the picture's caption, or the heading it stands under. The picture is enlarged with its circles and numbers:
-  whole, up to twice its size in the article; where whole is under 1.2 times that (a phone, an iPad in portrait), at twice its size, scrolling, from the
+  whole, up to twice its size in the article; where whole is under 1.2 times that (a phone, an iPad in portrait), at twice its size, or its file's own size if that is larger, scrolling, from the
   place that was pressed. A demo and a card's picture don't enlarge.
 - **Drawings** of what the app doesn't draw (beads from the side, thread, needle, clasp,
   hands) are HandDrawn.

@@ -9,7 +9,6 @@ import { enlargedScale } from './articlePage'
 // The picture is drawn a second time in the dialog, at the size it has in the Article and then enlarged whole, so its
 // pen circles, numbers and lines keep their places and widths to it.
 defineProps<{
-  /** The dialog's title. */
   title: string
   /** A drawing's sign stands beside it, or under it on a phone: over it, it would hide a bead. */
   drawing?: boolean
@@ -35,7 +34,7 @@ function measure() {
     height: scrim.clientHeight - parseFloat(edge.paddingTop) - parseFloat(edge.paddingBottom) - (dialog.offsetHeight - box.offsetHeight),
   }
   size.value = { width: shown.offsetWidth, height: shown.offsetHeight }
-  scale.value = enlargedScale(size.value, room)
+  scale.value = enlargedScale(size.value, room, shown.querySelector('img')?.naturalWidth)
   scrolls.value = size.value.width * scale.value > room.width + 1 || size.value.height * scale.value > room.height + 1
 }
 

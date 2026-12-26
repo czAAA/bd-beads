@@ -36,10 +36,10 @@ const ENLARGED_MOST = 2
 /** Any less isn't worth the press. */
 const ENLARGED_LEAST = 1.2
 
-/** Whole where the room for it (px) makes it clearly bigger, else at the most, to scroll in. */
-export function enlargedScale(shown: { width: number; height: number }, room: { width: number; height: number }): number {
+/** All in px; `fileWidth` is a picture's own, so a page of small print can be read on a phone. */
+export function enlargedScale(shown: { width: number; height: number }, room: { width: number; height: number }, fileWidth = 0): number {
   const whole = Math.min(room.width / shown.width, room.height / shown.height, ENLARGED_MOST)
-  return whole >= ENLARGED_LEAST ? whole : ENLARGED_MOST
+  return whole >= ENLARGED_LEAST ? whole : Math.max(ENLARGED_MOST, fileWidth / shown.width)
 }
 
 /** The last whose top has reached `line` (px from the viewport's top), or -1 above the first. `tops` are in order. */
