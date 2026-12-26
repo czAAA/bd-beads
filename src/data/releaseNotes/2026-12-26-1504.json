@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "fixed",
+  "line": {
+    "en": "The arrows on Row done and Back a row now point to the next row and the one before it in every technique, whichever way the pattern lies",
+    "ru": "Стрелки на «Ряд готов» и «Назад на ряд» теперь показывают на следующий и предыдущий ряд в любой технике, как бы ни лежала схема",
+    "uk": "Стрілки на «Ряд готовий» і «Назад на ряд» тепер показують на наступний і попередній ряд у будь-якій техніці, хоч як лежить схема",
+    "be": "Стрэлкі на «Рад гатовы» і «Назад на рад» цяпер паказваюць на наступны і папярэдні рад у любой тэхніцы, як бы ні ляжала схема",
+    "zh": "无论使用哪种技法、图案怎样摆放，“完成一行”和“返回一行”的箭头现在都指向下一行和上一行",
+    "es": "Las flechas de Fila hecha y Volver una fila ahora apuntan a la fila siguiente y a la anterior en todas las técnicas, esté como esté el dibujo",
+    "pl": "Strzałki na Rząd gotowy i Cofnij o rząd wskazują teraz następny i poprzedni rząd w każdej technice, niezależnie od ułożenia wzoru"
+  }
+}

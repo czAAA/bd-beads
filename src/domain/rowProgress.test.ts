@@ -3,7 +3,7 @@ import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { withPictureTurned } from '../testUtils/layerFields'
 import { createProject } from './createProject'
-import { finishedRowsHold, finishedRowsOf, passLine, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, readRowProgress, resetRowProgress, rowProgressOf, rowProgressOn, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
+import { finishedRowsHold, finishedRowsOf, passLine, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, readRowProgress, resetRowProgress, rowProgressOf, rowProgressOn, arrowWayOf, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
 import { rotateCanvas, rotateFrame, turnTableTo } from './rotate'
 import { changeFrame } from './changeFrame'
 import { normalizeProject } from './storedProject'
@@ -13,7 +13,7 @@ import { withFrame } from '../testUtils/withFrame'
 import { BEAD_CATALOG } from './beads'
 import { paintAt } from '../testUtils/layers'
 import { frameGrid } from '../testUtils/frameGrid'
-import { beadsOfLayer, frameOf } from './layerRecord'
+import { beadsOfLayer, frameOf, withCanvas } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import { withLayers } from '../testUtils/layerFields'
 
@@ -140,6 +140,8 @@ describe('the one way each Technique is woven (ticket 1292)', () => {
       expect(rowProgressOf(project, frameIdIn(project))).toBe(0)
       expect(firstRow(project)).toEqual([row])
       expect(seenWayOf(project, frameIdIn(project))).toBe(seen[turns])
+      // The arrows count the Table's quarter turns as well (ticket 1504).
+      for (const table of [0, 1, 2, 3]) expect(arrowWayOf(withCanvas(project, { tableTurn: table * 90 }), frameIdIn(project)), `${turns} ${table}`).toBe(seen[(turns + table) % 4])
     }
   })
 
