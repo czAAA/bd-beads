@@ -5,6 +5,7 @@ import type { Project } from '../../domain/project'
 import { removeLineQuestion, removeLineRefusal, removeSelectedLine, type RemoveLineQuestion } from '../../domain/removeLine'
 import type { Selection } from '../../domain/selection'
 import { fillBlanks } from '../../domain/fillBlanks'
+import { rowLabel } from '../../domain/rowNumbers'
 import { plural } from '../../i18n/plural'
 import type { Locale, Translations } from '../../i18n/translations'
 import type { EditFn } from './useEdit'
@@ -23,7 +24,8 @@ function promptFor(asked: RemoveLineQuestion, t: Translations, locale: Locale): 
   if (asked.kind === 'progress-reset') {
     return { title: words.columnTitle, message: t.frame.techniqueAsk.message }
   }
-  const finished = fillBlanks(words.finishedRow, { number: asked.row, backTo: asked.backTo })
+  const several = asked.rows.last > asked.rows.first
+  const finished = fillBlanks(several ? words.finishedRows : words.finishedRow, { number: rowLabel(asked.rows), backTo: asked.backTo })
   return { title: words.rowTitle, message: asked.shifts ? `${finished} ${words.rowsShift}` : finished }
 }
 

@@ -29,7 +29,6 @@ const controls = { done: controlAction('row-done'), back: controlAction('row-not
 const canReset = computed(() => !!controls.reset.enabled?.(deps.value))
 const position = computed(() => rowProgressPosition(props.project, props.frame))
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
-const counter = computed(() => [count.value.step, count.value.line].filter(Boolean).join(' '))
 
 const flares = ref(0)
 watch(
@@ -41,7 +40,7 @@ watch(
 </script>
 
 <template>
-  <PanelSection id="frame-popover:progress" :label="t.toolbox.groups.rowProgress" :summary="counter" folded data-testid="frame-popover-row-progress">
+  <PanelSection id="frame-popover:progress" :label="t.toolbox.groups.rowProgress" :summary="count.step" folded data-testid="frame-popover-row-progress">
     <template #info>
       <IconButton variant="plain" :action="controls.reset" :deps="deps" data-testid="frame-popover-reset-icon" @click="actions.resetProgress()" />
     </template>
@@ -64,7 +63,7 @@ watch(
           @click="actions.moveRow(1)"
         />
       </div>
-      <p class="frame-progress__count" data-testid="frame-popover-position">{{ counter }}</p>
+      <p class="frame-progress__count" data-testid="frame-popover-position">{{ count.step }}</p>
       <ProgressTrack
         class="frame-progress__track"
         :share="position.total > 0 ? position.current / position.total : 0"

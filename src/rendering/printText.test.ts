@@ -147,10 +147,10 @@ describe('printText Word chart (ticket 0574)', () => {
     const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
     expect(chart.title).toBe('Word chart')
-    expect(chart.notes).toEqual(['Row 2 is at the bottom of the picture.', en.print.wordChart.sides, runNote])
+    expect(chart.notes).toEqual(['Row 1 is at the bottom of the picture.', en.print.wordChart.sides, runNote])
     expect(chart.rows).toEqual([
-      { label: '2', first: 2, last: 2, marker: 'L', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
-      { label: '1', first: 1, last: 1, marker: 'R', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
+      { label: '1', first: 1, last: 1, marker: 'L', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
+      { label: '2', first: 2, last: 2, marker: 'R', runs: [[{ count: 2 }], [{ count: 1, letter: 'C' }]] },
     ])
   })
 
@@ -159,21 +159,21 @@ describe('printText Word chart (ticket 0574)', () => {
     const painted = paintAt(base, [{ row: 0, column: 1 }, { row: 1, column: 0 }, { row: 1, column: 2 }, { row: 2, column: 1 }], red.hex)
     const chart = printText(letters(painted), en, 'en', at, WORD_CHART, frameIdIn(painted)).wordChart!
 
-    expect(chart.notes[0]).toBe('Start at row 2 and work to the top of the picture. Then go on from row 3 with the other end of the thread.')
+    expect(chart.notes[0]).toBe('Start at row 1 and work to the top of the picture. Then go on from row 3 with the other end of the thread.')
     expect(chart.rows.map(({ label, marker, otherEndNote }) => ({ label, marker, otherEndNote }))).toEqual([
-      { label: '2', marker: 'L' },
-      { label: '1', marker: 'R' },
-      { label: '3', marker: 'L', otherEndNote: 'Go on with the other end of the thread, at the first bead of row 2.' },
+      { label: '1', marker: 'L' },
+      { label: '2', marker: 'R' },
+      { label: '3', marker: 'L', otherEndNote: 'Go on with the other end of the thread, at the first bead of row 1.' },
     ])
   })
 
-  it('says where the first row is by the number it carries: the ruler\'s, 2 at the bottom of a 2-row Frame as brick stitch is woven (ticket 1129)', () => {
+  it('says where the first row is by the number it carries: the ruler\'s, 1 at the bottom of a 2-row Frame as brick stitch is woven (tickets 1129, 1508)', () => {
     const base = createProject({ technique: 'brick', beadId: 'miyuki-delica-11-0', size: { width: 2, height: 2, unit: 'beads' } })
     const upward = paintAt(base, [{ row: 0, column: 0 }, { row: 1, column: 1 }], red.hex)
     const chart = printText(letters(upward), en, 'en', at, WORD_CHART, frameIdIn(upward)).wordChart!
 
-    expect(chart.notes[0]).toBe('Row 2 is at the bottom of the picture.')
-    expect(chart.rows.map((row) => row.label)).toEqual(['2', '1'])
+    expect(chart.notes[0]).toBe('Row 1 is at the bottom of the picture.')
+    expect(chart.rows.map((row) => row.label)).toEqual(['1', '2'])
   })
 
   it.each([

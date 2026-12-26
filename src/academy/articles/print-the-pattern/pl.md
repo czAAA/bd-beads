@@ -25,7 +25,7 @@ Każdy przycisk podaje rozmiar pliku, a PDF także liczbę stron. **Zapisze się
 
 Przy włączonej okładce PDF zaczyna się od gotowej rzeczy w kolorze, z nazwą, rozmiarem i sumą. Potem jest wykres: każdy koralik z literą, rzędy i kolumny ponumerowane, a na dole tabela Potrzebne koraliki. Mała rzecz, jak bransoletka, mieści się na jednej stronie wykresu; większa jest dzielona na części, każda na własnej stronie, z podpowiedzią, gdzie ciąg dalszy.
 
-Rzędy i kolumny numeruje się od lewego górnego rogu, tak jak widzisz je w edytorze.
+Kolumny numeruje się od lewej, a rzędy od pierwszego, który robisz, tak jak w edytorze.
 
 ::picture[Wydrukowany wykres bransoletki, z literami, numerami i tabelą Potrzebne koraliki.](peyote-export-chart.webp)
 

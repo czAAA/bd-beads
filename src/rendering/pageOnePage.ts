@@ -8,6 +8,7 @@ import { areaRegion, displayedGrid, mm, PRINT_MARGIN, type PageSize, type PrintP
 import type { PrintText } from './printText'
 import { geometryDrawnAlone } from './space'
 import { partRulerMarks } from './customChart'
+import { printedRows } from './printedRows'
 import { fillBlanks } from '../domain/fillBlanks'
 import { PdfContent } from '../domain/pdfContent'
 import type { Project } from '../domain/project'
@@ -186,7 +187,7 @@ export function drawPageOne(project: Project, words: PrintText, layout: PageOneL
     const pdf = new PdfContent(page.height * K)
     const pads = drawChartParts(pdf, project, plan, plan.parts, project.paletteLetters ?? {}, layout.area, chartLookOf(words), ink)
     if (plan.parts.length > 1) {
-      plan.parts.forEach((part, index) => text(context, partLabel(plan.trim, words.labels, part), pads[index]!.x, pads[index]!.y - mm(2), font('400', 7.5, MONO), colors.muted))
+      plan.parts.forEach((part, index) => text(context, partLabel(plan.trim, words.labels, part, printedRows(project, plan.frame)), pads[index]!.x, pads[index]!.y - mm(2), font('400', 7.5, MONO), colors.muted))
     }
     drawing = pdf.toString()
   }

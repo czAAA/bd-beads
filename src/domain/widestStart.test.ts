@@ -47,7 +47,8 @@ describe('brick stitch starts at the widest row (ticket 1507)', () => {
     const project = framed(DIAMOND)
 
     expect(rowsWoven(project)).toEqual([4, 3, 2, 1, 5, 6, 7])
-    expect(wordChartOf(project, frameIdIn(project))!.rows.map((row) => row.number)).toEqual([4, 3, 2, 1, 5, 6, 7])
+    // The chart numbers them as woven (ticket 1508): 1 the widest row.
+    expect(wordChartOf(project, frameIdIn(project))!.rows.map((row) => row.number)).toEqual([1, 2, 3, 4, 5, 6, 7])
   })
 
   it('starts the first row down where the first row started, the other end of the thread hanging there', () => {

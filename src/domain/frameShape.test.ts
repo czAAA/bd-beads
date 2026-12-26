@@ -324,7 +324,14 @@ describe('the Row order of a Custom frame (ticket 0594)', () => {
       expect(passes.every(({ beads }, pass) => beads.every((bead) => order.passAt(bead) === pass))).toBe(true)
       expect(new Set(passes.flatMap(({ beads }) => beads.map(({ row, column }) => `${row}:${column}`))).size).toBe(passes.flatMap(({ beads }) => beads).length)
       const rows = passes.filter(({ step }) => step.kind === 'row')
-      expect(rows.map(({ step }) => step)).toEqual(rows.map((_unused, at) => ({ kind: 'row', number: at + 1 })))
+      // Numbered row by row, a block naming the rows it weaves together (ticket 1508).
+      let before = 0
+      expect(rows.map(({ step }) => step)).toEqual(rows.map(({ beads }) => {
+        const held = new Set(beads.map(({ row }) => row)).size
+        const number = before + 1
+        before += held
+        return { kind: 'row', number, ...(held > 1 ? { last: before } : {}) }
+      }))
       // A strand is one pass still, whatever its length.
       expect(passes.slice(rows.length).every(({ step, beads }) => step.kind === 'strand' && new Set(beads.map(({ column }) => column)).size === 1)).toBe(true)
       return rows.map(({ beads }) => [...new Set(beads.map(({ row }) => row))])

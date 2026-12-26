@@ -55,10 +55,14 @@ export const canvas = {
     finishedLabel: 'Rows marked done',
     stepRound: 'Round {number}',
     stepRow: 'Row {number}',
+    /** {number} is as "5&6" or "7–9": the rows a Drop weaves together. */
+    stepRows: 'Rows {number}',
     stepStrand: 'Strand {number}',
     /** {from} and {to} are the two base beads the loop joins. */
     stepLoop: 'Loop {number}, base beads {from} and {to}',
     stepPartRound: 'Part {part}, round {number}',
+    stepPartRow: 'Part {part}, row {number}',
+    stepPartRows: 'Part {part}, rows {number}',
     /** {parts} is as "1–2", down to `stepClose`. */
     stepZip: 'Zip {parts}',
     stepTetra: 'Strip and Tetra {parts}',
@@ -68,23 +72,21 @@ export const canvas = {
     ofSteps: 'of {total}',
     stepOfSteps: '· {current} of {total}',
     markedDoneToast: 'This row is marked done. Press Back a row to change it.',
-    /** After the counter: {line} is the rulers' row of the pass. */
-    passLine: '· row {line}',
     patternDone: 'Pattern done',
     everyRowDone: 'Every row is done.',
-    passLabel: 'Pass',
-    /** {unit} is `positionLabel` or `passLabel`. */
     announcePosition: '{unit} {current} of {total}',
-    /** On peyote: {step} is `announcePosition`, {line} the rulers' row. */
-    announcePass: '{step}, row {line}',
+    /** Where a pass holds two rows or more: {rows} is as "1&2" or "7–9". */
+    rowsPosition: 'Rows {rows} of {total}',
     showRowMarks: 'Show row marks',
     hideRowMarks: 'Hide row marks',
   },
   removeLine: {
     rowTitle: 'Remove row?',
     columnTitle: 'Remove column?',
-    /** {number} counts the way the rows run; {backTo} is the row Row progress shows after. */
+    /** {number} is the row's number in the order woven ("5&6" in `finishedRows`); {backTo} is the row Row progress
+     * shows after. */
     finishedRow: 'Row {number} is marked done. Removing it moves Row progress back to row {backTo}.',
+    finishedRows: 'Rows {number} are marked done. Removing them moves Row progress back to row {backTo}.',
     rowsShift: 'The rows after it shift.',
     acrossRows: {
       one: 'This takes a bead out of {count} row marked done.',

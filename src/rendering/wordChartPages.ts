@@ -4,6 +4,7 @@ import { drawEmptySwatch, drawMark, font, MONO, pt, SANS, SERIF, text } from './
 import { mm, PRINT_MARGIN, type PageSize, type PrintPlan } from './printPlan'
 import { headerMaker, RUN_NOTE_BEAD, type PrintedRunPart, type PrintedRunUnit, type PrintedWordRow, type PrintText } from './printText'
 import { fillBlanks } from '../domain/fillBlanks'
+import { numberRanges } from '../domain/rowNumbers'
 
 // A row never splits across columns or pages. Laid out first, so the page count and the drawing can't drift.
 
@@ -57,12 +58,14 @@ interface PlacedRow {
 interface WordChartPage {
   /** Read down the first column, then the next. */
   columns: PlacedRow[][]
-  /** "1–82": the rows this page holds. */
+  /** "1–82": the rows this page holds, "1–2, 5–6" where a Selection's export skips some. */
   range: string
 }
 
 interface Layout {
   columnWidth: number
+  /** Where a row's number ends. */
+  numberRight: number
   runsX: number
   notes: string[]
   keyColors: PrintText['colors']
@@ -150,22 +153,16 @@ function wrapNotes(context: CanvasRenderingContext2D, notes: readonly string[], 
   return lines
 }
 
-/** `4–1, 5–7` where the page's rows turn back to the other side of the first. */
-function rangeOf(rows: PlacedRow[]): string {
-  const back = rows.findIndex(({ row }) => row.otherEndNote)
-  if (back > 0) return `${rangeOf(rows.slice(0, back))}, ${rangeOf(rows.slice(back))}`
-  const first = rows[0]!.row.first
-  const last = rows[rows.length - 1]!.row.last
-  return first === last ? String(first) : `${first}–${last}`
-}
-
 function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, page: PageSize): Layout {
   const chart = words.wordChart!
   const width = page.width - PRINT_MARGIN * 2
   const marked = chart.rows.some((row) => row.marker)
+  context.font = NUMBER_STYLE
+  // A Drop's "101–103" is wider than a number's room: every row's runs move over for it.
+  const numberRight = Math.max(NUMBER_RIGHT, TICK + MARKER_GAP + Math.max(...chart.rows.map((row) => context.measureText(row.label).width)))
   context.font = ROW_STYLE
   const markerWidth = marked ? context.measureText('(L)').width : 0
-  const runsX = marked ? NUMBER_RIGHT + MARKER_GAP + markerWidth + mm(2) : RUNS_LEFT
+  const runsX = marked ? numberRight + MARKER_GAP + markerWidth + mm(2) : numberRight + RUNS_LEFT - NUMBER_RIGHT
   const longest = Math.max(...chart.rows.map((row) => placeRuns(context, row.runs).width), 0)
   const columnWidth = runsX + longest <= COLUMN ? COLUMN : width
 
@@ -187,7 +184,7 @@ function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, pa
   let columns: PlacedRow[][] = [[]]
   let y = rowsTop
   const close = () => {
-    pages.push({ columns, range: rangeOf(columns.flat()) })
+    pages.push({ columns, range: numberRanges(columns.flat().map(({ row }) => row)) })
     columns = [[]]
     y = rowsTop
   }
@@ -205,7 +202,7 @@ function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, pa
   }
   close()
   const byLetter = new Map(keyColors.flatMap((color) => (color.letter ? [[color.letter, color] as const] : [])))
-  return { columnWidth, runsX, notes, keyColors, byLetter, keyHeight, rowsTop, pages }
+  return { columnWidth, numberRight, runsX, notes, keyColors, byLetter, keyHeight, rowsTop, pages }
 }
 
 /** 0 when there is none. @internal Its browser test counts the sheets it draws against it; the app reads it through
@@ -300,8 +297,8 @@ function drawRow(context: CanvasRenderingContext2D, layout: Layout, placed: Plac
   context.roundRect(x, y + mm(1.4), TICK, TICK, mm(0.4))
   context.stroke()
   const baseline = y + mm(3.9)
-  text(context, row.label, x + NUMBER_RIGHT, baseline, NUMBER_STYLE, colors.ink, 'right')
-  if (row.marker) text(context, `(${row.marker})`, x + NUMBER_RIGHT + MARKER_GAP, baseline, ROW_STYLE, colors.muted)
+  text(context, row.label, x + layout.numberRight, baseline, NUMBER_STYLE, colors.ink, 'right')
+  if (row.marker) text(context, `(${row.marker})`, x + layout.numberRight + MARKER_GAP, baseline, ROW_STYLE, colors.muted)
   for (const { part, line, x: along } of parts) {
     const left = x + layout.runsX + along
     const lineBaseline = baseline + line * PITCH

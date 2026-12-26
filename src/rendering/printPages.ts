@@ -11,6 +11,7 @@ import { partRulerSides, type PartRulerMark } from './customChart'
 import {
   PRINT_BOARD_PAD,
   PRINT_RULER,
+  rulerBands,
   displayedGrid,
   mm,
   type PageSize,
@@ -22,6 +23,8 @@ import { OVERVIEW_CUT_LABEL } from './overviewLayout'
 import type { PrintText } from './printText'
 import { fillBlanks } from '../domain/fillBlanks'
 import { laidTurnOf } from '../domain/framePlacement'
+import { joinedNumbers, numberRanges, rowLabel } from '../domain/rowNumbers'
+import { printedRows, type PrintedRowNumber, type PrintedRows } from './printedRows'
 import { type Layered } from '../domain/layerRecord'
 
 // Nothing is drawn behind or over the chart: the sheets are open to share. Paper is 150 dpi; beads are drawn by the
@@ -278,6 +281,8 @@ export function displayedCellOf(project: RulerShape, { row, column }: GridPositi
 
 /** `print-ruler-fit`: the most of its room the widest ruler number on a page takes, so neighbours keep a gap. */
 export const RULER_FIT = 0.8
+/** Between peyote's two columns, as a share of the numbers' size. */
+const COLUMN_GAP_SHARE = 5 / 11
 /** DM Mono's cap height, as a share of its size: what the overview's row numbers must fit between two numbers. */
 const MONO_DIGIT_HEIGHT = 0.7
 /** `print-letter`, in points: the largest size. */
@@ -295,8 +300,10 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
     const count = numberOf(span, span.last)
     return count - (count % every) || 1
   }
+  // The Frame's rows are numbered as woven, on whichever ruler they run along; the other counts across the page.
+  const woven = printedRows(project, ref)
   context.font = font('400', OVERVIEW_NUMBER_PT, MONO)
-  const wide = context.measureText(String(widest(across))).width
+  const wide = context.measureText(woven?.across ? woven.widest : String(widest(across))).width
   const fitAcross = wide > 0 ? (RULER_FIT * every * grid.stepAcross * zoom) / wide : 1
   const fitDown = (RULER_FIT * every * grid.stepDown * zoom) / (MONO_DIGIT_HEIGHT * pt(OVERVIEW_NUMBER_PT))
   const size = OVERVIEW_NUMBER_PT * Math.min(1, fitAcross, fitDown)
@@ -309,15 +316,48 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
   const label = (value: number, x: number, y: number) => {
     if (shown(value)) context.fillText(String(value), x, y)
   }
+  // Peyote's second column stands a number's width, or lying sideways its height, farther out, with a gap between.
+  const wideOf = (text: string) => context.measureText(text).width
+  const single = woven?.widest.includes('&') ? '000' : (woven?.widest ?? '')
+  const aside = woven?.across ? (MONO_DIGIT_HEIGHT + COLUMN_GAP_SHARE) * pt(size) : wideOf(single) + COLUMN_GAP_SHARE * pt(size)
+  /** A line of peyote's two rows is one step. */
+  const wovenAt = (index: number, at_: (number: PrintedRowNumber, out: number) => void) => {
+    for (const number of woven!.at(index)) {
+      if (number.line === 1 || number.line % every === 0) at_(number, number.outer ? aside : 0)
+    }
+  }
   for (let index = across.first; index <= across.last; index += 1) {
     const x = at.x + (index - across.first) * grid.stepAcross * zoom + (grid.beadAcross * zoom) / 2
-    label(numberOf(across, index), x, at.y - gap)
-    label(numberOf(across, index), x, at.y + at.height + gap)
+    if (woven?.across) {
+      wovenAt(index, ({ text, off }, out) => {
+        context.fillText(text, x + off * zoom, at.y - gap - out)
+        context.fillText(text, x + off * zoom, at.y + at.height + gap + out)
+      })
+    } else {
+      label(numberOf(across, index), x, at.y - gap)
+      label(numberOf(across, index), x, at.y + at.height + gap)
+    }
   }
   for (let index = down.first; index <= down.last; index += 1) {
     const y = at.y + (index - down.first) * grid.stepDown * zoom + (grid.beadDown * zoom) / 2
-    label(numberOf(down, index), at.x - gap, y)
-    label(numberOf(down, index), at.x + at.width + gap, y)
+    if (woven && !woven.across) {
+      wovenAt(index, ({ text, off, first, last }, out) => {
+        // "1&2" starts where the inner column does and runs outward.
+        const past = first === last ? 0 : Math.max(0, wideOf(text) - wideOf(single)) / 2
+        context.fillText(text, at.x - gap - out - past, y + off * zoom)
+        context.fillText(text, at.x + at.width + gap + out + past, y + off * zoom)
+      })
+    } else {
+      label(numberOf(down, index), at.x - gap, y)
+      label(numberOf(down, index), at.x + at.width + gap, y)
+    }
+  }
+
+  /** Whether the 10th and the 11th stand either side of the line before `index`, as that ruler counts. */
+  const afterTen = (span: Span, axis: 'across' | 'down', index: number) => {
+    if (woven?.across !== (axis === 'across')) return (numberOf(span, index) - 1) % 10 === 0
+    const [before, after] = [woven.at(index - 1)[0]?.line, woven.at(index)[0]?.line]
+    return before !== undefined && after !== undefined && Math.floor((before - 1) / 10) !== Math.floor((after - 1) / 10)
   }
 
   // Every 10 beads, in the gap between the 10th and the 11th: faded on the color pages, solid in one ink.
@@ -326,13 +366,13 @@ export function drawRulers(context: CanvasRenderingContext2D, project: Project, 
   context.lineWidth = pt(0.5)
   context.beginPath()
   for (let index = across.first + 1; index <= across.last; index += 1) {
-    if ((numberOf(across, index) - 1) % 10 !== 0) continue
+    if (!afterTen(across, 'across', index)) continue
     const x = at.x + (index - across.first) * grid.stepAcross * zoom
     context.moveTo(x, at.y - PRINT_BOARD_PAD)
     context.lineTo(x, at.y + at.height + PRINT_BOARD_PAD)
   }
   for (let index = down.first + 1; index <= down.last; index += 1) {
-    if ((numberOf(down, index) - 1) % 10 !== 0) continue
+    if (!afterTen(down, 'down', index)) continue
     const y = at.y + (index - down.first) * grid.stepDown * zoom
     context.moveTo(at.x - PRINT_BOARD_PAD, y)
     context.lineTo(at.x + at.width + PRINT_BOARD_PAD, y)
@@ -387,7 +427,8 @@ export function drawParts(context: CanvasRenderingContext2D, project: Project, p
   const { trim } = plan
   const across = [...new Set(plan.parts.map((part) => part.firstAcross).filter((first) => first !== trim.firstAcross))]
   const down = [...new Set(plan.parts.map((part) => part.firstDown).filter((first) => first !== trim.firstDown))]
-  const reach = PRINT_BOARD_PAD + PRINT_RULER
+  const bands = rulerBands(project, plan.frame)
+  const reach = { x: PRINT_BOARD_PAD + bands.x, y: PRINT_BOARD_PAD + bands.y }
   const xOf = (index: number) => board.x + (index - trim.firstAcross) * grid.stepAcross * zoom
   const yOf = (index: number) => board.y + (index - trim.firstDown) * grid.stepDown * zoom
 
@@ -398,12 +439,12 @@ export function drawParts(context: CanvasRenderingContext2D, project: Project, p
     context.lineWidth = width
     context.beginPath()
     for (const index of across) {
-      context.moveTo(xOf(index), board.y - reach)
-      context.lineTo(xOf(index), board.y + board.height + reach)
+      context.moveTo(xOf(index), board.y - reach.y)
+      context.lineTo(xOf(index), board.y + board.height + reach.y)
     }
     for (const index of down) {
-      context.moveTo(board.x - reach, yOf(index))
-      context.lineTo(board.x + board.width + reach, yOf(index))
+      context.moveTo(board.x - reach.x, yOf(index))
+      context.lineTo(board.x + board.width + reach.x, yOf(index))
     }
     context.stroke()
   }
@@ -411,8 +452,15 @@ export function drawParts(context: CanvasRenderingContext2D, project: Project, p
   stroke(ink.colors.accent, 2)
   context.restore()
 
-  for (const index of across) pill(context, `${acrossNumber(trim, index)} →`, xOf(index), board.y - reach - OVERVIEW_CUT_LABEL + mm(0.3), ink.colors.accentStrong, ink, 'center')
-  for (const index of down) pill(context, `${downNumber(trim, index)} ↓`, board.x + board.width - mm(1), yOf(index) - pt(5.5), ink.colors.accentStrong, ink, 'right')
+  // A cut across the Frame's rows names its line's numbers, as the ruler does.
+  const woven = printedRows(project, plan.frame)
+  const cutNumber = (axis: 'across' | 'down', index: number, counted: (index: number) => number) => {
+    if (woven?.across !== (axis === 'across')) return String(counted(index))
+    const numbers = joinedNumbers(woven.at(index))
+    return numbers ? rowLabel(numbers) : ''
+  }
+  for (const index of across) pill(context, `${cutNumber('across', index, (at) => acrossNumber(trim, at))} →`, xOf(index), board.y - reach.y - OVERVIEW_CUT_LABEL + mm(0.3), ink.colors.accentStrong, ink, 'center')
+  for (const index of down) pill(context, `${cutNumber('down', index, (at) => downNumber(trim, at))} ↓`, board.x + board.width - mm(1), yOf(index) - pt(5.5), ink.colors.accentStrong, ink, 'right')
 
   for (const part of plan.parts) {
     const x = xOf(part.firstAcross)
@@ -427,8 +475,12 @@ export function drawParts(context: CanvasRenderingContext2D, project: Project, p
 
 /** "Part B · columns 101–130 · rows 1–100": the overlap left out, columns across and rows down whichever way the
  * Schema is turned. */
-export function partLabel(trim: TrimmedArea, labels: PrintText['labels'], part: PrintPart): string {
-  const columns = `${acrossNumber(trim, part.firstAcross)}–${acrossNumber(trim, part.lastAcross)}`
-  const rows = `${downNumber(trim, part.firstDown)}–${downNumber(trim, part.lastDown)}`
+export function partLabel(trim: TrimmedArea, labels: PrintText['labels'], part: PrintPart, woven?: PrintedRows): string {
+  const run = (axis: 'across' | 'down', first: number, last: number, counted: (index: number) => number) => {
+    if (woven?.across !== (axis === 'across')) return `${counted(first)}–${counted(last)}`
+    return numberRanges(Array.from({ length: last - first + 1 }, (_, at) => woven.at(first + at)).flat())
+  }
+  const columns = run('across', part.firstAcross, part.lastAcross, (index) => acrossNumber(trim, index))
+  const rows = run('down', part.firstDown, part.lastDown, (index) => downNumber(trim, index))
   return fillBlanks(labels.partArea, { part: part.letter, columns, rows })
 }

@@ -31,7 +31,7 @@ Let's count it for a small band of Miyuki Delica 11/0 beads: **6 beads wide** an
 
 Multiply P, W and Bw, then add T:
 
-- **P** is the passes, how many times the thread crosses the band. Double the height in beads and take away 1: 2 × 12 − 1 = 23. The app shows it under your pattern: **1/23**.
+- **P** is the passes, how many times the thread crosses the band. Double the height in beads and take away 1: 2 × 12 − 1 = 23. The app counts rows instead, the first two as one strand, and shows one more under your pattern: **1&2/24**.
 - **W** is the width in beads.
 - **Bw** is the width of one bead, 0.13 cm here.
 - **T** is the tails, spare thread for the two ends.

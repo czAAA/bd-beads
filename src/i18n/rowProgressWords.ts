@@ -1,7 +1,8 @@
 import { fillBlanks } from '../domain/fillBlanks'
+import { rowLabel } from '../domain/rowNumbers'
 import type { Layered } from '../domain/layerRecord'
 import type { FrameRef } from '../domain/grid'
-import { frameRowOrder, passLine, rowProgressPosition } from '../domain/rowProgress'
+import { frameRowOrder, rowProgressPosition } from '../domain/rowProgress'
 import { orderStepLabel } from './orderStep'
 import type { Translations } from './translations'
 
@@ -20,12 +21,11 @@ function customPassWords(words: Translations['rowProgress'], project: Layered, s
   return { label: orderStepLabel(words, step), of }
 }
 
-/** The Progress bar's counter in words (ticket 0972): `step` names it, "Row 7 of 10", "Pass 3 of 27"
- * on peyote with the rulers' `line` "· row 2" after it, a Custom frame's "Round 3 of 9", or Pattern done once every pass
- * is; `short` is "7/10" for a narrow bar; `spoken` is what the announcer says, the same words read as one sentence. */
+/** The counter in words (ticket 0972): `step` names it ("Row 7 of 10", "Rows 1&2 of 28", "Round 3 of 9", Pattern
+ * done), a row by the number its rulers give it (ticket 1508); `short` is "7/10" for a narrow bar; `spoken` is what the
+ * announcer says. */
 export interface RowProgressCount {
   step: string
-  line?: string
   short: string
   spoken: string
 }
@@ -35,23 +35,18 @@ export interface RowProgressCount {
 export function rowProgressCount(words: Translations['rowProgress'], project: Layered, frame: FrameRef): RowProgressCount {
   const { current, total } = rowProgressPosition(project, frame)
   if (current >= total) return { step: words.patternDone, short: words.patternDone, spoken: words.patternDone }
-  const shown = current + 1
-  const short = `${shown}/${total}`
-  const custom = customPassWords(words, project, shown, frame)
+  const custom = customPassWords(words, project, current + 1, frame)
   if (custom) {
     const step = `${custom.label} ${custom.of}`
-    return { step, short, spoken: step }
+    return { step, short: `${current + 1}/${total}`, spoken: step }
   }
-  const line = passLine(project, frame)
-  const unit = line ? words.passLabel : words.positionLabel
-  const step = fillBlanks(words.announcePosition, { unit, current: shown, total })
-  if (!line) return { step, short, spoken: step }
-  return {
-    step,
-    line: fillBlanks(words.passLine, { line: line.line }),
-    short,
-    spoken: fillBlanks(words.announcePass, { step, line: line.line }),
-  }
+  const order = frameRowOrder(project, frame)
+  const numbers = order.numbersOf(current)!
+  const rows = rowLabel(numbers)
+  const step = numbers.last > numbers.first
+    ? fillBlanks(words.rowsPosition, { rows, total: order.lastNumber! })
+    : fillBlanks(words.announcePosition, { unit: words.positionLabel, current: rows, total: order.lastNumber! })
+  return { step, short: `${rows}/${order.lastNumber}`, spoken: step }
 }
 
 /** What the announcer says after a move of the row pointer (ticket 0934; ScreenReaders card): the counter's words, of

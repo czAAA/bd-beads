@@ -9,10 +9,11 @@ import { frameWeave } from '../domain/layerWeave'
 import type { Project } from '../domain/project'
 import { acrossNumber, displayedCellOf, downNumber, emptyCrossArms, RULER_FIT } from './printPages'
 import { COLOR_INK, type PrintInk } from './printInk'
-import { areaRegion, displayedGrid, mm, PRINT_DPI, PRINT_MARGIN, PRINT_HEADER, PRINT_HEADER_GAP, PRINT_PART_LABEL, PRINT_RULER, type PrintPart, type PrintPlan } from './printPlan'
+import { areaRegion, displayedGrid, mm, PRINT_DPI, PRINT_MARGIN, PRINT_HEADER, PRINT_HEADER_GAP, PRINT_PART_LABEL, PRINT_RULER, rulerBands, type PrintPart, type PrintPlan } from './printPlan'
 import { beadInSpace, geometryDrawnAlone, spaceOf } from './space'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridToRegion, inGridPx, regionInGridSpace } from './surfaceView'
+import { printedRows } from './printedRows'
 import { chartCellOf, customChart, partRulerMarks, partRulerSides, type ChartBead, type PartRulerMark } from './customChart'
 import type { LayoutPoint } from '../domain/frameLayout'
 import { laidTurnOf } from '../domain/framePlacement'
@@ -164,12 +165,12 @@ const SHARED_LABEL = PRINT_PART_LABEL
 const CHART_PAGE_AREA = { x: PRINT_MARGIN, y: PRINT_MARGIN + PRINT_HEADER + PRINT_HEADER_GAP }
 
 /** In px, rulers included. */
-function padOf(part: PrintPart, shared: boolean, area: { x: number; y: number }): Box {
+function padOf(part: PrintPart, shared: boolean, area: { x: number; y: number }, bands: { x: number; y: number }): Box {
   return {
     x: area.x + part.place.x,
     y: area.y + part.place.y + (shared ? SHARED_LABEL : 0),
-    width: part.region.width + PRINT_RULER * 2,
-    height: part.region.height + PRINT_RULER * 2,
+    width: part.region.width + bands.x * 2,
+    height: part.region.height + bands.y * 2,
   }
 }
 
@@ -234,7 +235,8 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
   const grid = displayedGrid(project, plan.frame)
   const stepAcross = grid.stepAcross * plan.zoom
   const stepDown = grid.stepDown * plan.zoom
-  const chart: Box = { x: pad.x + PRINT_RULER, y: pad.y + PRINT_RULER, width: part.region.width, height: part.region.height }
+  const bands = rulerBands(project, plan.frame)
+  const chart: Box = { x: pad.x + bands.x, y: pad.y + bands.y, width: part.region.width, height: part.region.height }
   const lastAcross = part.lastAcross - (part.firstAcross - part.overlapAcross)
   const lastDown = part.lastDown - (part.firstDown - part.overlapDown)
   const firstIndexAcross = part.firstAcross - part.overlapAcross
@@ -323,32 +325,40 @@ function drawPart(content: PageDrawing, project: Project, plan: PrintPlan, part:
 
   drawOverlapLine(content, part, pad, chart, stepAcross, stepDown, ink)
 
-  const columns = Array.from({ length: lastAcross + 1 }, (_, index) => ({
-    value: acrossNumber(plan.trim, firstIndexAcross + index),
-    at: chart.x + index * stepAcross + (grid.beadAcross * plan.zoom) / 2,
-    overlap: index < part.overlapAcross,
-  }))
-  const rows = Array.from({ length: lastDown + 1 }, (_, index) => ({
-    value: downNumber(plan.trim, firstIndexDown + index),
-    at: chart.y + index * stepDown + (grid.beadDown * plan.zoom) / 2,
-    overlap: index < part.overlapDown,
-  }))
+  // The Frame's rows are numbered as woven, on whichever ruler they run along; the other counts across the page.
+  const woven = printedRows(project, plan.frame)
+  const numbers = (across: boolean, first: number, count: number, overlap: number, middle: (index: number) => number, numberOf: (index: number) => number): RulerNumber[] =>
+    Array.from({ length: count }, (_, index) => {
+      const faint = index < overlap
+      if (woven?.across !== across) return [{ text: String(numberOf(first + index)), at: middle(index), overlap: faint, outer: false }]
+      return woven.at(first + index).map(({ text, off, outer }) => ({ text, at: middle(index) + off * plan.zoom, overlap: faint, outer }))
+    }).flat()
+  const columns = numbers(true, firstIndexAcross, lastAcross + 1, part.overlapAcross, (index) => chart.x + index * stepAcross + (grid.beadAcross * plan.zoom) / 2, (index) => acrossNumber(plan.trim, index))
+  const rows = numbers(false, firstIndexDown, lastDown + 1, part.overlapDown, (index) => chart.y + index * stepDown + (grid.beadDown * plan.zoom) / 2, (index) => downNumber(plan.trim, index))
   drawRulerNumbers(content, rim, columns, rows, rulerPt, colors)
 }
 
 interface RulerNumber {
-  value: number
+  text: string
   at: number
   overlap: boolean
+  /** In the second of peyote's two columns, farther from the chart. */
+  outer: boolean
 }
+
+/** Between peyote's two columns, as a share of the numbers' size. */
+const COLUMN_GAP_SHARE = 5 / 11
 
 /** The largest, at most `print-letter`, at which the widest column number fits `print-ruler-fit` of a column and the
  * widest row number's digits fit a row and the band's width. @internal Its test checks the card's sizes on their
  * own. */
 export function rulerNumberPt(project: Layered, plan: PrintPlan, parts: readonly PrintPart[]): number {
   const grid = displayedGrid(project, plan.frame)
-  const widestColumn = String(Math.max(...parts.map((part) => acrossNumber(plan.trim, part.lastAcross))))
-  const widestRow = String(Math.max(...parts.map((part) => downNumber(plan.trim, part.lastDown))))
+  const woven = printedRows(project, plan.frame)
+  // "1&2" spans peyote's two columns, so a single number sizes them.
+  const widestWoven = woven && (woven.two ? String(Math.max(...Array.from({ length: woven.across ? grid.across : grid.down }, (_, index) => woven.at(index)).flat().map(({ last }) => last), 0)) : woven.widest)
+  const widestColumn = woven?.across ? widestWoven! : String(Math.max(...parts.map((part) => acrossNumber(plan.trim, part.lastAcross))))
+  const widestRow = woven && !woven.across ? widestWoven! : String(Math.max(...parts.map((part) => downNumber(plan.trim, part.lastDown))))
   const columnPt = grid.stepAcross * plan.zoom * K
   const rowPt = grid.stepDown * plan.zoom * K
   return Math.min(
@@ -363,16 +373,21 @@ export function rulerNumberPt(project: Layered, plan: PrintPlan, parts: readonly
  * out. */
 function drawRulerNumbers(content: PageDrawing, edge: Box, columns: readonly RulerNumber[], rows: readonly RulerNumber[], size: number, colors: PrintInk['colors']): void {
   const cap = HELVETICA_CAP_HEIGHT * size
-  const number = ({ value, overlap }: RulerNumber, x: number, baseline: number, align: 'left' | 'center' | 'right') =>
-    content.text(String(value), x, baseline, { face: 'regular', size, color: overlap ? colors.faint : colors.muted }, align)
+  const number = ({ text, overlap }: RulerNumber, x: number, baseline: number, align: 'left' | 'center' | 'right') =>
+    content.text(text, x, baseline, { face: 'regular', size, color: overlap ? colors.faint : colors.muted }, align)
+  const gap = size * COLUMN_GAP_SHARE
+  // A second column of row numbers stands clear of the widest of the first.
+  const aside = Math.max(0, ...rows.filter(({ text }) => !text.includes('&')).map(({ text }) => helveticaWidth(text, 'regular', size))) + gap
   for (const column of columns) {
-    number(column, column.at * K, (edge.y - mm(COLUMN_NUMBER_GAP_MM)) * K, 'center')
-    number(column, column.at * K, (edge.y + edge.height + mm(COLUMN_NUMBER_GAP_MM)) * K + cap, 'center')
+    const out = column.outer ? cap + gap : 0
+    number(column, column.at * K, (edge.y - mm(COLUMN_NUMBER_GAP_MM)) * K - out, 'center')
+    number(column, column.at * K, (edge.y + edge.height + mm(COLUMN_NUMBER_GAP_MM)) * K + cap + out, 'center')
   }
   for (const row of rows) {
     const baseline = row.at * K + cap / 2
-    number(row, (edge.x - mm(ROW_NUMBER_GAP_MM)) * K, baseline, 'right')
-    number(row, (edge.x + edge.width + mm(ROW_NUMBER_GAP_MM)) * K, baseline, 'left')
+    const out = row.outer ? aside : 0
+    number(row, (edge.x - mm(ROW_NUMBER_GAP_MM)) * K - out, baseline, 'right')
+    number(row, (edge.x + edge.width + mm(ROW_NUMBER_GAP_MM)) * K + out, baseline, 'left')
   }
 }
 
@@ -499,7 +514,8 @@ function drawCustomPart(content: PageDrawing, project: Project, part: PrintPart,
  * go by them. */
 export function drawChartParts(content: PageDrawing, project: Project, plan: PrintPlan, parts: PrintPart[], letters: SwatchLetters, area = CHART_PAGE_AREA, look = DEFAULT_LOOK, ink: PrintInk = COLOR_INK): Box[] {
   const shared = parts.length > 1
-  const pads = parts.map((part) => padOf(part, shared, area))
+  const bands = rulerBands(project, plan.frame)
+  const pads = parts.map((part) => padOf(part, shared, area, bands))
   // One size for every ruler number on the page, its parts or strips together.
   const rulerPt = rulerNumberPt(project, plan, parts)
   parts.forEach((part, index) => drawPart(content, project, plan, part, pads[index]!, letters, rulerPt, look, ink))

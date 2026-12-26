@@ -31,9 +31,9 @@ describe('rowProgressAnnouncement (ticket 0934)', () => {
     expect(rowProgressAnnouncement(words, atRow(loom, 10))).toBe('Pattern done')
   })
 
-  it('says the pass and the rulers\' row on peyote, where a row takes two passes', () => {
-    // A new peyote Project's Frame lies a quarter round, its last row at the left: the 2nd row woven is the rulers' 2nd.
-    expect(rowProgressAnnouncement(words, atRow(framed('peyote', 6, 14), 2))).toBe('Pass 3 of 27, row 2')
+  it('names peyote\'s rows as paper counts them: 1&2 for the first pass, then one a pass (ticket 1508)', () => {
+    const peyote = framed('peyote', 6, 14)
+    expect([0, 1, 2].map((pass) => rowProgressAnnouncement(words, atRow(peyote, pass)))).toEqual(['Rows 1&2 of 28', 'Row 3 of 28', 'Row 4 of 28'])
   })
 })
 
@@ -42,9 +42,9 @@ describe('rowProgressCount (ticket 0972)', () => {
     expect(rowProgressCount(words, atRow(framed('loom', 3, 10), 6))).toEqual({ step: 'Row 7 of 10', short: '7/10', spoken: 'Row 7 of 10' })
   })
 
-  it('counts passes on peyote with the rulers\' row after, which the announcer reads in the same words', () => {
-    const count = rowProgressCount(words, atRow(framed('peyote', 6, 14), 2))
-    expect(count).toEqual({ step: 'Pass 3 of 27', line: '· row 2', short: '3/27', spoken: 'Pass 3 of 27, row 2' })
+  it('names peyote\'s row in the counter, short, and as the announcer reads it', () => {
+    expect(rowProgressCount(words, atRow(framed('peyote', 6, 14), 2))).toEqual({ step: 'Row 4 of 28', short: '4/28', spoken: 'Row 4 of 28' })
+    expect(rowProgressCount(words, atRow(framed('peyote', 6, 14), 0))).toEqual({ step: 'Rows 1&2 of 28', short: '1&2/28', spoken: 'Rows 1&2 of 28' })
   })
 
   it('says Pattern done once every pass is', () => {

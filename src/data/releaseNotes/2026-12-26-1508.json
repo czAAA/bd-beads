@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "fixed",
+  "line": {
+    "en": "A row now has the same number on screen, in the counter and on paper, counting from the first row you weave",
+    "ru": "У ряда теперь один номер на экране, в счётчике и на бумаге, счёт идёт от первого ряда, который вы плетёте",
+    "uk": "У ряду тепер один номер на екрані, у лічильнику й на папері, відлік іде від першого ряду, який ви плетете",
+    "be": "У рада цяпер адзін нумар на экране, у лічыльніку і на паперы, лік ідзе ад першага рада, які вы пляцяце",
+    "zh": "同一行现在在屏幕、计数器和打印页上的行号一致，从你编的第一行开始数",
+    "es": "Cada fila tiene ahora el mismo número en pantalla, en el contador y en papel, contando desde la primera fila que tejes",
+    "pl": "Rząd ma teraz ten sam numer na ekranie, w liczniku i na papierze, licząc od pierwszego rzędu, który robisz"
+  }
+}

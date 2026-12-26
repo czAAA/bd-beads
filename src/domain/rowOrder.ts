@@ -2,6 +2,7 @@ import { beadBounds, forEachBead, type BeadMap, type Rect, type RowStart } from 
 import { nearestQuarterTurn } from './canvasOrientation'
 import { blockStart, keyOf, type FrameLayout, type LayoutJoin, type LayoutPosition } from './frameLayout'
 import type { GridPosition, Rotation } from './grid'
+import type { RowMark, RowNumbers } from './rowNumbers'
 import { blockRows } from './rowSteps'
 import { describeWeave, weaveSettings, type Weave } from './weave'
 
@@ -21,6 +22,14 @@ export interface RowOrder {
   positionsOf(pass: number): GridPosition[]
   /** As the rulers mark it; none where a pass is not on one line. */
   lineOf(pass: number): number | undefined
+  /** The numbers of the rows the pass weaves; none for a pass of no row (a Custom frame's round, strand, loop or
+   * join), nor past the last. */
+  numbersOf(pass: number): RowNumbers | undefined
+  /** The numbers beside the row that holds the position: one, or peyote's two, the first woven first. None for a row
+   * no pass weaves, nor on a peyote earring's top, which counts its passes. */
+  marksOf(position: GridPosition): readonly RowMark[]
+  /** The highest number of a Frame's rows; none for a Custom frame. */
+  lastNumber?: number
   /** For the Word chart; none for a Frame without a shape, whose passes are its lines. */
   stepOf?(pass: number): OrderStep | undefined
   /** For the Word chart, in the order `positionsOf` lists the beads, or `wordsOf` where it has them; none for a
@@ -53,10 +62,10 @@ export interface SpineRow {
   pair: number
 }
 
-/** Numbered from 1 as a pattern counts: a round from the centre, a row from the point, a strand from the first, a
- * loop from the outermost with the two base beads it joins. */
+/** Numbered from 1 as a pattern counts: a round from the centre, a row in the order woven (`last` where a Drop weaves
+ * several together), a strand from the first, a loop from the outermost with the two base beads it joins. */
 export type OrderStep =
-  | { kind: 'round' | 'row'; number: number; part?: number }
+  | { kind: 'round' | 'row'; number: number; last?: number; part?: number }
   | { kind: 'strand'; number: number }
   | { kind: 'loop'; number: number; beads: readonly [number, number] }
   | { kind: 'join'; step: LayoutJoin['step']; parts: readonly number[] }
@@ -128,6 +137,32 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
     return line === undefined || outside ? Number.POSITIVE_INFINITY : passes.of(line, column, reversed(row))
   }
   const count = passes.count(lines.length)
+  const wovenRows = lines.flat()
+  const indexOfRow = new Map(wovenRows.map((row, index) => [row, index]))
+  // A peyote line holds two passes, and each is a row of its own; the first line, woven in one, is both rows.
+  const numbersOf = (pass: number): RowNumbers | undefined => {
+    if (pass < 0 || pass >= count) return undefined
+    if (twoPasses) return pass === 0 ? { first: 1, last: 2 } : { first: pass + 2, last: pass + 2 }
+    const rows = lines[pass]!
+    const first = indexOfRow.get(rows[0]!)! + 1
+    return { first, last: first + rows.length - 1 }
+  }
+  // The two halves of a peyote line lie in neighbouring blocks of Drop columns.
+  const halves = [0, description.columnCycle / 2]
+  const marksOf = ({ row }: GridPosition): RowMark[] => {
+    const line = lineOfRow.get(row)
+    if (line === undefined) return []
+    if (!twoPasses) {
+      const number = indexOfRow.get(row)! + 1
+      return [{ first: number, last: number, pass: line }]
+    }
+    // The first line is one number across both halves.
+    if (line === 0) return [{ ...numbersOf(0)!, pass: 0 }]
+    return halves
+      .map((column) => ({ column, pass: passes.of(line, column, reversed(row)) }))
+      .sort((a, b) => a.pass - b.pass)
+      .map(({ column, pass }) => ({ ...numbersOf(pass)!, pass, column }))
+  }
   const cellsOf = (pass: number) =>
     pass < 0 || pass >= count
       ? []
@@ -161,7 +196,10 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
     passAt,
     positionsOf: (pass) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass)),
     lineOf: (pass) => lines[passes.lineOf(pass)]?.[0],
-    wovenRows: lines.flat(),
+    numbersOf,
+    marksOf,
+    lastNumber: numbersOf(count - 1)?.last ?? 0,
+    wovenRows,
     backwardOf,
     rowStart: { row: first, fromLast, backward, ...(held?.whole ? { whole: true as const } : {}) },
   }
@@ -263,6 +301,7 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
     const passOfRow = (row: number) => (layout.rowsAPass ? blockStart(row, layout.rowsAPass) : row)
     const names = [...new Set(beads.map(({ row }) => passOfRow(row)))].sort((a, b) => a - b)
     const first = passes.length
+    let rowsBefore = 0
     for (const [index, line] of names.entries()) {
       const positions = beads.filter(({ row }) => passOfRow(row) === line).sort((a, b) => a.row - b.row || (lines === 'row' ? a.x - b.x : a.column - b.column))
       const lower = new Set(layout.twoPasses?.lower)
@@ -272,7 +311,11 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         const reading: { positions: LayoutPosition[]; sides?: RoundSide[]; words?: LayoutPosition[]; spine?: SpineRow } =
           lines !== 'round' ? (layout.acrossSpine ? acrossSpine(half, number) : { positions: half }) : layout.back ? frontAndBack(half) : fromCornerPair(half)
         const { positions: read, sides, words, spine } = reading
-        const step: OrderStep = { kind: lines, number, ...(several ? { part: partNumber(part) } : {}) }
+        // Rows are numbered one by one, a Drop's block taking several; a peyote top counts its passes.
+        const rows = lines === 'row' && !layout.twoPasses ? new Set(half.map(({ row }) => row)).size : 0
+        const numbered = rows ? { number: rowsBefore + 1, ...(rows > 1 ? { last: rowsBefore + rows } : {}) } : { number }
+        rowsBefore += rows
+        const step: OrderStep = { kind: lines, ...numbered, ...(several ? { part: partNumber(part) } : {}) }
         const named = (beads: readonly LayoutPosition[]) => beads.map(({ row, column }) => ({ row, column }))
         passes.push({ step, positions: named(read), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }
@@ -306,6 +349,19 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     passAt: (position) => passOfBead.get(keyOf(position)) ?? Number.POSITIVE_INFINITY,
     positionsOf: (pass) => passes[pass]?.positions ?? [],
     lineOf: () => undefined,
+    numbersOf: (pass) => {
+      const step = passes[pass]?.step
+      return step?.kind === 'row' && !layout.twoPasses ? { first: step.number, last: step.last ?? step.number } : undefined
+    },
+    marksOf: (position) => {
+      const pass = passOfBead.get(keyOf(position))
+      const step = pass === undefined ? undefined : passes[pass]!.step
+      if (step?.kind !== 'row' || layout.twoPasses) return []
+      // Its row's place among those its pass weaves, listed row by row.
+      const rows = [...new Set(passes[pass!]!.positions.map(({ row }) => row))]
+      const number = step.number + rows.indexOf(position.row)
+      return [{ first: number, last: number, pass: pass! }]
+    },
     stepOf: (pass) => passes[pass]?.step,
     sidesOf: (pass) => passes[pass]?.sides,
     spineOf: (pass) => passes[pass]?.spine,

@@ -65,7 +65,7 @@ watch(
 /** The counter then says Pattern done, so it can't be read as the last row or as never started. */
 const allDone = computed(() => position.value.total > 0 && position.value.current >= position.value.total)
 
-/** "Row 7 of 10"; on peyote, where a line takes two passes, "Pass 3 of 27 · row 2" with the rulers' row; a Custom
+/** "Row 7 of 10"; on peyote "Rows 1&2 of 28", then "Row 9 of 28"; a Custom
  * frame's "Round 3 of 9". A narrow strip shows "7/10". */
 const count = computed(() => rowProgressCount(t.value.rowProgress, props.project, props.frame))
 
@@ -129,10 +129,7 @@ const arrowDone = computed(() => props.drop >= 3)
       <AppIcon v-if="allDone" name="check" />
       <span v-if="allDone" class="row-progress__done-words">{{ t.rowProgress.patternDone }}</span>
       <template v-else>
-        <span class="row-progress__count-step">{{ count.step }}</span><span class="row-progress__count-short">{{ count.short }}</span><span
-          v-if="count.line"
-          class="row-progress__line"
-        >&nbsp;{{ count.line }}</span>
+        <span class="row-progress__count-step">{{ count.step }}</span><span class="row-progress__count-short">{{ count.short }}</span>
       </template>
     </p>
     <ProgressTrack
@@ -238,8 +235,7 @@ const arrowDone = computed(() => props.drop >= 3)
   white-space: nowrap;
 }
 
-.row-progress--short .row-progress__count-step,
-.row-progress--short .row-progress__line {
+.row-progress--short .row-progress__count-step {
   display: none;
 }
 

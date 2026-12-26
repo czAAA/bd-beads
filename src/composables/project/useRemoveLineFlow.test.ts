@@ -47,7 +47,7 @@ describe('useRemoveLineFlow', () => {
     const { harness, dialogs, onRemoveSelectedLine, confirmRemoveLine } = setup({ project: woven, selection: secondRow })
     onRemoveSelectedLine()
     expect(dialogs.open.value).toBe('remove-line')
-    expect(dialogs.question('remove-line').value).toEqual({ kind: 'finished-row', row: 2, backTo: 2, shifts: false })
+    expect(dialogs.question('remove-line').value).toEqual({ kind: 'finished-row', rows: { first: 2, last: 2 }, backTo: 2, shifts: false })
     expect(harness.replaceProject).not.toHaveBeenCalled()
 
     confirmRemoveLine()

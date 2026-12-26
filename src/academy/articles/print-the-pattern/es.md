@@ -25,7 +25,7 @@ Cada botón indica el tamaño del archivo y, el PDF, el número de páginas. **S
 
 Con la portada activada, el PDF empieza con la pieza terminada en color, con su nombre, tamaño y total. Después viene el gráfico: cada cuenta con su letra, filas y columnas numeradas, y la tabla de Cuentas necesarias. Una pieza pequeña como una pulsera cabe en una página de gráfico; una mayor se corta en partes, cada una en su página, con avisos de en cuál sigue.
 
-Las filas y columnas se numeran desde arriba a la izquierda, como las ves en el editor.
+Las columnas se numeran desde la izquierda y las filas desde la primera que tejes, como en el editor.
 
 ::picture[El gráfico impreso de la pulsera, con letras, números y Cuentas necesarias.](peyote-export-chart.webp)
 

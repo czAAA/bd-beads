@@ -2,7 +2,10 @@ import { isFrameLayer } from '../domain/grid'
 import { withLaidTurn } from '../domain/framePlacement'
 import { withFrameSheet } from '../domain/frameSheet'
 import { frameById } from '../domain/layerRecord'
+import { frameWeave } from '../domain/layerWeave'
+import { describeWeave } from '../domain/weave'
 import type { Project } from '../domain/project'
+import { frameRowMarks } from '../domain/rowProgress'
 import { framePartArea, selectionExportProject } from '../domain/selectionExport'
 import { selectionLayer, type Selection } from '../domain/selection'
 import { trimmedArea } from './chartPageKey'
@@ -22,5 +25,10 @@ export function selectionPart(project: Project, selection: Selection, partName: 
   const corners = [displayedCellOf(whole, { row, column }, ref), displayedCellOf(whole, { row: row + cut.rows - 1, column: column + cut.columns - 1 }, ref)]
   const origin = { across: Math.min(...corners.map((corner) => corner.across)), down: Math.min(...corners.map((corner) => corner.down)) }
   const chart = trimmedArea(whole, ref)
-  return withFrameSheet(part, { ...cut, numberFrom: { across: chart.firstAcross - origin.across, down: chart.firstDown - origin.down } }, { frame: ref })
+  const marks = frameRowMarks(whole, ref)
+  // Each number stays with its own beads, counted from the part's own first column.
+  const { columnCycle } = describeWeave(frameWeave(whole, ref))
+  const inPart = (at: number) => (((at - column) % columnCycle) + columnCycle) % columnCycle
+  const rows = Array.from({ length: cut.rows }, (_, at) => marks(row + at).map(({ first, last, column: beside }) => ({ first, last, ...(beside === undefined ? {} : { column: inPart(beside) }) })))
+  return withFrameSheet(part, { ...cut, numberFrom: { across: chart.firstAcross - origin.across, down: chart.firstDown - origin.down, rows } }, { frame: ref })
 }

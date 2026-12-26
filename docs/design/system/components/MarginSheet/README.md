@@ -71,7 +71,7 @@ Bottom-left as seen, at every Canvas turn and for a turned Frame, upright (durin
 
 The one place Row progress is kept (the editor has no Progress bar): each Frame's strip holds its own. Left to right, 8px apart, `--margin-strip` (26px) tall: **Back a row** (quiet `text` button, `body`), the **counter** (`control`), the **track**, **Reset progress** and **Show row marks** (icon buttons), **Row done** (primary, the only filled button). Buttons are `--margin-done-compact` (24px) with `--margin-border-radius` corners, squarish as the chips. There is no settings button.
 
-- **Counter:** "Row 5 of 30"; on peyote, where a line takes two passes, "Pass 3 of 27 · row 2"; a Custom frame's "Round 3 of 9"; every pass done, a check and "Pattern done". Approved 2026-12-26, not yet in the app (ticket 1508): peyote counts rows as on paper, "Rows 1&2 of 28" then "Row 9 of 28", and a Drop the rows woven together, "Rows 5&6 of 12" or "Rows 7–9 of 12".
+- **Counter:** "Row 5 of 30", the number its ruler shows; peyote counts rows as on paper, "Rows 1&2 of 28" then "Row 9 of 28", and a Drop the rows woven together, "Rows 5&6 of 12" or "Rows 7–9 of 12" (ticket 1508); a Custom frame's "Round 3 of 9"; every pass done, a check and "Pattern done".
 - **Track:** fills what is left, never under `--margin-track` (64px); the whole groove shows (`--margin-track-height` 8px, `canvas-bg-1`, 1px `switch-off` edge) with the done part filled. Row done flares its spark, wherever it was pressed.
 - **Arrows** point the way the rows run on screen, the Table's turn too. Brick stitch started at its widest row (ticket 1507) points them the other way once Row done leads to the rows under it.
 - **Reset progress** asks first and is off until a row is done. **Show row marks** is quiet and named "Hide row marks" while the marks show; while hidden it is filled `accent`, `aria-pressed`, "Show row marks".
@@ -122,7 +122,7 @@ The Frame turns about its middle (ADR 0052, ADR 0079), over `--frame-turn-durati
 ## Rulers and the current pass
 
 - The Frame's rulers stand in the left and top bands as seen, at every turn (Rulers card); their color follows Margin color.
-- The **current pass** is marked on its number: a `marker` pill 2px round it, the number 700 in `canvas`, on the one ruler that numbers it. The numbers sit below the tool row, so the mark never meets a tool. Approved 2026-12-26, not yet in the app (ticket 1508): on peyote the pill is on one row of the line's two (Rulers card).
+- The **current pass** is marked on its number: a `marker` pill 2px round it, the number 700 in `canvas`, on the one ruler that numbers it. The numbers sit below the tool row, so the mark never meets a tool. On peyote the pill is on one row of the line's two (Rulers card, ticket 1508).
 - **Row done:** the pill glides to the next number over `duration-base` with `ease-standard`, the numbers crossfading; the tick glides along the Frame's line where both passes have one on the same side. After the last pass pill and tick fade over 150ms (`ease-in`) and Pattern done plays over the Frame, inside the sheet. Reduced motion jumps.
 - Where the pass has no number (Rulers off, a Frame turned a quarter, a Ruler step that skips it) the mark is a **tick**: 3px `marker`, rounded, from the middle of the Frame's line in to the beads; left and right for a pass across the screen, top for one down it.
 - None on a Custom frame, once every pass is done, or bare.

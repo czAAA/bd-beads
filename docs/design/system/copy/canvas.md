@@ -49,7 +49,7 @@ English follows the audit's proposal (UX-015, UX-017); the other languages are p
 
 ## Row progress's words (ticket 0972)
 
-The counter names its step in the announcer's words: `{unit} {current} of {total}` above ("Row 7 of 10", "Pass 3 of 27" on peyote, with "· row 2" after it); the announcer reads the same step with the rulers' row, `{step}, row {line}`. The back step says where it goes.
+The counter names its step in the announcer's words: `{unit} {current} of {total}` above ("Row 7 of 10"), or `Rows {rows} of {total}` where a step weaves more than one row ("Rows 1&2 of 28", ticket 1508); the announcer reads the same words. The back step says where it goes.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|

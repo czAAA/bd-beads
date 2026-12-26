@@ -1,4 +1,4 @@
-import { A4_PORTRAIT, areaRegion, mm, PRINT_BOARD_PAD, PRINT_MARGIN, PRINT_RULER, wholeArea, type PageSize, type TrimmedArea } from './printPlan'
+import { A4_PORTRAIT, areaRegion, mm, PRINT_BOARD_PAD, PRINT_MARGIN, rulerBands, wholeArea, type PageSize, type TrimmedArea } from './printPlan'
 import type { PrintText } from './printText'
 import type { Layered } from '../domain/layerRecord'
 
@@ -114,14 +114,15 @@ export function overviewLayout(project: Layered, words: OverviewWords, table: Ta
   const tableHeight = colorsHeight(onPageOne, table, whole)
 
   const wide = areaRegion(project, trim, words.frame)
-  const inset = PRINT_RULER + PRINT_BOARD_PAD
+  const bands = rulerBands(project, words.frame)
+  const inset = { x: bands.x + PRINT_BOARD_PAD, y: bands.y + PRINT_BOARD_PAD }
   const room = available - tableHeight - OVERVIEW_GAP
-  const widthRoom = page.width - PRINT_MARGIN * 2 - inset * 2
-  const zoom = Math.max(0.01, Math.min(widthRoom / wide.width, (room - OVERVIEW_CUT_LABEL - inset * 2) / wide.height))
+  const widthRoom = page.width - PRINT_MARGIN * 2 - inset.x * 2
+  const zoom = Math.max(0.01, Math.min(widthRoom / wide.width, (room - OVERVIEW_CUT_LABEL - inset.y * 2) / wide.height))
   const extent = { width: wide.width * zoom, height: wide.height * zoom }
-  const board = { x: PRINT_MARGIN + inset + (widthRoom - extent.width) / 2, y: top + OVERVIEW_CUT_LABEL + inset }
+  const board = { x: PRINT_MARGIN + inset.x + (widthRoom - extent.width) / 2, y: top + OVERVIEW_CUT_LABEL + inset.y }
 
   const lists = whole ? [] : listSlices(words, table, onPageOne, page)
 
-  return { titleHeight, zoom, extent, board, needed: { ...needed, y: board.y + extent.height + inset + OVERVIEW_GAP }, lists }
+  return { titleHeight, zoom, extent, board, needed: { ...needed, y: board.y + extent.height + inset.y + OVERVIEW_GAP }, lists }
 }

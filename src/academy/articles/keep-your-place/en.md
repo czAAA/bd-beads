@@ -43,6 +43,6 @@ The rows you have done are locked, so a stray tap can't change them. To change a
 
 ## How peyote is counted
 
-A peyote row fills only the gaps, so it is half a line of the pattern. That is why the app counts **passes**, one for each time the thread crosses the band. **Pass 5 of 23 · row 3** is your fifth time across, in line 3 of the pattern.
+A peyote row fills only the gaps, so it is half a line of the pattern. The app counts these rows as the printed pattern does: **Rows 1&2 of 24** is the first strand of beads, strung as one, and every row after it has its own number, **Row 3**, **Row 4** and so on.
 
-On paper that same row is number 6, one more than the pass, because rows 1 and 2 are a single pass.
+The numbers beside the frame are the same ones. A line of the pattern holds two rows, so it has two numbers, each level with its own beads.

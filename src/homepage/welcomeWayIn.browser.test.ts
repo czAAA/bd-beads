@@ -45,7 +45,8 @@ describe("Welcome's way in", () => {
   }
 
   // The cuff takes the room the rest leaves, so Welcome fits whole in every language, the cuff well over its old 544px.
-  const CUFF_LEAST_PX = 640
+  // Its rows lie sideways and are numbered in two rows above it (ticket 1508), which costs it some width.
+  const CUFF_LEAST_PX = 620
   for (const locale of SHIPPED) {
     it(`leaves Welcome whole at 1440 × 900 in ${locale}, the cuff as big as the room gives`, async () => {
       const root = await welcomeAt1440(locale, 3)

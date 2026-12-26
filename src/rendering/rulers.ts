@@ -14,10 +14,16 @@ import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
 import type { LoopPart, PartGrid, PartGrids } from '../domain/partGrid'
 import { gridBox, beadStepPx, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
-import { type Layered, frameById } from '../domain/layerRecord'
+import { type Layered, frameById, rowMarksOn } from '../domain/layerRecord'
+import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { rowLabel, type RowMark } from '../domain/rowNumbers'
 
-// Numbers run along the left and the top as seen, whatever is turned. Plain geometry in viewport px, so tests find
-// numbers and dots as a pointer would (ADR 0033).
+// Numbers stand on the left and the top as seen, whatever is turned. Columns count as they are seen; a Frame's rows
+// count in the order woven (ticket 1508). Plain geometry in viewport px, so tests find numbers and dots as a pointer
+// would (ADR 0033).
+
+/** Between peyote's two columns of row numbers: 5px at 11px (Rulers card), as a share of the numbers' size. */
+const COLUMN_GAP_SHARE = 5 / 11
 
 // From this column number a ruler number is turned a quarter and read upward, so three digits take no more width than
 // two.
@@ -88,6 +94,8 @@ export interface RulerLabel {
   selection: Selection
   /** In its layer (a Frame's own), for the current row and the cursor. */
   position: number
+  /** On a Frame's row numbered as woven, the pass that weaves it: what the current-pass mark goes by. */
+  pass?: number
 }
 
 export type RuledProject = Layered
@@ -162,6 +170,28 @@ function labelBox(text: string, turned: boolean, fontPx: number): { width: numbe
   return turned ? { width: fontPx, height: width } : { width, height: fontPx }
 }
 
+
+/** A Frame's rows, or an earring's top's, as their ruler numbers them (ticket 1508): by the order woven, not by where
+ * they lie. */
+interface RowNumbering {
+  marks(row: number): readonly RowMark[]
+  /** Peyote's two halves of a line, each with its own number, in two columns: a column of each. */
+  halves?: readonly [number, number]
+  /** The highest number. */
+  widest: number
+  /** The passes whose numbers are drawn whatever the Ruler step. */
+  forced: ReadonlySet<number>
+}
+
+/** The room a ruler's row numbers take: one column of `size`, or peyote's two, `gap` apart. */
+function rowBand(widest: number, two: boolean, fontPx: number): { size: { width: number; height: number }; gap: number; band: { width: number; height: number } } {
+  const size = labelBox(String(widest), false, fontPx)
+  if (!two) return { size, gap: 0, band: size }
+  const gap = fontPx * COLUMN_GAP_SHARE
+  // The first line's "1&2" spans both.
+  const column = { width: Math.max(size.width, (labelBox('1&2', false, fontPx).width - gap) / 2), height: size.height }
+  return { size: column, gap, band: { width: column.width * 2 + gap, height: column.height * 2 + gap } }
+}
 
 /** Outside the viewport, where a box still counts as near it. */
 const NEAR_VIEWPORT_PX = 40
@@ -286,7 +316,7 @@ const TURNED_STEPS: Record<number, [[number, number], [number, number]]> = { 0: 
 
 // Each number is pushed off the line by half the widest number's size so it stands RULER_GAP_PX clear on one line at
 // any rotation; numbers stay upright, only column numbers from 100 up turn. The Ruler step is worked out once per axis.
-function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; own?: OwnGrid; pin?: Pin }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
+function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: number }; layer: ViewLayer; size?: number; stepped?: boolean; own?: OwnGrid; rows?: RowNumbering; pin?: Pin }, surface: SurfaceView, viewport: { width: number; height: number }, scale: RulerScale): BoxLayout {
   const { fontPx, gap } = scale
   // Counted from the layer's first position, and where that sits in grid px.
   const own = place.own
@@ -313,7 +343,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   if (lastNumber >= TURNED_FROM) {
     columnSizes.push(labelBox(String(lastNumber), true, fontPx))
   }
-  const rowSize = labelBox(String(count.rows), false, fontPx)
+  const numbering = place.rows
+  const halves = numbering?.halves
+  const { size: rowSize, gap: columnGap, band: rowsBand } = rowBand(numbering?.widest ?? count.rows, !!halves, fontPx)
   // Every number is centred on the line the dots stand on, so a 1-digit row number is as far from the beads as a
   // 2-digit one.
   const columnBand = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
@@ -380,9 +412,10 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   }
 
   /** Near the viewport, drawn or not. */
-  const candidates: Record<'row' | 'column', { number: number; label: RulerLabel }[]> = { row: [], column: [] }
+  const candidates: Record<'row' | 'column', Numbered[]> = { row: [], column: [] }
   const stepOf = { row: rowStep, column: columnStep }
 
+  /** `woven` where the row is numbered as woven: its marks, and where a column of the row's beads is level. */
   const along = (
     axis: 'row' | 'column',
     index: number,
@@ -392,36 +425,67 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
     selection: Selection,
     position: number,
     bead: GridPosition,
+    woven?: { marks: readonly RowMark[]; level: (column: number) => { gridY: number; bead: GridPosition } },
   ) => {
     const column = axis === 'column'
-    const number = own?.loopNumbers?.[index] ?? (fromEnd[axis] ? (column ? count.columns : count.rows) - index : index + 1)
-    const text = String(number)
-    const turned = column && number >= TURNED_FROM
-    const band = column ? columnBand : rowSize
+    const counted = own?.loopNumbers?.[index] ?? (fromEnd[axis] ? (column ? count.columns : count.rows) - index : index + 1)
+    // The Ruler step and every 5th count whole rows: peyote's two numbers are one line's.
+    const number = !woven ? counted : woven.marks.length === 0 ? undefined : halves ? Math.ceil(woven.marks.at(-1)!.last / 2) : woven.marks[0]!.first
+    const fifth = number !== undefined && number % 5 === 0
+    const turned = column && counted >= TURNED_FROM
+    const band = column ? columnBand : rowsBand
     const half = column ? columnBand.height / 2 : rowSize.width / 2
     // Where only the end numbers are drawn the dots hug the line, as there is no row of numbers for them to line up
     // with; above that zoom they stand no further out than a 2-digit number's half, so a turned 3-digit number or a
     // wide row number does not push them off the line.
     const dotHalf = endsOnly ? scale.dotRadius : Math.min(half, fontPx * DOT_BAND_HALF_MAX)
-    const { x, y, nx, ny } = outward(gridX, gridY, normal, bead)
+    const base = outward(gridX, gridY, normal, bead)
+    const { x, y, nx, ny } = base
 
     const dotAway = box.outset + gap + dotHalf
     // Unlike in `pinned`, a side facing down counts: its numbers run across the screen too, but are held at no edge.
     const top = Math.abs(ny) > Math.abs(nx)
-    const dot = pinned({ x: x + nx * dotAway, y: y + ny * dotAway }, nx, ny, band)
+    const dot = pinned({ x: x + nx * dotAway, y: y + ny * dotAway }, nx, ny, column ? columnBand : rowSize)
     if (dotSeen(dot)) {
-      const mark = { ...dot, fifth: number % 5 === 0, numbered: false, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
+      const mark = { ...dot, fifth, numbered: false, kind: box.kind, axis, index, selection, position, normal: [nx, ny] as [number, number], pitch: column ? columnPitch : rowPitch, half: dotHalf }
       if (top) onTop.add(mark)
       beads.push(mark)
     }
-    const numberBox = labelBox(text, turned, fontPx)
-    const reach = gap + (Math.abs(nx) * (column ? band.width : rowSize.width) + Math.abs(ny) * (column ? band.height : rowSize.height)) / 2
-    const spot = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach), ...numberBox }, nx, ny, column ? columnBand : rowSize)
-    if (seen(spot)) {
-      const label = { text, ...spot, turned, fifth: number % 5 === 0, kind: box.kind, axis, index, selection, position, ...(box.part === undefined ? {} : { part: box.part }) }
+    if (number === undefined) return
+
+    /** A size's extent from the line outward. */
+    const outwardExtent = (size: { width: number; height: number }) => Math.abs(nx) * size.width + Math.abs(ny) * size.height
+    const reach = gap + outwardExtent(band) / 2
+    // The band's middle, the whole of it held at an expanded room's edge.
+    const middleOfBand = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach) }, nx, ny, band)
+    const written = (text: string, size: { width: number; height: number }, level: { x: number; y: number }, out: number, pass?: number) => {
+      // Level with its own beads, `out` from the band's middle.
+      const spot = { x: middleOfBand.x + level.x - x + nx * out, y: middleOfBand.y + level.y - y + ny * out, ...size }
+      if (!seen(spot)) return []
+      const label: RulerLabel = { text, ...spot, turned, fifth, kind: box.kind, axis, index, selection, position, ...(box.part === undefined ? {} : { part: box.part }), ...(pass === undefined ? {} : { pass }) }
       if (top) onTop.add(label)
-      candidates[axis].push({ number, label })
+      return [label]
     }
+    const labels = woven
+      ? woven.marks.flatMap((mark) => {
+          const text = rowLabel(mark)
+          const size = labelBox(text, false, fontPx)
+          // Its own half's beads, or between the two halves'.
+          const columns = mark.column !== undefined ? [mark.column] : halves
+          const points = (columns ?? []).map((each) => {
+            const at = woven.level(each)
+            return outward(gridX, at.gridY, normal, at.bead)
+          })
+          const level = points.length ? { x: points.reduce((sum, p) => sum + p.x, 0) / points.length, y: points.reduce((sum, p) => sum + p.y, 0) / points.length } : base
+          if (!halves) return written(text, size, level, 0, mark.pass)
+          // Even rows in the inner column, odd in the outer; "1&2" from the inner one's near side.
+          const columnExtent = outwardExtent(rowSize)
+          const inner = -(columnExtent + columnGap) / 2
+          const out = mark.first !== mark.last ? inner + (outwardExtent(size) - columnExtent) / 2 : mark.last % 2 === 0 ? inner : -inner
+          return written(text, size, level, out, mark.pass)
+        })
+      : written(String(counted), labelBox(String(counted), turned, fontPx), base, 0)
+    if (labels.length) candidates[axis].push({ number, labels, ...(woven?.marks.some(({ pass }) => numbering!.forced.has(pass)) ? { forced: true } : {}) })
   }
 
   // A row of numbers stands over the beads of the row it runs along, shifted with them.
@@ -436,10 +500,11 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
   // A column of numbers stands beside the beads of the column it runs along, shifted with them.
   const rowsAt = (alongColumn: number, gridX: number, normal: [number, number]) => {
     for (let index = 0; index < (own?.numberedRows ?? count.rows); index += 1) {
-      const gridY = area.y + description.columnOffset(alongColumn, cell.height) + index * rowDown + middle.y
       const first = start.row + index
+      const level = (column: number) => ({ gridY: area.y + description.columnOffset(column, cell.height) + index * rowDown + middle.y, bead: { row: first, column } })
       const marked = { top: first, left: (box.part ?? 0) + start.column, rows: 1, columns: count.columns, layer: box.layer }
-      along('row', index, gridX, gridY, normal, marked, first, { row: first, column: alongColumn })
+      const { gridY, bead } = level(alongColumn)
+      along('row', index, gridX, gridY, normal, marked, first, bead, numbering && { marks: numbering.marks(first), level })
     }
   }
 
@@ -475,7 +540,8 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
       ? label.x - label.width / 2 >= room.left && label.x + label.width / 2 <= room.right
       : label.y - label.height / 2 >= room.top && label.y + label.height / 2 <= room.bottom
   const numbersOf = own?.loopNumbers ? loopNumbers : rulerNumbers
-  const labels = (['column', 'row'] as const).flatMap((axis) => numbersOf(candidates[axis].filter(({ label }) => shown(label)), stepOf[axis], inView))
+  const uncovered = (all: readonly Numbered[]) => all.map((each) => ({ ...each, labels: each.labels.filter(shown) })).filter((each) => each.labels.length > 0)
+  const labels = (['column', 'row'] as const).flatMap((axis) => numbersOf(uncovered(candidates[axis]), stepOf[axis], inView))
   const drawn = new Set(labels.map((label) => `${label.axis}:${label.index}`))
   const marks = beads.filter(shown).map((bead) => ({ ...bead, numbered: drawn.has(`${bead.axis}:${bead.index}`) }))
   return { labels, beads: marks, headers, step: Math.max(columnStep, rowStep) }
@@ -484,25 +550,38 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
 const clearOf = (a: RulerLabel, b: RulerLabel) =>
   Math.abs(a.x - b.x) >= (a.width + b.width) / 2 + RULER_NUMBER_GAP_PX || Math.abs(a.y - b.y) >= (a.height + b.height) / 2 + RULER_NUMBER_GAP_PX
 
-/** The last and the first in view whatever the Ruler step (the first giving way where the two would touch), then
- * each the step reaches that stands clear of them. */
-function rulerNumbers(candidates: readonly { number: number; label: RulerLabel }[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
-  const viewed = candidates.filter(({ label }) => inView(label)).sort((a, b) => a.number - b.number)
+/** A number as the Ruler step counts it, with what is written for it: one number, or peyote's two of a line. */
+interface Numbered {
+  number: number
+  labels: RulerLabel[]
+  /** The current row's: drawn whatever the Ruler step. */
+  forced?: boolean
+}
+
+/** The current row's whatever the Ruler step, then the last and the first in view (each giving way where it would
+ * touch one already there), then each the step reaches that stands clear of those. */
+function rulerNumbers(candidates: readonly Numbered[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
+  const clear = (a: Numbered, b: Numbered) => a.labels.every((each) => b.labels.every((other) => clearOf(each, other)))
+  const viewed = candidates.filter(({ labels }) => labels.every(inView)).sort((a, b) => a.number - b.number)
   const first = viewed[0]
   const last = viewed.at(-1)
-  const ends = last ? [last, ...(first !== last && clearOf(first!.label, last.label) ? [first!] : [])] : []
-  const fits = ({ number, label }: (typeof candidates)[number]) =>
-    ends.every((end) => clearOf(label, end.label)) && !(step > 1 && last && Math.abs(last.number - number) <= NEAR_LAST_BEADS)
-  return candidates.filter((candidate) => ends.includes(candidate) || (candidate.number % step === 0 && fits(candidate))).map(({ label }) => label)
+  const ends: Numbered[] = []
+  for (const each of [...candidates.filter(({ forced }) => forced), last, first]) {
+    if (each && !ends.includes(each) && ends.every((end) => clear(each, end))) ends.push(each)
+  }
+  const fits = (candidate: Numbered) =>
+    ends.every((end) => clear(candidate, end)) && !(step > 1 && last && Math.abs(last.number - candidate.number) <= NEAR_LAST_BEADS)
+  return candidates.filter((candidate) => ends.includes(candidate) || (candidate.number % step === 0 && fits(candidate))).flatMap(({ labels }) => labels)
 }
 
 /** `rulerNumbers`' choice, the same at both ends of a loop, and none whose two ends lie too near to read apart, as
  * the innermost loops' may. */
-function loopNumbers(candidates: readonly { number: number; label: RulerLabel }[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
-  const apart = candidates.filter((end) => candidates.every((other) => other === end || other.number !== end.number || clearOf(other.label, end.label)))
+function loopNumbers(candidates: readonly Numbered[], step: number, inView: (label: RulerLabel) => boolean): RulerLabel[] {
+  const all = candidates.flatMap(({ number, labels }) => labels.map((label) => ({ number, label })))
+  const apart = all.filter((end) => all.every((other) => other === end || other.number !== end.number || clearOf(other.label, end.label)))
   const seen = [...apart.filter(({ label }) => inView(label)), ...apart.filter(({ label }) => !inView(label))]
   const oneEnd = seen.filter((end, index) => seen.findIndex(({ number }) => number === end.number) === index)
-  const numbers = new Set(rulerNumbers(oneEnd, step, inView).map(({ text }) => text))
+  const numbers = new Set(rulerNumbers(oneEnd.map(({ number, label }) => ({ number, labels: [label] })), step, inView).map(({ text }) => text))
   return apart.map(({ label }) => label).filter(({ text }) => numbers.has(text))
 }
 
@@ -526,6 +605,20 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   })
   const frame = frameById(project, ref)
   const turnedOwn = frame && turnedGrid(frame) ? { row: 0, column: 0, rows: frame.rows, columns: frame.columns, turns: frame.quarterTurns! } : undefined
+  // Rows are numbered as their Row order weaves them, and the current one's number is always drawn while its mark is.
+  const order = frame && frameRowOrder(project, ref)
+  const current = order && rowMarksOn(project, ref) && rowProgressOn(project, ref) ? rowProgressOf(project, ref) : order?.count
+  const forced = new Set(order && current! < order.count ? [current!] : [])
+  const frameRows = (): RowNumbering => {
+    const { twoPasses, columnCycle } = describeWeave(frameWeave(project, ref))
+    return { marks: (row) => order!.marksOf({ row, column: 0 }), ...(twoPasses ? { halves: [0, columnCycle / 2] as const } : {}), widest: order!.lastNumber ?? 0, forced }
+  }
+  /** None for strands, which count their beads, nor for a peyote top, which counts its passes. */
+  const partRows = (part: PartGrid): RowNumbering | undefined => {
+    const marks = new Map(part.cells.map(({ name, cell }) => [cell.row, order!.marksOf(name)]))
+    const widest = Math.max(0, ...[...marks.values()].flat().map(({ last }) => last))
+    return widest ? { marks: (row) => marks.get(row) ?? [], widest, forced } : undefined
+  }
   // Only the parts that reach the Frame's left and top as seen have numbers held at an expanded room's edge, and no
   // other part's is drawn over the paper under those.
   const partShown = new Map(boxes.filter((box) => box.part !== undefined).map((box) => [box.part, shownBox(surface, box)]))
@@ -548,7 +641,8 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     const shownFrom = (row: number) => partShownFrom(surface, box, row)
     const own: OwnGrid = { ...part.span, turns: part.turns, centre, shown, numberedRows: part.numberedRows, numbersOver: part.numbersOver, shownFrom, ...(part.strands ? {} : { numbersColumns: false }) }
     const held = pin && { ...pin, left: reaches(part.base, 'x') ? pin.left : -Infinity, top: reaches(part.base, 'y') ? pin.top : -Infinity }
-    return { weave: part.weave, own, pin: held }
+    const rows = partRows(part)
+    return { weave: part.weave, own, ...(rows ? { rows } : {}), pin: held }
   }
   // The loops' numbers stand off the Frame's sides, so none is held at an expanded room's edge.
   const loopPlace = (box: RuledBox, { ends, shown }: RuledLoops) => {
@@ -560,11 +654,11 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
     if (box.kind === 'piece') return { box, ...layBox(box, canvasWeave(project), { origin: { x: 0, y: 0 }, layer: 'canvas' }, surface, viewport, scale) }
     const frameAt = { origin: { x: 0, y: 0 }, layer: ref, size: frameBeadScale(project, ref), stepped: expanded }
     if (box.part !== undefined) {
-      const { weave, own, pin: partPin } = box.loops ? loopPlace(box, box.loops) : partPlace(box)
-      return { box, ...layBox(box, weave, { ...frameAt, own, ...(partPin ? { pin: partPin } : {}) }, surface, viewport, frameScale) }
+      const { weave, pin: partPin, ...of } = box.loops ? loopPlace(box, box.loops) : partPlace(box)
+      return { box, ...layBox(box, weave, { ...frameAt, ...of, ...(partPin ? { pin: partPin } : {}) }, surface, viewport, frameScale) }
     }
     const own = turnedOwn && { ...turnedOwn, centre: (cell: GridPosition) => surface.beadToPoint(cell, ref), shown: surface.laidBox(box, box.layer) }
-    return { box, ...layBox(box, frameWeave(project, ref), { ...frameAt, ...held, ...(own ? { own } : {}) }, surface, viewport, frameScale) }
+    return { box, ...layBox(box, frameWeave(project, ref), { ...frameAt, ...held, ...(own ? { own } : {}), rows: frameRows() }, surface, viewport, frameScale) }
   })
   const headers = laid.flatMap((each) => each.headers ?? [])
   const underHeader = ({ part, x, y }: { part?: number; x: number; y: number }) =>
@@ -596,10 +690,12 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   if (!frame) return { left: 0, top: 0 }
   const parts = partsOf(project, ref)?.all ?? []
   if (frameShapeOf(frame) && !parts.length) return { left: 0, top: 0 }
-  const rows = parts.length ? Math.max(...parts.map(({ span }) => span.rows)) : frame.rows
+  const two = !frameShapeOf(frame) && describeWeave(frameWeave(project, ref)).twoPasses
+  // Peyote numbers two rows a line.
+  const rows = parts.length ? Math.max(...parts.map(({ span }) => span.rows)) : frame.rows * (two ? 2 : 1)
   const columns = parts.length ? Math.max(...parts.map(({ span, strands }) => (strands ? span.columns : 0))) : frame.columns
   const across = nearestQuarterTurn(frameAngleOf(project, ref)) % 180 !== 0
-  const row = labelBox(String(rows), false, fontPx)
+  const { band: row } = rowBand(rows, two, fontPx)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   return across ? { left: column.width, top: row.height } : { left: row.width, top: column.height }
