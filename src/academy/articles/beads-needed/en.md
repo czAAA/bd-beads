@@ -29,7 +29,7 @@ A piece is what is inside one Frame. Open your Project in the [editor](/app/). N
 
 Here the list stays in sight while you weave.
 
-::picture[](beads-expanded-en-{theme}.webp){circle 2@0.9,70.4,98.2,24.2}
+::picture[](beads-expanded-en-{theme}.webp){circle 2@0.6,68.9,98.8,27}
 
 1. Press :icon[expand-frame] **Expand the Frame**, in the Frame's top left corner.
 2. **Beads needed** is already open: under a wide pattern, beside a long one.
