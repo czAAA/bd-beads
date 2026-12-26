@@ -16,7 +16,7 @@ No pattern yet? [Draw your first peyote pattern](/academy/draw-a-peyote-bracelet
 
 ## What you need
 
-- Miyuki Delica 11/0 beads in your pattern's colors. The app [counts how many you need](/academy/count-your-beads/).
+- Miyuki Delica 11/0 beads in your pattern's colors. The app [counts how many you need](/academy/beads-needed/).
 - One spare bead of about the same size, left over from anything. It is the stop bead: it keeps the others from sliding off the thread and comes off at the end. Take a color your pattern doesn't have, so you don't weave it in by mistake.
 - A beading needle, size 11 or 12, and a second one if you have it
 - Beading thread, such as Nymo D, KO or FireLine 4 lb, in a color close to your beads
@@ -40,7 +40,7 @@ It is an estimate, so take a little more.
 
 ## Even or odd?
 
-Peyote starts in one of two ways, depending on how many beads wide your piece is: [even](/academy/start-a-peyote-band/#weave-an-even-band) or [odd](/academy/start-a-peyote-band/#weave-an-odd-band).
+Peyote starts in one of two ways, depending on how many beads wide your piece is: [even](/academy/weave-a-peyote-band/#weave-an-even-band) or [odd](/academy/weave-a-peyote-band/#weave-an-odd-band).
 
 ## Put on the stop bead
 
@@ -56,13 +56,13 @@ The first rows are loose and twist. A second needle, with no thread, keeps them 
 
 ::drawing[peyote-first-string]
 
-1. Pick up the full width of your band and slide it down to the stop bead, as always. Press [Row done](/academy/start-a-peyote-band/#mark-each-row-in-the-app) in the app.
+1. Pick up the full width of your band and slide it down to the stop bead, as always. Press [Row done](/academy/weave-a-peyote-band/#mark-each-row-in-the-app) in the app.
 
 ::drawing[peyote-second-needle]
 
 2. Slide the second needle through every other bead, starting with the last one you picked up: here 6, 4 and 2. The beads between them stand up, and the dashed places are where row 3 goes.
 
-Go on from step 2 of [the even band](/academy/start-a-peyote-band/#weave-an-even-band) or [the odd band](/academy/start-a-peyote-band/#weave-an-odd-band), and pull the second needle out after a few rows.
+Go on from step 2 of [the even band](/academy/weave-a-peyote-band/#weave-an-even-band) or [the odd band](/academy/weave-a-peyote-band/#weave-an-odd-band), and pull the second needle out after a few rows.
 
 ## Mark each row in the app
 

@@ -8,7 +8,7 @@ import { framesOf, weaveOfLayer } from '../domain/layerRecord'
 import { LOCALES } from '../domain/locale'
 import { rowsOrder } from '../domain/rowOrder'
 import { articlesIn } from './articles'
-import { project as rowDoneProject } from './articles/start-a-peyote-band/row-done.demo'
+import { project as rowDoneProject } from './articles/weave-a-peyote-band/row-done.demo'
 import { demosOf, kindOfFiles, missingDemos } from './demos'
 import { SEA_GLASS } from './seaGlass'
 

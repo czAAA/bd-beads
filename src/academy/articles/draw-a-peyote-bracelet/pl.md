@@ -10,7 +10,7 @@ order: 20
 
 ::demo[peyote-bracelet]{still}
 
-Koraliki w peyote leżą jak cegły w murze, każdy wsunięty między dwa sąsiednie. Najpierw narysuj bransoletkę tutaj, a potem ją [upleć](/academy/start-a-peyote-band/). Rzędy w peyote nie są prostymi liniami, więc zobacz, [jak poznać, w którym rzędzie jesteś](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
+Koraliki w peyote leżą jak cegły w murze, każdy wsunięty między dwa sąsiednie. Najpierw narysuj bransoletkę tutaj, a potem ją [upleć](/academy/weave-a-peyote-band/). Rzędy w peyote nie są prostymi liniami, więc zobacz, [jak poznać, w którym rzędzie jesteś](/academy/follow-the-pattern-row-by-row/#how-peyote-is-counted).
 
 ## Zacznij projekt
 
@@ -59,6 +59,6 @@ Na siatce [edytora](/app/) leży na boku, jeden koralik w każdej komórce. Nić
 
 ::picture[](peyote-frame-pl-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
 
-Teraz [wyeksportuj wzór](/academy/print-the-pattern/), żeby go wydrukować albo udostępnić jako .png, .pdf lub .openbeads. W .pdf jest też lista, [ile koralików potrzebujesz](/academy/count-your-beads/).
+Teraz [wyeksportuj wzór](/academy/print-the-pattern/), żeby go wydrukować albo udostępnić jako .png, .pdf lub .openbeads. W .pdf jest też lista, [ile koralików potrzebujesz](/academy/beads-needed/).
 
 Projekt sam zapisuje się w tej przeglądarce. [Zapisz go też jako plik na swoim urządzeniu](/academy/saved-projects-and-files/), żeby nigdy go nie stracić.

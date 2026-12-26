@@ -16,7 +16,7 @@ Nie masz jeszcze wzoru? [Narysuj swój pierwszy wzór peyote](/academy/draw-a-pe
 
 ## Czego potrzebujesz
 
-- Koralików Miyuki Delica 11/0 w kolorach twojego wzoru. Aplikacja [policzy, ile ich trzeba](/academy/count-your-beads/).
+- Koralików Miyuki Delica 11/0 w kolorach twojego wzoru. Aplikacja [policzy, ile ich trzeba](/academy/beads-needed/).
 - Jednego zapasowego koralika podobnej wielkości, dowolnego, który został z czegoś innego. To koralik stopujący: nie pozwala pozostałym zsunąć się z nici, a na końcu się go zdejmuje. Weź kolor, którego nie ma we wzorze, żeby nie wpleść go przez pomyłkę.
 - Igły do koralików nr 11 albo 12 i drugiej takiej, jeśli masz
 - Nici do koralików, na przykład Nymo D, KO albo FireLine 4 lb, w kolorze zbliżonym do koralików
@@ -40,7 +40,7 @@ To szacunek, więc weź trochę więcej.
 
 ## Parzysta czy nieparzysta?
 
-Peyote zaczyna się na jeden z dwóch sposobów, zależnie od tego, ile koralików ma szerokość: [parzysta liczba](/academy/start-a-peyote-band/#weave-an-even-band) albo [nieparzysta](/academy/start-a-peyote-band/#weave-an-odd-band).
+Peyote zaczyna się na jeden z dwóch sposobów, zależnie od tego, ile koralików ma szerokość: [parzysta liczba](/academy/weave-a-peyote-band/#weave-an-even-band) albo [nieparzysta](/academy/weave-a-peyote-band/#weave-an-odd-band).
 
 ## Nawlecz koralik stopujący
 
@@ -56,13 +56,13 @@ Pierwsze rzędy są luźne i się skręcają. Druga igła, bez nici, trzyma je w
 
 ::drawing[peyote-first-string]
 
-1. Nabierz koraliki na całą szerokość paska i zsuń je do koralika stopującego, jak zawsze. Naciśnij [Rząd gotowy](/academy/start-a-peyote-band/#mark-each-row-in-the-app) w aplikacji.
+1. Nabierz koraliki na całą szerokość paska i zsuń je do koralika stopującego, jak zawsze. Naciśnij [Rząd gotowy](/academy/weave-a-peyote-band/#mark-each-row-in-the-app) w aplikacji.
 
 ::drawing[peyote-second-needle]
 
 2. Przesuń drugą igłę przez co drugi koralik, zaczynając od ostatniego nabranego: tutaj 6, 4 i 2. Koraliki między nimi się podnoszą, a linia przerywana pokazuje miejsca, w które trafi rząd 3.
 
-Dalej idź od kroku 2 dla [parzystego paska](/academy/start-a-peyote-band/#weave-an-even-band) albo [nieparzystego](/academy/start-a-peyote-band/#weave-an-odd-band), a po kilku rzędach wyciągnij drugą igłę.
+Dalej idź od kroku 2 dla [parzystego paska](/academy/weave-a-peyote-band/#weave-an-even-band) albo [nieparzystego](/academy/weave-a-peyote-band/#weave-an-odd-band), a po kilku rzędach wyciągnij drugą igłę.
 
 ## Zaznaczaj każdy rząd w aplikacji
 
