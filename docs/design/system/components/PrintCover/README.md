@@ -35,7 +35,7 @@ Picture saves (ticket 1096; PngExport card) this page as a PNG, at the Export qu
 
 Signed off by the owner on 2026-11-24 (ticket 1232, canvas "PDF cover page: where the openbeads.com URL goes", option F) and, for the lockup and the code, on 2026-12-26 (ticket 1521, canvas "QR code on the PNG and PDF", layout "1 · Lockup" with code D2). The Cover page, and only the Cover page, says where it was made, so anyone holding the file or a printout can find the app. Page 1, the chart pages and the list pages keep the footer above ("openbeads" and no address).
 
-Measures are on the A4 page. The bottom line is the page's height less `print-margin` (287.0 mm). The footer's top, which the board and the technique word close above, is 13.1 mm above it (`print-cover-board` is 186 mm).
+Measures are on the A4 page. The bottom line is the page's height less `print-margin` (287.0 mm). The footer's top, which the board and the technique word close above, is 13.1 mm above it The board grows to fill the room the footer leaves, 6 mm clear of its top, never under `print-cover-board` (186 mm).
 
 - **Left, a lockup**: the X1 mark in `accent` as tall as the three lines, its box 12.85 mm, its ink (10.7 mm wide) flush with the left margin, stroke 4.2 of its 48 box (the small mark file's); the box's top is 12.65 mm above the bottom line. The three lines share one left edge, 14 mm in from the margin, their baselines 8.9, 4.8 and 1.0 mm above the bottom line:
   1. "Made with **openbeads.com**", Inter 11 pt: "Made with" 400 `muted`, the address 600 `ink`;

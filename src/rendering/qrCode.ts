@@ -110,7 +110,7 @@ function frame(): { modules: boolean[][]; fixed: boolean[][] } {
     for (let column = -2; column <= 2; column += 1) set(22 + row, 22 + column, Math.max(Math.abs(row), Math.abs(column)) !== 1)
   }
   set(SIZE - 8, 8, true)
-  // Room for the format bits.
+  // Room for the format bits. They step over index 6, which is the timing pattern's and stays dark.
   for (let at = 0; at < 9; at += 1) {
     set(8, at, at === 6)
     set(at, 8, at === 6)

@@ -56,11 +56,14 @@ const FINDERS: readonly (readonly [number, number])[] = [
   [QR_MODULES - FINDER, 0],
 ]
 const inFinder = (row: number, column: number) => FINDERS.some(([r, c]) => row >= r && row < r + FINDER && column >= c && column < c + FINDER)
+const CLEARED = 9
+const CLEARED_FIRST = (QR_MODULES - CLEARED) / 2
+const CLEARED_LAST = CLEARED_FIRST + CLEARED - 1
 /** The middle 9 × 9 modules, less the first and last of its bottom row, are cleared for the logo. @internal The code's
  * test compares the rest with the signed-off matrix. */
 export function inLogo(row: number, column: number): boolean {
-  if (row < 10 || row > 18 || column < 10 || column > 18) return false
-  return !(row === 18 && (column === 10 || column === 18))
+  if (row < CLEARED_FIRST || row > CLEARED_LAST || column < CLEARED_FIRST || column > CLEARED_LAST) return false
+  return !(row === CLEARED_LAST && (column === CLEARED_FIRST || column === CLEARED_LAST))
 }
 /** A strand's height, as a share of a module. */
 const STRAND = 0.88
@@ -68,7 +71,7 @@ const STRAND = 0.88
 const EYE_RADII = [2, 1.2, 1] as const
 /** The logo's 48 box in modules, its ink 8 wide and in the code's middle: the ink is 40 of the box, centred on (24, 21). */
 const LOGO = 9.6
-const LOGO_AT = [14.5 - (24 * LOGO) / 48, 14.5 - (21 * LOGO) / 48] as const
+const LOGO_AT = [QR_MODULES / 2 - (24 * LOGO) / 48, QR_MODULES / 2 - (21 * LOGO) / 48] as const
 
 /** Vector in `pdf` (points) when there is one, else drawn on the page's canvas. */
 function drawQr(context: CanvasRenderingContext2D, box: { x: number; y: number; size: number }, pdf?: PdfContent): void {

@@ -179,7 +179,6 @@ describe("the Cover page's footer (ticket 1233; PrintCover card, The address)", 
 
     expect(page.links.map((link) => link.uri)).toEqual([COVER_URL, COVER_URL])
     expect(page.drawing).toContain(' c h f')
-    // The logo is stroked as drawing too, and the links lie over the address and the whole code.
     expect(page.drawing).toContain('1 J 1 j')
     const { qr, brandBaseline, textX } = coverFooterBox(A4_PORTRAIT)
     expect(page.links[1]).toMatchObject({ x: qr.x, y: qr.y, width: qr.size, height: qr.size })
@@ -196,7 +195,6 @@ describe("the Cover page's footer (ticket 1233; PrintCover card, The address)", 
     fillText.mockRestore()
     const box = coverFooterBox(A4_PORTRAIT)
 
-    // The number sits left of the code, on the date's line.
     // The date's line ends before the page number starts.
     const date = calls.find(([value]) => value === words.exportedAt)!
     const probe = document.createElement('canvas').getContext('2d')!
