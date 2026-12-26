@@ -28,11 +28,12 @@ Open your Project in the [editor](/app/).
 
 ## What is in the PDF
 
-::picture[](print-pdf-en.webp){circle 1@3.8,16.5,42.9,67.8 2@52.6,32.9,43.7,24.8 3@52.9,79.2,43.7,11.9}
+::picture[](print-pdf-en.webp){circle 1@2.8,16.6,28.6,67.7 2@35.3,33.0,29.0,24.7 3@35.4,79.1,29.1,11.9 4@67.3,15.4,30.3,76}
 
 1. **The cover:** the finished piece. The PNG is this page alone.
 2. **The chart:** a letter on every bead, a number on every row and column. A big pattern takes several pages, and each says where it continues.
 3. **Beads needed:** how many of each color.
+4. **The Word chart:** every row written out, with a box to tick. It is there only if you turn it on in the [settings](/academy/print-the-pattern/#choose-the-settings).
 
 The chart's beads are drawn large, to be easy to read. The piece's real size is under its name, at the top of the page.
 
@@ -45,6 +46,6 @@ Press **Export settings** in the same panel.
 - **Black and white:** the letters stay clear on a black-and-white printer.
 - **Empty grid:** a small cross in every place with no bead.
 - **Large beads:** bigger beads on more pages. You see it only when the pattern is big.
-- **Word chart:** every row written out, with a box to tick.
+- **Word chart:** adds it after the chart.
 
 With the chart beside your beads, [keep your place in it](/academy/keep-your-place/) as you weave.
