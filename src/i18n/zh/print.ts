@@ -6,9 +6,6 @@ export const print: PrintTranslations = {
     noProjectMessage: '打开一个项目，查看它需要多少颗珠子',
     noColorsMessage: '还没有涂色',
     gramsUnit: '克',
-    totalLabel: '合计',
-    showAll: '显示全部颜色（{count}）',
-    showFewer: '收起',
     weightInfo:
       '这是估算值，不是准确重量。计算方法是珠子数量 × 每颗约 {grams} 克。该平均值来自厂家公布的每公斤颗数，厂家未公布时来自卖家的商品信息。实际的珠子会因颜色和表面处理而有差异。',
     weightInfoLabel: '重量如何计算',

@@ -1,12 +1,11 @@
 import { computed, nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
 import { formatGrams } from '../../domain/beadQuantities'
-import { weighedColors, type ColorCount } from '../../domain/colorBeads'
+import { gramsTogether, weighedColors, type ColorCount } from '../../domain/colorBeads'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { groupThousands } from '../../domain/formatNumber'
 import type { FrameId } from '../../domain/grid'
-import { isAddedColorId, projectPalette, type PaletteColor } from '../../domain/palette'
+import { projectPalette } from '../../domain/palette'
 import type { Project } from '../../domain/project'
-import { beadTitle } from '../../i18n/beadFacts'
 import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
 import { pointingAt } from '../ui/pointingAt'
@@ -18,6 +17,8 @@ export type NeededColor = ColorCount & { weight?: string }
 export interface NeededColors {
   frame: FrameId
   colors: readonly NeededColor[]
+  /** All of them together. */
+  weight?: string
 }
 
 /** Colors listed with their counts and Replace: every color in the Project or, given `needed`, those of one Frame's
@@ -42,37 +43,34 @@ export function useColorRows(project: () => Project, needed: () => NeededColors 
   const colors = computed(() =>
     counted.value.map(({ hex, count, weight }: NeededColor) => ({ count, weight, color: palette.value.byHex(hex) ?? { id: hex, hex } })),
   )
-  const { labelOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value?.worn ? [replacing.value.worn] : [])])
+  const { labelOf, nameOf, replaceLabelOf } = useColorLabels(() => [...colors.value.map(({ color }) => color), ...(replacing.value?.worn ? [replacing.value.worn] : [])])
 
-  function linesOf(color: PaletteColor): { name: string; source?: string } {
-    const { text } = labelOf(color)
-    if (color.code) return { name: color.code, source: text.slice(color.code.length).trim() }
-    return { name: text, source: isAddedColorId(color.id) ? t.value.palette.customColorLabel : undefined }
-  }
+  /** The weight is rounded once, from all the beads. */
+  const total = computed(() => ({
+    colors: counted.value.length,
+    beads: counted.value.reduce((sum, { count }) => sum + count, 0),
+    weight: needed() ? needed()!.weight : weightOf(gramsTogether(weighed.value.map(({ grams }) => grams))),
+  }))
 
   const rows = computed(() =>
     colors.value.map(({ color, count, weight }) => {
       const open = replacing.value?.color?.hex === color.hex
       const became = open && replacing.value?.worn?.id !== color.id ? replacing.value?.worn : undefined
-      const from = linesOf(color).name
-      const lines = linesOf(became ?? color)
-      const blanks: Record<string, string> = became ? { hex: from, name: lines.name } : { name: from }
-      const letter = listed.value.paletteLetters?.[color.hex]
-      const becameLetter = became && replacing.value?.letters[became.hex]
+      const reads = became ?? color
+      const blanks: Record<string, string> = became ? { hex: labelOf(color).text, name: labelOf(became).text } : { name: labelOf(color).text }
       const grouped = groupThousands(count, locale.value)
       return {
         color,
         open,
         became,
-        ...lines,
-        /** The color as it now reads, after its Swatch letter: "E · 42 Opaque Yellow". */
-        title: beadTitle(became ? becameLetter : letter, labelOf(became ?? color).text),
-        amount: count,
-        bareWeight: weight,
-        weight: weight && `≈ ${weight}`,
+        /** As the color now reads. */
+        hex: reads.hex,
+        name: nameOf(reads),
+        code: reads.code,
+        grams: weight,
         count: grouped,
-        letter,
-        becameLetter,
+        letter: listed.value.paletteLetters?.[color.hex],
+        becameLetter: became && replacing.value?.letters[became.hex],
         replaceLabel: replaceLabelOf(color),
         label: fillBlanks(pluralForm(locale.value, count, became ? t.value.convertImage.wizard.rowName : t.value.colorsUsed.rowName), blanks, { count: grouped }),
       }
@@ -99,5 +97,5 @@ export function useColorRows(project: () => Project, needed: () => NeededColors 
     })
   })
 
-  return { rows, weighed, weightOf, open, pointing }
+  return { rows, total, open, pointing }
 }

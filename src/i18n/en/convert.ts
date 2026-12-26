@@ -177,7 +177,6 @@ export const convert = {
       codesInSize: { one: '{count} bead color in size {size}', other: '{count} bead colors in size {size}' },
       fromPicture: 'From picture',
       becomes: 'Becomes',
-      beadsColumn: 'Beads',
       keepExact: 'Keep exact',
       change: 'Change',
       empty: 'Empty',

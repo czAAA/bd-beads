@@ -16,7 +16,7 @@ One component with one action behind it. Every place that opens it is one more t
 
 "In the Project" is the Canvas and every Frame, Folded beads and rows marked done included; Row progress stays as it is; Shelf Motifs are not touched.
 
-- Edit palette's popover and the ring close as the strip opens. Colors used, the ··· Frame popover and the expanded sheet's legend **stay open** over the strip and end above it; a press in them is no Outside press. On a phone the Frame tools sheet covers the beads, so it closes as the strip opens.
+- Edit palette's popover and the ring close as the strip opens. Colors used, the ··· Frame popover and the expanded sheet's table **stay open** over the strip and end above it; a press in them is no Outside press. On a phone the Frame tools sheet covers the beads, so it closes as the strip opens.
 - A change of the Selection (another one, none, a move) closes the strip opened from its bar, as Close does.
 - **An Outside press** closes the strip and does nothing else, as with every overlay (ADR 0061). Moving and zooming the Canvas (wheel, pinch, the Canvas strip's zoom buttons) keeps it open, so the beads can be looked at closely.
 - The control that opened it shows it: the Selection bar's button pressed, a Beads needed or Colors used row lit (`aria-expanded`). A press on that control again closes the strip.

@@ -97,7 +97,7 @@ function onTab(event: KeyboardEvent) {
       </div>
       <FrameToolTiles :items="items" :deps="deps" @tool="emit('tool', $event)" />
       <div ref="beadsEl" class="margin-phone-sheet__beads" tabindex="-1" data-testid="margin-phone-sheet-beads">
-        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" place="phone" />
+        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" />
       </div>
     </section>
   </Teleport>
@@ -112,6 +112,11 @@ function onTab(event: KeyboardEvent) {
 }
 
 .margin-phone-sheet {
+  --margin-phone-sheet-foot: max(var(--space-12), env(safe-area-inset-bottom));
+  --margin-phone-sheet-head: calc(var(--touch-target) + var(--space-4));
+  --beads-table-ground: var(--elevated);
+  --beads-table-top: var(--margin-phone-sheet-head);
+  --beads-table-bottom: calc(-1 * var(--margin-phone-sheet-foot));
   --panel-item-height: var(--touch-target);
   --swatch-gap: var(--elevated);
   position: fixed;
@@ -126,7 +131,7 @@ function onTab(event: KeyboardEvent) {
   max-height: calc(100% - var(--margin-phone-clear));
   overflow: hidden auto;
   overscroll-behavior: contain;
-  padding: 0 max(var(--space-12), env(safe-area-inset-right)) max(var(--space-12), env(safe-area-inset-bottom)) max(var(--space-12), env(safe-area-inset-left));
+  padding: 0 max(var(--space-12), env(safe-area-inset-right)) var(--margin-phone-sheet-foot) max(var(--space-12), env(safe-area-inset-left));
   color: var(--ink);
   background: var(--elevated);
   border: 1px solid var(--line);
@@ -153,11 +158,11 @@ function onTab(event: KeyboardEvent) {
 .margin-phone-sheet__head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--beads-table-layer) + 1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: calc(var(--touch-target) + var(--space-4));
+  min-height: var(--margin-phone-sheet-head);
   background: var(--elevated);
 }
 

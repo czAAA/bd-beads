@@ -10,7 +10,7 @@ import type { BeadColorRow, TargetColor } from '../../domain/convertColors'
 import { fillBlanks } from '../../domain/fillBlanks'
 import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { isAddedColorId } from '../../domain/palette'
-import { colorLabel, type LabelledColor } from '../../i18n/colorLabel'
+import { colorLabel, nameAlone, type LabelledColor } from '../../i18n/colorLabel'
 import { formatList } from '../../i18n/listFormat'
 import { pluralForm } from '../../i18n/plural'
 import { useI18n } from '../../i18n/useI18n'
@@ -19,7 +19,8 @@ import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
 import IconButton from '../ui/IconButton.vue'
 import BeadSwatchChip from '../palette/BeadSwatchChip.vue'
-import ColorLabel from '../palette/ColorLabel.vue'
+import BeadsTableRow from '../palette/BeadsTableRow.vue'
+import type { BeadsTableForm } from '../palette/beadsTableTypes'
 import { PICK_CLOSE } from '../shell/pickContext'
 import ColorPopoverBody from '../tools/ColorPopoverBody.vue'
 
@@ -27,6 +28,8 @@ import ColorPopoverBody from '../tools/ColorPopoverBody.vue'
 // Change.
 const props = defineProps<{
   row: BeadColorRow
+  form: BeadsTableForm
+  grams?: string
   open: boolean
 }>()
 
@@ -36,28 +39,25 @@ const { t, locale } = useI18n()
 const wizard = useConvertImageWizardState()
 const words = computed(() => t.value.convertImage.wizard)
 const actions = { change: controlAction('remap-color'), empty: controlAction('empty-color') }
-const rowEl = ref<HTMLElement>()
+const rowRef = ref<InstanceType<typeof BeadsTableRow>>()
+const rowEl = computed(() => rowRef.value?.$el as HTMLElement | undefined)
 const changeButton = ref<InstanceType<typeof IconButton>>()
 
-/** A Bead color has no second line: its code says it is a bead, and the line under Colors says the beads are real. */
-function linesOf(target: TargetColor): { color: LabelledColor; source?: string } {
-  const color = { hex: target.hex, ...(target.colorId ? { id: target.colorId } : {}), ...(target.code ? { code: target.code } : {}), ...(target.family ? { family: target.family } : {}), ...(target.finish ? { finish: target.finish } : {}) }
-  if (target.code) return { color }
-  if (target.colorId && !isAddedColorId(target.colorId)) return { color }
-  return { color, source: t.value.palette.customColorLabel }
-}
-
 const state = computed(() => props.row.choice?.kind)
-const lines = computed<{ color?: LabelledColor; source?: string }>(() => {
-  const result = props.row.result
-  if (!result) return { source: words.value.noBead }
-  const own = linesOf(result)
-  if (state.value === 'exact') return { ...own, source: [words.value.keptExact, own.source].filter(Boolean).join(' · ') }
-  if (state.value === 'remap') return { ...own, source: [words.value.remapped, own.source].filter(Boolean).join(' · ') }
-  return own
+const color = computed<LabelledColor | undefined>(() => {
+  const target = props.row.result
+  if (!target) return undefined
+  const { hex, colorId, code, family, finish } = target
+  return { hex, ...(colorId ? { id: colorId } : {}), ...(code ? { code } : {}), ...(family ? { family } : {}), ...(finish ? { finish } : {}) }
+})
+const name = computed(() => (color.value ? nameAlone(t.value, color.value, wizard.catalog.value) : words.value.empty))
+const note = computed(() => {
+  if (!color.value) return words.value.noBead
+  if (state.value === 'exact') return words.value.keptExact
+  return state.value === 'remap' ? words.value.remapped : undefined
 })
 
-const nameText = computed(() => (lines.value.color ? colorLabel(t.value, lines.value.color, wizard.catalog.value).text : words.value.empty))
+const nameText = computed(() => (color.value ? colorLabel(t.value, color.value, wizard.catalog.value).text : words.value.empty))
 
 /** An Exact or empty swatch is no bead of a catalog. */
 const approximate = computed(() => (props.row.result?.code ? props.row.result.approximate === true : undefined))
@@ -131,6 +131,15 @@ function onBlur(event: FocusEvent) {
   if (!(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) point(false)
 }
 onBeforeUnmount(onRelease)
+const pointing = {
+  pointerenter: onEnter,
+  pointerleave: onRelease,
+  pointerdown: onDown,
+  pointerup: (event: PointerEvent) => event.pointerType === 'touch' && onRelease(),
+  pointercancel: onRelease,
+  focusin: onFocus,
+  focusout: onBlur,
+}
 
 const beadColors: BeadColors = {
   available: computed(() => wizard.hasCatalog.value),
@@ -167,56 +176,48 @@ useRevealWhenOpen(rowEl, () => props.open)
 </script>
 
 <template>
-  <li ref="rowEl" class="found-color" :class="{ 'found-color--open': open }" data-testid="found-color" :data-picture-hex="row.pictureHexes.join(' ')">
-    <div
-      class="found-color__row"
-      role="group"
-      :aria-label="rowName"
-      @pointerenter="onEnter"
-      @pointerleave="onRelease"
-      @pointerdown="onDown"
-      @pointerup="$event.pointerType === 'touch' && onRelease()"
-      @pointercancel="onRelease"
-      @focusin="onFocus"
-      @focusout="onBlur"
-    >
-      <span class="found-color__from" aria-hidden="true">
-        <span class="found-color__swatch" :style="pictureSwatch" data-testid="found-color-picture" />
-        <AppIcon class="found-color__arrow" name="arrow-down" :size="12" />
-      </span>
-      <span class="found-color__becomes">
-        <span v-if="!row.result" class="found-color__swatch found-color__swatch--empty" aria-hidden="true" />
-        <BeadSwatchChip v-else :hex="row.result.hex" :approximate="approximate" />
-        <span class="found-color__lines">
-          <ColorLabel v-if="lines.color" class="found-color__name" :color="lines.color" :catalog="wizard.catalog.value" data-testid="found-color-name" />
-          <span v-else class="found-color__name" data-testid="found-color-name">{{ words.empty }}</span>
-          <span v-if="lines.source" class="found-color__source" data-testid="found-color-source">{{ lines.source }}</span>
-        </span>
-      </span>
-      <span class="found-color__count">{{ groupThousands(row.count, locale) }}</span>
-      <span class="found-color__action">
-        <IconButton
-          ref="changeButton"
-          variant="plain"
-          :action="actions.change"
-          :pressed="remapOn"
-          :aria-expanded="open"
-          :class="{ 'found-color__action--on': remapOn || open }"
-          data-testid="found-color-remap"
-          @click="onRemap"
-        />
-      </span>
-      <span class="found-color__action">
-        <IconButton
-          variant="plain"
-          :action="actions.empty"
-          :pressed="state === 'empty'"
-          :class="{ 'found-color__action--on': state === 'empty' }"
-          data-testid="found-color-empty"
-          @click="wizard.toggleEmpty(row.pictureHexes)"
-        />
-      </span>
-    </div>
+  <BeadsTableRow
+    ref="rowRef"
+    class="found-color"
+    :form="form"
+    :name="name"
+    :hex="color?.hex"
+    :code="color?.code"
+    :note="note"
+    :count="groupThousands(row.count, locale)"
+    :grams="grams"
+    :label="rowName"
+    :open="open"
+    :pointing="pointing"
+    data-testid="found-color"
+    :data-picture-hex="row.pictureHexes.join(' ')"
+  >
+    <template #swatches>
+      <span class="found-color__swatch" :style="pictureSwatch" aria-hidden="true" data-testid="found-color-picture" />
+      <AppIcon class="found-color__arrow" name="arrow-down" :size="12" />
+      <span v-if="!row.result" class="found-color__swatch found-color__swatch--empty" aria-hidden="true" />
+      <BeadSwatchChip v-else :hex="row.result.hex" :approximate="approximate" />
+    </template>
+    <template #actions>
+      <IconButton
+        ref="changeButton"
+        variant="plain"
+        :action="actions.change"
+        :pressed="remapOn"
+        :aria-expanded="open"
+        :class="{ 'found-color__action--on': remapOn || open }"
+        data-testid="found-color-remap"
+        @click="onRemap"
+      />
+      <IconButton
+        variant="plain"
+        :action="actions.empty"
+        :pressed="state === 'empty'"
+        :class="{ 'found-color__action--on': state === 'empty' }"
+        data-testid="found-color-empty"
+        @click="wizard.toggleEmpty(row.pictureHexes)"
+      />
+    </template>
 
     <div v-if="open" class="found-color__picker" data-testid="found-color-picker">
       <ColorPopoverBody
@@ -239,60 +240,27 @@ useRevealWhenOpen(rowEl, () => props.open)
         </template>
       </ColorPopoverBody>
     </div>
-  </li>
+  </BeadsTableRow>
 </template>
 
 <style scoped>
 .found-color {
-  /* Clear of the table's heading row, pinned at the top of the list as it scrolls. */
-  scroll-margin-top: var(--space-32);
-  list-style: none;
-  border-top: 1px solid var(--line-soft);
+  --bead-swatch: var(--found-swatch);
+  /* Clear of the table's heading and its Total, which stay in view as the rows scroll. */
+  scroll-margin-block: var(--space-32) var(--space-40);
 }
 
-.found-color--open {
-  background: var(--surface);
-  border-radius: var(--radius-md);
-}
-
-:root[data-theme='dark'] .found-color--open {
-  background: var(--elevated);
-}
-
-:root[data-theme='contrast'] .found-color--open {
-  border: 2px solid var(--line);
-}
-
-/* The columns are the heading row's too (FoundColorsHeader). */
-.found-color__row {
-  display: grid;
-  grid-template-columns: var(--found-columns);
-  column-gap: var(--space-8);
-  align-items: center;
-  min-height: var(--panel-row-two-line);
-  padding: 0 var(--space-4) 0 var(--space-6);
+/* Folded, the heading's arrow says it, and a hex stays whole. */
+.found-color.beads-row--folded .found-color__arrow {
+  display: none;
 }
 
 /* A finger held on a row shows its color on the stage, so it selects no text and opens no callout. */
 @media (pointer: coarse) {
-  .found-color__row {
-    min-height: var(--panel-row-two-line-touch);
+  .found-color {
     -webkit-touch-callout: none;
     user-select: none;
   }
-}
-
-.found-color__action {
-  display: flex;
-  justify-content: center;
-}
-
-.found-color__from,
-.found-color__becomes {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-width: 0;
 }
 
 .found-color__swatch {
@@ -316,81 +284,19 @@ useRevealWhenOpen(rowEl, () => props.open)
   transform: rotate(-90deg);
 }
 
-/* Narrow columns, so a hex stays whole on one line. The arrow is left to the heading's "From picture → Becomes". */
-@container found-colors (width < 360px) {
-  .found-color__row {
-    grid-template-columns: var(--found-columns-narrow);
-    column-gap: var(--space-4);
-  }
-
-  .found-color__arrow {
-    display: none;
-  }
-}
-
-/* In a table 328 to 360 px wide (a phone's sheet) the narrow columns keep the arrow; a narrower table keeps a hex
-   whole instead. */
-@media (pointer: coarse) {
-  .found-color__row {
-    min-height: var(--panel-row-two-line-touch);
-  }
-}
-
-@container found-colors (width >= 328px) and (width < 360px) {
-  .found-color__row {
-    grid-template-columns: var(--found-columns-sheet);
-  }
-
-  .found-color__from {
-    gap: var(--space-4);
-  }
-
-  .found-color__arrow {
-    display: block;
-  }
-}
-
-.found-color__lines {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.found-color__name,
-.found-color__source {
-  overflow-wrap: anywhere;
-}
-
-.found-color__name {
-  font: var(--type-control);
-  color: var(--ink);
-}
-
-.found-color__source {
-  font: var(--type-meta-small);
-  color: var(--muted);
-}
-
-.found-color__count {
-  font: var(--type-meta);
-  color: var(--ink);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.found-color__row :deep(.found-color__action--on) {
+.found-color :deep(.found-color__action--on) {
   color: var(--canvas);
   background: var(--ink);
 }
 
 /* The button is lit with ink, so the ring is the surface color, inside the edge. */
-.found-color__row :deep(.found-color__action--on:focus-visible) {
+.found-color :deep(.found-color__action--on:focus-visible) {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);
 }
 
 .found-color__picker {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);

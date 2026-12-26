@@ -14,17 +14,12 @@
   border-top: 2px solid var(--line);
 }
 
-:root[data-theme='contrast'] .bead-chip__button {
-  border-width: 2px;
-}
-
 /* Windows forced-colors: system colors win; bead colors are kept, decoration steps aside. */
 @media (forced-colors: active) {
   html:root :is(
       .project-surface,
       .palette-picker__swatch,
       .custom-color-picker__swatch,
-      .bead-chip__swatch,
       .convert-preview__box,
       .found-color__swatch,
       .replace-strip__old,

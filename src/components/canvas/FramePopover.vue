@@ -77,13 +77,15 @@ onBeforeUnmount(() => props.actions.settleSettings())
       </div>
     </PanelSection>
     <FramePopoverProgress :project="project" :frame="frame" :actions="actions" :row-highlight="rowHighlight" :row-press="rowPress" />
-    <BeadQuantities :project="beadsProject" folded replaces />
+    <BeadQuantities :project="beadsProject" folded />
   </div>
 </template>
 
 <style scoped>
 .frame-popover {
   --panel-item-height: var(--panel-row);
+  --beads-table-top: calc(-1 * var(--space-4));
+  --beads-table-bottom: calc(-1 * var(--space-4));
 
   display: flex;
   flex-direction: column;

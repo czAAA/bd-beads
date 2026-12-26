@@ -111,6 +111,13 @@ describe('expandedWindow (ticket 1500)', () => {
     expect(room('wide', 'bottom')).toEqual({ top: 362, bottom: 362, left: 22, right: 6 })
   })
 
+  it('stands a wide Frame higher where the table would leave it too little room to be read, never under its numbers (ticket 1505)', () => {
+    const top = (sheet: number) => expandedWindow('wide', { ...parts, position: 'bottom' }, sides, { sheet, frame: 300 }).top + sides.top - parts.top
+    expect(top(50 + 60 + 362 + 300 + 400)).toBe(362)
+    expect(top(50 + 60 + 362 + 300 + 100)).toBe(100)
+    expect(top(50 + 60 + 362 + 300 - 80)).toBe(17)
+  })
+
   it('counts a pill moved to a side', () => {
     expect(room('wide', 'left')).toEqual({ top: 300, bottom: 300, left: 84, right: 6 })
   })

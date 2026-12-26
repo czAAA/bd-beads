@@ -92,7 +92,7 @@ watch(
     if (!root || !top || !foot || !gauge || !beads || !root.clientWidth) return
     const icon = root.querySelector('.margin-top-tools svg')
     toolsLeft.value = icon ? ownLength(root, icon.getBoundingClientRect().left - root.getBoundingClientRect().left) : undefined
-    // Beside: the column. Under: what the legend holds, at least its heading and two rows where it holds as much.
+    // Beside: the column. Under: what the table holds, at least its headings, two rows and the Total where it holds as much.
     const held = beads.offsetHeight + 2 * beads.offsetTop
     const most = form.value === 'stacked' ? Math.max(gauge.offsetHeight, root.clientHeight * STACKED_SHARE) : gauge.offsetHeight
     parts.value = {
@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
     </div>
     <div ref="beadsEl" class="margin-expanded__beads" :style="[beadsPlace, covered(beadsEl)]">
       <div ref="beadsContentEl">
-        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" :place="form === 'long' ? undefined : 'band'" />
+        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" />
       </div>
     </div>
     <div ref="footEl" class="margin-expanded__progress">
@@ -216,6 +216,8 @@ onBeforeUnmount(() => {
    to the beads. */
 .margin-expanded {
   --swatch-gap: var(--margin-fill);
+  --beads-table-ground: var(--margin-fill);
+  --beads-table-line: var(--margin-line);
   position: absolute;
   inset: 0;
   box-sizing: border-box;
@@ -261,7 +263,7 @@ onBeforeUnmount(() => {
 
 .margin-expanded__legend-gauge {
   width: calc(var(--legend-column) + 2 * var(--space-8));
-  height: calc(var(--touch-target) + 2 * var(--legend-row-two-line) + var(--space-16));
+  height: calc(var(--touch-target) + 2 * var(--panel-row-two-line-touch) + 2 * var(--panel-row-touch) + var(--space-16));
 }
 
 /* The pill and its line. */
@@ -281,6 +283,8 @@ onBeforeUnmount(() => {
 }
 
 .margin-expanded__beads {
+  --beads-table-top: calc(-1 * var(--space-4));
+  --beads-table-bottom: calc(-1 * var(--space-4));
   overflow: hidden auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -289,10 +293,11 @@ onBeforeUnmount(() => {
 }
 
 .margin-expanded--long .margin-expanded__beads {
+  --beads-table-bottom: calc(-1 * var(--space-8));
   padding-bottom: var(--space-8);
 }
 
-/* Up by what the Replace color strip covers, so the legend keeps its height over it. */
+/* Up by what the Replace color strip covers, so the table keeps its height over it. */
 .margin-expanded:not(.margin-expanded--long) .margin-expanded__beads {
   margin-top: calc(-1 * var(--replace-cover, 0px));
 }

@@ -6,9 +6,6 @@ export const print: PrintTranslations = {
     noProjectMessage: 'Otwórz projekt, aby zobaczyć, ile koralików potrzebuje',
     noColorsMessage: 'Nic jeszcze nie pomalowano',
     gramsUnit: 'g',
-    totalLabel: 'Razem',
-    showAll: 'Pokaż wszystkie kolory ({count})',
-    showFewer: 'Pokaż mniej',
     weightInfo:
       'To szacunek, a nie dokładna waga. To liczba koralików × około {grams} g na koralik. Średnia pochodzi z liczby koralików na kilogram podanej przez producenta, a gdy jej nie podaje, z ofert sprzedawców. Prawdziwe koraliki różnią się zależnie od koloru i wykończenia.',
     weightInfoLabel: 'Jak liczona jest waga',

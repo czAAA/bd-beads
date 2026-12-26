@@ -58,7 +58,7 @@ A mode of the Palette in the color popover, entered with the pencil in its head 
 _Avoid_: manage colors, delete mode
 
 **Colors used**:
-The Project panel's list of the colors its beads have, on the Canvas and in every Frame together, each with its code, its count, its grams and Replace color (decided 2026-12-24; built by ticket 1470). The app labels it "Beads needed" (ticket 1491); Colors used stays its name in code and docs. A Total under the list adds them up. Each layer's beads are weighed at that layer's own Bead (ticket 1492; Estimated weight). It counts sketches and spare copies too, so to buy for one piece, read its Frame's Beads needed.
+The Project panel's list of the colors its beads have, on the Canvas and in every Frame together, each with its code, its count, its grams and Replace color (decided 2026-12-24; built by ticket 1470). The app labels it "Beads needed" (ticket 1491); Colors used stays its name in code and docs. It is the same table as a Frame's Beads needed (ticket 1505), its Total adding them up. Each layer's beads are weighed at that layer's own Bead (ticket 1492; Estimated weight). It counts sketches and spare copies too, so to buy for one piece, read its Frame's Beads needed.
 _Avoid_: calling it Beads needed in code or docs (that is one Frame's), Palette (which also holds colors no bead has)
 
 **Bead**:

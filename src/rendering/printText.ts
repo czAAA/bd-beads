@@ -1,5 +1,5 @@
 import { beadLabel, formFactorName } from '../domain/beads'
-import { computeColorQuantities, hasEmptyPositions } from '../domain/beadQuantities'
+import { computeColorQuantities, estimatedGrams, formatGrams, hasEmptyPositions } from '../domain/beadQuantities'
 import { projectPalette } from '../domain/palette'
 import type { ColorCatalog } from '../domain/colorCatalog'
 import { listedColorName } from '../i18n/colorName'
@@ -10,7 +10,7 @@ import { frameWeave } from '../domain/layerWeave'
 import { resolveProjectBead } from '../domain/projectBead'
 import type { Project } from '../domain/project'
 import { estimatedSizeMm, formatSizeMm } from '../domain/projectSize'
-import { beadsPerGram, formatPrintedGrams, printedGrams } from '../domain/printGrams'
+import { beadsPerGram } from '../domain/printGrams'
 import { groupThousands } from '../domain/formatNumber'
 import { plural } from '../i18n/plural'
 import { techniqueName } from '../i18n/techniqueName'
@@ -199,8 +199,8 @@ export function printText(shown: Project, t: Translations, locale: Locale, at: D
   const beadName = bead ? beadLabel(bead) : t.projects.unknownBeadLabel
   const technique = techniqueName(t, frameWeave(project, ref).technique)
   const grams = (count: number) => {
-    const weight = printedGrams(count, bead)
-    return weight === undefined ? undefined : formatPrintedGrams(weight, locale, t.quantities.gramsUnit)
+    const weight = estimatedGrams(count, bead)
+    return weight === undefined ? undefined : formatGrams(weight, t.quantities.gramsUnit, locale)
   }
 
   const wordChart = choices.rowByRow ? wordChartOf(project, ref) : undefined

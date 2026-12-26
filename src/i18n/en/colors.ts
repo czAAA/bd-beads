@@ -154,7 +154,6 @@ export const colors = {
   },
   colorsUsed: {
     heading: 'Beads needed',
-    colorColumn: 'Color',
     rowName: { one: '{name}, {count} bead', other: '{name}, {count} beads' },
     /** Its layers' Beads can differ, so no average is named. */
     weightInfo:

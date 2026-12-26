@@ -269,7 +269,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
   async beadsNeeded(hand) {
     await inFramePopover(hand, async () => {
       // Folded in the popover until it is opened.
-      if (!hand.root.querySelector('[data-testid="quantity-row"]')) await hand.press(foldHeader(hand, 'bead-quantities'))
+      if (!hand.root.querySelector('[data-testid="beads-row"]')) await hand.press(foldHeader(hand, 'bead-quantities'))
       await hand.hover('bead-quantities', HOLD.beadsNeeded, 'start')
     })
   },

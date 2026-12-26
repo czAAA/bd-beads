@@ -143,7 +143,6 @@ export const colors: ColorsTranslations = {
   },
   colorsUsed: {
     heading: 'Cuentas necesarias',
-    colorColumn: 'Color',
     rowName: { one: '{name}, {count} cuenta', many: '{name}, {count} de cuentas', other: '{name}, {count} cuentas' },
     weightInfo:
       'Es una estimación, no un peso exacto. Es el número de cuentas de cada color × el peso medio de una cuenta, en el lienzo y en todos los marcos. Los promedios salen de las cuentas por kilo que publica el fabricante, o de anuncios de vendedores si el fabricante no lo da. Las cuentas reales varían según el color y el acabado.',

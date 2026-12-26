@@ -1,11 +1,9 @@
 # BeadsNeeded
 
-An expandable panel listing how many beads of each color the Pattern needs, with the total in its title.
+How many beads of each color one Frame needs, in the one table every list of colors uses (BeadsTable card, ticket 1505).
 
-- **Expandable panel template:** a box that shows a fixed-height summary and grows downward when expanded. Header 28px tall, 8px to the body: title (`control`) with an optional muted suffix in body weight, optional meta on the right, then the Expand button (↓; ↑ when expanded, with an "esc" kbd hint). Escape or ↑ collapses it.
-- Box: elevation 1, padding 14 20 16.
-- Body: up to 3 color rows while collapsed (32px each, 96px), each with a 1px `line-soft` rule above: a 12px swatch (`radius-2xs`, inset `swatch-edge`), the color name (`body`, `body` color) and the count (`meta`, `ink`, right-aligned). Expanded, every color shows.
-- Each row shows the count and, after it, the weight in `meta` `muted` ("2.5 g"): count ÷ the Bead's beads per gram (a catalog field), rounded up to 0.1 g, so every weight has one decimal ("0.5 g" for 38 Cubes, never "0.41 g"; a single bead "0.1 g"). The title adds the total weight, rounded up the same way ("· 1 200 · ≈ 13.0 g"). An unknown Bead shows no grams.
+- **Section:** a PanelSection whose heading carries the total only while folded, "978 · ≈ 10.6 g"; open, the table's Total row says it. The Letters switch stands at the end of the heading line.
+- **Weight:** count ÷ the Bead's beads per gram (a catalog field), rounded up to 0.1 g, always with one decimal ("1.0 g", never "0.41 g"; a single bead "0.1 g"). An unknown Bead shows no grams.
 - **The Bead to buy (ticket 0974):** the first line of the body, under the header, in `meta` `muted`, names the Frame's Bead as the Layer settings summary does ("TOHO Cube 1.5mm"), with or without painted beads; none with no Frame.
 - **Palette colors (ticket 0974):** when any row's color has no catalog code (a Palette or Custom color), one line under the rows, in `meta` `muted`, says "Palette colors, not bead codes". The reason is behind the header's Info button, after the weight's line: "Colors without a code are the Palette's own, picked on screen rather than from the Bead's color catalog, so no bead is named for them. A color picked from the color catalog shows its code here." The button is then named "About these counts" (and shows with an unknown Bead too); while every color has its code there is no line and the button explains the weight only.
 - Numbers group thousands with a no-break space: "1 200".
@@ -14,41 +12,14 @@ An expandable panel listing how many beads of each color the Pattern needs, with
 - **A Star, front and back (ticket 0875):** its back is beaded as the face's mirror, so every count is the whole star (each face bead twice, the five tip beads once), and under the rows, in `meta` `muted`, "These counts are the whole star, front and back." No Info button.
 - **Counts the Frame only (v16):** beads outside the Frame are not counted. With no Frame the panel keeps its header and says "Set Frame to count beads." (EmptyPanels).
 
-**In the Frame settings popover (tickets 0555, 0852, 0932, 1222):** Beads needed is the popover's last part, after the size, with its total beside its heading (the strip's Frame button and its Tooltip are retired, ticket 1222), one count; not an expandable box: the total in its PanelSection header, kept there while open, chips in two columns (Chips instead of names, below), five shown, then "Show all colors ({n})" opens the rest in place, in `accent-2` while they are hidden (ticket 1121; MenuPanel card).
-- **The weight's Info button (ticket 0852):** right after the header's label, shown while there is a weight, named "How the weight is worked out". Its Tooltip says the facts only, no advice: "An estimate, not an exact weight. It is bead count × about 0.0108 g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish." The average is written with the language's decimal sign ("около 0,0108 г"). The beads per kg are TOHO's and Miyuki's published figures (TOHO's Beads Per Kg Chart, Miyuki's Size and Bead Count Data); TOHO Cube 1.5mm, which TOHO doesn't list, keeps seller listings' figure. It counts the Frame only, so it is absent with no Frame. In Convert image's Review (ticket 0759) the same section opens closed every time and keeps its state nowhere, for the Project about to be created. The expanded sheet's legend has it on its heading line.
-
-**The color label (ticket 0760; here it is the chip's Tooltip, ticket 1278):** a catalog color reads "49 Opaque Black" in `control`, the code and the catalog's name for it, in the one label the Palette, the colour popover and FoundColorRow use too; a chip has no room for the hex. A Palette color with no code reads as its Palette name ("Red"), a Custom color as its hex.
+**In the Frame settings popover (tickets 0555, 0852, 0932, 1222):** Beads needed is the popover's last part, after the size. Every color shows; the popover scrolls.
+- **The weight's Info button (ticket 0852):** at the end of the Total row, shown while there is a weight, named "How the weight is worked out". Its Tooltip says the facts only, no advice: "An estimate, not an exact weight. It is bead count × about 0.0108 g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish." The average is written with the language's decimal sign ("около 0,0108 г"). The beads per kg are TOHO's and Miyuki's published figures (TOHO's Beads Per Kg Chart, Miyuki's Size and Bead Count Data); TOHO Cube 1.5mm, which TOHO doesn't list, keeps seller listings' figure. It counts the Frame only, so it is absent with no Frame.
 
 Hand-written from DESIGN.md §5.8; static rendition.
 
-**Chips instead of names (approved 2026-11-29; ticket 1278).** Where nothing can be replaced (Convert image's Review; a Frame's own list has rows since ticket 1471, below) a color is one **chip**, never a long name: a 24px round **swatch with its letter** inside (`swatch-mark-dark` or `swatch-mark-light` on the color, `swatch-edge` ring), the **code** after it (DM Mono, `meta`) and the **count** (`meta`, `ink`, tabular figures), so each count stands beside the color it belongs to; a color with no code shows its Palette name, ellipsized. The name and the weight are **in a Tooltip, on hover and on a press** (long-press where a Tooltip needs one): "{letter} · {code} {name}" over "{count} beads · ≈ {weight} g", the facts only. Chips are 44px tall (a coarse pointer's hit area). In the ··· popover they are two columns. Shown first: five, then "Show all colors ({n})" opens the rest in place, growing and then scrolling, in `accent-2` while they are hidden. The heading carries the total. The rows above (14px swatch, the color label, count, grams) are replaced by this wherever it is used; the ··· popover still shows five before "Show all". No new copy: "Show all colors ({n})", "beads" and the weight's unit are existing strings.
+**On the expanded sheet (tickets 1497, 1505).** The same table on the sheet's own fill, under a heading in `control` `ink` with Letters at its end. There is no Bead line, since the sheet's top line names the Bead.
 
-**Rows with Replace (ticket 1471; ReplaceColor card).** In the ··· popover and the phone's Frame tools sheet the chips above give way to the rows of Convert image's **Color by color** (FoundColorRow card: the same row, heading row, hover and pressed button), so a color with its count looks one way everywhere.
-- **Columns:** **Color** (the 20px swatch with its Swatch letter, then two lines: the code, or the Palette name or hex, in `control`; the catalog's name and the weight, "Opaque White · ≈ 1.3 g", in `meta-small` `muted`) | **Beads** (56px) | **Replace** (the `replace-color` icon button where Change stands, 4.5rem; named "Replace {name}", with that Tooltip). No From column and no Empty. The Replace column is never narrower than its heading word.
-- **Narrow** (the table under 360px): the rows' own template, `minmax(0, 1fr) max-content 1.875rem` (not `--found-columns-narrow`, whose five columns are Convert image's): Replace is 30px with no word over it; the weight takes a third line without the dot. Beads is only as wide as its count, so in a narrow table a hex stays whole beside the two swatches.
-- **Shown first:** five rows in the popover, then "Show all colors ({n})". The phone's sheet shows every color (approved 2026-12-26; in the app, ticket 1501). The total, the Letters switch, the Info button and the lines under the list stay.
-- **A row whose strip is open** takes the converter's open-row fill, its button pressed (`ink` fill, `canvas` icon, `aria-expanded`), and once a color is pressed reads as From becomes: old swatch, `arrow-down` turned, new swatch, the new code. The rows keep their order and count until the strip closes.
-- **Pointing at a row** traces its beads on the Canvas (ticket 1473).
-- The chips' Tooltip goes with them. Convert image's Review, where there is nothing to replace yet, keeps the chips.
-- **Screen readers:** each row is a `group` named "{name}, {count} beads", or "{old} to {new}, {count} beads" after a press.
-
-**The expanded sheet's legend (approved 2026-12-26; in the app, ticket 1499).** The legend (MarginSheet card, Expand the Frame) lists every color in equal columns, with no "Show all colors". It cuts the converter's row to one or two lines; the ··· popover, the phone's sheet and Convert image keep the row whole.
-
-- **Heading line:** Beads needed (`control`, `ink`), the total and weight (`meta`, `muted`), the Info button, and **Letters** with its switch at the end. There is no Bead line, since the sheet's top line names the Bead. The lines under the list stay.
-- **Cell:** the 20px swatch with its Swatch letter, the code in `control` (the Palette name or hex where there is none), the count at the cell's end (`meta`, tabular figures) and Replace, 8px apart under a 1px `line-soft` rule; hover fills it `ink` at 10%, 6px past it on each side (`radius-md`). In a cell under 12rem a mouse's Replace takes no room: it stands over the count, which hides under the pointer, so a hex stays whole. One line is `panel-row-touch` tall with a mouse and `touch-target` on touch. With a mouse Replace shows on hover and on focus; on touch it is always there.
-- **Two lines:** the catalog name under the code (`meta-small`, `muted`), the cell 3.25rem tall.
-- **Tooltip:** the chips' own, "{letter} · {code} {name}" over "{count} beads · ≈ {weight} g", under the cell, on hover and on a press.
-- **As the rows do:** each cell is a `group` named "{name}, {count} beads"; pointing at it traces its beads; while its strip is open it takes the hover's fill (the converter's open-row fill is the paper's own color), Replace pressed, and reads From becomes; a cell under 14rem gives its count's place to that, with 14px swatches and the code in `meta-small` (the count stays in the group's name and the Tooltip).
-
-| Where | Columns | Lines | Between columns |
-| --- | --- | --- | --- |
-| Under a wide Frame, window over 1400px wide | 8 | one | 24px |
-| 961 to 1400px wide, 900px tall or more (an iPad) | 4 | two | 20px |
-| 1201 to 1400px wide, shorter | 8 | one | 16px |
-| 961 to 1200px wide, shorter | 4 | one | 24px |
-| Under 960px wide, wide or long Frame | 4 | one | 20px (24px under 900px tall) |
-| Beside a long Frame, 960px wide and over (`--legend-column`, 16rem) | 1 | two | |
-| A mouse's window under 600px | 2 | one | 24px |
-| Phone | one scrolling line | disc and count | 16px |
-
-Beside a long Frame the heading takes two lines: Beads needed with the Info button, then the total and Letters. The phone's line has no heading, code, name, rule or Replace, and a press on it opens the Frame tools sheet at Beads needed (ticket 1501). The column beside a long Frame grows past 16rem, as far as the first tool's icon, where the centred Frame leaves the room.
+- **Under a wide Frame** it runs across the sheet, side by side in as many blocks as fit, and scrolls where there are more rows than its room: a heading, two rows and the Total at least.
+- **Beside a long Frame** (960px wide and over) it is one column, at least `--legend-column` (16rem), growing left as far as the first tool's icon.
+- **Under 960px** it goes under a long Frame too.
+- **On a phone** a scrolling line of discs and counts stands over the Tool pill in its place (MarginSheet card); a press on it opens the Frame tools sheet at the table.
