@@ -14,8 +14,12 @@ export interface RowOrder {
   /** Whether it goes on from its first row toward the Frame's first; never on a Custom frame. */
   fromLast: boolean
   /** The first pass of the rows behind the first one where they are worked with the thread's other end, which hangs at
-   * the first bead strung (brick stitch); they run the other way. None where no row lies on both sides. */
+   * the first bead strung (brick stitch); they run the other way. None where no row lies on both sides, nor on a Custom
+   * frame, whose `otherEndOf` says it. */
   otherEndFrom?: number
+  /** On the first pass a part works with the thread's other end (a Fringe earring's top under its widest row), the pass
+   * at whose first bead that end hangs. */
+  otherEndOf?(pass: number): number | undefined
   /** Counted from the Frame's first row and column; past every pass for a position that is not woven. */
   passAt(position: GridPosition): number
   /** In the order they are picked up, counted from the Frame's first row and column; none past the last pass. */
@@ -43,9 +47,10 @@ export interface RowOrder {
   /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
    * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
-  /** The rows woven, in that order; this and the two below are none for a Custom frame. */
+  /** The rows woven, in that order; this and `rowStart` are none for a Custom frame. */
   wovenRows?: readonly number[]
-  /** Whether it is picked up from the Frame's last column, along a row. */
+  /** Whether it is picked up from the Frame's last column, along a row; a Custom frame has it only for rows worked
+   * back and forth along their own columns (a Fringe earring's brick stitch top). */
   backwardOf?(pass: number): boolean
   /** What the Frame holds while rows are marked done. */
   rowStart?: RowStart
@@ -239,6 +244,8 @@ interface LayoutPass {
   spine?: SpineRow
   words?: GridPosition[]
   stacks?: GridPosition[][]
+  backward?: boolean
+  otherEndOf?: number
 }
 
 /** The step-up leads into the corner pair across the Seam into its first panel, so its last panel's last bead comes
@@ -290,8 +297,8 @@ function facingEdge(last: readonly LayoutPosition[], other: readonly LayoutPosit
   return last.filter((bead) => gap(bead) <= nearest + 1)
 }
 
-/** Each part round by round from its corner pair, rows from a Kite's point back and forth or a Fringe earring's base
- * left to right, a strand from the top down, a loop from left base bead to right one; then its joins, each ringing
+/** Each part round by round from its corner pair, rows from a Kite's point or a Fringe earring's base back and forth
+ * (a loom or peyote top's left to right), a strand from the top down, a loop from left base bead to right one; then its joins, each ringing
  * the edges it joins. */
 function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[] {
   const parts = [...new Set(layout.panels.map(({ part }) => part))].sort((a, b) => layout.panels.find((panel) => panel.part === a)!.order - layout.panels.find((panel) => panel.part === b)!.order)
@@ -330,8 +337,16 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
     const names = [...new Set(beads.map(({ row }) => passOfRow(row)))].sort((a, b) => a - b)
     const first = passes.length
     let rowsBefore = 0
+    // Where the thread was last picked up afresh: the first row, and the first one under the widest.
+    let from = first
     for (const [index, line] of names.entries()) {
-      const positions = beads.filter(({ row }) => passOfRow(row) === line).sort((a, b) => a.row - b.row || (lines === 'row' ? a.x - b.x : a.column - b.column))
+      const { backAndForth } = layout
+      const under = !!backAndForth && line >= backAndForth.otherEndRow && from === first
+      if (under) from = passes.length
+      const backward = !!backAndForth && (passes.length - from) % 2 === 1
+      // Rows worked back and forth go by their own columns, so turning the Frame moves no row's first bead.
+      const along = (a: LayoutPosition, b: LayoutPosition) => (backAndForth ? (a.column - b.column) * (backward ? -1 : 1) : lines === 'row' ? a.x - b.x : a.column - b.column)
+      const positions = beads.filter(({ row }) => passOfRow(row) === line).sort((a, b) => a.row - b.row || along(a, b))
       const lower = new Set(layout.twoPasses?.lower)
       const halves = layout.twoPasses && index > 0 ? [false, true].map((low) => positions.filter(({ column }) => lower.has(column) === low)) : [positions]
       for (const half of halves.filter((each) => each.length > 0)) {
@@ -347,7 +362,8 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         const named = (beads: readonly LayoutPosition[]) => beads.map(({ row, column }) => ({ row, column }))
         // An earring's top names its rows the way the work grows, away from its first block.
         const stacks = lines === 'row' && layout.rowsAPass ? inStacks(named(read), 1, index === 0) : undefined
-        passes.push({ step, positions: named(read), ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
+        const turned = { ...(backAndForth ? { backward } : {}), ...(under ? { otherEndOf: first } : {}) }
+        passes.push({ step, positions: named(read), ...turned, ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }
     }
   }
@@ -397,6 +413,7 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     spineOf: (pass) => passes[pass]?.spine,
     stacksOf: (pass) => passes[pass]?.stacks,
     wordsOf: (pass) => passes[pass]?.words,
+    ...(layout.backAndForth ? { backwardOf: (pass: number) => passes[pass]?.backward === true, otherEndOf: (pass: number) => passes[pass]?.otherEndOf } : {}),
   }
   layoutOrders.set(layout, order)
   return order
