@@ -138,7 +138,7 @@ there; a Drawing moves to it when its Article is next reworked.
   words explain it.
 - **Back through a bead:** the second pass runs 12px above the first, clear of the number.
 - **A gap:** where a bead will go, a bead's outline 2px in, `muted`, `--hand-drawn-outline`, dashed 4px on, 4px off, with nothing in it.
-- **A second needle:** 328px and 1.7 times as thick, its eye open and empty, the working thread well clear of it, lying over the beads it goes through. The beads standing above it have their number in their middle. A Drawing about it has no run, so no arrowhead.
+- **A second needle:** 374px and 1.7 times as thick, its eye open and empty, the working thread well clear of it, lying over the beads it goes through. Its upper edge runs just under the beads standing above it, and it sticks out one bead past the band, so this Drawing is 406px wide. Those beads have their number in their middle; the numbers under it stand 17px below the bead's middle. A Drawing about it has no run, so no arrowhead.
 - **Needle:** where a row ends at the band's edge it points up or back over the band, so the Drawing is at most 354px wide and fits a phone.
 
 ### Bead sizes
