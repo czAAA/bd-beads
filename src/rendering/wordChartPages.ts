@@ -47,6 +47,8 @@ interface PlacedPart {
 
 interface PlacedRow {
   row: PrintedWordRow
+  /** Its `otherEndNote`'s lines, above the row in its column. */
+  note: string[]
   /** Wrapped to the room beside the number, at a run: never a run from its swatch, a pair or a side's bar. */
   parts: PlacedPart[]
   height: number
@@ -148,7 +150,10 @@ function wrapNotes(context: CanvasRenderingContext2D, notes: readonly string[], 
   return lines
 }
 
+/** `4–1, 5–7` where the page's rows turn back to the other side of the first. */
 function rangeOf(rows: PlacedRow[]): string {
+  const back = rows.findIndex(({ row }) => row.otherEndNote)
+  if (back > 0) return `${rangeOf(rows.slice(0, back))}, ${rangeOf(rows.slice(back))}`
   const first = rows[0]!.row.first
   const last = rows[rows.length - 1]!.row.last
   return first === last ? String(first) : `${first}–${last}`
@@ -173,7 +178,8 @@ function layoutWordChart(context: CanvasRenderingContext2D, words: PrintText, pa
 
   const placed = chart.rows.map((row): PlacedRow => {
     const { parts, lines } = placeRuns(context, row.runs, columnWidth - runsX)
-    return { row, parts, height: lines * PITCH }
+    const note = row.otherEndNote ? wrapNotes(context, [row.otherEndNote], columnWidth) : []
+    return { row, note, parts, height: note.length * NOTE_LINE + lines * PITCH }
   })
   const bottom = page.height - BOTTOM
   const perPage = columnWidth === COLUMN ? 2 : 1
@@ -283,9 +289,11 @@ function drawKey(context: CanvasRenderingContext2D, words: PrintText, layout: La
   layout.notes.forEach((line, index) => drawNoteLine(context, line, left, noteTop + index * NOTE_LINE, ink))
 }
 
-function drawRow(context: CanvasRenderingContext2D, layout: Layout, placed: PlacedRow, x: number, y: number, ink: PrintInk): void {
+function drawRow(context: CanvasRenderingContext2D, layout: Layout, placed: PlacedRow, x: number, top: number, ink: PrintInk): void {
   const { colors } = ink
-  const { row, parts } = placed
+  const { row, note, parts } = placed
+  note.forEach((line, index) => drawNoteLine(context, line, x, top + mm(3.2) + index * NOTE_LINE, ink))
+  const y = top + note.length * NOTE_LINE
   context.strokeStyle = colors.fieldLine
   context.lineWidth = mm(0.2)
   context.beginPath()
@@ -310,8 +318,8 @@ function drawRow(context: CanvasRenderingContext2D, layout: Layout, placed: Plac
   context.strokeStyle = fifth ? colors.lineStrong : colors.lineSoft
   context.lineWidth = mm(fifth ? 0.2 : 0.15)
   context.beginPath()
-  context.moveTo(x, y + placed.height)
-  context.lineTo(x + layout.columnWidth, y + placed.height)
+  context.moveTo(x, top + placed.height)
+  context.lineTo(x + layout.columnWidth, top + placed.height)
   context.stroke()
 }
 

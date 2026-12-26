@@ -22,6 +22,8 @@ Activa **«Esquema escrito»** en los ajustes de exportación antes de guardar e
 
 Las notas bajo los colores dicen dónde está la fila 1 en el dibujo y, para el peyote, si el número de puntadas a lo ancho es par o impar. Ensarta las cuentas de una fila, compáralas con su línea, téjelas y marca su casilla.
 
+**El punto ladrillo empieza por la fila más ancha**, así que las filas solo se estrechan. Teje hacia arriba hasta el final. Luego toma el otro extremo del hilo, que cuelga en la primera cuenta que ensartaste, y teje las filas de debajo de la más ancha. La app ilumina las filas en este orden, y el PDF dice dónde cambiar de extremo.
+
 ## Sigue tu sitio en la app
 
 Abre el proyecto en una tableta o un portátil junto a tus cuentas. Debajo del marco, en la hoja que lo rodea, está la tira del **progreso por filas**. Las cuentas de la fila en la que estás tienen un círculo alrededor y aparecen un poco levantadas; las filas que marcaste como terminadas se ven atenuadas.

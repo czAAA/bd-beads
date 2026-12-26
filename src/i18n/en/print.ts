@@ -65,6 +65,13 @@ export const print = {
       firstRight: 'Row {row} is at the right of the picture.',
       firstBottom: 'Row {row} is at the bottom of the picture.',
       firstLeft: 'Row {row} is at the left of the picture.',
+      /** Rows begun partway (brick stitch): {row} is the first row, {next} the first one on its other side. */
+      middleToTop: 'Start at row {row} and work to the top of the picture. Then go on from row {next} with the other end of the thread.',
+      middleToRight: 'Start at row {row} and work to the right of the picture. Then go on from row {next} with the other end of the thread.',
+      middleToBottom: 'Start at row {row} and work to the bottom of the picture. Then go on from row {next} with the other end of the thread.',
+      middleToLeft: 'Start at row {row} and work to the left of the picture. Then go on from row {next} with the other end of the thread.',
+      /** Printed above that first one. */
+      otherEnd: 'Go on with the other end of the thread, at the first bead of row {row}.',
       loomRead: 'All rows read left to right.',
       /** For rows that run down the picture, a pattern lying sideways. */
       loomReadDown: 'All rows read top to bottom.',

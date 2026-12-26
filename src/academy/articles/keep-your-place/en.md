@@ -31,6 +31,8 @@ Turn on **Word chart** in the [export settings](/academy/print-the-pattern/#choo
 3. **The beads,** in the order you pick them up: how many, then the color's letter.
 4. **The box** to tick when the row is woven.
 
+**Brick stitch starts at the widest row**, so your rows only get narrower. Weave up to the top. Then take the other end of the thread, which hangs at the first bead you picked up, and weave the rows under the widest one. The app lights the rows in this order, and the PDF says where to change ends.
+
 ## Took a row out?
 
 1. Take the needle off the thread, so the thread can slide back out.

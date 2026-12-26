@@ -22,6 +22,8 @@ Włącz **„Opis rzędów”** w ustawieniach eksportu, zanim zapiszesz PDF. Te
 
 Uwagi pod kolorami mówią, gdzie na obrazku jest rząd 1, a dla peyote także, czy liczba ściegów na szerokość jest parzysta, czy nieparzysta. Nawlecz koraliki jednego rzędu, sprawdź je z jego linią, wpleć je i odhacz pole.
 
+**Ścieg ceglasty zaczyna się od najszerszego rzędu**, więc rzędy tylko się zwężają. Wyplataj w górę do końca. Potem weź drugi koniec nitki, który zwisa przy pierwszym nabranym koraliku, i wyplataj rzędy pod najszerszym. Aplikacja podświetla rzędy w tej kolejności, a PDF mówi, gdzie zmienić koniec nitki.
+
 ## Pilnuj miejsca w aplikacji
 
 Otwórz projekt na tablecie albo laptopie obok koralików. Pod ramką, na arkuszu wokół niej, jest pasek **postępu rzędów**. Koraliki rzędu, nad którym pracujesz, mają obwódkę i są lekko uniesione; rzędy oznaczone jako gotowe są przyciemnione.
