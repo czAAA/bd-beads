@@ -38,7 +38,7 @@ describe('Black and white', () => {
 
   it('draws page 1, the chart pages and the Word chart with no color in their pictures or their drawing', () => {
     const project = fixtureProject({ technique: 'loom', columns: 150, rows: 100 })
-    const words = wordsOf(project, { blackAndWhite: true, rowByRow: true })
+    const words = wordsOf(project, { blackAndWhite: true, wordChart: true })
     const layout = pageOneLayout(project, words)
     const sheets = [...new Set(layout.plan.parts.map((part) => part.page))].map((page) => layout.plan.parts.filter((part) => part.page === page))
     const chartPages = sheets.map((parts) => drawChartPage(project, words, layout.plan, parts))

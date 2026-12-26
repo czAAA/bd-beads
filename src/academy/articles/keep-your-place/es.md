@@ -10,11 +10,11 @@ order: 2
 
 ## Papel, pantalla o los dos
 
-Las páginas **«Fila por fila»** del esquema impreso escriben cada fila, cada una con una casilla para marcar. En la app, el **progreso por filas** rodea las cuentas de la fila en la que estás y atenúa las filas ya hechas. Usa lo que tengas más a mano; muchas personas marcan el papel y también la app.
+Las páginas **«Esquema escrito»** del esquema impreso escriben cada fila, cada una con una casilla para marcar. En la app, el **progreso por filas** rodea las cuentas de la fila en la que estás y atenúa las filas ya hechas. Usa lo que tengas más a mano; muchas personas marcan el papel y también la app.
 
 ## Leer una fila en papel
 
-Activa **«Fila por fila»** en los ajustes de exportación antes de guardar el PDF. Sus páginas listan las filas en el orden en que las tejes, una línea cada una:
+Activa **«Esquema escrito»** en los ajustes de exportación antes de guardar el PDF. Sus páginas listan las filas en el orden en que las tejes, una línea cada una:
 
 - El número de la fila. La primera línea del peyote es **1&2**, las dos filas que ensartas juntas.
 - **(L)** o **(R)**: la fila empieza por la izquierda o por la derecha del dibujo. En telar todas las filas se leen de izquierda a derecha y no llevan ninguna de las dos. Si el dibujo está de lado, **(L)** es arriba, **(R)** es abajo, y en telar las filas se leen de arriba abajo.

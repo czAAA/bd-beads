@@ -42,10 +42,10 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  const { cover, largeBeads, rowByRow } = usePrintChoices()
+  const { cover, largeBeads, wordChart } = usePrintChoices()
   cover.value = true
   largeBeads.value = false
-  rowByRow.value = false
+  wordChart.value = false
   usePrintChoices().emptyGrid.value = false
 })
 
@@ -126,8 +126,8 @@ describe('useExportFlow Letters (tickets 0573, 1092)', () => {
 })
 
 describe('useExportFlow Word chart (ticket 0586)', () => {
-  it('makes only the pattern PNG with Row by row on: the Word chart is PDF pages, not a picture', async () => {
-    usePrintChoices().rowByRow.value = true
+  it('makes only the pattern PNG with Word chart on: it is PDF pages, not a picture', async () => {
+    usePrintChoices().wordChart.value = true
     await setup().onExportPng()
 
     expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(project, 'png', ['loom'], frameIdIn(project))])
@@ -150,7 +150,7 @@ describe('useExportFlow Empty grid (ticket 1127)', () => {
 })
 
 describe('useExportFlow print choices (tickets 0916, 1096)', () => {
-  it('prints the Cover page and neither Large beads nor Row by row, as they are at first', async () => {
+  it('prints the Cover page and neither Large beads nor Word chart, as they are at first', async () => {
     await setup().onExportPdf()
     const [, words] = vi.mocked(exportProjectPdf).mock.lastCall!
     expect([words.cover, words.tones, words.largeBeads, words.wordChart]).toEqual([true, undefined, undefined, undefined])
@@ -162,10 +162,10 @@ describe('useExportFlow print choices (tickets 0916, 1096)', () => {
     expect(vi.mocked(exportProjectPdf).mock.lastCall![1].cover).toBeUndefined()
   })
 
-  it('prints with Large beads and Row by row as this device has them', async () => {
-    const { largeBeads, rowByRow } = usePrintChoices()
+  it('prints with Large beads and Word chart as this device has them', async () => {
+    const { largeBeads, wordChart } = usePrintChoices()
     largeBeads.value = true
-    rowByRow.value = true
+    wordChart.value = true
     await setup({ project: wide }).onExportPdf()
     expect(exportProjectPdf).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ largeBeads: true, wordChart: expect.anything() }), 300)
   })
@@ -263,10 +263,10 @@ describe('useExportFlow', () => {
     })
 
     it('hands over one picture, the Cover page, with no word for any switch in its name (ticket 1096)', async () => {
-      const { cover, largeBeads, rowByRow } = usePrintChoices()
+      const { cover, largeBeads, wordChart } = usePrintChoices()
       cover.value = false
       largeBeads.value = true
-      rowByRow.value = true
+      wordChart.value = true
       await setup({ project: wide }).onExportPng()
 
       expect(downloadFile.mock.calls.map((call) => call[0])).toEqual([projectExportFileName(wide, 'png', ['loom'], frameIdIn(wide))])
@@ -309,12 +309,12 @@ describe('useExportFlow', () => {
     })
 
     it('names the PDF with a word for each print switch that is on, in the panel’s order (ticket 1096)', async () => {
-      const { blackAndWhite, largeBeads, rowByRow } = usePrintChoices()
-      rowByRow.value = true
+      const { blackAndWhite, largeBeads, wordChart } = usePrintChoices()
+      wordChart.value = true
       largeBeads.value = true
       blackAndWhite.value = true
       await setup({ project: wide }).onExportPdf()
-      expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_black-and-white_large-beads_row-by-row.pdf', expect.any(Blob), 'application/pdf')
+      expect(downloadFile).toHaveBeenCalledWith('my-scarf_loom_cover_black-and-white_large-beads_word-chart.pdf', expect.any(Blob), 'application/pdf')
       expect(vi.mocked(exportProjectPdf).mock.lastCall![1].tones).toBeDefined()
     })
 
@@ -326,7 +326,7 @@ describe('useExportFlow', () => {
     })
 
     it('saves the PDF under a name typed in the panel as it is, with no words added (ticket 1096)', async () => {
-      usePrintChoices().rowByRow.value = true
+      usePrintChoices().wordChart.value = true
       await setup().onExportPdf('Scarf for Ada')
       expect(downloadFile).toHaveBeenCalledWith('Scarf for Ada.pdf', expect.any(Blob), 'application/pdf')
     })

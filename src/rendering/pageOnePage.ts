@@ -91,7 +91,7 @@ function rule(context: CanvasRenderingContext2D, x: number, y: number, width: nu
   context.stroke()
 }
 
-/** The chart's cross on an empty swatch, then "empty", as the Row by row key ends. */
+/** The chart's cross on an empty swatch, then "empty", as the Word chart's key ends. */
 function drawEmptyItem(context: CanvasRenderingContext2D, empty: string, right: number, top: number, ink: PrintInk): void {
   const named = text(context, empty, right, top + mm(3.5), font('400', 7.5, SANS), ink.colors.ink, 'right')
   const size = mm(3)

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "kind": "changed",
+  "line": {
+    "en": "Export's “Row by row” is now called “Word chart”, with a clearer note on what its pages give you",
+    "ru": "«Ряд за рядом» в экспорте теперь называется «Описание по рядам», и подсказка понятнее говорит, что будет на этих страницах",
+    "uk": "«Рядок за рядком» в експорті тепер називається «Опис за рядами», і підказка зрозуміліше каже, що буде на цих сторінках",
+    "be": "«Рад за радам» у экспарце цяпер называецца «Апісанне па радах», і падказка больш зразумела кажа, што будзе на гэтых старонках",
+    "zh": "导出里“逐行说明”的提示现在更清楚地说明这些页面写了什么",
+    "es": "«Fila por fila» en la exportación ahora se llama «Esquema escrito», y su nota explica mejor qué traen esas páginas",
+    "pl": "„Rząd po rzędzie” w eksporcie nazywa się teraz „Opis rzędów”, a podpowiedź jaśniej mówi, co jest na tych stronach"
+  }
+}

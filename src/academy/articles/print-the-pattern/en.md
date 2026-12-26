@@ -37,7 +37,7 @@ Press **Export settings** to open them:
 - **Cover page**: on by default. Turn it off to start at the chart. The picture is that page.
 - **Black and white**: draws the chart for a black-and-white printer, with light tints and solid black, so every letter stays sharp.
 - **Empty grid**: outlines every empty position and marks it with a small cross.
-- **Row by row**: adds pages that write out each row as counts of letters, with a box to tick as you finish it.
+- **Word chart**: adds pages with the pattern written out, one line per row: how many beads of each color to pick up, in order. Tick each row as you finish it.
 
 ## The picture
 

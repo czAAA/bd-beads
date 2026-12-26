@@ -37,7 +37,7 @@ Naciśnij **Ustawienia eksportu**, żeby je otworzyć:
 - **Okładka**: domyślnie włączona. Wyłącz, żeby zacząć od wykresu. Obraz to właśnie ta strona.
 - **Czarno-biały**: rysuje wykres dla drukarki czarno-białej, jasnymi odcieniami i pełną czernią, żeby każda litera była ostra.
 - **Pusta siatka**: obrysowuje każde puste miejsce i oznacza je małym krzyżykiem.
-- **Rząd po rzędzie**: dodaje strony, na których każdy rząd jest zapisany jako liczby liter, z kratką do zaznaczenia po skończeniu.
+- **Opis rzędów**: dodaje strony z rozpisanym schematem, jedna linia na rząd: ile koralików którego koloru nabrać i w jakiej kolejności. Gotowy rząd możesz odhaczyć.
 
 ## Obraz
 

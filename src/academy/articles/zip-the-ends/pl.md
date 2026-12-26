@@ -16,7 +16,7 @@ Tym samym ściegiem zszywa się długie brzegi paska w rurkę albo łączy dowol
 
 ## Sprawdź, czy końce pasują
 
-Na początku paska wystają koraliki rzędu 1, na końcu koraliki ostatniego rzędu. Wchodzą między siebie, gdy pasek ma parzystą liczbę rzędów. Schemat z aplikacji zawsze ją ma: jego strony „Rząd po rzędzie” zaczynają się od 1&2, a każda kolejna linia ramki dodaje dwa rzędy. Jeśli w trakcie pracy rzędy zostały dodane albo pominięte, policz je.
+Na początku paska wystają koraliki rzędu 1, na końcu koraliki ostatniego rzędu. Wchodzą między siebie, gdy pasek ma parzystą liczbę rzędów. Schemat z aplikacji zawsze ją ma: jego strony „Opis rzędów” zaczynają się od 1&2, a każda kolejna linia ramki dodaje dwa rzędy. Jeśli w trakcie pracy rzędy zostały dodane albo pominięte, policz je.
 
 Spójrz też na schemat: w obręczy ostatni rząd spotyka się z pierwszym, więc wzór, który ma iść dookoła, powinien przechodzić przez to miejsce.
 

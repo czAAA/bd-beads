@@ -24,7 +24,7 @@ export function shownDimensions(project: Layered, ref: FrameRef): GridDimensions
   return frame ? seenSize(frame) : projectDimensions(project, ref)
 }
 
-/** In the Frame's own rows and columns: what the printed chart, Row by row and the tech line are trimmed to. None
+/** In the Frame's own rows and columns: what the printed chart, the Word chart and the tech line are trimmed to. None
  * for a Frame with no beads, or with a Frame shape, whose beads keep no rows and columns. */
 export function paintedFrameBox(project: Layered, ref: FrameRef): Rect | undefined {
   const frame = frameById(project, ref)

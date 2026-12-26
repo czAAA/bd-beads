@@ -89,7 +89,7 @@ export const homepage: HomepageTranslations = {
           beadsNeeded: 'Потрібно бісеру: за кожним кольором і в грамах',
           colors: 'Кольори {brands} уже всередині, {codes} штук',
           file: 'Ваші проєкти у файлі .openbeads',
-          wordChart: 'Рядок за рядком: схема, розписана словами',
+          wordChart: 'Опис за рядами: скільки бісерин якого кольору набирати',
           mirror: 'Відображення: малюєте один бік, другий повторює',
           starters: { one: '{count} шаблон: {categories}', few: '{count} шаблони: {categories}', many: '{count} шаблонів: {categories}', other: '{count} шаблону: {categories}' },
         },

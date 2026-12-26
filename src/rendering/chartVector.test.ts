@@ -785,7 +785,7 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
     expect(sorted('down', 'across', 'y')).toEqual([...sorted('down', 'across', 'y')].sort((p, q) => p - q))
   })
 
-  it.each([['loom', 90], ['loom', 270], ['brick', 90], ['brick', 270]] as const)('numbers a turned %s Schema\'s rows over the beads of those rows, as Row by row names them (%s°)', (technique, turn) => {
+  it.each([['loom', 90], ['loom', 270], ['brick', 90], ['brick', 270]] as const)('numbers a turned %s Schema\'s rows over the beads of those rows, as the Word chart names them (%s°)', (technique, turn) => {
     // Each row its own color, so a bead tells its row.
     const base = full(technique, 'miyuki-delica-11-0', 13, 30, turn)
     const { columns, rows } = frameOf(base)!
@@ -793,7 +793,7 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
     const beads = Object.fromEntries(Array.from({ length: rows }, (_, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_, column) => [column, hexOf(row)]))]))
     const project = withLayers(base, { frame: { ...frameOf(base)!, beads }, paletteLetters: Object.fromEntries(Array.from({ length: rows }, (_, row) => [hexOf(row), partLetter(row)])) })
     const { trim } = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
-    // Each Schema row's beads stand under one ruler number, and Row by row gives that row the same number (ticket 1129).
+    // Each Schema row's beads stand under one ruler number, and the Word chart gives that row the same number (ticket 1129).
     const rulerOf = new Map(printed(project).map((bead) => [project.paletteLetters![bead.color!], acrossNumber(trim, bead.across)]))
     const words = wordChartOf(project, frameIdIn(project))!.rows
 

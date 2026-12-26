@@ -35,7 +35,7 @@ export interface ExportFacts {
   /** The chart pages after page 1, and the area of every part of the chart, on page 1 or on them, in grid units. */
   sheets: number
   partArea: number
-  /** 0 without Row by row. */
+  /** 0 with the Word chart off. */
   wordPages: number
   wordRows: number
   wordChars: number

@@ -22,9 +22,9 @@ Close the app whenever you like: it opens on the same row. After the last one it
 
 ## On paper
 
-Turn on **Row by row** in the [export settings](/academy/print-the-pattern/#choose-the-settings), and the PDF writes out every row, in the order you weave them.
+Turn on **Word chart** in the [export settings](/academy/print-the-pattern/#choose-the-settings), and the PDF writes out every row, in the order you weave them.
 
-::picture[](row-by-row-lines-en.webp){circle 1@17.9,3,12.1,13.5 2@30,30.7,10.5,13.5 3@41.6,58.8,35.8,13.5 4@10.3,72.8,7.1,13.2}
+::picture[](word-chart-lines-en.webp){circle 1@17.9,3,12.1,13.5 2@30,30.7,10.5,13.5 3@41.6,58.8,35.8,13.5 4@10.3,72.8,7.1,13.2}
 
 1. **The row.** Peyote starts with **1&2**, as those two rows go on the thread together.
 2. **Where it starts:** **(L)** at the left, **(R)** at the right. Loom rows have no letter: they all read from left to right. If your pattern lies sideways, **(L)** is the top, **(R)** is the bottom, and loom rows read from top to bottom.

@@ -16,7 +16,7 @@ The same stitch closes the long edges of a band into a tube, or joins any two pe
 
 ## Check that the ends fit
 
-At the start of the band the beads of row 1 stand out; at the finish, those of the last row. They fit between each other when the band has an even number of rows. A pattern from the app always has: its Row by row pages start with 1&2, and every further line of the Frame adds two rows. If you added or left out rows as you wove, count them.
+At the start of the band the beads of row 1 stand out; at the finish, those of the last row. They fit between each other when the band has an even number of rows. A pattern from the app always has: its Word chart pages start with 1&2, and every further line of the Frame adds two rows. If you added or left out rows as you wove, count them.
 
 Look at the pattern as well: in a ring the last row meets the first, so a design meant to run all the way round should carry on across them.
 
