@@ -436,7 +436,7 @@
     {
       "name": "MarginSheet",
       "group": "Canvas",
-      "summary": "The Frame's keep-out margin as a drafting sheet: 4 beads in its own color, who the Frame is and its tools in the top band, what weaving reads and Row progress along the foot, the ··· Frame popover, its zoom forms, and Expand the Frame for weaving from the screen (mouse, iPad and phone sheets)."
+      "summary": "The Frame's keep-out margin as a drafting sheet: 4 beads in its own color, who the Frame is and its tools in the top band, what weaving reads and Row progress along the foot, the ··· Frame popover, its zoom forms, and Expand the Frame for weaving from the screen (one layout: wide, long and phone forms)."
     },
     {
       "name": "ReferenceImage",
