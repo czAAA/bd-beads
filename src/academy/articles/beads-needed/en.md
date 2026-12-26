@@ -20,19 +20,19 @@ A piece is what is inside one Frame. Open your Project in the [editor](/app/). N
 
 ### On the Frame
 
-::picture[](beads-frame-tools-en-{theme}.webp){circle 1@71.2,7.4,4.3,3.8 2@13.2,61.5,64.2,29.6}
+::picture[](beads-frame-tools-en-{theme}.webp){circle 1@71.2,7.4,4.3,3.8 2@16,61.2,58.7,32.2}
 
 1. Press :icon[more] **Frame tools** on the Frame.
-2. Press **Beads needed**. The total is on its line, and each color is under it.
+2. Press **Beads needed**. Each color is under it, and the last line, **Total**, adds them up.
 
 ### On the expanded Frame
 
 Here the list stays in sight while you weave.
 
-::picture[](beads-expanded-en-{theme}.webp){circle 2@39.2,3,31,43.5}
+::picture[](beads-expanded-en-{theme}.webp){circle 2@0.9,70.4,98.2,24.2}
 
 1. Press :icon[expand-frame] **Expand the Frame**, in the Frame's top left corner.
-2. **Beads needed** is already open, next to the pattern.
+2. **Beads needed** is already open: under a wide pattern, beside a long one.
 
 ### In the PDF
 
@@ -51,10 +51,10 @@ The PDF's cover and the PNG show the total only.
 
 Making a set? This list adds up all the Frames, so you can buy for the bracelet and the ring at once.
 
-::picture[](beads-project-en-{theme}.webp){circle 1@10.6,0.2,18.7,4.3 2@9,60.9,81,23.6}
+::picture[](beads-project-en-{theme}.webp){circle 1@10.6,0.2,18.7,4.1 2@11.9,60.6,75.1,24.2}
 
 1. Press the Project's name at the top.
-2. Press **Beads needed**. The number on its line is how many colors you have.
+2. Press **Beads needed**. Each color is under it.
 
 It counts beads outside the Frames too, so erase sketches and spare copies before you shop. The last line, **Total**, has all the beads and their grams.
 
@@ -63,7 +63,7 @@ It counts beads outside the Frames too, so erase sketches and spare copies befor
 - **The letter** is the color's letter on the printed chart.
 - **The code** is the maker's number for that color, the one to ask the shop for. A color you mixed yourself has no code.
 - **The number** is how many beads of that color you need.
-- **The grams** are an estimate, as shops often sell beads by weight. Press :icon[info] by the list to see how it is worked out.
+- **The grams** are an estimate, as shops often sell beads by weight. Press :icon[info] by **Total** to see how it is worked out.
 
 ## Buy a little more
 
