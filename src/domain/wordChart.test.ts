@@ -308,7 +308,6 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
   })
 })
 
-/** Ticket 1509: a Drop's line, its stacks in the order the beads go on the needle. */
 describe('Word chart of brick stitch with a Drop, stack by stack (ticket 1509)', () => {
   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTU'
   const hexOf = (letter: string) => `#0000${(LETTERS.indexOf(letter) + 16).toString(16)}`
@@ -349,7 +348,7 @@ describe('Word chart of brick stitch with a Drop, stack by stack (ticket 1509)',
     expect(written(dropped(2, ['AB', 'CD', 'EF', 'GH'], { staggerStart: 1 }))).toEqual(['G H', '(F D) (C E)', 'A B'])
   })
 
-  it.each([0, 90, 180, 270] as const)('writes the same stacks at %s°', (rotation) => {
+  it.each([90, 180, 270] as const)('writes the same stacks at %s°', (rotation) => {
     expect(written(dropped(2, SWATCH, {}, rotation))).toEqual(written(dropped(2, SWATCH)))
   })
 

@@ -122,8 +122,8 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
   const { passes, twoPasses, rowSteps } = description
   const held = sheet.rowStart
   const whole = { row: 0, column: 0, rows: sheet.rows, columns: sheet.columns }
-  const painted = sheet.beads && beadBounds(sheet.beads)
-  const drawing = painted ?? whole
+  const bounds = sheet.beads && beadBounds(sheet.beads)
+  const drawing = bounds ?? whole
   const woven = held?.whole ? whole : reachingRow(drawing, held?.row)
   const span = { top: woven.row, bottom: woven.row + woven.rows - 1 }
   // A Frame woven whole was started by its box alone, whatever is painted in it.
@@ -211,7 +211,7 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
 
   const positionsOf = (pass: number) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass))
   // A Frame with no beads is woven whole, so all of it is strung.
-  const strung = painted ? ({ row, column }: GridPosition) => colorAt(sheet.beads!, row, column) !== null : undefined
+  const strung = bounds ? ({ row, column }: GridPosition) => colorAt(sheet.beads!, row, column) !== null : undefined
   const stacksOf = (pass: number, among: readonly GridPosition[] = positionsOf(pass)) =>
     among.length > 0 ? inStacks(among, reversed(among[0]!.row) ? -1 : 1, passes.lineOf(pass) === lead, strung) : undefined
 
