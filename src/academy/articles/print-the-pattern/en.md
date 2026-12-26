@@ -1,48 +1,51 @@
 ---
 title: Print the pattern
-lead: Export a PDF chart to weave from, or a PNG picture to share, and choose what goes in it.
+lead: A chart to weave from, or a picture to share.
 category: pattern-to-piece
 stage: export
 technique: all
-readTime: 4
+readTime: 2
 order: 22
 ---
 
-## Open Export
+## Export the pattern
 
-Export works on a Frame, so put one round the drawing first. Then press Export at the top right, or use the Frame's own Export button. The panel has four buttons:
+Open your Project in the [editor](/app/).
 
-- **PNG** saves the picture: the cover page, as an image to share.
-- **PDF** saves the printable chart.
-- **Motif** saves just these beads in a small file.
-- **File** saves the whole Project as an .openbeads file.
+::picture[](print-frame-en-{theme}.webp){circle 1@93.1,0.2,6.2,7.2 2@46.1,29.6,52,5.9}
 
-Each button says its file size and, for the PDF, its page count. **Saves as** shows the file name, made from the Project's name and the Technique; the pencil renames it. **Name on exports** is printed on the pages as the maker.
+1. Press :icon[export] **Export**, at the top right.
+2. No Frame round your drawing yet? Press :icon[frame] **Fit a Frame to the drawing**. To export only a part, press :icon[select] **Drag a Frame** and drag a box round it.
 
-::picture[The Export panel with its settings open.](peyote-export-panel.webp)
+::picture[](print-panel-en-{theme}.webp){circle 3@46.1,13.3,52,10.2}
 
-## What the PDF holds
+3. Press what you need:
 
-With the cover page on, the PDF starts with the finished piece in color, with its name, size and total. Then comes the chart: every bead lettered, every row and column numbered, and the Beads needed table. A small piece such as a bracelet fits on one chart page; a bigger one is cut into parts, each on its own page, with notes saying which page continues it.
+- :icon[pdf] **PDF**: the chart, to print and weave from.
+- :icon[image] **PNG**: a picture, to share.
+- :icon[shelf] **Motif**: only these beads, to use in another Project.
+- :icon[save] **File**: the whole Project, to keep or send.
 
-Rows and columns are numbered from the top left, as you see them in the [editor](/app/).
+## What is in the PDF
 
-::picture[The printed chart of the bracelet, with letters, numbers and Beads needed.](peyote-export-chart.webp)
+::picture[](print-pdf-en.webp){circle 1@2.8,16.6,28.6,67.7 2@35.3,33.0,29.0,24.7 3@35.4,79.1,29.1,11.9 4@67.3,15.4,30.3,76}
+
+1. **The cover:** the finished piece. The PNG is this page alone.
+2. **The chart:** a letter on every bead, a number on every row and column. A big pattern takes several pages, and each says where it continues.
+3. **Beads needed:** how many of each color.
+4. **The Word chart:** every row written out, with a box to tick. It is there only if you turn it on in the [settings](/academy/print-the-pattern/#choose-the-settings).
+
+The chart's beads are drawn large, to be easy to read. The piece's real size is under its name, at the top of the page.
 
 ## Choose the settings
 
-Press **Export settings** to open them:
+Press **Export settings** in the same panel.
 
-- **Export quality**: Low is a small file, Medium is for print, High is the sharpest. It sets the picture only; the chart is drawn in lines and is sharp at any zoom.
-- **Cover page**: on by default. Turn it off to start at the chart. The picture is that page.
-- **Black and white**: draws the chart for a black-and-white printer, with light tints and solid black, so every letter stays sharp.
-- **Empty grid**: outlines every empty position and marks it with a small cross.
-- **Word chart**: adds pages with the pattern written out, one line per row: how many beads of each color to pick up, in order. Tick each row as you finish it.
+- **Export quality:** how sharp the PNG is. The chart is always sharp.
+- **Cover page:** turn it off to print only the chart.
+- **Black and white:** the letters stay clear on a black-and-white printer.
+- **Empty grid:** a small cross in every place with no bead.
+- **Large beads:** bigger beads on more pages. You see it only when the pattern is big.
+- **Word chart:** adds it after the chart.
 
-## The picture
-
-The PNG is the cover page as an image: the finished piece, its name and size, and the number of colors and beads.
-
-::picture[The cover page that PNG saves.](peyote-export-cover.webp)
-
-The chart's beads are drawn to be read, not to scale. For the real length, go by the Frame's **Estimated size**.
+With the chart beside your beads, [keep your place in it](/academy/keep-your-place/) as you weave.

@@ -77,3 +77,33 @@ describe('an Article’s fallback (ticket 1396)', () => {
     expect(wrapper.get('[data-testid="academy-article"]').attributes('lang')).toBe('en')
   })
 })
+
+describe('a picture enlarged (ticket 1523)', () => {
+  const pictured: ShownArticle = {
+    slug: 'pictured', fallback: false,
+    article: {
+      ...ALL[0]!.article,
+      blocks: [
+        { kind: 'heading', level: 2, text: [{ kind: 'text', text: 'The bead' }] },
+        { kind: 'drawing', name: 'bead-sizes' },
+        { kind: 'picture', file: 'a.webp', caption: '', marks: [{ step: 1, x: 1, y: 2, width: 3, height: 4 }] },
+        { kind: 'picture', file: 'b.webp', caption: 'The chart' },
+      ],
+    },
+  }
+
+  it('opens each picture and Drawing in a dialog with its caption, else the heading it stands under, and Close shuts it', async () => {
+    const wrapper = mount(AcademyArticle, { props: { shown: pictured, articles: [pictured], editor: '/app/' }, attachTo: document.body })
+    const titles: string[] = []
+    for (const button of wrapper.findAll('[data-testid="academy-enlarge"]')) {
+      await button.trigger('click')
+      await flushPromises()
+      titles.push(wrapper.get('[data-testid="academy-enlarged"] h2').text())
+      expect(wrapper.get('[data-testid="academy-enlarged-picture"]').html()).toContain(button.find('img').exists() ? button.get('img').attributes('src') : '1.6 mm')
+      await wrapper.get('[data-testid="academy-enlarged-close"]').trigger('click')
+      expect(wrapper.find('[data-testid="academy-enlarged"]').exists()).toBe(false)
+    }
+    expect(titles).toEqual(['The bead', 'The bead', 'The chart'])
+    wrapper.unmount()
+  })
+})

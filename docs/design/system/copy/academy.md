@@ -90,3 +90,12 @@ the other languages are proposals for review.
 | height | высота | висота | вышыня | 高 | alto | wysokość |
 | length | длина | довжина | даўжыня | 长 | largo | długość |
 | depth | глубина | глибина | глыбіня | 深 | fondo | głębokość |
+
+## A picture enlarged (ticket 1523)
+
+The name of the button that is a picture or a Drawing in an article, for a screen reader. Written with the build; the
+other languages are proposals for review. The dialog's **Close** is the shell's own word.
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+| --- | --- | --- | --- | --- | --- | --- |
+| Enlarge picture | Увеличить картинку | Збільшити зображення | Павялічыць малюнак | 放大图片 | Ampliar imagen | Powiększ obraz |

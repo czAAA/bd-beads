@@ -3,6 +3,7 @@
 A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard shortcuts is no Modal: it is a Menu Subpanel (ShortcutsHelp card, ticket 1159). (Derived in DESIGN.md.)
 
 - Width 420 (confirm) to 560 (panels), `canvas` fill in light / `panel` in dark (plus a 1px `line-strong` border), radius-lg, `elevation-3`, padding 24.
+- **Picture (ticket 1523):** as wide and tall as the picture it shows, up to the screen less the scrim's margin; padding 12. The header stays, with the title and a **Close** icon button (`close`, 20px) on the right; a picture larger than the room scrolls under it. Only for looking, so it has no actions (Academy card, Enlarge).
 - **Several answers (ticket 1283):** a question with more than one answer holds them in one split button beside Cancel (ConfirmDialogs card).
 - **Scrim:** `rgba(0,0,0,.32)` light, `rgba(0,0,0,.6)` dark.
 - **Title:** `title` role (16/24 600), its lines balanced. **Body:** `body` role. In both, a word longer than the line, such as a Project name with no spaces in Delete “{name}”? or Open “{name}”?, breaks where it has to (`overflow-wrap: anywhere` in the title, `break-word` in the body, which leaves its controls' widths as they are), so nothing runs out of the dialog sideways (ticket 0988).
@@ -15,6 +16,6 @@ A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard short
 - **Two footers.** Opened by itself: the **Don't show again** Checkbox (Checkbox card) on the left, **Close** (secondary) on the right, one row; the tick is read only when the dialog closes, whichever way. Opened from its Info dialog button: **Close** alone, right-aligned. Close, Escape and the scrim close it either way; focus starts on Close and returns to the Info dialog button, or, when it opened by itself, to the panel's first control.
 - **Arrives** as every Modal does (fade and 98% scale over `duration-base`, a fade under reduced motion); opened by itself it comes straight in with the step, no delay.
 
-**Large (tickets 0646, 0756):** gone. The Convert image wizard was the only large Modal; it is an App page in the canvas box now (ConvertImage card, ADR 0086), so the Modal has three sizes, 420, 560 and the narrow one. A page can open a confirmation over itself, which a popup could not (StackingOrder card).
+**Large (tickets 0646, 0756):** gone. The Convert image wizard was the only large Modal; it is an App page in the canvas box now (ConvertImage card, ADR 0086), so the Modal has three set widths, 420, 560 and the narrow one, and the picture's own. A page can open a confirmation over itself, which a popup could not (StackingOrder card).
 
 Hand-written from DESIGN.md §5.13; static rendition. Preview copy is illustrative.
