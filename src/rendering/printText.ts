@@ -18,6 +18,7 @@ import type { Locale, Translations } from '../i18n/translations'
 import { wordChartOf, type WordChart, type WordRun, type WordSide, type WordSpine } from '../domain/wordChart'
 import { orderStepLabel } from '../i18n/orderStep'
 import { fillBlanks } from '../domain/fillBlanks'
+import { rowLabel } from '../domain/rowNumbers'
 import { laidTurnOf, withLaidTurn } from '../domain/framePlacement'
 import { projectNameOf, frameById } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
@@ -44,7 +45,7 @@ export type PrintedRunPart = { text: string } | { count: number; letter?: string
 /** Never wrapped apart: a run, a corner pair in its brackets, or a side's last run with the bar after it. */
 export type PrintedRunUnit = readonly PrintedRunPart[]
 
-/** `label` is `3` or `1&2`. */
+/** `label` is `3`, `1&2` or a Drop's `7–9`; `first` and `last` are its lowest and highest number. */
 export interface PrintedWordRow {
   label: string
   first: number
@@ -155,7 +156,7 @@ function rowUnits(step: string | undefined, runs: PrintedRunUnit[]): PrintedRunU
 
 /** Letters and numbers stay as they are. A Custom frame's line names its round, row, part or join before its runs. */
 function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], steps: Translations['rowProgress']): PrintedWordChart {
-  // By the ruler's number, so a Schema worked from the bottom or the right starts at its last row.
+  // By the ruler's number, the first row woven: 1 but for a Selection's export.
   const row = chart.rows[0]?.number ?? 1
   const next = chart.rows.find((each) => each.otherEnd)?.number
   const edgeNote = next === undefined ? fillBlanks(t[FIRST_ROW_KEY[chart.firstEdge]], { row }) : fillBlanks(t[MIDDLE_START_KEY[chart.firstEdge]], { row, next })
@@ -174,9 +175,9 @@ function wordChartText(chart: WordChart, t: Translations['print']['wordChart'], 
     ...(chart.hasEmpty ? { empty: t.empty } : {}),
     notes,
     rows: chart.rows.map((row) => ({
-      label: row.both ? '1&2' : String(row.number),
+      label: rowLabel({ first: row.number, last: row.last ?? row.number }),
       first: row.number,
-      last: row.both ? 2 : row.number,
+      last: row.last ?? row.number,
       ...(row.marker ? { marker: row.marker } : {}),
       ...(row.otherEnd ? { otherEndNote: fillBlanks(t.otherEnd, { row: chart.rows[0]!.number }) } : {}),
       runs: rowUnits(row.step && orderStepLabel(steps, row.step), row.sides ? sidesUnits(row.sides) : row.spine ? spineUnits(row.spine) : runUnits(row.runs)),

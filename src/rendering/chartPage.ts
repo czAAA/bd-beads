@@ -1,5 +1,6 @@
 import { beadsAreRound, chartLookOf, drawChartParts, drawKeySwatch, K, mmPt } from './chartVector'
 import { colorsOnPage, KEY_COLUMNS } from './chartPageKey'
+import { printedRows } from './printedRows'
 import { blankPage, drawMark, font, MONO, partLabel, SANS, SERIF, text } from './printPages'
 import { printInkOf } from './printInk'
 import { continuation, mm, PRINT_MARGIN, type PrintPart, type PrintPlan } from './printPlan'
@@ -65,6 +66,7 @@ export function drawChartPage(project: Project, words: PrintText, plan: PrintPla
   const { colors } = ink
   const pads = drawChartParts(content, project, plan, parts, letters, undefined, chartLookOf(words), ink)
   const right = page.width - PRINT_MARGIN
+  const woven = printedRows(project, plan.frame)
 
   const total = text(context, `/ ${plan.pageCount}`, right, mm(18.6), font('400', 8, MONO), colors.muted, 'right')
   const number = text(context, String(here.page), right - total - mm(0.8), mm(18.6), font('600', 18, SANS), colors.ink, 'right')
@@ -77,11 +79,11 @@ export function drawChartPage(project: Project, words: PrintText, plan: PrintPla
   const word = text(context, words.techniqueWord, PRINT_MARGIN, mm(16.4), font('italic 400', 14, SERIF), colors.accent)
   text(context, words.name, PRINT_MARGIN + word + mm(1.6), mm(16.4), font('600', 13, SANS), colors.ink, 'left', Math.max(mm(20), room - word - mm(1.6)))
   const by = words.maker ? fillBlanks(labels.byMaker, { maker: headerMaker(words.maker) }) : ''
-  const line = parts.length === 1 ? [partLabel(plan.trim, labels, here), by].filter(Boolean).join(' · ') : by
+  const line = parts.length === 1 ? [partLabel(plan.trim, labels, here, woven), by].filter(Boolean).join(' · ') : by
   if (line) text(context, line, PRINT_MARGIN, mm(21.4), font('400', 7.5, MONO), colors.muted, 'left', room)
 
   if (parts.length > 1) {
-    parts.forEach((part, index) => text(context, partLabel(plan.trim, labels, part), pads[index]!.x, pads[index]!.y - mm(2), font('400', 7.5, MONO), colors.muted))
+    parts.forEach((part, index) => text(context, partLabel(plan.trim, labels, part, woven), pads[index]!.x, pads[index]!.y - mm(2), font('400', 7.5, MONO), colors.muted))
   }
 
   // Swatches are drawing, the names are text.

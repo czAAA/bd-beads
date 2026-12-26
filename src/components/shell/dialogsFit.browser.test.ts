@@ -37,7 +37,7 @@ const WITH_PROJECT: [DialogId, unknown][] = [
   ['replace-bead', { layer: 'canvas', beadId: 'toho/round/11-0' }],
   ['replace-bead', { layer: FRAME_ID, beadId: 'toho/round/11-0' }],
   // Its longest question: a finished row on peyote or brick stitch, whose rows after it shift.
-  ['remove-line', { kind: 'finished-row', row: 12, backTo: 24, shifts: true, direction: 'columns' }],
+  ['remove-line', { kind: 'finished-row', rows: { first: 11, last: 12 }, backTo: 11, shifts: true, direction: 'columns' }],
   // The Feedback sheet in each Report kind (ticket 0700), the color one with every prefill.
   ...(['general', 'translation', 'bead-color'] as const).map((kind): [DialogId, unknown] => ['feedback', feedbackAsked(kind)]),
 ]

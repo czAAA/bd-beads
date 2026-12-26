@@ -32,7 +32,7 @@ Open your Project in the [editor](/app/).
 ::picture[](print-pdf-en.webp){circle 1@2.8,16.6,28.6,67.7 2@35.3,33.0,29.0,24.7 3@35.4,79.1,29.1,11.9 4@67.3,15.4,30.3,76}
 
 1. **The cover:** the finished piece. The PNG is this page alone.
-2. **The chart:** a letter on every bead, a number on every row and column. A big pattern takes several pages, and each says where it continues.
+2. **The chart:** a letter on every bead, a number on every row and column. Rows are numbered from the first one you weave, as in the [editor](/app/). A big pattern takes several pages, and each says where it continues.
 3. **Beads needed:** how many of each color.
 4. **The Word chart:** every row written out, with a box to tick. It is there only if you turn it on in the [settings](/academy/print-the-pattern/#choose-the-settings).
 

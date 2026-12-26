@@ -16,8 +16,9 @@ import { type PageDrawing, type Paint, PdfContent, type TextStyle } from '../dom
 import { PRINT_COLORS } from './printColors'
 import { planWithKey } from './chartPageKey'
 import { letterColor } from './printInk'
-import { acrossNumber, EMPTY_CROSS_SHARE } from './printPages'
-import { chartOnPageOne, displayedGrid, partLetter, planPrint, mm, PRINT_RULER, type PrintPlan } from './printPlan'
+import { EMPTY_CROSS_SHARE } from './printPages'
+import { printedRows } from './printedRows'
+import { chartOnPageOne, displayedGrid, partLetter, planPrint, mm, PRINT_RULER, rulerBands, type PrintPlan } from './printPlan'
 import { customChart } from './customChart'
 import { pageOneLayout } from './pageOneLayout'
 import { displayedExtentPx } from './surfaceView'
@@ -222,15 +223,16 @@ describe('a chart page is drawn as lines and letters (ticket 0585, ADR 0043)', (
     const { content } = chartOf(schema('loom', 150, 100))
     const numbers = texts(content.toString()).filter((text) => /^\d+$/.test(text.value))
 
-    // Part A's 75 columns on each of the top and bottom, the 100 rows on each of the left and right.
-    expect(numbers).toHaveLength(75 * 2 + 100 * 2)
+    // Part A's 75 columns on each of the top and bottom, the 10 rows with beads on each of the left and right: an empty
+    // edge row has no number (tickets 1506, 1508).
+    expect(numbers).toHaveLength(75 * 2 + 10 * 2)
     expect(new Set(numbers.map((text) => text.font))).toEqual(new Set(['F1']))
     expect(numbers.filter((text) => text.value === '1')).toHaveLength(4)
     // Upright: no text matrix is ever set, so nothing is turned.
     expect(content.toString()).not.toContain(' Tm')
   })
 
-  it.each([0, 90, 180, 270])('counts a trimmed chart turned %s° 1… left to right on the top and bottom, 1… top to bottom on the sides', (turn) => {
+  it.each([0, 90, 180, 270])('counts a trimmed chart turned %s° from 1: its columns as seen, its rows as woven (ticket 1508)', (turn) => {
     // A 13 × 30 piece in the middle of a 30 × 39 Frame.
     const base = createProject({ technique: 'loom', beadId: 'miyuki-delica-11-0', size: { width: 30, height: 39, unit: 'beads' } })
     const beads = Object.fromEntries(Array.from({ length: 30 }, (_, row) => [row + 4, Object.fromEntries(Array.from({ length: 13 }, (_, column) => [column + 8, DARK]))]))
@@ -243,8 +245,11 @@ describe('a chart page is drawn as lines and letters (ticket 0585, ADR 0043)', (
     const bottom = Math.max(...numbers.map((text) => text.baseline))
 
     expect(plan.parts).toHaveLength(1)
-    for (const edge of [top, bottom]) expect(numbers.filter((text) => text.baseline === edge && text.align === 'center').sort((p, q) => p.x - q.x).map((text) => text.value)).toEqual(count(across))
-    for (const side of ['right', 'left']) expect(numbers.filter((text) => text.align === side).sort((p, q) => p.baseline - q.baseline).map((text) => text.value)).toEqual(count(down))
+    // The Frame's own rows run across a quarter turn, and count from the far end where the turn puts row 1 there.
+    const [sideways, backward] = [turn % 180 !== 0, turn === 90 || turn === 180]
+    const rows = (length: number) => (backward ? count(length).reverse() : count(length))
+    for (const edge of [top, bottom]) expect(numbers.filter((text) => text.baseline === edge && text.align === 'center').sort((p, q) => p.x - q.x).map((text) => text.value)).toEqual(sideways ? rows(across) : count(across))
+    for (const side of ['right', 'left']) expect(numbers.filter((text) => text.align === side).sort((p, q) => p.baseline - q.baseline).map((text) => text.value)).toEqual(sideways ? count(down) : rows(down))
   })
 
   it('sets every ruler number `muted`, the overlap\'s `faint`, none in ink (ticket 1129)', () => {
@@ -283,10 +288,9 @@ describe('a chart page is drawn as lines and letters (ticket 0585, ADR 0043)', (
       for (const page of new Set(plan.parts.map((part) => part.page))) {
         const parts = plan.parts.filter((part) => part.page === page)
         const size = rulerNumberPt(project, plan, parts)
-        const widest = (key: 'lastAcross' | 'lastDown', first: number) => String(Math.max(...parts.map((part) => part[key] - first + 1)))
-        expect(helveticaWidth(widest('lastAcross', plan.trim.firstAcross), 'regular', size)).toBeLessThanOrEqual(0.8 * grid.stepAcross * plan.zoom * K + 1e-9)
+        const numbers = rulerTexts(project, plan, parts)
+        for (const { value, align } of numbers) expect(helveticaWidth(value, 'regular', size)).toBeLessThanOrEqual((align === 'center' ? 0.8 * grid.stepAcross * plan.zoom * K : mmPt(2.7)) + 1e-9)
         expect(HELVETICA_CAP_HEIGHT * size).toBeLessThanOrEqual(0.8 * grid.stepDown * plan.zoom * K + 1e-9)
-        expect(helveticaWidth(widest('lastDown', plan.trim.firstDown), 'regular', size)).toBeLessThanOrEqual(mmPt(2.7) + 1e-9)
       }
     }
   })
@@ -375,8 +379,9 @@ function drawn(project: Project, plan: PrintPlan, parts: PrintPlan['parts'], are
 }
 
 /** A part's chart box on the page, in points: its pad less the ruler bands. */
-function chartBoxOf(pad: { x: number; y: number }, part: PrintPlan['parts'][number]) {
-  return { x: (pad.x + PRINT_RULER) * K, y: (pad.y + PRINT_RULER) * K, width: part.region.width * K, height: part.region.height * K }
+function chartBoxOf(project: Project, pad: { x: number; y: number }, part: PrintPlan['parts'][number]) {
+  const bands = rulerBands(project, frameIdIn(project))
+  return { x: (pad.x + bands.x) * K, y: (pad.y + bands.y) * K, width: part.region.width * K, height: part.region.height * K }
 }
 
 /** The staggered and turned Schemas the ticket names, every position painted. */
@@ -420,7 +425,7 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     const part = plan.parts[index]!
     const { lines, pads } = drawn(project, plan, [part])
-    const chart = chartBoxOf(pads[0]!, part)
+    const chart = chartBoxOf(project, pads[0]!, part)
     const segments = lines.filter(({ width, color }) => width === cell.width && color === cell.color).flatMap(({ segments }) => segments)
     const edges = placeBeads(project, plan, part, frameIdIn(project)).flatMap(({ cell: box }) => {
       const [left, top, right, bottom] = [chart.x + box.x * K, chart.y + box.y * K, chart.x + (box.x + box.width) * K, chart.y + (box.y + box.height) * K]
@@ -458,7 +463,7 @@ describe('the chart has no bold lines, each bead its own border and one rim (tic
     const plan = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     for (const part of plan.parts) {
       const { rims, pads } = drawn(project, plan, [part])
-      const chart = chartBoxOf(pads[0]!, part)
+      const chart = chartBoxOf(project, pads[0]!, part)
 
       expect(rims).toHaveLength(1)
       const [rim] = rims
@@ -650,7 +655,7 @@ describe('Empty grid (ticket 1127)', () => {
     expect(off.filter((call) => !call.startsWith('lines'))).toEqual(on.filter((call) => !call.startsWith('lines')))
     // Every hairline left is a side of a colored bead.
     const { pads } = drawn(project, plan, [part])
-    const chart = chartBoxOf(pads[0]!, part)
+    const chart = chartBoxOf(project, pads[0]!, part)
     const colored = placeBeads(project, plan, part, frameIdIn(project)).filter((bead) => bead.color !== null)
     const segments = off.filter((call) => call.startsWith(`lines ${mmPt(0.1)} ${PRINT_COLORS.lineStrong}`)).flatMap((call) => JSON.parse(call.slice(call.indexOf('[['))) as number[][])
     const onSide = (x: number, y: number) => colored.some(({ cell }) => {
@@ -693,7 +698,7 @@ describe('Empty grid (ticket 1127)', () => {
       return { outlines, pads: drawChartParts(recorder, project, plan, [part], LETTERS, undefined, look) }
     }
     const { outlines, pads } = empties(EMPTY_GRID_ON)
-    const chart = chartBoxOf(pads[0]!, part)
+    const chart = chartBoxOf(project, pads[0]!, part)
     const inside = ([x, y]: readonly [number, number]) => x >= chart.x - 1e-3 && x <= chart.x + chart.width + 1e-3 && y >= chart.y - 1e-3 && y <= chart.y + chart.height + 1e-3
     // The empty positions whose centre is in the trimmed rectangle: those a part takes as its own.
     const centred = customChart(project, part.region, plan.zoom, frameIdIn(project))!.beads.filter((bead) => bead.color === null && bead.x >= 0 && bead.x < part.region.width && bead.y >= 0 && bead.y < part.region.height)
@@ -792,9 +797,9 @@ describe('a turned Schema prints every bead in its place (ticket 1122)', () => {
     const hexOf = (row: number) => `#0000${row.toString(16).padStart(2, '0')}`
     const beads = Object.fromEntries(Array.from({ length: rows }, (_, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_, column) => [column, hexOf(row)]))]))
     const project = withLayers(base, { frame: { ...frameOf(base)!, beads }, paletteLetters: Object.fromEntries(Array.from({ length: rows }, (_, row) => [hexOf(row), partLetter(row)])) })
-    const { trim } = planPrint(project, { frame: frameIdIn(project), keyRows: 2 })
     // Each Schema row's beads stand under one ruler number, and the Word chart gives that row the same number (ticket 1129).
-    const rulerOf = new Map(printed(project).map((bead) => [project.paletteLetters![bead.color!], acrossNumber(trim, bead.across)]))
+    const woven = printedRows(project, frameIdIn(project))!
+    const rulerOf = new Map(printed(project).map((bead) => [project.paletteLetters![bead.color!], woven.at(bead.across)[0]!.first]))
     const words = wordChartOf(project, frameIdIn(project))!.rows
 
     expect(rulerOf.size).toBe(rows)
@@ -1071,7 +1076,11 @@ describe('a chart of a Frame that starts on a shifted line (ticket 1466)', () =>
     const gaps = (places: number[]) => places.slice(1).map((place, index) => place - places[index]!)
 
     expect(columns).toHaveLength(20)
-    expect(rows).toHaveLength(20)
-    for (const gap of [...gaps(columns), ...gaps(rows)]) expect(gap).toBeCloseTo(beadPt, 3)
+    // Peyote's two numbers of a line stand half a bead apart, in two columns; each column a bead apart.
+    expect(rows).toHaveLength(technique === 'peyote' ? 38 : 20)
+    const columnsOfRows = [...new Set(numbers.filter((text) => text.align === 'right').map((text) => text.x))]
+    expect(columnsOfRows).toHaveLength(technique === 'peyote' ? 2 : 1)
+    const down = columnsOfRows.map((x) => numbers.filter((text) => text.align === 'right' && text.x === x).map((text) => text.baseline).sort((p, q) => p - q))
+    for (const gap of [columns, ...down].flatMap(gaps)) expect(gap).toBeCloseTo(beadPt, 3)
   })
 })

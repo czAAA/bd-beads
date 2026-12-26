@@ -2,7 +2,8 @@ import type { FrameRef } from './grid'
 import type { Rect } from './canvas'
 import { pieceAreasOf } from './pieceAreas'
 import { beadsWithoutLine, changeFrame, frameChangeRefusal, type FrameChangeResult } from './changeFrame'
-import { finishedOnLine, frameRowOrder, rowProgressPosition } from './rowProgress'
+import { finishedOnLine, frameRowOrder, rowProgressOf, rowProgressPosition } from './rowProgress'
+import { joinedNumbers, type RowNumbers } from './rowNumbers'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, heldWeave, withLayer, frameById } from './layerRecord'
 import { describeWeave } from './weave'
@@ -78,9 +79,10 @@ export function removeLineRefusal(project: Project, selection: Selection | undef
 }
 
 export type RemoveLineQuestion =
-  /** `row` counts the woven rows from the first; `backTo` is the row Row progress shows once it has gone back by
-   * that row's passes; `shifts` where the removed line is the one that alternates (brick stitch's rows). */
-  | { kind: 'finished-row'; row: number; backTo: number; shifts: boolean }
+  /** `rows` are the numbers of the removed line that are marked done; `backTo` is the number of the row Row progress
+   * shows once it has gone back by that line's passes; `shifts` where the removed line is the one that alternates
+   * (brick stitch's rows). */
+  | { kind: 'finished-row'; rows: RowNumbers; backTo: number; shifts: boolean }
   /** `rows` finished rows each lose a bead and stay finished. */
   | { kind: 'across-rows'; rows: number }
   /** The narrower Frame is woven from its other end, so no row stays finished. */
@@ -102,11 +104,11 @@ export function removeLineQuestion(project: Project, selection: Selection | unde
   if (line.axis === 'column') {
     return after.current === 0 ? { kind: 'progress-reset' } : { kind: 'across-rows', rows: beads }
   }
-  // As the Progress bar shows it: the row being woven, the last once every pass is done.
-  const backTo = Math.min(after.current + 1, after.total)
+  // As Row progress shows it: the row being woven, the last once every pass is done.
+  const backTo = frameRowOrder(removed.kind === 'changed' ? removed.project : project, ref).numbersOf(Math.min(after.current, after.total - 1))!.first
   const { shifted, staggers } = describeWeave(frameWeave(project, ref))
-  const row = frameRowOrder(project, ref).wovenRows!.indexOf(line.index) + 1
-  return { kind: 'finished-row', row, backTo, shifts: shifted && staggers === 'rows' }
+  const done = frameRowOrder(project, ref).marksOf({ row: line.index, column: 0 }).filter((mark) => mark.pass < rowProgressOf(project, ref))
+  return { kind: 'finished-row', rows: joinedNumbers(done)!, backTo, shifts: shifted && staggers === 'rows' }
 }
 
 /** With a Frame, changeFrame's result, else an edit of a Piece area's beads only. */

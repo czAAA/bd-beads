@@ -7,6 +7,7 @@ import { CELL_SIZE_PX } from './cellSize'
 import { geometryDrawnAlone } from './space'
 import { gridToRegion, projectExtentPx, type Region } from './surfaceView'
 import { laidTurnOf } from '../domain/framePlacement'
+import { frameRowOrder } from '../domain/rowProgress'
 import { beadsOfLayer, type Layered, frameById } from '../domain/layerRecord'
 
 // A Custom frame's beads lie at angles, not on rows and columns, so a chart page places each one where its Layer
@@ -72,8 +73,8 @@ export interface PartRulerMark {
   only?: -1 | 1
 }
 
-/** Counted as the Canvas counts them: from 1 at the top-left as the page shows it, loops from the outermost in, at
- * both ends of each. None for a Frame not drawn in parts. */
+/** Counted as the Canvas counts them: a top's rows as woven, strands from 1 at the left as the page shows it, loops
+ * from the outermost in, at both ends of each. None for a Frame not drawn in parts. */
 export function partRulerMarks(project: Layered, region: Region, zoom: number, ref: FrameRef): PartRulerMark[] | undefined {
   const frame = frameById(project, ref)
   const parts = frame?.shape ? geometryDrawnAlone(project, ref).parts : undefined
@@ -83,7 +84,10 @@ export function partRulerMarks(project: Layered, region: Region, zoom: number, r
   const [a, b, c, d, e, f] = gridToRegion(projectExtentPx(weave.technique, columns, rows, weave.cell), region, zoom, laidTurnOf(project, ref))
   // A point of the Layer geometry, in bead widths, on the page.
   const onPage = ({ x, y }: LayoutPoint): LayoutPoint => ({ x: (a * x + c * y) * CELL_SIZE_PX + e, y: (b * x + d * y) * CELL_SIZE_PX + f })
-  const gridded = parts.all.flatMap(({ span, strands, box, centre, turns, numberedRows, numbersOver }) => {
+  const order = frameRowOrder(project, ref)
+  const gridded = parts.all.flatMap(({ span, strands, box, centre, turns, numberedRows, numbersOver, cells }) => {
+    // A top's rows are numbered as woven (ticket 1508); strands, and a peyote top, count along the part.
+    const woven = new Map(strands ? [] : cells.map(({ name, cell }) => [cell.row, order.marksOf(name)[0]?.first]))
     const [from, to] = [onPage(box), onPage({ x: box.x + box.width, y: box.y + box.height })]
     const lines = (count: number, across: boolean, cellAt: (index: number) => GridPosition) =>
       Array.from({ length: count }, (_, index) => ({ cell: cellAt(index), at: onPage(centre(cellAt(index)))[across ? 'x' : 'y'] }))
@@ -97,7 +101,7 @@ export function partRulerMarks(project: Layered, region: Region, zoom: number, r
     }
     const turned = turns % 2 === 1
     return [
-      ...lines(span.rows, turned, (index) => ({ row: span.row + index, column: span.column })).filter(({ cell }) => cell.row < span.row + numberedRows).map(({ mark }) => mark),
+      ...lines(span.rows, turned, (index) => ({ row: span.row + index, column: span.column })).filter(({ cell }) => cell.row < span.row + numberedRows).map(({ cell, mark }) => ({ ...mark, value: woven.get(cell.row) ?? mark.value })),
       ...(strands ? lines(span.columns, !turned, (index) => ({ row: numbersOver(span.column + index), column: span.column + index })).map(hung) : []),
     ]
   })

@@ -1,8 +1,9 @@
-import { colorAt, forEachBead, type BeadMap, type Rect } from './canvas'
-import { rotationSwapsAxes, type GridPosition, type Rotation, type FrameRef } from './grid'
+import { colorAt, forEachBead, type BeadMap } from './canvas'
+import { type GridPosition, type Rotation, type FrameRef } from './grid'
 import { isPair, settingsOf } from './frameShape'
 import { SECOND_EARRING_COLUMN } from './frameLayout'
-import { frameRowOrder } from './rowProgress'
+import { frameRowMarks, frameRowOrder } from './rowProgress'
+import { joinedNumbers } from './rowNumbers'
 import { frameQuarterTurnOf } from './table'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, frameById } from './layerRecord'
@@ -33,11 +34,10 @@ export interface WordSpine {
 }
 
 interface WordRow {
-  /** The printed chart's ruler's for its line, or peyote's count of its passes from 1, its first row holding rows 1
-   * and 2. */
+  /** The printed chart's ruler's for its row: from 1 in the order woven, `last` where a line holds more than one
+   * (peyote's first, rows 1 and 2, and a brick stitch Drop's block). A Custom frame's lines count from 1. */
   number: number
-  /** Peyote's first line, `Rows 1&2`. */
-  both: boolean
+  last?: number
   /** For peyote, brick stitch and a Kite: L reads left to right, R right to left; top to bottom and bottom to top
    * where rows run down the picture. */
   marker?: 'L' | 'R'
@@ -107,7 +107,7 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   // The Row order counts the painted box alone, but for a Frame woven whole (started before file version 22), which is
   // trimmed here. Peyote's first pass is its whole first line (Rows 1&2), so where that line is trimmed away the first
   // kept line's two passes become one.
-  const kept: { pass: number; positions: GridPosition[] }[] = []
+  const kept: { pass: number; joined?: number; positions: GridPosition[] }[] = []
   for (let pass = 0; pass < order.count; pass += 1) {
     const positions = order.positionsOf(pass).filter((position) => inBox(box, position))
     if (positions.length > 0) kept.push({ pass, positions })
@@ -115,13 +115,20 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
   if (twoPasses && kept.length > 1 && kept[0]!.pass > 0 && order.lineOf(kept[0]!.pass) === order.lineOf(kept[1]!.pass)) {
     const [first, second] = [kept[0]!, kept[1]!]
     const both = [...first.positions, ...second.positions].sort((p, q) => p.column - q.column)
-    kept.splice(0, 2, { pass: first.pass, positions: order.backwardOf!(first.pass) ? both.reverse() : both })
+    kept.splice(0, 2, { pass: first.pass, joined: second.pass, positions: order.backwardOf!(first.pass) ? both.reverse() : both })
   }
-  const rulerNumber = rulerNumberOf(shown, box, frame)
-  const numbered = frame.numberFrom ? numberedFrom(shown, frame, frame.numberFrom) : rulerNumber
+  const printed = frameRowMarks(project, ref, order)
+  // The rows of the pass as the rulers print them: a Selection export's are the whole chart's, matched to this part's
+  // passes where a row holds two.
+  const numbersOf = (pass: number, positions: readonly GridPosition[]) =>
+    [...new Set(positions.map(({ row }) => row))].flatMap((row) => {
+      const [own, shownMarks] = [order.marksOf({ row, column: 0 }), printed(row)]
+      const at = own.findIndex((mark) => mark.pass === pass)
+      return own.length === shownMarks.length && at >= 0 ? [shownMarks[at]!] : shownMarks
+    })
 
   const otherEnd = kept.findIndex(({ pass }) => pass >= (order.otherEndFrom ?? Number.POSITIVE_INFINITY))
-  const rows: WordRow[] = kept.map(({ pass, positions }, index) => {
+  const rows: WordRow[] = kept.map(({ pass, joined, positions }, index) => {
     const colors = positions.map(({ row, column }) => {
       const hex = colorAt(beads, row, column)
       return hex === null ? undefined : (project.paletteLetters?.[hex] ?? '?')
@@ -129,10 +136,8 @@ export function wordChartOf(project: Project, ref: FrameRef): WordChart | undefi
     // L where it is picked up from the picture's left, or top.
     const marker = wordChart.marked ? (ascends !== order.backwardOf!(pass) ? 'L' : 'R') : undefined
     hasEmpty ||= colors.includes(undefined)
-    const line = order.lineOf(pass)
-    // Peyote counts its passes, two a line, from Rows 1&2; a line woven in one pass carries its ruler's number.
-    const number = twoPasses ? (index === 0 ? 1 : index + 2) : line === undefined ? index + 1 : numbered(line)
-    return { number, both: twoPasses && index === 0, ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors) }
+    const { first, last } = joinedNumbers([...numbersOf(pass, positions), ...(joined === undefined ? [] : numbersOf(joined, positions))])!
+    return { number: first, ...(last > first ? { last } : {}), ...(marker ? { marker } : {}), ...(index > 0 && index === otherEnd ? { otherEnd: true as const } : {}), runs: runsOf(colors) }
   })
 
   return {
@@ -150,22 +155,6 @@ function stitchesAcross(weave: Weave, first: number, columns: number): number {
   const { columnCycle, staggerStart } = describeWeave(weave)
   const [drop, from] = [columnCycle / 2, first + staggerStart]
   return Math.floor((from + columns - 1) / drop) - Math.floor(from / drop) + 1
-}
-
-/** Counted from 1 at the trimmed chart's top (rows across the picture) or left (rows down it), whichever way it is
- * turned. */
-function rulerNumberOf(shown: Rotation, box: Rect | undefined, frame: { rows: number }): (line: number) => number {
-  const [first, count] = [box?.row ?? 0, box?.rows ?? frame.rows]
-  const edge = FIRST_EDGE[shown]
-  return edge === 'top' || edge === 'left' ? (line) => line - first + 1 : (line) => first + count - line
-}
-
-/** For a Selection export: the whole chart's numbers, counted from `from`, the displayed row or column its first row
- * lies at, so a part from row 12 prints 12, 13... */
-function numberedFrom(shown: Rotation, frame: { rows: number }, from: { across: number; down: number }): (line: number) => number {
-  const offset = rotationSwapsAxes(shown) ? from.across : from.down
-  const edge = FIRST_EDGE[shown]
-  return edge === 'top' || edge === 'left' ? (line) => line - offset + 1 : (line) => frame.rows - line - offset
 }
 
 /** `undefined` is an empty position. */
@@ -224,7 +213,7 @@ function customWordChart(project: Project, order: RowOrder, ref: FrameRef): Word
     const sides = order.sidesOf?.(pass)
     const spine = order.spineOf?.(pass)
     const across = spine ? { marker: spine.from === 'left' ? ('L' as const) : ('R' as const), spine: roundThePair(letters, spine) } : {}
-    rows.push({ number: rows.length + 1, both: false, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across })
+    rows.push({ number: rows.length + 1, step, runs: runsOf(letters), ...(sides ? { sides: cutIntoSides(letters, sides) } : {}), ...across })
   }
   const first = order.stepOf!(0)
   return {

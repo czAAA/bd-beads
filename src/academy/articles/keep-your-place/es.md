@@ -42,9 +42,9 @@ Las filas marcadas como terminadas quedan bloqueadas, así que un toque sin quer
 
 ## Cómo se cuenta el peyote
 
-El peyote se teje media línea cada vez, así que en un marco de peyote la app cuenta **pasadas**, una por cada vez que recorres la tira. La primera pasada es toda la primera tira de cuentas, las filas 1 y 2 juntas; cada pasada después es una fila de peyote, una cuenta sí y otra no de una línea. El contador dice, por ejemplo, **«Pasada 7 de 41 · fila 18»**: la pasada en la que estás y después la línea del marco donde están sus cuentas, según la numeran las reglas.
+El peyote se teje media línea cada vez, y la app cuenta esas filas como el esquema impreso: **«Filas 1&2 de 42»** es toda la primera tira de cuentas, y cada fila después tiene su propio número, **«Fila 3 de 42»**, **«Fila 4 de 42»** y así sucesivamente.
 
-El esquema impreso cuenta las mismas filas: su línea 1&2 es la pasada 1, su fila 3 es la pasada 2 y, de ahí en adelante, el número de cada fila es uno más que el de su pasada.
+Junto al marco están los mismos números. Una línea del dibujo tiene dos filas, así que lleva dos números, cada uno a la altura de sus cuentas.
 
 En el dibujo la fila 7 ha empezado por la derecha:
 

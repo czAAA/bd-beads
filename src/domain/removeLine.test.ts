@@ -169,7 +169,7 @@ describe('Remove row/column once rows are marked done (ticket 0647, ADR 0055)', 
 
   it('asks before a finished row, and moves the pointer back by its one pass on loom', () => {
     const project = woven(4)
-    expect(removeLineQuestion(project, rowOf(project, 1), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 2, backTo: 4, shifts: false })
+    expect(removeLineQuestion(project, rowOf(project, 1), frameIdIn(project))).toEqual({ kind: 'finished-row', rows: { first: 2, last: 2 }, backTo: 4, shifts: false })
     expect(frameOf(removeSelectedLine(project, rowOf(project, 1)))).toMatchObject({ rows: 5 })
     expect(passesAfter(project, 1)).toBe(3)
   })
@@ -177,14 +177,14 @@ describe('Remove row/column once rows are marked done (ticket 0647, ADR 0055)', 
   it('moves the pointer back two passes for a later peyote row, one for its first (ticket 0734)', () => {
     // 3 wide, so woven from its first row: rows 0 to 3 are done, passes 0, 1 and 2, 3 and 4, 5 and 6.
     const project = woven(7, 'peyote')
-    expect(removeLineQuestion(project, rowOf(project, 3), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 4, backTo: 6, shifts: false })
+    expect(removeLineQuestion(project, rowOf(project, 3), frameIdIn(project))).toEqual({ kind: 'finished-row', rows: { first: 7, last: 8 }, backTo: 7, shifts: false })
     expect(passesAfter(project, 3)).toBe(5)
     expect(passesAfter(project, 0)).toBe(6)
   })
 
   it('says the rows after it shift only on brick stitch, whose rows alternate', () => {
     const project = woven(2, 'brick')
-    expect(removeLineQuestion(project, rowOf(project, 5), frameIdIn(project))).toEqual({ kind: 'finished-row', row: 1, backTo: 2, shifts: true })
+    expect(removeLineQuestion(project, rowOf(project, 5), frameIdIn(project))).toEqual({ kind: 'finished-row', rows: { first: 1, last: 1 }, backTo: 2, shifts: true })
     expect(removeLineQuestion(project, rowOf(project, 0), frameIdIn(project))).toBeUndefined()
   })
 

@@ -1,6 +1,7 @@
 import type { GridDimensions, GridPosition, FrameRef } from './grid'
 import type { FrameShapeId, FrameSettings, QuarterTurns } from './frameShape'
 import type { Project } from './project'
+import type { PlacedNumbers } from './rowNumbers'
 import type { Weave } from './weave'
 import { beadsOfLayer, type Layered, frameById } from './layerRecord'
 
@@ -43,8 +44,9 @@ export interface FrameSheet extends Pick<Rect, 'rows' | 'columns'>, Weave {
   /** Clockwise. Absent: none. */
   quarterTurns?: QuarterTurns
   /** Only on a Frame made to export a Selection: the displayed row and column the whole chart counts as 1 lie this
-   * far before the Frame's own first, so the part's numbers go on from the chart's. Never saved. */
-  numberFrom?: { across: number; down: number }
+   * far before the Frame's own first, so the part's numbers go on from the chart's; `rows` are the whole chart's
+   * numbers beside each of the Frame's own rows. Never saved. */
+  numberFrom?: { across: number; down: number; rows?: readonly (readonly PlacedNumbers[])[] }
 }
 
 export function colorAt(beads: BeadMap, row: number, column: number): string | null {

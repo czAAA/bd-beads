@@ -147,7 +147,7 @@ describe('the start (ticket 1506)', () => {
     const project = moved(framed('loom', ['...', '###', '###', '...']), 2)
     const selection = { layer: frameIdIn(project), top: 2, left: 0, rows: 1, columns: 3, cells: [] }
 
-    expect(removeLineQuestion(project, selection, frameIdIn(project))).toMatchObject({ kind: 'finished-row', row: 2 })
+    expect(removeLineQuestion(project, selection, frameIdIn(project))).toMatchObject({ kind: 'finished-row', rows: { first: 2, last: 2 } })
   })
 
   it('is saved with the Frame, and a Frame saved with rows done before it keeps the whole Frame until reset', () => {

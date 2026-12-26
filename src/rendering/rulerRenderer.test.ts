@@ -258,11 +258,16 @@ describe('the current pass\'s mark (MarginSheet and Rulers cards, ticket 0685)',
     expect(marks(turned.fills).map((fill) => fill.rect[2])).not.toEqual([MARGIN_PX.pass.tick])
     expect(turned.textStyles).toContain(LIGHT_THEME.canvas)
 
-    // Under 50% only the end numbers are drawn: the second row has none of its own.
+    // Under 50% only the end numbers are drawn, and the current row's whatever the step (ticket 1508).
     const skipped = fakeContext()
     drawRulers(skipped.context, at(moveToRow(base, 1, frameIdIn(base)), 'full', { zoom: 0.3 }), frameIdIn(base))
-    expect(skipped.texts).not.toContain('2')
-    expect(marks(skipped.fills)).toHaveLength(2)
+    expect(skipped.texts).toContain('2')
+    expect(marks(skipped.fills)).toHaveLength(1)
+    // The compact sheet of a zoomed-out Frame draws no numbers: the ticks mark the line.
+    const compact = fakeContext()
+    drawRulers(compact.context, at(moveToRow(base, 1, frameIdIn(base)), 'compact' as never, { zoom: 0.3 }), frameIdIn(base))
+    expect(compact.texts).not.toContain('2')
+    expect(marks(compact.fills)).toHaveLength(2)
   })
 
   it('marks nothing where the margin sheet is not, under a 31px band (ticket 0682)', () => {
@@ -376,8 +381,8 @@ describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
     return { layout, pills, numbers: texts.filter((_, i) => textStyles[i] === LIGHT_THEME.canvas) }
   }
 
-  // The top's base row is its 4th from the tip, and its 1st from the left once turned; the 6th pass is the second strand.
-  it.each([['upright', earring, '4'], ['turned', rotateFrame(earring, ref)!, '1']] as const)('is on the top\'s ruler for a top row and the strand ruler for a strand, %s', (_name, project, base) => {
+  // The top's base row is the first woven, however it lies (ticket 1508); the 6th pass is the second strand.
+  it.each([['upright', earring, '1'], ['turned', rotateFrame(earring, ref)!, '1']] as const)('is on the top\'s ruler for a top row and the strand ruler for a strand, %s', (_name, project, base) => {
     for (const [pass, axis, number] of [[0, 'row', base], [5, 'column', '2']] as const) {
       const { layout, pills, numbers } = marked(project, pass)
       expect(numbers).toEqual([number])
@@ -391,8 +396,8 @@ describe('the current pass\'s mark on a Fringe earring (ticket 1371)', () => {
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const project = turns ? rotateFrame(placed.project, ref)! : placed.project
     const shown = [0, 1, 2, 3].map((pass) => marked(project, pass).numbers.map(Number).sort())
-    // The base row is the 5th from the tip, the 1st from the left once turned; the 4th pass is the first strand.
-    expect(shown).toEqual(turns ? [[1, 2], [3, 4], [5], [1]] : [[4, 5], [2, 3], [1], [1]])
+    // Numbered from the base row, however it lies (ticket 1508); the 4th pass is the first strand.
+    expect(shown).toEqual([[1, 2], [3, 4], [5], [1]])
   })
 
   describe('on a Looped fringe (ticket 1437)', () => {

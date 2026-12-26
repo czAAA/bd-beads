@@ -9,6 +9,7 @@ import type { FrameLayer, Project } from './project'
 import type { Rotation } from './grid'
 import type { Technique } from './weave'
 import { wordChartOf } from './wordChart'
+import { rowLabel } from './rowNumbers'
 import { frameOf } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import { type LayersChange, withLayers } from '../testUtils/layerFields'
@@ -28,7 +29,7 @@ function framed(technique: Technique, rows: string[], changes: LayersChange = {}
   return withLayers(base, { frame: { ...frameOf(base)!, beads }, rowProgress: 0, letters: true, paletteLetters: { [HEX.A]: 'A', [HEX.B]: 'B', [HEX.C]: 'C' }, ...changes })
 }
 
-const lines = (project: Project) => wordChartOf(project, frameIdIn(project))!.rows.map((row) => `${row.both ? '1&2' : row.number}${row.marker ? `(${row.marker})` : ''}: ${row.runs.map((run) => `${run.count}${run.letter ?? '*'}`).join(',')}`)
+const lines = (project: Project) => wordChartOf(project, frameIdIn(project))!.rows.map((row) => `${rowLabel({ first: row.number, last: row.last ?? row.number })}${row.marker ? `(${row.marker})` : ''}: ${row.runs.map((run) => `${run.count}${run.letter ?? '*'}`).join(',')}`)
 
 /** The rows of a peyote Frame two lines long, each its side and its beads in the order picked up. */
 function picked(line: string, sheet: Partial<FrameLayer>, orientation: Rotation = 0): string[] {
@@ -80,19 +81,13 @@ describe('Word chart (ticket 0574)', () => {
     expect(wordChartOf(project, frameIdIn(project))!.count).toBe(count)
   })
 
-  it.each<[0 | 90 | 180 | 270, number[]]>([
-    [0, [1, 2, 3]],
-    [90, [3, 2, 1]],
-    [180, [3, 2, 1]],
-    [270, [1, 2, 3]],
-  ])('numbers each row as the ruler beside it at %s°: from 1 at the trimmed picture\'s top or left (ticket 1129)', (rotation, numbers) => {
-    // Three rows of beads under an empty one: Frame row 1 is the trimmed chart's first.
+  it.each([0, 90, 180, 270] as const)('numbers the rows from 1 in the order woven at %s°, an empty row uncounted (tickets 1508, 1506)', (rotation) => {
     const project = framed('loom', ['...', 'AAA', 'BBB', 'CCC'], { orientation: rotation })
-    expect(wordChartOf(project, frameIdIn(project))!.rows.map((row) => row.number)).toEqual(numbers)
+    expect(wordChartOf(project, frameIdIn(project))!.rows.map((row) => row.number)).toEqual([1, 2, 3])
   })
 
   it('starts a trimmed brick chart with an (L) row', () => {
-    expect(lines(framed('brick', ['...', 'AAB', 'ABB']))).toEqual(['2(L): 1A,2B', '1(R): 1B,2A'])
+    expect(lines(framed('brick', ['...', 'AAB', 'ABB']))).toEqual(['1(L): 1A,2B', '2(R): 1B,2A'])
   })
 
   it('makes the first line kept peyote\'s Rows 1&2, woven in one pass, where the Frame\'s first line is trimmed away (ticket 1129)', () => {
@@ -101,7 +96,7 @@ describe('Word chart (ticket 0574)', () => {
   })
 
   it('alternates (L) and (R) on brick stitch and reads an (R) row from the right', () => {
-    expect(lines(framed('brick', ['AAB', 'ABB', 'CCC']))).toEqual(['3(L): 3C', '2(R): 2B,1A', '1(L): 2A,1B'])
+    expect(lines(framed('brick', ['AAB', 'ABB', 'CCC']))).toEqual(['1(L): 3C', '2(R): 2B,1A', '3(L): 2A,1B'])
   })
 
   it('starts peyote with Rows 1&2 and one line per pass, an odd count 7, 4, 3 beads', () => {
@@ -252,16 +247,16 @@ describe('Word chart of a Custom frame (ticket 0594)', () => {
     ])
   })
 
-  it('writes a brick stitch top\'s block of Drop rows as one line, each row in turn, numbered as Row progress counts it (ticket 1438)', () => {
+  it('writes a brick stitch top\'s block of Drop rows as one line, each row in turn, numbered row by row (tickets 1438, 1508)', () => {
     const open = withFrameSheet(createProject({ technique: 'brick', beadId: 'miyuki/delica/11-0', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: FRAME_ID })
     const placed = changeFrame(open, { custom: { shape: 'fringeEarring', settings: { topWidth: 3, topRows: 5, fringeStyle: 'straight', fringeLength: 4 }, centre: { row: 20, column: 20 }, weave: { technique: 'brick', techniqueSettings: { brickDrop: 2 } } } }, FRAME_ID)
     if (placed.kind !== 'changed') throw new Error('expected a Custom frame')
     // The second row of each block painted.
     const project = withLayers(onLayer(placed.project, FRAME_ID, (view) => paintCells(view, view.geometry.positions().filter(({ row }) => row === 1 || row === 3), HEX.A)), { letters: true, paletteLetters: { [HEX.A]: 'A' } })
     expect(words(project)).toEqual([
-      '1 {"kind":"row","number":1}: 3*,3A',
-      '2 {"kind":"row","number":2}: 2*,2A',
-      '3 {"kind":"row","number":3}: 1*',
+      '1 {"kind":"row","number":1,"last":2}: 3*,3A',
+      '2 {"kind":"row","number":3,"last":4}: 2*,2A',
+      '3 {"kind":"row","number":5}: 1*',
       ...[1, 2, 3].map((number) => `${number + 3} {"kind":"strand","number":${number}}: 4*`),
     ])
   })

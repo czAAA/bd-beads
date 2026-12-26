@@ -1,6 +1,6 @@
 import { planWithKey, trimmedArea } from './chartPageKey'
 import { atTheFoot, colorsHeight, PAGE_FOOTER, overviewLayout, listSlices, oneToARow, TABLE_SHARE, titleHeightOf, type ColorsSlice, type TableRows } from './overviewLayout'
-import { A4_PORTRAIT, afterCoverPage, chartOnPageOne, mm, PRINT_BEAD_LARGE_MM, PRINT_MARGIN, PRINT_PART_LABEL, PRINT_RULER, type PageSize, type PrintPlan } from './printPlan'
+import { A4_PORTRAIT, afterCoverPage, chartOnPageOne, mm, PRINT_BEAD_LARGE_MM, PRINT_MARGIN, PRINT_PART_LABEL, rulerBands, type PageSize, type PrintPlan } from './printPlan'
 import type { PrintText } from './printText'
 import type { Project } from '../domain/project'
 import type { Layered } from '../domain/layerRecord'
@@ -76,7 +76,7 @@ function chartFirstLayout(project: Counted, words: PageOneWords, page: PageSize)
   if (chart) {
     // A whole chart has no label above it to leave room for.
     const label = chart.plan.parts.length > 1 ? PRINT_PART_LABEL : 0
-    const top = area.y + Math.max(...chart.plan.parts.map((part) => part.place.y + label + part.region.height + PRINT_RULER * 2)) + NEEDED_GAP
+    const top = area.y + Math.max(...chart.plan.parts.map((part) => part.place.y + label + part.region.height + rulerBands(project, frame).y * 2)) + NEEDED_GAP
     const whole = full <= bottom - top + FIT_SLOP
     const fitting = Math.max(1, Math.floor((bottom - top - NEEDED_TABLE.head) / NEEDED_TABLE.row)) * 2
     const count = whole ? colors : Math.min(colors, fitting)

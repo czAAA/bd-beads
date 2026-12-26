@@ -11,6 +11,7 @@ import { describeWeave } from './weave'
 import type { Project } from './project'
 import type { RowOrder } from './rowOrder'
 import { nearestQuarterTurn } from './canvasOrientation'
+import type { PlacedNumbers } from './rowNumbers'
 import { frameAngleOf, frameQuarterTurnOf } from './table'
 import type { AreaLine } from './removeLine'
 
@@ -181,19 +182,10 @@ export function rowProgressPosition(project: Layered, ref: FrameRef): { current:
   return { current: rowProgressOf(project, ref), total: frameRowOrder(project, ref).count }
 }
 
-/** Numbered as the rulers do from the left and top as seen, where a row takes more than one pass (peyote) and the
- * counter counts passes; none where a pass is a row, for a Custom frame, and once all are done. */
-export function passLine(project: Layered, ref: FrameRef): { line: number; lines: number } | undefined {
-  const frame = frameById(project, ref)
-  const order = frameRowOrder(project, ref)
-  const pass = rowProgressOf(project, ref)
-  if (!frame || order.stepOf || pass >= order.count) return undefined
-  const lines = frame.rows
-  const line = order.lineOf(pass)
-  // Where the Frame's own rows lie running up or to the left, the rulers count from the far end.
-  const turn = frameQuarterTurnOf(project, ref)
-  const fromEnd = turn === 90 || turn === 180
-  return order.count === order.wovenRows?.length || line === undefined ? undefined : { line: fromEnd ? lines - line : line + 1, lines }
+/** The numbers beside each of the Frame's own rows, as printed: a Selection export's are the whole chart's. */
+export function frameRowMarks(project: Layered, ref: FrameRef, order = frameRowOrder(project, ref)): (row: number) => readonly PlacedNumbers[] {
+  const whole = frameById(project, ref)?.numberFrom?.rows
+  return whole ? (row) => whole[row] ?? [] : (row) => order.marksOf({ row, column: 0 })
 }
 
 /** A Canvas with no Frame has no passes, counted in its own Weave. */

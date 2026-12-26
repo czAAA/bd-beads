@@ -1,4 +1,5 @@
 import { fillBlanks } from '../domain/fillBlanks'
+import { rowLabel } from '../domain/rowNumbers'
 import type { OrderStep } from '../domain/rowOrder'
 import type { Translations } from './translations'
 
@@ -14,6 +15,9 @@ export function orderStepLabel(words: Translations['rowProgress'], step: OrderSt
   }
   if (step.kind === 'strand') return fillBlanks(words.stepStrand, { number: step.number })
   if (step.kind === 'loop') return fillBlanks(words.stepLoop, { number: step.number, from: step.beads[0], to: step.beads[1] })
-  if (step.part !== undefined) return fillBlanks(words.stepPartRound, { part: step.part, number: step.number })
-  return fillBlanks(step.kind === 'round' ? words.stepRound : words.stepRow, { number: step.number })
+  const several = step.last !== undefined
+  const number = rowLabel({ first: step.number, last: step.last ?? step.number })
+  const round = step.kind === 'round'
+  if (step.part !== undefined) return fillBlanks(round ? words.stepPartRound : several ? words.stepPartRows : words.stepPartRow, { part: step.part, number })
+  return fillBlanks(round ? words.stepRound : several ? words.stepRows : words.stepRow, { number })
 }

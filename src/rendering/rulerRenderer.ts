@@ -103,6 +103,7 @@ function drawNumber(context: DrawingContext, label: RulerLabel, looks: Looks, cu
 
 /** None for a Custom frame not drawn in parts, nor once every pass is done. */
 interface PassOnScreen {
+  pass: number
   /** The ruler that numbers it: a Frame's rows, or a fringe's strands or loops. */
   axis: 'row' | 'column'
   part?: number
@@ -139,14 +140,14 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
       // A strand's mark starts where its number stands, in a diamond's notch at the strand's own first bead.
       const from = axis === 'column' ? part.numbersOver(found[0].cell.column) : box.row
       const firsts = found.map(({ name }) => surface.beadToPoint(name, ref))
-      return { axis, part: part.base, line: found[0].cell[axis], lines: found.map(({ cell }) => cell[axis]), across, first: firsts[0]!, firsts, box: { ...box, row: from, rows: box.row + box.rows - from } }
+      return { pass, axis, part: part.base, line: found[0].cell[axis], lines: found.map(({ cell }) => cell[axis]), across, first: firsts[0]!, firsts, box: { ...box, row: from, rows: box.row + box.rows - from } }
     }
     for (const { base, layout: own } of parts.loops) {
       const box = layout.boxes.find((ruled) => ruled.part === base)
       if (!box?.loops || !position || !layoutPosition(own, position)) continue
       const { ends, up } = box.loops
       const firsts = ends.filter(({ number }) => (step?.kind === 'loop' || step?.kind === 'strand') && number === step.number)
-      return { axis: 'column', part: base, line: firsts[0]!.column, lines: firsts.map(({ column }) => column), across: Math.abs(up.x) > Math.abs(up.y), first: firsts[0]!, firsts, box }
+      return { pass, axis: 'column', part: base, line: firsts[0]!.column, lines: firsts.map(({ column }) => column), across: Math.abs(up.x) > Math.abs(up.y), first: firsts[0]!, firsts, box }
     }
     return undefined
   }
@@ -159,13 +160,14 @@ function passOnScreen({ project, surface, layout }: RulerDrawInput, at: number |
   const along = surface.beadStep(ref).column
   // A Frame lying a quarter round runs its own rows the other way on screen.
   const across = Math.abs(along.x) >= Math.abs(along.y) !== ((frame.quarterTurns ?? 0) % 2 === 1)
-  return { axis: 'row', line, lines, across, first, firsts, box }
+  return { pass, axis: 'row', line, lines, across, first, firsts, box }
 }
 
 /** Only the Frame's can be, never a Piece's on the same Canvas line. */
 function numbersPass(label: RulerLabel, pass: PassOnScreen, project: DrawnProject, ref: FrameRef): boolean {
   if (label.kind !== 'frame' || !frameById(project, ref)) return false
-  return label.axis === pass.axis && label.part === pass.part && pass.lines.includes(label.position)
+  // A row numbered as woven goes by its pass: peyote's two numbers of a line are two passes'.
+  return label.axis === pass.axis && label.part === pass.part && (label.pass === undefined ? pass.lines.includes(label.position) : label.pass === pass.pass)
 }
 
 // Where the current pass has no number drawn (Rulers off, a turned Frame, a Ruler step past it), from the Frame's line
@@ -247,8 +249,9 @@ function drawGliding(context: DrawingContext, input: RulerDrawInput, motion: { l
   const fade = 1 - easeIn(Math.min(1, elapsed / ROW_MOTION.markFade))
   const fromLabels = layout.labels.filter((label) => numbersPass(label, left, project, ref))
   const toLabels = reached ? layout.labels.filter((label) => numbersPass(label, reached, project, ref)) : []
-  // A band is the run of numbers on one side: its pass's numbers share an x or a y with each other.
-  const sameBand = (a: RulerLabel, b: RulerLabel) => Math.abs(a.x - b.x) < 1 || Math.abs(a.y - b.y) < 1
+  // A band is the run of numbers on one side: its pass's numbers share an x or a y with each other. A row numbered as
+  // woven stands on one side alone, in either of peyote's two columns.
+  const sameBand = (a: RulerLabel, b: RulerLabel) => (a.pass !== undefined && b.pass !== undefined) || Math.abs(a.x - b.x) < 1 || Math.abs(a.y - b.y) < 1
   for (const label of layout.labels) {
     if (!fromLabels.includes(label) && !toLabels.includes(label)) drawNumber(context, label, looks, false)
   }

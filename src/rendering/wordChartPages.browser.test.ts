@@ -142,14 +142,14 @@ describe('Word chart pages', () => {
     expect(new Set(titles).size).toBe(titles.length)
   })
 
-  it('names both runs of a brick stitch page that starts in the middle, and draws the note above the first row down (ticket 1507)', async () => {
+  it('names the rows of a brick stitch page that starts in the middle from 1, and draws the note above the first row down (ticket 1507)', async () => {
     await loadPrintFonts()
     const painted = [[3], [2, 3, 4], [0, 1, 2, 3, 4, 5, 6], [2, 3, 4], [3]].flatMap((columns, row) => columns.map((column) => ({ row, column, color: '#e63746' })))
     const project = fixtureProject({ technique: 'brick', columns: 7, rows: 5, blank: true, override: painted })
     const words = printText(project, en, 'en', new Date(), { wordChart: true }, frameIdIn(project))
 
-    expect(drawnSheets(words)).toEqual([{ title: 'Word chart 3–1, 4–5', columns: 1 }])
-    expect(written(words).join(' ')).toContain('Go on with the other end of the thread, at the first bead of row 3.')
+    expect(drawnSheets(words)).toEqual([{ title: 'Word chart 1–5', columns: 1 }])
+    expect(written(words).join(' ')).toContain('Go on with the other end of the thread, at the first bead of row 1.')
   })
 
   // Text fit (ticket 552): the page lays out and draws in every language, with the longest label "250 (R)".

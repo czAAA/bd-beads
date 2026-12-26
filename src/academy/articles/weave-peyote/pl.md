@@ -31,7 +31,7 @@ Policzmy to dla małego paska z koralików Miyuki Delica 11/0: **6 koralików sz
 
 Pomnóż P, W i Bw, a potem dodaj T:
 
-- **P** (passes): przejścia, czyli ile razy nić przechodzi przez szerokość paska. Podwój wysokość w koralikach i odejmij 1: 2 × 12 − 1 = 23. Aplikacja pokazuje tę liczbę pod wzorem: **1/23**.
+- **P** (passes): przejścia, czyli ile razy nić przechodzi przez szerokość paska. Podwój wysokość w koralikach i odejmij 1: 2 × 12 − 1 = 23. Aplikacja liczy rzędy, dwa pierwsze jako jedno nawleczenie, więc pod wzorem pokazuje o jeden więcej: **1&2/24**.
 - **W** (width): szerokość w koralikach.
 - **Bw** (bead width): szerokość jednego koralika, tutaj 0,13 cm.
 - **T** (tails): ogonki, zapas nici na oba końce.

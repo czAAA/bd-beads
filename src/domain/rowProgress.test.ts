@@ -1,9 +1,8 @@
 // @vitest-environment node
 import { frameIdIn } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
-import { withPictureTurned } from '../testUtils/layerFields'
 import { createProject } from './createProject'
-import { finishedRowsHold, finishedRowsOf, passLine, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, readRowProgress, resetRowProgress, rowProgressOf, rowProgressOn, arrowWayOf, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
+import { finishedRowsHold, finishedRowsOf, rowPassesOf, isInCurrentRow, isInFinishedRow, keepFinishedRows, moveToRow, readRowProgress, resetRowProgress, rowProgressOf, rowProgressOn, arrowWayOf, rowProgressPosition, rowProgressStarted, seenWayOf, stepLines, frameRowOrder } from './rowProgress'
 import { rotateCanvas, rotateFrame, turnTableTo } from './rotate'
 import { changeFrame } from './changeFrame'
 import { normalizeProject } from './storedProject'
@@ -298,27 +297,6 @@ describe('resetRowProgress (ticket 455)', () => {
     expect(rowProgressOf(reset, frameIdIn(reset))).toBe(0)
     expect(beadsOfLayer(reset, 'canvas')).toBe(beadsOfLayer(woven, 'canvas'))
     expect(rowProgressStarted(reset, frameIdIn(reset))).toBe(false)
-  })
-})
-
-describe('passLine (ticket 0849)', () => {
-  it('names the ruler line of the pass where a row takes two passes, on peyote only, as the Frame lies (tickets 0849, 1165)', () => {
-    // A new peyote Project's Frame lies a quarter round, its last row at the left, where the rulers' 1 is.
-    const peyote = createProject({ technique: 'peyote', beadId: cubeBead.id, size: { width: 6, height: 8, unit: 'beads' } })
-    const ref = frameIdIn(peyote)
-    const lines = frameOf(peyote)!.rows
-    expect(passLine(peyote, ref)).toEqual({ line: 1, lines })
-    expect(passLine(moveToRow(peyote, 1, ref), ref)).toEqual({ line: 2, lines })
-    expect(passLine(moveToRow(peyote, 2, ref), ref)).toEqual({ line: 2, lines })
-    expect(passLine(moveToRow(peyote, 3, ref), ref)).toEqual({ line: 3, lines })
-    // Turned half round, its first row woven is at the right.
-    const half = withPictureTurned(peyote, 270)
-    expect(passLine(half, ref)).toEqual({ line: lines, lines })
-    // None once every pass is done, and none where a pass is a whole row.
-    const done = moveToRow(peyote, rowProgressPosition(peyote, ref).total, ref)
-    expect(passLine(done, ref)).toBeUndefined()
-    const loom = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 6, height: 8, unit: 'beads' } })
-    expect(passLine(loom, frameIdIn(loom))).toBeUndefined()
   })
 })
 

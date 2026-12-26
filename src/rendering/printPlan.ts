@@ -1,11 +1,11 @@
 import { projectDimensions } from '../domain/projectExtent'
 import { frameWeave } from '../domain/layerWeave'
 import { rotationSwapsAxes, type Rotation, type FrameRef } from '../domain/grid'
-import type { Weave } from '../domain/weave'
+import { describeWeave, type Weave } from '../domain/weave'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { displayedExtentPx, beadStepPx, type Region } from './surfaceView'
 import { laidTurnOf } from '../domain/framePlacement'
-import { type Layered } from '../domain/layerRecord'
+import { frameById, type Layered } from '../domain/layerRecord'
 
 // Every px of the plan is at this dpi.
 
@@ -39,6 +39,16 @@ function printKeyHeight(rows: number): number {
 /** On each side of a chart; the overview's board also stands `PRINT_BOARD_PAD` in from its rulers, a chart page's
  * pad does not. */
 export const PRINT_RULER = mm(5)
+/** What peyote's second column of row numbers adds to a ruler, beside its rows or, lying sideways, above them. */
+const SECOND_COLUMN = { beside: mm(3.5), above: mm(2) }
+
+/** The room a ruler takes left and right of the chart, and above and below it. */
+export function rulerBands(project: Layered, ref: FrameRef): { x: number; y: number } {
+  const frame = frameById(project, ref)
+  const two = !!frame && !frame.shape && describeWeave(frameWeave(project, ref)).twoPasses
+  const across = rotationSwapsAxes(laidTurnOf(project, ref))
+  return { x: PRINT_RULER + (two && !across ? SECOND_COLUMN.beside : 0), y: PRINT_RULER + (two && across ? SECOND_COLUMN.above : 0) }
+}
 export const PRINT_BOARD_PAD = mm(2.5)
 /** For a part's own "part B · columns 101–130 · rows 1–100" above its pad when parts share a sheet; `PRINT_PART_GAP`
  * is the gap between pads. */
@@ -255,17 +265,20 @@ function regionAt(block: Block, zoom: number): Region {
   return { x: x * zoom, y: y * zoom, width: Math.ceil(width * zoom), height: Math.ceil(height * zoom) }
 }
 
-function largestZoom(blocks: Block[], area: PageSize): number {
-  const room = { width: area.width - PRINT_RULER * 2, height: area.height - PRINT_RULER * 2 }
+/** `rulerBands`, of the chart being planned. */
+type Bands = ReturnType<typeof rulerBands>
+
+function largestZoom(blocks: Block[], area: PageSize, bands: Bands): number {
+  const room = { width: area.width - bands.x * 2, height: area.height - bands.y * 2 }
   return Math.min(...blocks.map(({ region }) => Math.min(room.width / region.width, room.height / region.height)))
 }
 
 /** A pad and room for the label a shared sheet puts above it; a pad as tall as the sheet has none to spare and is
  * alone on it. */
-function boxesAt(blocks: Block[], zoom: number, area: PageSize): PageSize[] {
+function boxesAt(blocks: Block[], zoom: number, area: PageSize, bands: Bands): PageSize[] {
   return blocks.map((block) => {
     const { width, height } = regionAt(block, zoom)
-    return { width: width + PRINT_RULER * 2, height: Math.min(height + PRINT_RULER * 2 + PRINT_PART_LABEL, area.height) }
+    return { width: width + bands.x * 2, height: Math.min(height + bands.y * 2 + PRINT_PART_LABEL, area.height) }
   })
 }
 
@@ -273,8 +286,8 @@ function sheetCount(placed: { sheet: number }[]): number {
   return placed.reduce((most, { sheet }) => Math.max(most, sheet + 1), 0)
 }
 
-function sheetsAt(blocks: Block[], zoom: number, area: PageSize): number {
-  return sheetCount(packSheets(boxesAt(blocks, zoom, area), area))
+function sheetsAt(blocks: Block[], zoom: number, area: PageSize, bands: Bands): number {
+  return sheetCount(packSheets(boxesAt(blocks, zoom, area, bands), area))
 }
 
 /** Far finer than a print can show. */
@@ -340,15 +353,18 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   // A raised floor (two-letter Swatch letters) has no stretch.
   const stretch = floorMm > PRINT_BEAD_MIN_MM ? floorMm : Math.min(floorMm, PRINT_BEAD_STRETCH_MM)
   const floor = zoomOf(floorMm)
+  const bands = rulerBands(project, frame)
+  const zoomFor = (blocks: Block[], room: PageSize) => largestZoom(blocks, room, bands)
+  const sheetsFor = (blocks: Block[], zoom: number, room: PageSize) => sheetsAt(blocks, zoom, room, bands)
   const cutInto = (across: number, down: number): Cut => ({ across: cutSide(trim.firstAcross, printed.across, across), down: cutSide(trim.firstDown, printed.down, down) })
   const choices: Choice[] = []
 
   const whole = cutInto(1, 1)
-  const wholeZoom = Math.min(zoomOf(PRINT_BEAD_MAX_MM), largestZoom(blocksOf(project, whole, frame), first))
+  const wholeZoom = Math.min(zoomOf(PRINT_BEAD_MAX_MM), zoomFor(blocksOf(project, whole, frame), first))
   if (wholeZoom >= zoomOf(stretch)) choices.push({ cut: whole, zoom: wholeZoom, onPageOne: true, sheets: 1 })
 
   // A Schema under a part page's bead whole may fold into strips side by side, or stacked, on page 1.
-  const onOneSheet = (blocks: Block[]) => (zoom: number) => zoom <= largestZoom(blocks, first) && sheetsAt(blocks, zoom, first) === 1
+  const onOneSheet = (blocks: Block[]) => (zoom: number) => zoom <= zoomFor(blocks, first) && sheetsFor(blocks, zoom, first) === 1
   if (wholeZoom < zoomOf(PART_BEAD_MAX_MM)) {
     for (let count = 2; count <= MOST_STRIPS; count += 1) {
       for (const cut of [count <= printed.down ? cutInto(1, count) : undefined, count <= printed.across ? cutInto(count, 1) : undefined]) {
@@ -366,15 +382,15 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
     while (count < total && !fits(count)) count += 1
     return count
   }
-  const fewestAcross = fewest(printed.across, (count) => largestZoom(blocksOf(project, cutInto(count, 1), frame), { width: area.width, height: Infinity }) >= floor)
-  const fewestDown = fewest(printed.down, (count) => largestZoom(blocksOf(project, cutInto(1, count), frame), { width: Infinity, height: area.height }) >= floor)
+  const fewestAcross = fewest(printed.across, (count) => zoomFor(blocksOf(project, cutInto(count, 1), frame), { width: area.width, height: Infinity }) >= floor)
+  const fewestDown = fewest(printed.down, (count) => zoomFor(blocksOf(project, cutInto(1, count), frame), { width: Infinity, height: area.height }) >= floor)
   for (let across = fewestAcross; across <= Math.min(printed.across, fewestAcross + MORE_PARTS); across += 1) {
     for (let down = fewestDown; down <= Math.min(printed.down, fewestDown + MORE_PARTS); down += 1) {
       if (across * down === 1) continue
       const cut = cutInto(across, down)
       const blocks = blocksOf(project, cut, frame)
-      const zoom = Math.min(partCap, largestZoom(blocks, area))
-      if (zoom >= floor) choices.push({ cut, zoom, onPageOne: false, sheets: 1 + sheetsAt(blocks, zoom, area) })
+      const zoom = Math.min(partCap, zoomFor(blocks, area))
+      if (zoom >= floor) choices.push({ cut, zoom, onPageOne: false, sheets: 1 + sheetsFor(blocks, zoom, area) })
     }
   }
 
@@ -389,7 +405,7 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
   let { cut } = best
   const keeps = (tried: Cut) => {
     const blocks = blocksOf(project, tried, frame)
-    return best.zoom <= largestZoom(blocks, room) && sheetsAt(blocks, best.zoom, room) === best.sheets - (best.onPageOne ? 0 : 1)
+    return best.zoom <= zoomFor(blocks, room) && sheetsFor(blocks, best.zoom, room) === best.sheets - (best.onPageOne ? 0 : 1)
   }
   const across = snappedSide(cut.across)
   if (across && keeps({ ...cut, across })) cut = { ...cut, across }
@@ -398,7 +414,7 @@ export function planPrint(project: Shape, options: PlanOptions): PrintPlan {
 
   const { zoom } = best
   const blocks = blocksOf(project, cut, frame)
-  const sizes = boxesAt(blocks, zoom, room)
+  const sizes = boxesAt(blocks, zoom, room, bands)
   const placed = packSheets(sizes, room)
   const sheets = sheetCount(placed)
   // A Schema whole on one sheet is centred across it; parts keep the left margin.

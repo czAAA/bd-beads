@@ -31,7 +31,7 @@ Vamos a contarlo para una tira pequeña de cuentas Miyuki Delica 11/0: **6 cuent
 
 Multiplica P, W y Bw, y luego suma T:
 
-- **P** (passes): las pasadas, cuántas veces cruza el hilo la tira. Duplica el alto en cuentas y resta 1: 2 × 12 − 1 = 23. La app lo muestra debajo de tu patrón: **1/23**.
+- **P** (passes): las pasadas, cuántas veces cruza el hilo la tira. Duplica el alto en cuentas y resta 1: 2 × 12 − 1 = 23. La app cuenta filas, las dos primeras en una sola tira, así que debajo de tu patrón muestra una más: **1&2/24**.
 - **W** (width): el ancho en cuentas.
 - **Bw** (bead width): el ancho de una cuenta, aquí 0,13 cm.
 - **T** (tails): las colas, hilo de sobra para los dos extremos.

@@ -18,7 +18,8 @@ import { rotateFrame } from '../domain/rotate'
 import { frameById } from '../domain/layerRecord'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
 import type { FrameSettings } from '../domain/frameShape'
-import { frameRowOrder, moveToRow, passLine } from '../domain/rowProgress'
+import { frameRowOrder, moveToRow } from '../domain/rowProgress'
+import { rowLabel } from '../domain/rowNumbers'
 
 const R = '#e63746'
 interface Look {
@@ -67,9 +68,15 @@ describe('a Frame that starts on a shifted line (ticket 1466)', () => {
     const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
     const placed = (axis: RulerLabel['axis']) => labels.filter((label) => label.axis === axis).map((label) => [label.text, axis === 'column' ? label.x : label.y])
     const beads = (at: (index: number) => number) => Array.from({ length: 12 }, (_, index) => [`${index + 1}`, at(index)])
+    // Rows count as woven (ticket 1508), each number level with its own beads; "1&2" between peyote's two halves.
+    const order = frameRowOrder(subject, ref)
+    const level = (row: number, column: number) => surface.beadToPoint({ row, column }, ref).y
+    const drop = 'peyoteDrop' in techniqueSettings ? techniqueSettings.peyoteDrop : undefined
+    const rows = Array.from({ length: 12 }, (_, row) => order.marksOf({ row, column: 0 }).map((mark) => [rowLabel(mark), mark.column === undefined && drop ? (level(row, 0) + level(row, drop)) / 2 : level(row, mark.column ?? 0)])).flat()
 
     expect(placed('column')).toEqual(beads((column) => surface.beadToPoint({ row: 0, column }, ref).x))
-    expect(placed('row')).toEqual(beads((row) => surface.beadToPoint({ row, column: 0 }, ref).y))
+    expect(rows).toHaveLength(drop ? 23 : 12)
+    expect(placed('row')).toEqual(rows)
   })
 })
 
@@ -159,7 +166,7 @@ describe('the numbers of a ruled box', () => {
     }
   })
 
-  it('count from the top-left as seen when the Canvas and the Frame turn differently (spec 1234)', () => {
+  it('count their columns from the top-left as seen when the Canvas and the Frame turn differently (spec 1234)', () => {
     for (const canvasTurn of [0, 90, 180, 270] as const) {
       for (const angle of [0, 90, 180, 270] as const) {
         const turned = { row: 0, column: 0, rows: 3, columns: 4, technique: 'loom' as const, ...(angle % 180 ? { quarterTurns: 1 as const } : {}) }
@@ -172,11 +179,9 @@ describe('the numbers of a ruled box', () => {
         const middle = surface.laidBox(laid.boxes[0]!, ref)
         const sides = new Set(labels.map(({ x, y }) => (Math.abs(x - middle.x - middle.width / 2) > Math.abs(y - middle.y - middle.height / 2) ? (x < middle.x ? 'left' : 'right') : y < middle.y ? 'top' : 'bottom')))
         expect([...sides].sort(), why).toEqual(['left', 'top'])
-        // 1 is at the top-left as seen: the first of the top ruler is its leftmost, the first of the left ruler its topmost.
-        const top = labels.filter((label) => label.y < Math.min(...labels.map((each) => each.y)) + 1)
-        const left = labels.filter((label) => label.x < Math.min(...labels.map((each) => each.x)) + 1)
-        expect(top.reduce((a, b) => (b.x < a.x ? b : a)).text, why).toBe('1')
-        expect(left.reduce((a, b) => (b.y < a.y ? b : a)).text, why).toBe('1')
+        // 1 is at the top-left as seen on the columns' ruler, wherever it stands; rows count as woven (ticket 1508).
+        const columns = labels.filter((label) => label.axis === 'column')
+        expect(columns.reduce((a, b) => (b.x + b.y < a.x + a.y ? b : a)).text, why).toBe('1')
       }
     }
   })
@@ -328,6 +333,13 @@ describe('the first and last number (Rulers card, ticket 1278)', () => {
 
   it('give way, the first to the last, where even those two would touch', () => {
     expect(numbers(columns(5, { zoom: 0.1 }))).toEqual([5])
+  })
+
+  it.each([0.5, 0.6, 0.7, 0.8, 1])('take no line beside them away where peyote\'s two columns stand on a sheet at %s', (sheetScale) => {
+    const { labels } = framed({ row: 0, column: 0, rows: 7, columns: 13 }, { technique: 'peyote', sheetScale })
+    const rows = labels.filter((l) => l.axis === 'row').map((l) => l.text)
+
+    expect(rows.sort((a, b) => parseInt(a) - parseInt(b))).toEqual(['1&2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'])
   })
 })
 
@@ -539,7 +551,8 @@ describe('the rulers of a Frame woven in its own Technique (ticket 492)', () => 
 
   it('number the rows at the Frame\'s own pitch, from its corner', () => {
     const rows = labels.filter((l) => l.axis === 'row' && l.x < 0)
-    expect(rows.map((l) => l.text)).toEqual(['1', '2', '3'])
+    // Brick stitch is woven from the bottom (ticket 1508).
+    expect(rows.map((l) => l.text)).toEqual(['3', '2', '1'])
     expect(rows.map((l) => l.y)).toEqual([10, 30, 50])
   })
 
@@ -592,8 +605,11 @@ describe('the numbers of a staggered Frame lying turned (ticket 1248)', () => {
     const left = labels.filter((label) => label.x < shown.x && label.y >= shown.y)
 
     expect(top.length + left.length).toBe(labels.length)
-    expect(new Set(top.map((label) => Math.round(label.y))).size).toBe(1)
-    expect(new Set(left.map((label) => Math.round(label.x))).size).toBe(1)
+    // Peyote's rows stand in two lines, one per number of a picture line (ticket 1508).
+    const lines = (of: (label: RulerLabel) => number, labelsOn: RulerLabel[]) => new Set(labelsOn.filter(({ text }) => !text.includes('&')).map((label) => Math.round(of(label)))).size
+    const [rowsSide, columnsSide] = quarterTurns % 2 ? [top, left] : [left, top]
+    expect(lines(quarterTurns % 2 ? (label) => label.y : (label) => label.x, rowsSide)).toBe(technique === 'peyote' ? 2 : 1)
+    expect(lines(quarterTurns % 2 ? (label) => label.x : (label) => label.y, columnsSide)).toBe(1)
     for (const label of top) expect(label.y + label.height / 2).toBeLessThan(shown.y - line)
     for (const label of left) expect(label.x + label.width / 2).toBeLessThan(shown.x - line)
   })
@@ -618,21 +634,24 @@ describe('every ruler counts left to right and top to bottom as seen (ticket 116
     return rulerLayout(subject, view(view().scrollToCentre(sheet)), { fontPx: 11, numbers: true }, frameIdIn(subject)).labels
   }
 
-  it('counts the Frame\'s from 1 at the left and at the top at every Canvas turn', () => {
+  const from1 = (numbers: string[]) => numbers.map((_, index) => String(index + 1))
+  /** The columns read from 1 at the left or top; the rows, numbered as woven (ticket 1508), from whichever end. */
+  const expectCounted = ([rows, columns]: string[][], why: string) => {
+    expect(columns, why).toEqual(from1(columns!))
+    expect([from1(rows!), from1(rows!).reverse()], why).toContainEqual(rows)
+  }
+
+  it('counts the Frame\'s columns from 1 at the left and at the top at every Canvas turn, its rows as woven', () => {
     for (const rotation of TURNS) {
       const sides = asSeen(framed(sheet, rotation), 'frame')
-      expect(sides.map((numbers) => numbers.length).sort(), `${rotation}°`).toEqual([3, 4])
-      for (const numbers of sides) {
-        expect(numbers, `${rotation}°`).toEqual(numbers.map((_, index) => String(index + 1)))
-      }
+      expect(sides.map((numbers) => numbers.length), `${rotation}°`).toEqual([3, 4])
+      expectCounted(sides, `${rotation}°`)
     }
   })
 
   it('counts a Frame lying a quarter round the same way, at every Canvas turn', () => {
     for (const rotation of TURNS) {
-      for (const numbers of asSeen(framed({ ...sheet, quarterTurns: 1 }, rotation), 'frame')) {
-        expect(numbers, `${rotation}°`).toEqual(numbers.map((_, index) => String(index + 1)))
-      }
+      expectCounted(asSeen(framed({ ...sheet, quarterTurns: 1 }, rotation), 'frame'), `${rotation}°`)
     }
   })
 
@@ -648,33 +667,22 @@ describe('every ruler counts left to right and top to bottom as seen (ticket 116
   })
 
   it('makes every 5th number counted that way the bold one', () => {
+    // Turned half round, the 5th row woven is still row 5 (ticket 1508).
     const tall = { ...sheet, rows: 7 }
     const labels = framed(tall, 180)
-    expect([...new Set(labels.filter((label) => label.axis === 'row' && label.fifth).map((label) => `${label.index}:${label.text}`))]).toEqual(['2:5'])
+    expect([...new Set(labels.filter((label) => label.axis === 'row' && label.fifth).map((label) => `${label.index}:${label.text}`))]).toEqual(['4:5'])
   })
 
-  it('gives the counter the number the ruler shows on the current pass\'s line (ticket 0849)', () => {
+  it('gives the counter the number the ruler shows on the current pass (tickets 0849, 1508)', () => {
     const peyote = { ...sheet, rows: 5, technique: 'peyote' as const }
-    for (const rotation of [0, 90, 180, 270] as const) {
+    for (const rotation of TURNS) {
       const made = bareProject({ technique: 'peyote', frame: { ...peyote, angle: rotation } })
       const subject = moveToRow(made, 3, frameIdIn(made))
       const ref = frameIdIn(subject)
       const surface = surfaceView({ space: OPEN_SPACE, technique: 'peyote', frame: placedFrame(subject, ref)!, frameLayer: ref, frameDrawing: ownDrawing(), rotation: 0, zoom: 1, viewport: { width: 2000, height: 2000 } })
       const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true }, ref)
-      // The number standing at the current pass's first bead, on the rows' ruler (rulerRenderer's `numbersPass`): the
-      // label nearest it, all of the ruler standing as far off the line.
-      const line = frameRowOrder(subject, ref).lineOf(3)!
-      const first = surface.beadToPoint({ row: line, column: 0 }, ref)
-      const own = labels.filter((label) => label.kind === 'frame' && label.axis === 'row')
-      // The ruler runs along x on top and along y at the side: how far a number is off the bead is measured along it.
-      const spread = (of: (label: RulerLabel) => number) => Math.max(...own.map(of)) - Math.min(...own.map(of))
-      const alongX = spread((label) => label.x) > spread((label) => label.y)
-      const stands = (label: RulerLabel) => Math.abs(alongX ? label.x - first.x : label.y - first.y)
-      // The label of the pass's line (what `numbersPass` takes) shows the counter's number and stands at the bead's line,
-      // at most the half bead a staggered edge lies off it.
-      const shown = own.find((label) => label.position === line)!
-      expect(shown.text, `${rotation}°`).toBe(String(passLine(subject, ref)!.line))
-      expect(stands(shown), `${rotation}° stands`).toBeLessThanOrEqual(10)
+      const own = labels.filter((label) => label.kind === 'frame' && label.pass === 3)
+      expect(own.map((label) => label.text), `${rotation}°`).toEqual([String(frameRowOrder(subject, ref).numbersOf(3)!.first)])
     }
   })
 })
@@ -761,9 +769,9 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
   }
   const upTo = (count: number) => Array.from({ length: count }, (_, index) => index + 1)
 
-  it('number the top\'s rows, and the fringe\'s strands and rows, from the top-left, with no line round them', () => {
+  it('number the top\'s rows from its base, the fringe\'s strands and rows from the top-left, with no line round them', () => {
     const view = viewOf(earring())
-    expect(rulersOfParts(view)).toEqual({ '0 row': upTo(6), '1 column': upTo(6), '1 row': upTo(9) })
+    expect(rulersOfParts(view)).toEqual({ '0 row': upTo(6).reverse(), '1 column': upTo(6), '1 row': upTo(9) })
     expect(view.layout.boxes.filter((box) => box.kind === 'frame').map((box) => box.outlined)).toEqual([false, false])
   })
 
@@ -799,7 +807,8 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
       const rows = (part: number) => view.layout.labels.filter((label) => label.axis === 'row' && label.part === view.parts[part]!.base).sort((a, b) => a.y - b.y)
       const [top, fringe] = [rows(0), rows(1)]
       expect(fringe.map(({ text }) => Number(text))).toEqual(upTo(38))
-      expect(top.map(({ text }) => Number(text))).toEqual(upTo(top.length))
+      // From the widest, both ways (ticket 1508): up to the point, then on down under the widest.
+      expect(top.map(({ text }) => Number(text))).toEqual([...upTo(9).reverse(), ...upTo(top.length).slice(9)])
       // Down to the widest row at least, and short of its 17.
       expect(top.length).toBeGreaterThanOrEqual(9)
       expect(top.length).toBeLessThan(17)

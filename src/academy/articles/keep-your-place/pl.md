@@ -42,9 +42,9 @@ Rzędy oznaczone jako gotowe są zablokowane, więc przypadkowe dotknięcie nie 
 
 ## Jak liczy się peyote
 
-Peyote robi się po pół linii naraz, więc na ramce peyote aplikacja liczy **przejścia**, po jednym na każde przejście wzdłuż paska. Pierwsze przejście to całe pierwsze nawleczenie, rzędy 1 i 2 razem; każde następne przejście to jeden rząd peyote, co drugi koralik linii. Licznik mówi na przykład **„Przejście 7 z 41 · rząd 18”**: przejście, na którym jesteś, a potem linię ramki, w której leżą jego koraliki, według numeracji linijek.
+Peyote robi się po pół linii naraz, a aplikacja liczy te rzędy tak jak wydrukowany schemat: **„Rzędy 1&2 z 42”** to całe pierwsze nawleczenie, a każdy następny rząd ma swój numer: **„Rząd 3 z 42”**, **„Rząd 4 z 42”** i tak dalej.
 
-Wydrukowany schemat liczy te same rzędy: jego linia 1&2 to przejście 1, jego rząd 3 to przejście 2, a dalej numer każdego rzędu jest o jeden większy niż numer przejścia.
+Te same numery stoją przy ramce. Jedna linia wzoru to dwa rzędy, więc ma dwa numery, każdy na wysokości swoich koralików.
 
 Na rysunku rząd 7 jest zaczęty z prawej:
 

@@ -50,6 +50,6 @@ describe("the Welcome section's words (tickets 0830, 1157)", () => {
   })
 
   it("names the cuff with the counter's own words", () => {
-    expect(cuffName(en, moveToRow(wovenCuff(), 6, frameIdIn(wovenCuff())))).toBe('Peacock feather cuff in peyote, being woven: Pass 7 of 95, row 45')
+    expect(cuffName(en, moveToRow(wovenCuff(), 6, frameIdIn(wovenCuff())))).toBe('Peacock feather cuff in peyote, being woven: Row 8 of 96')
   })
 })

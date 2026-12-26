@@ -49,7 +49,7 @@ English follows the audit's proposal (UX-015, UX-017); the other languages are p
 
 ## Row progress's words (ticket 0972)
 
-The counter names its step in the announcer's words: `{unit} {current} of {total}` above ("Row 7 of 10", "Pass 3 of 27" on peyote, with "· row 2" after it); the announcer reads the same step with the rulers' row, `{step}, row {line}`. The back step says where it goes.
+The counter names its step in the announcer's words: `{unit} {current} of {total}` above ("Row 7 of 10"), or `Rows {rows} of {total}` where a step weaves more than one row ("Rows 1&2 of 28", ticket 1508); the announcer reads the same words. The back step says where it goes.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
@@ -59,7 +59,7 @@ The counter names its step in the announcer's words: `{unit} {current} of {total
 
 English follows the audit (UX-059, UX-062, UX-063); whether a peyote beader says "pass" or "row" for a step is open for a beader's answer.
 
-## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26, not yet in the app)
+## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; only the counter's "Rows {first}&{last} of {total}" is in the app yet)
 
 The two switches beside Letters (BeadBoard card), the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
 
