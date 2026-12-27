@@ -13,39 +13,39 @@ Woven side by side, each shape makes a different surface, even from the same pat
 
 ## Miyuki
 
-::drawing[miyuki-shapes]
+A family company from Fukuyama, in Japan's Hiroshima prefecture, making glass beads since 1949. Delica is its own bead, made for weaving.
 
-A Delica is a short piece of drinking straw, and a Round is a doughnut.
+::drawing[miyuki-shapes]
 
 ### Delica
 
+A short piece of drinking straw: straight sides and flat ends. The beads close up with almost no gaps, so the piece is smooth and small details stay sharp. The walls are thin and the hole is wide, so there is room for the thread to go through again. Take it for peyote and brick stitch, and start with 11/0, the most common size.
+
 ::drawing[delica-sizes]
 
-Smooth and even. The sides are straight and the ends flat, so the beads close up with almost no gaps, and small details stay sharp. The walls are thin and the hole is wide, so there is room for the thread to go through again. Take it for peyote and brick stitch, and start with 11/0, the most common size.
-
 ### Round
+
+A tiny doughnut, soft and bumpy. The edges are rounded, so small gaps stay between the beads and each one stands out. Take it for strung pieces, and where you want to feel the texture.
 
 ::drawing[round-sizes-miyuki]
 
-Soft and bumpy. The edges are rounded, so small gaps stay between the beads and each one stands out. Take it for strung pieces, and where you want to feel the texture.
-
 ## TOHO
+
+A glass bead maker from the city of Hiroshima, at work since the 1950s. Its Round comes in more sizes in the app, and it has a Cube.
 
 ::drawing[toho-shapes]
 
-A Cube is a tiny dice, and TOHO has a Round of its own.
-
 ### Cube
+
+A tiny dice, for straight lines, like tiles. The sides are flat and about as long as they are high, so a square in the pattern comes out close to square. Take it for the loom, where beads stand in straight rows and columns. Its size is its side: 1.5 mm.
 
 ::drawing[cube-sizes]
 
-Straight lines, like tiles. The sides are flat and about as long as they are high, so a square in the pattern comes out close to square. Take it for the loom, where beads stand in straight rows and columns. Its size is its side: 1.5 mm.
-
 ### Round
 
-::drawing[round-sizes-toho]
+The same doughnut as Miyuki's, but the same number isn't always the same bead: an 11/0 is a little bigger here. Keep to one maker in one piece, or the rows come out uneven.
 
-As soft and bumpy as Miyuki's, in more sizes. The same number isn't always the same bead: an 11/0 is a little bigger here. Keep to one maker in one piece, or the rows come out uneven.
+::drawing[round-sizes-toho]
 
 ## Set your bead in the app
 
