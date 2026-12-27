@@ -14,12 +14,15 @@ const props = defineProps<{
   actions: Pick<FrameActions, 'setColorCounts' | 'setBeadOrder'>
 }>()
 
+const SWITCHES = {
+  'color-counts': { isOn: colorCountsOn, set: 'setColorCounts' },
+  'bead-order': { isOn: beadOrderOn, set: 'setBeadOrder' },
+} as const
+
 const action = computed(() => controlAction(props.id))
 const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
-const on = computed(() => (props.id === 'bead-order' ? beadOrderOn : colorCountsOn)(props.project, props.frame))
-const set = (value: boolean) => (props.id === 'bead-order' ? props.actions.setBeadOrder(value) : props.actions.setColorCounts(value))
 </script>
 
 <template>
-  <AppSwitch :model-value="on" :action="action" :deps="deps" :data-testid="id" @update:model-value="set" />
+  <AppSwitch :model-value="SWITCHES[id].isOn(project, frame)" :action="action" :deps="deps" :data-testid="id" @update:model-value="actions[SWITCHES[id].set]" />
 </template>

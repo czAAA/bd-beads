@@ -112,6 +112,8 @@ type Point = { x: number; y: number }
 
 /** A row whose way over it leans up by less than this, of 1, runs up and down: its tabs are at its right. */
 const UPRIGHT = 0.25
+/** Of the layer's px: this near its middle, a bead is no nearer to one edge than to the other. */
+const MIDDLE_PX = 0.5
 
 /** The way out of the row at a bead, in its layer (`out`) and on the screen (`seen`), and how far the row's raised edge
  * is that way from the bead's middle: over it on the screen (at its right where the row runs up and down), under it for
@@ -132,9 +134,8 @@ function rowEdges(context: DrawingContext, cells: readonly PassCell[], { kind, s
     const [back, on] = [Math.min(...stack), Math.max(...stack)]
     const up = Math.abs(screen.y) > UPRIGHT * long ? screen.y < 0 : screen.x > 0
     const outside = first && positionKey(first) === positionKey(cell.position) ? -1 : 1
-    // In a stack's middle neither edge is nearer.
     const lean = kind === 'round' || kind === 'loop' ? -along(middle) * outside : -(back + on)
-    const way = (Math.abs(lean) > 0.5 ? lean > 0 : up) ? 1 : -1
+    const way = (Math.abs(lean) > MIDDLE_PX ? lean > 0 : up) ? 1 : -1
     return {
       out: { x: x * way, y: y * way },
       seen: { x: (screen.x / long) * way, y: (screen.y / long) * way },

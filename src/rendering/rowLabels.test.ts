@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { frameOf } from '../domain/layerRecord'
 import { startSideOf } from '../domain/passStart'
+import type { PickUp } from '../domain/pickUp'
 import type { Project } from '../domain/project'
 import type { Technique, Weave } from '../domain/weave'
 import { frameIdIn } from '../testUtils/frameId'
@@ -155,34 +156,42 @@ describe('the row\'s beads numbered in the order they are picked up (ticket 1518
     }
   })
 
-  it('puts the tab under a Drop\'s lower bead and over its upper one', () => {
-    const project = projectOf('brick', 'rrbb', { settings: { brickDrop: 2 }, current: 1 })
-    const { tabs } = drawn(project, { order: true })
-    const on = drawn(project, order).texts
-    const [top, bottom] = [Math.min(...on.map(({ y }) => y)), Math.max(...on.map(({ y }) => y))]
-    expect(tabs).toHaveLength(2)
-    const first = on.find(({ text }) => text === '1')!
-    const tab = tabs.find(({ x }) => x === first.x)!
-    expect(tab.y < top || tab.y > bottom).toBe(true)
-    expect(tab.y > bottom).toBe(first.y === bottom)
-  })
-
-  it('puts a round\'s tabs outside it, but inside for the bead the needle stands at', () => {
-    const [top, bottom] = [{ row: 0, column: 0 }, { row: 4, column: 0 }]
-    const at = (position: typeof top, color: string) => ({ position, color, x: 40, y: position.row * 20, width: 20, height: 20 })
-    const [firstTwo, lastTwo] = [[top, { row: 1, column: 0 }], [bottom, { row: 3, column: 0 }]]
-    const pickUp = { pass: 1, kind: 'round' as const, positions: [...firstTwo, ...lastTwo], groups: [{ color: COLORS.r!, positions: firstTwo }, { color: COLORS.b!, positions: lastTwo }] }
-    const tabsAt = (kind: 'round' | 'row') => {
+  describe('where a tab stands', () => {
+    /** Boxes of 20px by row and column, each of `starts` the first of a color group of two. */
+    const tabsOf = (kind: PickUp['kind'], beads: [row: number, column: number][], starts: number[], more: Partial<PickUp> = {}, turned = 0) => {
+      const positions = beads.map(([row, column]) => ({ row, column }))
+      const groups = starts.map((at) => ({ color: COLORS.r!, positions: [positions[at]!, { row: 99, column: at }] }))
+      const cells = positions.map((position) => {
+        const centre = { x: position.column * 20 + 10, y: position.row * 20 + 10 }
+        return { position, color: COLORS.r!, width: 20, height: 20, ...(turned ? { x: -10, y: -10, turned: { centre, angle: turned, radius: 2 } } : { x: centre.x - 10, y: centre.y - 10 }) }
+      })
+      const pickUp = { pass: 1, kind, positions, groups, ...more }
       const { context, calls } = recordingContext()
-      const numbers = rowNumbersOf(pickUp, { counts: true, order: true, zoom: 1 })!
-      drawRowNumbers(context, [at(top, COLORS.r!), at(bottom, COLORS.b!)], { ...pickUp, kind }, numbers, { zoom: 1, theme, covered: new Set() })
-      return drawnTabs(calls).map(({ y }) => y)
+      drawRowNumbers(context, cells, pickUp, rowNumbersOf(pickUp, { counts: true, order: true, zoom: 1 })!, { zoom: 1, theme, covered: new Set() })
+      // From its bead's middle: which way it is.
+      return drawnTabs(calls).map(({ x, y }, tab) => {
+        const { row, column } = positions[starts[tab]!]!
+        const [across, down] = [x - (column * 20 + 10), y - (row * 20 + 10)]
+        return Math.abs(across) > Math.abs(down) ? (across > 0 ? 'right' : 'left') : down > 0 ? 'under' : 'over'
+      })
     }
-    const [first, last] = tabsAt('round')
-    expect(first).toBeGreaterThan(20)
-    expect(last).toBeGreaterThan(100)
-    expect(tabsAt('row').map((y) => y < 80)).toEqual([true, true])
-    expect(tabsAt('row')[0]).toBeLessThan(0)
+
+    it('is over a level row, at the right of one that runs up and down, a strand\'s too', () => {
+      expect(tabsOf('row', [[0, 0], [0, 1]], [0])).toEqual(['over'])
+      expect(tabsOf('row', [[0, 0], [1, 0]], [0], {}, Math.PI / 2)).toEqual(['right'])
+      expect(tabsOf('strand', [[0, 0], [1, 0]], [0])).toEqual(['right'])
+    })
+
+    it('is over a stack\'s upper bead and its middle one, under its lower one', () => {
+      const stack: [number, number][] = [[0, 0], [1, 0], [2, 0]]
+      expect(tabsOf('row', stack, [0, 1, 2], { stitches: [stack.map(([row, column]) => ({ row, column }))] })).toEqual(['over', 'over', 'under'])
+    })
+
+    it('is outside a loop and a round, but inside a round for the bead the needle stands at', () => {
+      expect(tabsOf('loop', [[0, 0], [2, 2], [0, 4]], [0, 2])).toEqual(['left', 'right'])
+      expect(tabsOf('round', [[0, 2], [2, 0], [4, 2], [2, 4]], [0, 2])).toEqual(['under', 'under'])
+      expect(tabsOf('round', [[4, 2], [2, 0], [0, 2], [2, 4]], [0, 2])).toEqual(['over', 'over'])
+    })
   })
 
   it('says a Star\'s face bead once, by the first of its two numbers', () => {
