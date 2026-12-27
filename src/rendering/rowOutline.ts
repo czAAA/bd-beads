@@ -130,8 +130,8 @@ function strokeCased(context: DrawingContext, lines: readonly Line[], { width, e
 }
 
 /** `cells` are the current pass's on screen, `pickUp` what goes on the needle (none for a join); `zoom` is screen px a
- * layer px. A bead with one of `labels`, or of `letters` where there are none, has it in the middle. */
-export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters, labels }: { weave: Weave; zoom: number; theme: Theme; letters?: Readonly<Record<string, string>>; labels?: RowLabels }): void {
+ * layer px. A bead with one of `labels`, or of `letters` where there are none, has it in the middle. `threaded`, the thread goes through the row: no stitch lines. */
+export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters, labels, threaded }: { weave: Weave; zoom: number; theme: Theme; letters?: Readonly<Record<string, string>>; labels?: RowLabels; threaded?: boolean }): void {
   const px = 1 / zoom
   const scale = lineScale(zoom, cellSizePx(weave.technique, weave.cell)) * px
   const written = ({ position, color }: PassCell) => (labels ? labels.has(positionKey(position)) : color !== null && !!letters?.[color])
@@ -171,7 +171,7 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
   if (!pickUp?.stitches) {
     const ties = groups.flatMap(({ positions }) => steps(positions, (from, to) => tieOf(from, to, TIE_PX.into * scale)))
     strokeCased(context, ties, { width: TIE_PX.width * scale, edge: TIE_PX.case * scale, color: theme.marker }, theme)
-  } else if (large) {
+  } else if (large && !threaded) {
     const room = ({ written, box }: Shown) => (written ? LETTER_ROOM * Math.min(box.width, box.height) : 0)
     const lines = pickUp.stitches.flatMap((stitch) => steps(stitch, (from, to): Line => {
       const { long, at } = between(from.centre, to.centre)

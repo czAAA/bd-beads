@@ -4,6 +4,7 @@ import type { GridPosition } from './grid'
 import { columnsGeometry } from './columnsGeometry'
 import { rowsGeometry } from './rowsGeometry'
 import { fromBottom, fromTop, fromWidest, onward, type RowSteps } from './rowSteps'
+import { downAndUp, thereAndBack, throughRowBefore, type RowThread } from './rowThread'
 import { settingValue, type SettingSpec } from './settingSpec'
 import type { CellCenter, GeometryNumber, GeometryRef, GeometryStrategy, WeaveGeometry } from './weaveGeometry'
 
@@ -75,6 +76,8 @@ interface TechniqueRules<G extends GeometryRef = GeometryRef> {
   startOrientation: number
   /** Ask the Row order, never these: it holds what was chosen when the first row was marked done. */
   rowSteps: RowSteps
+  /** The way the thread goes through one of its rows. */
+  rowThread: RowThread
   geometry: G
   /** In the order they are offered; one that sets a number of its geometry sets one of this geometry's own. */
   settings: readonly TechniqueSetting<GeometryNumber<G>>[]
@@ -97,6 +100,7 @@ const TECHNIQUE_RULES = {
     threadDirection: 'leftToRight',
     startOrientation: 0,
     rowSteps: { first: fromTop, next: onward },
+    rowThread: thereAndBack,
     geometry: { kind: 'rows', shifted: false, shift: 0, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [],
     wordChart: { marked: false },
@@ -107,6 +111,7 @@ const TECHNIQUE_RULES = {
     threadDirection: 'leftToRight',
     startOrientation: 90,
     rowSteps: { first: fromBottom, next: onward },
+    rowThread: throughRowBefore,
     geometry: { kind: 'columns', shift: 0.5, cellAspect: 1, roundness: ROUNDED_BEAD_CORNER, passes: 'twoAfterFirst', block: ONE_LINE_BLOCK },
     settings: [PEYOTE_DROP_SETTING],
     wordChart: { marked: true },
@@ -117,6 +122,7 @@ const TECHNIQUE_RULES = {
     threadDirection: 'topToBottom',
     startOrientation: 0,
     rowSteps: { first: fromWidest, next: onward },
+    rowThread: downAndUp,
     geometry: { kind: 'rows', shifted: true, shift: 0.5, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [BRICK_DROP_SETTING],
     wordChart: { marked: true },

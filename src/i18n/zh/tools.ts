@@ -151,6 +151,8 @@ export const tools: ToolsTranslations = {
     frameFromStarter: '在当前视野中央用起始方案新建边框。',
     resetProgress: '清除所有已标记完成的行，从第一行重新开始。',
     noProgressToReset: '还没有已标记完成的行。',
+    showThread: '针会按穿线的走向走一遍这一行。',
+    clearThread: '这一行恢复原样。',
     moveFrame: '拖动可连同珠子一起移动边框。',
     rowProgressLockedFrame: '已有标记完成的行。请先重置进度，再更改边框。',
     frameSizeLocked: '已有标记完成的行。请先重置进度，再更改尺寸。',

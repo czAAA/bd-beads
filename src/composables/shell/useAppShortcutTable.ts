@@ -3,13 +3,14 @@ import { useKeyboardShortcuts, type KeyboardShortcut } from './useKeyboardShortc
 
 export type AppShortcutTableDeps = ControlDeps
 
-/** Enter on a focused button of a Frame's Row progress strip presses it, and must not move the row pointer as well. */
+/** Enter on a focused button of a Frame's Row progress strip, or on its needle, presses it, and must not move the row
+ * pointer as well. */
 function isFocusedOnRowProgressButton(event: KeyboardEvent): boolean {
   const target = event.target
   return (
     target instanceof HTMLElement &&
     target.tagName === 'BUTTON' &&
-    target.closest('.row-progress') !== null
+    target.closest('.row-progress, .row-needle') !== null
   )
 }
 

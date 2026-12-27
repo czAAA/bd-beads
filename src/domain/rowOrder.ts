@@ -44,11 +44,14 @@ export interface RowOrder {
   /** For the Word chart: a brick stitch Drop's block cut into stacks in the order they go on the needle, which
    * `positionsOf` lists row by row. Of `among`, else the whole pass; none where that is one row of beads. */
   stacksOf?(pass: number, among?: readonly GridPosition[]): GridPosition[][] | undefined
-  /** Whether the pass is the first block of stacks, a stack a stitch; every later one starts with two in one. */
+  /** Whether the pass is the first row or block of rows, which nothing holds yet: on brick stitch a ladder, a stack a
+   * stitch, where every later one starts with two in one. */
   isLadder?(pass: number): boolean
   /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
    * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
+  /** Of those, the beads the thread shows in on the face, a list each time it comes up from the back. */
+  faceOf?(pass: number): GridPosition[][] | undefined
   /** The rows woven, in that order; this and `rowStart` are none for a Custom frame. */
   wovenRows?: readonly number[]
   /** Whether it is picked up from the Frame's last column, along a row; a Custom frame has it only for rows worked
@@ -229,7 +232,8 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
     count,
     passAt,
     positionsOf,
-    ...(block > 1 ? { stacksOf, isLadder } : {}),
+    isLadder,
+    ...(block > 1 ? { stacksOf } : {}),
     lineOf: (pass) => lines[passes.lineOf(pass)]?.[0],
     numbersOf,
     marksOf,
@@ -246,6 +250,7 @@ interface LayoutPass {
   sides?: RoundSide[]
   spine?: SpineRow
   words?: GridPosition[]
+  face?: GridPosition[][]
   stacks?: GridPosition[][]
   ladder?: boolean
   backward?: boolean
@@ -282,16 +287,16 @@ function acrossSpine(row: readonly LayoutPosition[], number: number): { position
 /** A Star square's round, front and mirrored back: from the centre front's corner pair out arm j's half, in on the
  * back, out arm j + 1's half on the back, in on the front; its partial last round the ridge out and back in, the tip
  * once, single-bead corners. Round 1 is a ring of four. */
-function frontAndBack(round: readonly LayoutPosition[]): { positions: LayoutPosition[]; words: LayoutPosition[]; sides?: RoundSide[] } {
+function frontAndBack(round: readonly LayoutPosition[]): { positions: LayoutPosition[]; words: LayoutPosition[]; face: LayoutPosition[][]; sides?: RoundSide[] } {
   const own = round.filter(({ panel }) => panel === round[0]!.panel)
   const other = round.filter(({ panel }) => panel !== round[0]!.panel)
   const n = own.length
   if (other.length === 0) {
     const sides = [{ corner: 1, singles: n - 2 }, { corner: 1, singles: n - 2 }, { corner: 1, singles: 0 }]
-    return { positions: own, words: [...own, ...own.slice(0, -1).reverse()], sides }
+    return { positions: own, words: [...own, ...own.slice(0, -1).reverse()], face: [own], sides }
   }
   const words = [other[n - 1]!, ...own, ...[...own].reverse(), ...[...other].reverse(), ...other.slice(0, -1)]
-  return { positions: [...own, ...other], words, ...(n > 1 ? { sides: [0, 1, 2, 3].map(() => ({ corner: 2, singles: n - 2 })) } : {}) }
+  return { positions: [...own, ...other], words, face: [[other[n - 1]!, ...own], other], ...(n > 1 ? { sides: [0, 1, 2, 3].map(() => ({ corner: 2, singles: n - 2 })) } : {}) }
 }
 
 /** Those within a bead of the nearest, where a zip or hinge runs. */
@@ -355,9 +360,9 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
       const halves = layout.twoPasses && index > 0 ? [false, true].map((low) => positions.filter(({ column }) => lower.has(column) === low)) : [positions]
       for (const half of halves.filter((each) => each.length > 0)) {
         const number = passes.length - first + 1
-        const reading: { positions: LayoutPosition[]; sides?: RoundSide[]; words?: LayoutPosition[]; spine?: SpineRow } =
+        const reading: { positions: LayoutPosition[]; sides?: RoundSide[]; words?: LayoutPosition[]; face?: LayoutPosition[][]; spine?: SpineRow } =
           lines !== 'round' ? (layout.acrossSpine ? acrossSpine(half, number) : { positions: half }) : layout.back ? frontAndBack(half) : fromCornerPair(half)
-        const { positions: read, sides, words, spine } = reading
+        const { positions: read, sides, words, face, spine } = reading
         // Rows are numbered one by one, a Drop's block taking several; a peyote top counts its passes.
         const rows = lines === 'row' && !layout.twoPasses ? new Set(half.map(({ row }) => row)).size : 0
         const numbered = rows ? { number: rowsBefore + 1, ...(rows > 1 ? { last: rowsBefore + rows } : {}) } : { number }
@@ -367,7 +372,7 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         // An earring's top names its rows the way the work grows, away from its first block.
         const stacks = lines === 'row' && layout.rowsAPass ? inStacks(named(read), 1, index === 0) : undefined
         const sided = { ...(backAndForth ? { backward } : {}), ...(startsUnder ? { otherEndOf: first } : {}) }
-        passes.push({ step, positions: named(read), ...sided, ...(stacks ? { stacks, ladder: index === 0 } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
+        passes.push({ step, positions: named(read), ...sided, ladder: index === 0, ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(face ? { face: face.map(named) } : {}), ...(spine ? { spine } : {}) })
       }
     }
   }
@@ -418,6 +423,7 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     stacksOf: (pass) => passes[pass]?.stacks,
     isLadder: (pass) => passes[pass]?.ladder === true,
     wordsOf: (pass) => passes[pass]?.words,
+    faceOf: (pass) => passes[pass]?.face,
     ...(layout.backAndForth ? { backwardOf: (pass: number) => passes[pass]?.backward === true, otherEndOf: (pass: number) => passes[pass]?.otherEndOf } : {}),
   }
   layoutOrders.set(layout, order)

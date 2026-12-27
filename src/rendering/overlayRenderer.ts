@@ -28,6 +28,7 @@ import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, pass
 import { dropShadow, showsShadow } from './raisedShadow'
 import { drawRowNumbers, rowNumbersOf } from './rowLabels'
 import { drawRowOutline } from './rowOutline'
+import type { RowThread } from './threadRun'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
 import { drawTile, markLookAt, markLookOf } from './tonalTiles'
@@ -129,6 +130,8 @@ export interface OverlayInput {
   areaSheet?: { surface: SurfaceView; outset: Outset }
   /** Never given by an export. */
   rowMotion?: RowMotion
+  /** Never given by an export. */
+  thread?: RowThread
   /** As for renderProject, and the outline round the beads that would change. Never given by an export. */
   replaceLook?: ReplaceLook
   /** The Frames' sheets in the Canvas's grid px, which the outline round Canvas beads stops at. */
@@ -920,7 +923,7 @@ function onFrame(frame: FrameSheet | undefined, geometry: LayerGeometry | undefi
 export function renderOverlay(context: DrawingContext, input: OverlayInput): void {
   // The one this surface is, else the first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
-  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, counts, order, mirror, mirrorArea, areaSheet, rowMotion, replaceLook, covered = [], layer } = input
+  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, counts, order, mirror, mirrorArea, areaSheet, rowMotion, thread, replaceLook, covered = [], layer } = input
 
   context.setTransform(1, 0, 0, 1, 0, 0)
   if (!input.over) context.clearRect(0, 0, region.width * pixelRatio, region.height * pixelRatio)
@@ -1043,7 +1046,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
       if (draft) drawBeadRings(context, inPass, sheetWeave, flatLook(theme))
       else {
-        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels })
+        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels, threaded: !!thread })
         // Under the pointer the bead shows what it would become, as it does without its Letter.
         const previewed = new Set([...sheetCells, ...sheetStamp].map(positionKey))
         if (numbers) drawRowNumbers(context, inPass, pickUp!, numbers, { zoom: zoom * scale, theme, covered: previewed })
@@ -1074,6 +1077,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       rowMarks: showRows,
       ...(replaceLook?.dims ? { markAlpha: REPLACE_DIM.rowMark } : {}),
       glide: rowMotion?.glide,
+      thread,
     }, ref)
   }
   if (space.open && ofFrame && rulers && frameEditing && frameById(project, ref)) {

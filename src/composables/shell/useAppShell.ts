@@ -70,6 +70,7 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { provideReplaceColor, useReplaceColorFlow } from '../palette/useReplaceColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
+import { useRowThread } from '../project/useRowThread'
 import { useRowInView } from '../canvas/useRowInView'
 import { useDuplicateProject } from '../project/useDuplicateProject'
 import { useLinkedFileNames } from '../project/useLinkedFileNames'
@@ -282,6 +283,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     currentProject,
     restore: (snapshot) => {
       rowOps.stopRowMotion()
+      rowThread.clear()
       editing.restore(snapshot)
     },
     settle: () => editing.settle(),
@@ -799,6 +801,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   useRowInView({ currentProject, bringIntoView, placed: viewPlaced, isAtFit })
   const rowOps = useRowOps({ ...flowDeps, replaceProject, announce })
+  const rowThread = useRowThread({ currentProject })
 
   if (!demo) useSaveOnPageHide(flushPendingSave, noteClosing)
 
@@ -989,6 +992,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     anyDialogOpen: () => dialogs.open.value !== undefined,
     backOutOfSelect: selectModes.backOutOfSelect,
     collapseFrame: backToCanvas,
+    clearThread: rowThread.clear,
     onUndo,
     onRedo,
     onSelectTool,
@@ -1076,7 +1080,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canvas: {
       t,
       locale,
-      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, replaceColor, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
+      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, replaceColor, rotateCanvasFlow, rotateFrameFlow, rowOps, rowThread, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
       readClipboardImage: services.readClipboardImage,
       onClosePage: closePage,
       activeProject,

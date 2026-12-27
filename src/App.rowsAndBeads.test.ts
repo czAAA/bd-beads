@@ -54,6 +54,25 @@ describe('App row progress', () => {
     expect(rowPress()).toBeUndefined()
   })
 
+  it('shows the thread from the needle\'s press, and puts the row back with Escape and with Undo (ticket 1519)', async () => {
+    const wrapper = await mountWithProject(15, 30)
+    const thread = () => wrapper.findComponent(ProjectSurface).props('thread')
+    const needle = () => wrapper.get('[data-testid="row-needle"]')
+    await pickColor(wrapper, defaultColorOf('red').id)
+    await click(wrapper, 0)
+    await click(wrapper, 40)
+
+    await needle().trigger('click')
+    expect(thread()).toBeDefined()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(thread()).toBeUndefined()
+
+    await needle().trigger('click')
+    await wrapper.find('[data-testid="strip-undo"]').trigger('click')
+    expect(thread()).toBeUndefined()
+  })
+
   it('says each row move aloud through the announcer (ticket 0934)', async () => {
     const wrapper = await mountWithProject(15, 30)
     await wrapper.find('[data-testid="margin-progress-next"]').trigger('click')

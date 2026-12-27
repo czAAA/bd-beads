@@ -41,7 +41,7 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 - Modals and the modal Pattern and Menu panels trap focus and return it to the opener. Escape closes the top-most thing: modal → sheet → menu → Selection → open disclosure row.
 - Focus is never hidden behind the header or the Dock (`scroll-margin`).
 
-- **Show the thread** (approved 2026-12-26, not yet in the app; ticket 1519): the current row's needle is a button named "Show the thread", and the button in its place while the thread shows is "Clear the thread", each with a 44px target and a Tooltip. Focus stays on the button in that place as one turns into the other. Escape clears the thread first, before it leaves an expanded Frame.
+- **Show the thread** (ticket 1519): the current row's needle is a button named "Show the thread", and the button in its place while the thread shows is "Clear the thread", each with a 44px target and a Tooltip. Focus stays on the button in that place as one turns into the other. Escape clears the thread first, before it leaves an expanded Frame.
 
 ## Beads and the keyboard
 

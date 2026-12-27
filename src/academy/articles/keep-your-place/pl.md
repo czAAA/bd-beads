@@ -26,7 +26,7 @@ Uwagi pod kolorami mówią, gdzie na obrazku jest rząd 1, a dla peyote także, 
 
 ## Pilnuj miejsca w aplikacji
 
-Otwórz projekt na tablecie albo laptopie obok koralików. Pod ramką, na arkuszu wokół niej, jest pasek **postępu rzędów**. Koraliki rzędu, nad którym pracujesz, mają obwódkę i są lekko uniesione; rzędy oznaczone jako gotowe są przyciemnione. Narysowana igła wskazuje koralik, od którego zaczyna się rząd. Liczba na koraliku mówi, ile koralików tego koloru nabrać jeden po drugim.
+Otwórz projekt na tablecie albo laptopie obok koralików. Pod ramką, na arkuszu wokół niej, jest pasek **postępu rzędów**. Koraliki rzędu, nad którym pracujesz, mają obwódkę i są lekko uniesione; rzędy oznaczone jako gotowe są przyciemnione. Narysowana igła wskazuje koralik, od którego zaczyna się rząd. Naciśnij ją, a przejdzie przez rząd tak, jak biegnie nić. Liczba na koraliku mówi, ile koralików tego koloru nabrać jeden po drugim.
 
 - **„Rząd gotowy”** oznacza bieżący rząd i przechodzi do następnego.
 - **„Rząd wstecz”** cofa o jeden, jeśli naciśniesz „Rząd gotowy” za wcześnie albo sprujesz rząd.
