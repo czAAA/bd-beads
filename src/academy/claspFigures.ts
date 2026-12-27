@@ -1,7 +1,7 @@
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 import { heading, threaded } from './beadSketch'
 import { CLASP_KINDS } from './claspKinds'
-import { arrow, flatBead, LONG, rounded, strokes, thread, type ZipFigure, type ZipMark } from './zipFigures'
+import { flatBead, LONG, rounded, strokes, thread, type ZipFigure, type ZipMark } from './zipFigures'
 
 // The Drawings of "Add a clasp" (HandDrawn card). A band lies flat, its beads' holes up; the beads that stand out of its
 // end are in the odd layers, unless it is `flush`, layer 0 being the top edge.
@@ -86,79 +86,55 @@ function start(hole: (layer: number) => { top: Point; bottom: Point }, layer: nu
   }
 }
 
-/** The thin half going up into the wide one, then all the way in: both tubes lie flat, their loops out to the sides. */
+/** A slide clasp, closed, between the two ends of a wide band. */
 function slideKind(): ZipFigure {
-  const [bead, layers, top] = [20, 7, 8]
+  const [bead, deep, layers, y] = [17, 3, 7, 54]
   const long = bead * LONG
-  const high = layers * long
-  const scene = (x: number, out: number, seed: number): ZipMark[] => {
-    const loops = [1, 3, 5].map((layer) => top + (layer + 0.5) * long)
-    const [wide, thin] = [10, 5.5]
-    return [
-      ...bandEnd({ edge: x - wide - 10, top, bead, layers, deep: 2, seed }).marks,
-      ...bandEnd({ edge: x + wide + 10, top: top + out, bead, layers, deep: 2, seed: seed + 300, goes: 'right' }).marks,
-      ...loops.flatMap((y) => Object.values(wireLoop({ x: x - wide - 5, y }, 5))),
-      ...loops.flatMap((y, at): ZipMark[] => [
-        { kind: 'wire', d: wobblyLine([{ x: x + thin, y: y + out }, { x: x + wide, y: y + out }], seed + 610 + at, 0.2) },
-        ...Object.values(wireLoop({ x: x + wide + 5, y: y + out }, 5)),
-      ]),
-      { kind: 'metal', d: box(x - thin, top + out + 4, 2 * thin, high - 4, seed + 630) },
-      { kind: 'metal', d: box(x - wide, top + out + high, 2 * wide, 7, seed + 631) },
-      { kind: 'metal', d: box(x - wide, top, 2 * wide, high, seed + 632) },
-      { kind: 'eye', d: wobblyLine([{ x: x + 5, y: top + 8 }, { x: x + 5, y: top + high / 2 }, { x: x + 5, y: top + high - 8 }], seed + 633, 0.3) },
-    ]
-  }
-  const [open, up] = [73, top + high + 14]
+  const top = y - (layers * long) / 2
+  const left = bead * (deep + 0.5) + 1
+  const right = left + 38
+  const high = layers * long - 6
   return {
-    width: 342,
-    height: 182,
+    width: Math.ceil(right + left + 1),
+    height: 108,
     marks: [
-      ...scene(open, 48, 1000),
-      { kind: 'way', d: wobblyLine([{ x: open - 26, y: up + 32 }, { x: open - 27, y: up + 16 }, { x: open - 26, y: up }], 71, 0.4) },
-      { kind: 'way', d: wobblyLine([{ x: open - 32, y: up + 8 }, { x: open - 26, y: up - 1 }, { x: open - 20, y: up + 8 }], 72, 0.4) },
-      ...arrow(153, 76),
-      ...scene(269, 0, 2000),
+      ...bandEnd({ edge: left, top, bead, layers, deep, seed: 201 }).marks,
+      ...bandEnd({ edge: right, top, bead, layers, deep, seed: 210, goes: 'right' }).marks,
+      ...[-2, 0, 2].flatMap((layer) => [left + 5, right - 5].map((x): ZipMark => ({ kind: 'wire', d: oval({ x, y: y + layer * long }, 4.5, 4.5, 67) }))),
+      { kind: 'metal', d: box(left + 9, y - high / 2, 20, high, 68) },
+      { kind: 'eye', d: wobblyLine([{ x: left + 19, y: y - high / 2 + 5 }, { x: left + 19, y }, { x: left + 19, y: y + high / 2 - 5 }], 69, 0.4) },
     ],
     numbers: [],
   }
 }
 
-/** The end of the band with a slide clasp's two first loops, and the needle up through one of them. `sewn`: the first is
- * done, its two rounds pale, and only the way on to the next is in full. */
-function slideSewing(sewn: boolean): ZipFigure {
-  const [edge, top, layers] = [118, sewn ? 20 : 44, 5]
+/** The end of the band with a slide clasp's two first loops: the thread's start, and the needle up through the first one. */
+function slideFirst(): ZipFigure {
+  const [edge, top, layers] = [118, 44, 5]
   const { marks, hole, long } = bandEnd({ edge, top, bead: BEAD, layers, deep: 2, seed: 51, first: 1 })
   const loops = [1, 3].map((layer) => ({ x: edge + 14, y: top + (layer + 0.5) * long }))
   const wires = loops.map((centre) => wireLoop(centre, 10))
   const [tubeLeft, tubeTop, tubeHigh] = [edge + 24, top + 8, layers * long - 16]
-  const [one, two, three] = [hole(1), hole(2), hole(3)]
+  const one = hole(1)
+  const out = one.bottom
   const from = start(hole, 1)
-  const round = (aside: number, clear: number): ZipMark => ({
-    kind: 'thread',
-    d: rounded([one.bottom, { x: one.bottom.x, y: one.bottom.y + clear }, { x: loops[0]!.x + aside, y: one.bottom.y + clear }, { x: loops[0]!.x + aside, y: one.top.y - clear }, { x: one.top.x, y: one.top.y - clear }, one.top]),
-    tone: 'rest',
-  })
-  const way = sewn
-    ? [{ x: one.top.x, y: one.top.y + 6 }, { x: one.bottom.x, y: one.bottom.y + 4 }, { x: two.top.x, y: two.top.y - 4 }, { x: two.bottom.x, y: two.bottom.y + 4 }, { x: three.top.x, y: three.top.y - 4 }, three.bottom]
-    : [...from.way, one.bottom]
-  const [out, last] = [sewn ? three.bottom : one.bottom, loops[sewn ? 1 : 0]!]
-  const needle = needleAt({ x: last.x, y: last.y - (sewn ? 26 : 52) }, 90, 'point', 97)
+  const needle = needleAt({ x: loops[0]!.x, y: loops[0]!.y - 52 }, 90, 'point', 97)
   const slack = [out, { x: out.x + 2, y: out.y + 14 }, { x: (out.x + needle.eye.x) / 2, y: needle.eye.y + 14 }, { x: needle.eye.x - 2, y: needle.eye.y + 8 }, needle.eye]
   return {
     width: 190,
-    height: sewn ? 258 : 250,
+    height: 250,
     marks: [
       ...marks,
       { kind: 'metal', d: box(tubeLeft, tubeTop, 26, tubeHigh, 61) },
       { kind: 'eye', d: wobblyLine([{ x: tubeLeft + 18, y: tubeTop + 12 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh / 2 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh - 12 }], 62, 0.5) },
       ...wires.map(({ back }) => back),
-      ...(sewn ? [round(-3, 5), round(4, 12)] : [from.tail]),
-      ...thread(rounded(way)),
+      from.tail,
+      ...thread(rounded([...from.way, out])),
       ...thread(smoothPath(slack)),
       ...needle.marks,
       ...wires.map(({ front }) => front),
     ],
-    numbers: (sewn ? [one, two, three] : [one]).map((bead, at) => ({ label: String(at + 1), at: beside(bead) })),
+    numbers: [{ label: '1', at: beside(one) }],
   }
 }
 
@@ -346,9 +322,7 @@ function claspLoop(): ZipFigure {
 export const CLASP_FIGURES = {
   'slide-kind': slideKind(),
   ...CLASP_KINDS,
-  'slide-first': slideSewing(false),
-  'slide-next': slideSewing(true),
-  // Only in the translations, until they follow the English again.
+  'slide-first': slideFirst(),
   'slide-clasp': slideClasp(),
   'toggle-clasp': toggleClasp(),
   'clasp-button': claspButton(),

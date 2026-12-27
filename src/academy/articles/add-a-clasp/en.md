@@ -31,11 +31,11 @@ status: draft
 2. Start at the corner of the band. Go down through the corner bead, then through bead 1, and leave a 15 cm tail, long enough to hide later.
 3. Go up through the first loop, then down through bead 1 again. Pull snug.
 
-::drawing[slide-next]
+::drawing[slide-clasp]
 
 4. Go up through the same loop and down through bead 1 once more. Two threads now hold the loop.
 5. Move on to the next loop with a single thread: down through 2, then 3.
-6. Go up through that loop and down through 3, twice, as before. Go on the same way to the last loop.
+6. Go up through that loop and down through 3, twice, as before. Then a single thread again: down through 4 and 5, and on to the last loop.
 7. Slide the clasp closed, so you can't sew the other half on backwards. Curl the band round without a twist, and sew that half to the other end the same way.
 
 ## Sew on a toggle clasp

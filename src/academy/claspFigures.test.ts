@@ -9,7 +9,6 @@ const labels = (figure: ZipFigure) => figure.numbers.map(({ label }) => label)
 describe('the Drawings of "Add a clasp"', () => {
   it('numbers the beads as the steps name them', () => {
     expect(labels(CLASP_FIGURES['slide-first'])).toEqual(['1'])
-    expect(labels(CLASP_FIGURES['slide-next'])).toEqual(['1', '2', '3'])
     expect(labels(CLASP_FIGURES['slide-clasp'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['toggle-clasp'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['clasp-button'])).toEqual(['1', '2', '3', '4', '5'])
