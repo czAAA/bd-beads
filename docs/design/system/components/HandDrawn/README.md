@@ -179,8 +179,8 @@ scale in all four (22px to 1 mm). Two makers are never on one picture. Every oth
 - **Cube:** a square with near-sharp corners and a bevel line along all four sides; from its end its hole is a smaller square
   standing on its corner.
 - **Small beads:** the hatching's four strokes stand closer, so they stay inside.
-- **`::drawing[bead-shapes]`** (`src/academy/BeadShapes.vue`): a Cube, a Round (TOHO 11/0) and a Delica side by side, base color, each on its own short thread,
-  each name under it in `type-control`, `ink`. On a card the names go.
+- **`::drawing[miyuki-shapes]`, `toho-shapes`** (`src/academy/BeadShapes.vue`): one maker's two shapes side by side (Delica and Round
+  11/0; Cube and Round 11/0), base color, each on its own short thread, each name under it in `type-control`, `ink`. On a card the names go.
 
 ### Thread length
 

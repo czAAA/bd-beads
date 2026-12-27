@@ -28,7 +28,7 @@ export interface BeadForm {
   outlines: string[]
 }
 
-export function drawnBead(id: string): Bead {
+function drawnBead(id: string): Bead {
   const bead = findBead(id)
   if (!bead) throw new Error(`${id}: no such bead`)
   return bead
@@ -171,8 +171,11 @@ export function shortThread(bead: Bead, scale: number): string[] {
   return [-1, 1].map((way) => wobblyLine([{ x: way * (half + SHORT_THREAD), y: 1 }, { x: way * half, y: 0 }, { x: way * inside, y: 0 }], SEED + 20 + way, 0.4))
 }
 
-/** `::drawing[bead-shapes]`: one of each shape. */
-export const SHAPES_FIGURE = { width: 214, height: 100 }
+/** A `::drawing[name]` of one maker's shapes side by side. */
+export const SHAPE_FIGURES: Readonly<Record<string, { beads: Bead[]; width: number; height: number }>> = {
+  'miyuki-shapes': { beads: ['miyuki/delica/11-0', 'miyuki/round/11-0'].map(drawnBead), width: 150, height: 100 },
+  'toho-shapes': { beads: ['toho/cube/1.5mm', 'toho/round/11-0'].map(drawnBead), width: 150, height: 100 },
+}
 
 /** Every size the app has of one maker's shape, the smallest first. */
 const sizesOf = (brand: string, shape: string): Bead[] =>
