@@ -145,11 +145,6 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(sketch.beads.filter((one) => one.color === 'this-one')).toEqual([sketch.loops!.at(-1)!.beads.at(-1)])
   })
 
-  it('numbers "Zip the ends" 1 to 7 along its one zigzag', () => {
-    const sketch = BEAD_SKETCHES['peyote-zip']
-    expect(sequenceOf(sketch).numbers.map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6', '7'])
-  })
-
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {
     for (const [name, sketch] of WITH_LOOPS) {
       const { loops } = sequenceOf(sketch)

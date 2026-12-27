@@ -25,7 +25,8 @@ const theme = useResolvedTheme()
 
 <template>
   <a class="article-card" :href="academyUrl(pagesBase(), shown.slug, stage)" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-card">
-    <span class="article-card__picture">
+    <!-- A Drawing is light in every theme. -->
+    <span class="article-card__picture" :class="{ 'light-sheet': picture && 'drawing' in picture }">
       <img v-if="picture && 'file' in picture" :src="pictureUrl(picture.file, theme)" alt="" />
       <component :is="DRAWINGS[picture.drawing]" v-else-if="picture" unnumbered class="article-card__drawing" :style="{ zoom: picture.zoom }" />
       <AppIcon v-else-if="icon" :name="icon" :size="40" />
@@ -92,6 +93,8 @@ const theme = useResolvedTheme()
 
 /* Out of the flow, so a wide one never widens its card; what doesn't fit is cut at the picture's edges. */
 .article-card__drawing {
+  --page-ground: var(--board); /* What shows through a bead's hole and beside the thread. */
+
   position: absolute;
   top: 50%;
   left: 50%;

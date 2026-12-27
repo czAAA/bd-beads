@@ -64,7 +64,7 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
 - **Article card:** a link to the article, `elevated` fill, 1px `line-strong` edge, `radius-lg`, 8px in. On top a 114px picture on
   `board` (`radius-sm`), never the same on two cards (`src/academy/cardPictures.ts`): an article about what the app shows has a piece of
   the real app, in the reader's theme (`card-<slug>-light.webp` and `-dark.webp`, 560px wide, cut to 2.2 : 1); any other its own first
-  Drawing, scaled to fit and never under half size, without its numbers and arrows. A new article with neither shows its icon at 2.5rem in `muted`, or a small piece of beads. Under it the title in `type-control` (wraps, never cut), then the meta line in
+  Drawing, scaled to fit and never under half size, without its numbers and arrows, on the light `board` in every theme. A new article with neither shows its icon at 2.5rem in `muted`, or a small piece of beads. Under it the title in `type-control` (wraps, never cut), then the meta line in
   `type-meta-small`, `muted`: the stage chip and the technique chip for a pattern-to-piece article, the area chip for
   an app article, then `{n} min read`. Chips are 22px pills with a 1px `line-strong` edge; the technique chip is
   `accent-2`, and **All** marks an article for every technique. Hover lifts the card 2px with `elevation-float`, as
@@ -112,7 +112,7 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   whole, up to twice its size in the article; where whole is under 1.2 times that (a phone, an iPad in portrait), at twice its size, or its file's own size if that is larger, scrolling, from the
   place that was pressed. A demo and a card's picture don't enlarge.
 - **Drawings** of what the app doesn't draw (beads from the side, thread, needle, clasp,
-  hands) are HandDrawn.
+  hands) are HandDrawn, and light in every theme: the same picture on a light sheet, never a dark version (HandDrawn card, Always light).
 - **Links to other articles** are written the same in every language, `[text](/academy/<slug>/)` or
   `[text](/academy/<slug>/#<heading>)`, with the heading's address as in the target's English article (a lower-case
   slug of its title). The page puts the reader's language folder in front (`/ru/academy/<slug>/`, none for English) and

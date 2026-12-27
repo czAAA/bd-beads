@@ -1,6 +1,8 @@
 /* tokens.test.ts keeps this equal to docs/design/system/tokens.json, so refresh both (DESIGN.md §6). Non-tokens:
    design-values.css. */
 
+/* .light-sheet: what is light in every theme, an Academy Drawing (HandDrawn card). */
+.light-sheet,
 :root,
 :root[data-theme="light"] {
   color-scheme: light;

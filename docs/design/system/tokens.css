@@ -1,5 +1,5 @@
 /* openbeads — generated from tokens.json */
-:root, [data-theme="light"] {
+:root, [data-theme="light"], .light-sheet { /* .light-sheet: light in every theme, an Academy Drawing (HandDrawn card, Always light). */
   --canvas: #ffffff; /* Page background and header. The darkest dark surface step. */
   --surface: #fafafa; /* Quiet fills: hover on a text button, table stripes, menu item hover (light). */
   --panel: #f5f1e8; /* The four left-column boxes (Toolbox, save box, Beads needed, Saved Patterns). Modal and menu fill in dark. */
