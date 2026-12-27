@@ -79,13 +79,13 @@ export function overshoots(edges: readonly (readonly [Point, Point])[], seed: nu
   })
 }
 
-/** Each leans about 20° from vertical, a little different in place and length. */
-export function hatching(centre: number, top: number, bottom: number, seed: number): string {
+/** Each leans about 20° from vertical, a little different in place and length; a small bead has them closer. */
+export function hatching(centre: number, top: number, bottom: number, seed: number, gap = HATCH_GAP): string {
   const random = seededRandom(seed)
-  const first = centre - ((HATCH_COUNT - 1) * HATCH_GAP) / 2
+  const first = centre - ((HATCH_COUNT - 1) * gap) / 2
   let path = ''
   for (let index = 0; index < HATCH_COUNT; index++) {
-    const x = first + index * HATCH_GAP + signed(random) * 0.8
+    const x = first + index * gap + signed(random) * 0.8
     const from = top + random() * 2
     const to = bottom - random() * 1.5
     path += `M${at({ x: x + (to - from) * HATCH_LEAN, y: from })}L${at({ x, y: to })}`

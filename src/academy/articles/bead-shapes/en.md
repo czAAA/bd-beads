@@ -13,7 +13,7 @@ status: draft
 
 A Cube is a tiny dice, a Round is a doughnut, and a Delica is a short piece of drinking straw. Woven side by side, each one makes a different surface, even from the same pattern.
 
-The bigger a bead's size number, the smaller the bead: 15/0 is tiny, 3/0 is chunky. The sizes in the pictures are about, not exact, and "~" marks our own estimate.
+The bigger a bead's size number, the smaller the bead: 15/0 is tiny, 3/0 is chunky. Each picture shows one maker's beads from the side, and under each one the same bead from its hole end. The sizes are about, not exact, and "~" marks our own estimate.
 
 ## Delica
 
@@ -23,7 +23,9 @@ Smooth and even. The sides are straight and the ends flat, so the beads close up
 
 ## Round
 
-::drawing[round-sizes]
+::drawing[round-sizes-miyuki]
+
+::drawing[round-sizes-toho]
 
 Soft and bumpy. The edges are rounded, so small gaps stay between the beads and each one stands out. Take it for strung pieces, and where you want to feel the texture. The same number can be another size from another maker, as 11/0 is here, so keep to one maker in one piece, or the rows come out uneven.
 
