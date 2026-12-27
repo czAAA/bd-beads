@@ -215,7 +215,7 @@ thread first comes out of is the "this one" color.
   over or under is seen.
 - **The start:** the thread's tail is dashed over the band's edge, and goes down through the beads to the first one named.
 - **`slide-first`:** the start, and the needle up through the first loop, one thread; two beads deep.
-- **`slide-clasp`:** half the clasp beside the end. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
+- **`slide-clasp`:** half the clasp beside the end, with the start. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
 - **`toggle-clasp`:** both ends of the band, facing, two beads deep at 34px a bead, so a phone nearly holds it: the ring sewn to the middle
   bead of one, the "this one" bead, and the bar on the other's stem of three beads.
 - **`clasp-button`:** the button from its side, on the same stem. Only the way out is drawn; the way back is in the words.

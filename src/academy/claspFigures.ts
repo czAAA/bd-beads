@@ -140,7 +140,7 @@ function slideFirst(): ZipFigure {
 
 /** One half of a slide clasp beside the band's end: the loops at 1 and 3 are sewn, the needle goes up through the one at 5. */
 function slideClasp(): ZipFigure {
-  const [edge, top, layers] = [162, 14, 7]
+  const [edge, top, layers] = [162, 40, 7]
   const { marks, hole, long } = bandEnd({ edge, top, bead: BEAD, layers, deep: 3, seed: 51, first: 1 })
   const loops = [1, 3, 5].map((layer) => ({ x: edge + 14, y: top + (layer + 0.5) * long }))
   const wires = loops.map((centre) => wireLoop(centre, 10))
@@ -152,19 +152,21 @@ function slideClasp(): ZipFigure {
     const { x } = loops[at / 2]!
     return thread(rounded([{ x: out.x, y: out.y - 8 }, { x: out.x, y: out.y + CLEAR }, { x, y: out.y + CLEAR }, { x, y: into.y - CLEAR }, { x: into.x, y: into.y - CLEAR }, { x: into.x, y: into.y + 8 }]))
   }).flat()
-  const run = way.flatMap(({ top: into, bottom: out }, at) => [...(at ? [{ x: into.x, y: into.y - 4 }] : [{ x: into.x, y: into.y + 4 }]), { x: out.x, y: out.y + 4 }])
+  const from = start(hole, 1)
+  const run = [...from.way, ...way.flatMap(({ top: into, bottom: out }, at) => [...(at ? [{ x: into.x, y: into.y - 4 }] : []), { x: out.x, y: out.y + 4 }])]
   const last = loops[2]!
   const needle = needleAt({ x: last.x, y: last.y + 3 }, 90, 'point', 97)
   const out = way.at(-1)!.bottom
   const slack = [out, { x: out.x, y: out.y + 40 }, { x: out.x + 6, y: needle.eye.y + 4 }, { x: (out.x + needle.eye.x) / 2 + 3, y: needle.eye.y + 18 }, { x: needle.eye.x - 2, y: needle.eye.y + 10 }, needle.eye]
   return {
     width: 234,
-    height: 356,
+    height: 382,
     marks: [
       ...marks,
       { kind: 'metal', d: box(tubeLeft, tubeTop, 26, tubeHigh, 61) },
       { kind: 'eye', d: wobblyLine([{ x: tubeLeft + 18, y: tubeTop + 12 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh / 2 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh - 12 }], 62, 0.5) },
       ...wires.map(({ back }) => back),
+      from.tail,
       ...[...thread(rounded(run)), ...wraps].sort((a, b) => Number(a.kind === 'thread') - Number(b.kind === 'thread')),
       { kind: 'thread', d: smoothPath(slack) },
       ...needle.marks,
