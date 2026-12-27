@@ -26,12 +26,12 @@ Uwagi pod kolorami mówią, gdzie na obrazku jest rząd 1, a dla peyote także, 
 
 ## Pilnuj miejsca w aplikacji
 
-Otwórz projekt na tablecie albo laptopie obok koralików. Pod ramką, na arkuszu wokół niej, jest pasek **postępu rzędów**. Koraliki rzędu, nad którym pracujesz, mają obwódkę i są lekko uniesione; rzędy oznaczone jako gotowe są przyciemnione. Narysowana igła wskazuje koralik, od którego zaczyna się rząd.
+Otwórz projekt na tablecie albo laptopie obok koralików. Pod ramką, na arkuszu wokół niej, jest pasek **postępu rzędów**. Koraliki rzędu, nad którym pracujesz, mają obwódkę i są lekko uniesione; rzędy oznaczone jako gotowe są przyciemnione. Narysowana igła wskazuje koralik, od którego zaczyna się rząd. Liczba na koraliku mówi, ile koralików tego koloru nabrać jeden po drugim.
 
 - **„Rząd gotowy”** oznacza bieżący rząd i przechodzi do następnego.
 - **„Rząd wstecz”** cofa o jeden, jeśli naciśniesz „Rząd gotowy” za wcześnie albo sprujesz rząd.
 - Licznik mówi, gdzie jesteś, na przykład **„Rząd 7 z 40”**, albo **„7/40”**, gdy arkusz jest wąski.
-- **„Ukryj oznaczenia rzędów”** wyłącza obwódki, igłę i przyciemnienie, a **„Pokazuj oznaczenia rzędów”** przywraca je. Liczenie trwa w obu przypadkach.
+- **„Ukryj oznaczenia rzędów”** wyłącza obwódki, igłę, liczby i przyciemnienie, a **„Pokazuj oznaczenia rzędów”** przywraca je. Liczenie trwa w obu przypadkach.
 - **„Zresetuj postęp”** usuwa wszystkie oznaczenia i zaczyna od pierwszego rzędu. Najpierw pyta, a twoje koraliki zostają, jak są.
 
 Gdy oznaczysz ostatni rząd jako gotowy, licznik pokaże **„Schemat gotowy”**.

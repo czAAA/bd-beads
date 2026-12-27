@@ -11,7 +11,7 @@ import type { ShelfRefusal } from '../../domain/shelf'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Translations } from '../../i18n/translations'
-import { frameOf, lastEditedFrameId } from '../../domain/layerRecord'
+import { frameOf, lastEditedFrameId, rowMarksOn } from '../../domain/layerRecord'
 import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
 import type { FrameRef } from '../../domain/grid'
@@ -598,6 +598,13 @@ export const CONTROLS: readonly ControlAction[] = [
       return !!project && rowProgressStarted(project, frameOfDeps(deps, project))
     },
     disabledBody: (t: Translations) => t.tooltips.noProgressToReset,
+  }),
+  unkeyed('color-counts', (t) => t.rowProgress.colorCounts, 'rowProgress', {
+    enabled: (deps: ControlDeps) => {
+      const project = deps.activeProject()
+      return !!project && rowMarksOn(project, frameOfDeps(deps, project))
+    },
+    disabledBody: (t: Translations) => t.rowProgress.rowMarksHidden,
   }),
   unkeyed('fit-to-drawing', (t) => t.frame.fitToDrawing, 'canvas', {
     body: (t) => t.tooltips.fitToDrawing,

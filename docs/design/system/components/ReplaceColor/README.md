@@ -58,7 +58,7 @@ The Custom color tab holds the wheel, slider and hex field, as Add another color
 While the strip is open and before a press, **every bead that would not change dims**, clearly more than a row marked done:
 
 - **The dim:** the bead (its body and rim) is drawn at **22%** over the Canvas's background, its hue kept (`--replace-dim-opacity: 0.22`). A row marked done is 50%. The same color outside the scope dims too (a Frame's scope leaves the Canvas's beads of that color dimmed). With no dimmed bead there is nothing to tell apart, and the outline still shows.
-- **The current row's line** is drawn at 30% meanwhile (`--replace-dim-row-mark: 0.3`).
+- **The current row's line** is drawn at 30% meanwhile (`--replace-dim-row-mark: 0.3`), and Color counts give way: the row's beads show their Letters where Letters is on (ticket 1517).
 - **The outline:** the beads that change are traced **along their own edges**: **2px `bead-outline` just inside the edge, then 1px `canvas` directly inside that** (`--replace-outline-width: 2px`, `--replace-outline-case: 1px`), so one of the two reads on a bead of any color. One closed loop round each joined group and one round each hole in it; beads that only touch at a corner are two groups. A color dark enough to be lost in the dim (DB10) is told apart by the line.
 - **After a press** the dim and the outline go and every bead is back at full color, to judge the result. Pressing the old color brings them back.
 - **Motion:** the change fades over 200ms with `ease-out`; reduced motion jumps. Nothing else moves.

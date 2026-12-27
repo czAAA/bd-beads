@@ -12,7 +12,7 @@ import { rotateCanvas, turnTableTo } from './rotate'
 import { coversOf } from './sheets'
 import { tableTurnOf } from './table'
 import { BEAD_CATALOG } from './beads'
-import { beadsOfLayer, canvasOf, frameOf, orientationOf } from './layerRecord'
+import { beadsOfLayer, canvasOf, colorCountsOn, frameOf, orientationOf, withColorCounts } from './layerRecord'
 import { replaceBead } from './projectBead'
 import { frameSheetOf, withLayers } from '../testUtils/layerFields'
 import { legacyRecordOf } from '../testUtils/legacyFile'
@@ -248,5 +248,20 @@ describe('Row progress saved while the way could be chosen (ticket 1292)', () =>
   it('reads back the one count a save of today holds', () => {
     const woven = moveToRow(made('peyote'), 5, frameIdIn(made('peyote')))
     expect(opened(JSON.parse(JSON.stringify(woven)))).toBe(5)
+  })
+})
+
+describe('Color counts, saved with the Frame (ticket 1517)', () => {
+  it('reads back what a save holds, and is on unless a file says off', () => {
+    const project = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })
+    const saved = (from: Project, counts?: unknown) => {
+      const stored = JSON.parse(JSON.stringify(encodeProject(from)))
+      if (counts !== undefined) stored.layers[1].colorCounts = counts
+      const read = normalizeProject(decodeProject(stored))
+      return colorCountsOn(read, frameIdIn(read))
+    }
+    expect(saved(project)).toBe(true)
+    expect(saved(withColorCounts(project, frameIdIn(project), false))).toBe(false)
+    expect(saved(project, 'no')).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import type { Layer } from './grid'
 import type { BeadMap } from './canvas'
 import type { HistoryCap } from './history'
-import { backgroundOf, canvasOf, lettersOn, withBackground, withCanvas, withLetters, frameIdOf, framesOf } from './layerRecord'
+import { backgroundOf, canvasOf, withBackground, withCanvas, withSwitchesOf, frameIdOf, framesOf } from './layerRecord'
 import type { PaletteCodes, PaletteIds } from './palette'
 import { lettersOfPalette } from './paletteEdits'
 import { MIRROR_OFF, mirrorBarOf, type MirrorBar, type MirrorPlace } from './mirror'
@@ -13,7 +13,7 @@ import type { SwatchLetters } from './swatchLetters'
 /** A full snapshot, all immutable, sharing structure. */
 export interface UndoEntry {
   /** Every layer whole, so Undo undoes a change of Weave, Bead or place with the beads it moved. Its views (the
-   * Project's name, the Canvas's orientation, the Letters switch, each layer's Background) are not put back. */
+   * Project's name, the Canvas's orientation, each layer's switches and its Background) are not put back. */
   layers: Project['layers']
   palette: PaletteIds
   paletteCodes?: PaletteCodes
@@ -39,8 +39,8 @@ export function snapshotOf(project: Project, options: { mirrorBar?: boolean } = 
   }
 }
 
-/** Keeps the Project's name, the Canvas's orientation, each layer's Letters switch and its Background as they are
- * now. */
+/** Keeps the Project's name, the Canvas's orientation, each layer's switches (Letters, row marks, Color counts) and its Background
+ * as they are now. */
 export function restoreSnapshot(project: Project, entry: UndoEntry): Project {
   const { paletteCodes: _codes, paletteLetters: _letters, ...rest } = project
   const { name, orientation, origin, tableTurn } = canvasOf(project)
@@ -51,11 +51,10 @@ export function restoreSnapshot(project: Project, entry: UndoEntry): Project {
   const unturned = orientation === was.orientation && tableTurn === was.tableTurn && (origin?.x ?? 0) === (was.origin?.x ?? 0) && (origin?.y ?? 0) === (was.origin?.y ?? 0)
   const viewed = name === was.name && unturned ? restored : unturned ? withCanvas(restored, { name }) : withCanvasAsNow(restored, { name, orientation, origin, tableTurn })
   const layers: Layer[] = ['canvas', ...framesOf(project).map(frameIdOf)]
-  const lettered = layers.reduce((kept, layer) => withLetters(kept, layer, lettersOn(project, layer)), viewed)
   const layered = layers.reduce((kept, layer) => {
     const now = backgroundOf(project, layer)
     return now === undefined || now === backgroundOf(kept, layer) ? kept : withBackground(kept, layer, now)
-  }, lettered)
+  }, withSwitchesOf(viewed, project))
   const bar = entry.mirrorBar
   const unplaced = (project.mirror?.place ?? null) === (entry.mirrorPlace ?? null) && !bar
   const placed = unplaced ? {} : { mirror: { ...(bar ?? project.mirror ?? MIRROR_OFF), place: entry.mirrorPlace ?? null } }

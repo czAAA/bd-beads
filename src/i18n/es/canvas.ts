@@ -70,8 +70,12 @@ export const canvas: CanvasTranslations = {
     rowsPosition: 'Filas {rows} de {total}',
     startsAt: { left: 'Empieza por la izquierda', top: 'Empieza por arriba', right: 'Empieza por la derecha', bottom: 'Empieza por abajo' },
     positionAndStart: '{position}. {start}',
+    positionAndBeads: '{position}. {beads}',
+    emptyBeads: 'vacías: {count}',
     showRowMarks: 'Mostrar marcas de fila',
     hideRowMarks: 'Ocultar marcas de fila',
+    colorCounts: 'Cuentas por color',
+    rowMarksHidden: 'Las marcas de fila están ocultas.',
   },
   removeLine: {
     rowTitle: '¿Quitar la fila?',

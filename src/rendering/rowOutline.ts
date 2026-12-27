@@ -4,7 +4,8 @@ import type { Weave } from '../domain/weave'
 import { grownLoop, outlineOf, type Loop } from './areaOutline'
 import { bodyCorner, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { cornerOf, folded, inLayer, RAISE_PX, turnedPoint, type PassCell } from './passCells'
+import { cornerOf, folded, inLayer, positionKey, RAISE_PX, turnedPoint, type PassCell } from './passCells'
+import type { RowLabels } from './rowLabels'
 
 /** In screen px at 100% zoom. `inset` is from the raised bead's edge in to the line's outer side; the lines overlap a
  * little, so nothing shows between them. */
@@ -16,9 +17,9 @@ const LINES = [
 const TIE_PX = { width: 2.5, case: 1, into: 2 } as const
 /** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the outline does. */
 const STITCH_PX = { width: 2.25, case: 1 } as const
-/** Of the bead's short side, from its middle to where a stitch line stops short of its Letter. */
+/** Of the bead's short side, from its middle to where a stitch line stops short of its Letter or label. */
 const LETTER_ROOM = 0.36
-/** Under this a bead's row has one outline and no stitch lines. */
+/** Under this a bead's row has one outline, no stitch lines and no labels. */
 const GROUPS_FROM_PX = 14
 /** The most of a bead's short side its line covers on one side: under about 10px it thins with the bead. */
 const MOST_OF_BEAD = 0.3
@@ -33,6 +34,9 @@ function lineScale(zoom: number, bead: { width: number; height: number }): numbe
   return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / (width + inset))
 }
 
+/** Whether a row's beads are large enough for its color groups to show, `zoom` being screen px a layer px. */
+export const showsGroups = (zoom: number): boolean => CELL_SIZE_PX * zoom >= GROUPS_FROM_PX
+
 /** From a bead's box to the outer edge of the current row's outline, in screen px. */
 export function rowEdgePx(weave: Weave, zoom: number): number {
   return RAISE_PX * zoom - LINES[0].inset * lineScale(zoom, cellSizePx(weave.technique, weave.cell))
@@ -46,7 +50,7 @@ interface Lying {
   corner: number
 }
 
-type Shown = Lying & { color: string | null }
+type Shown = Lying & { written: boolean }
 
 /** Boxes at one angle, or a quarter turn from it, lie on one lattice, so touching beads of a slanted panel join too. */
 function lyingOf(cell: PassCell, weave: Weave): Lying {
@@ -126,13 +130,13 @@ function strokeCased(context: DrawingContext, lines: readonly Line[], { width, e
 }
 
 /** `cells` are the current pass's on screen, `pickUp` what goes on the needle (none for a join); `zoom` is screen px a
- * layer px. A bead with one of `letters` has its Letter in the middle. */
-export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters }: { weave: Weave; zoom: number; theme: Theme; letters?: Readonly<Record<string, string>> }): void {
+ * layer px. A bead with one of `labels`, or of `letters` where there are none, has it in the middle. */
+export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters, labels }: { weave: Weave; zoom: number; theme: Theme; letters?: Readonly<Record<string, string>>; labels?: RowLabels }): void {
   const px = 1 / zoom
   const scale = lineScale(zoom, cellSizePx(weave.technique, weave.cell)) * px
-  const key = ({ row, column }: GridPosition) => `${row},${column}`
-  const beads = new Map(cells.map((cell) => [key(cell.position), { ...lyingOf(cell, weave), color: cell.color }]))
-  const shown = (positions: readonly GridPosition[]) => positions.map((position) => beads.get(key(position)))
+  const written = ({ position, color }: PassCell) => (labels ? labels.has(positionKey(position)) : color !== null && !!letters?.[color])
+  const beads = new Map(cells.map((cell): [string, Shown] => [positionKey(cell.position), { ...lyingOf(cell, weave), written: written(cell) }]))
+  const shown = (positions: readonly GridPosition[]) => positions.map((position) => beads.get(positionKey(position)))
   /** From each bead to the one picked up next. A Star's face bead follows itself, picked up for both sides. */
   const steps = <T>(positions: readonly GridPosition[], of: (from: Shown, to: Shown) => T | undefined): T[] => {
     const on = shown(positions)
@@ -142,7 +146,7 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
       return step === undefined ? [] : [step]
     })
   }
-  const large = CELL_SIZE_PX * zoom >= GROUPS_FROM_PX
+  const large = showsGroups(zoom)
   const groups = pickUp?.groups ?? []
   const areas = large && pickUp && !pickUp.stitches ? groups.map(({ positions }) => new Set(shown(positions).filter((bead) => bead !== undefined))) : [new Set(beads.values())]
   const outlined = areas.flatMap((area) => loopsRound([...area]))
@@ -168,7 +172,7 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
     const ties = groups.flatMap(({ positions }) => steps(positions, (from, to) => tieOf(from, to, TIE_PX.into * scale)))
     strokeCased(context, ties, { width: TIE_PX.width * scale, edge: TIE_PX.case * scale, color: theme.marker }, theme)
   } else if (large) {
-    const room = ({ color, box }: Shown) => (color !== null && letters?.[color] ? LETTER_ROOM * Math.min(box.width, box.height) : 0)
+    const room = ({ written, box }: Shown) => (written ? LETTER_ROOM * Math.min(box.width, box.height) : 0)
     const lines = pickUp.stitches.flatMap((stitch) => steps(stitch, (from, to): Line => {
       const { long, at } = between(from.centre, to.centre)
       return [at(room(from)), at(long - room(to))]

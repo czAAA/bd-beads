@@ -39,7 +39,7 @@ import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { canvasOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
+import { canvasOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withColorCounts, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
@@ -1091,6 +1091,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onOpenShelf,
       /** Saved with the Project, no Undo step. */
       toggleRowHighlight: (frame: FrameId) => replaceProject(withRowMarks(currentProject()!, frame, !rowMarksOn(currentProject()!, frame))),
+      setColorCounts: (on: boolean, frame: FrameId) => replaceProject(withColorCounts(currentProject()!, frame, on)),
       /** Not the tool's own: a Custom color picked joins the Palette. */
       onSelectCustomColor,
       /** A hold that opened the ring drops what its press started, as a pinch drops its first finger's, and the move

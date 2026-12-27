@@ -410,7 +410,7 @@ function beadsOn(beads: BeadMap, geometry: LayerGeometry): BeadMap {
   return withColors(beads, gone)
 }
 
-/** The Canvas keeps every bead, hidden under the Frame. A Frame there before keeps its id, Letters switch, Row
+/** The Canvas keeps every bead, hidden under the Frame. A Frame there before keeps its id, switches, Row
  * progress and Bead (`inCanvasBead`: the Canvas's, for a Frame in a Bead of another size). */
 function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref: FrameRef): Project {
   const previous = frameById(project, ref)
@@ -419,7 +419,7 @@ function madeFrame(project: Project, rectangle: Rect, inCanvasBead = false, ref:
   return withLayer(framed, ref, { beads: shiftedBeads(copied, -rectangle.row, -rectangle.column), ...(previous?.name ? { name: previous.name } : {}) })
 }
 
-/** Its id, Bead, Letters switch and Row progress, the count kept inside it; the Bead it was made in where
+/** Its id, Bead, switches and Row progress, the count kept inside it; the Bead it was made in where
  * `inCanvasBead`. */
 function keptLayer(project: Project, previous: FrameLayer | undefined, inCanvasBead: boolean, ref: FrameRef): Project {
   const made = frameById(project, ref)

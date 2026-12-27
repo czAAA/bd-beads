@@ -5,7 +5,7 @@ import { moveToRow } from '../domain/rowProgress'
 import { withLayers } from '../testUtils/layerFields'
 import { en } from './en'
 import { rowProgressAnnouncement as announcement, rowProgressCount as count } from './rowProgressWords'
-import { canvasOf } from '../domain/layerRecord'
+import { canvasOf, frameOf, withColorCounts } from '../domain/layerRecord'
 import type { QuarterTurns } from '../domain/frameShape'
 import type { Layered } from '../domain/layerRecord'
 
@@ -34,6 +34,25 @@ describe('rowProgressAnnouncement (ticket 0934)', () => {
   it('names peyote\'s rows as paper counts them: 1&2 for the first pass, then one a pass (ticket 1508)', () => {
     const peyote = framed('peyote', 6, 14)
     expect([0, 1, 2].map((pass) => rowProgressAnnouncement(words, atRow(peyote, pass)))).toEqual(['Rows 1&2 of 28', 'Row 3 of 28', 'Row 4 of 28'])
+  })
+})
+
+describe('the row\'s beads, said after a move (ticket 1517)', () => {
+  const [RED, BLUE] = ['#e63746', '#2f6fed']
+  const project = (() => {
+    const loom = framed('loom', 7, 3)
+    const line = { 0: RED, 1: RED, 2: RED, 3: BLUE, 5: RED, 6: RED }
+    return withLayers(loom, { frame: { ...frameOf(loom)!, beads: { 0: line, 2: line } }, paletteLetters: { [RED]: 'A', [BLUE]: 'B' } })
+  })()
+
+  it('says how the row goes on the needle, as the Word chart writes it, empty positions too', () => {
+    expect(rowProgressAnnouncement(words, project)).toBe('Row 1 of 3. Starts at the left. 3 A, 1 B, 1 empty, 2 A')
+  })
+
+  it('says nothing of them for a row with no bead, with Color counts off or where no needle is drawn', () => {
+    expect(rowProgressAnnouncement(words, atRow(project, 1))).toBe('Row 2 of 3')
+    expect(rowProgressAnnouncement(words, withColorCounts(project, frameIdIn(project), false))).toBe('Row 1 of 3. Starts at the left')
+    expect(announcement(words, project, frameIdIn(project), false)).toBe('Row 1 of 3')
   })
 })
 

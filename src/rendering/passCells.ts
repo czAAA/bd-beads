@@ -102,6 +102,9 @@ export function raisedBy<Cell extends PassCell>(bead: Cell, by: number): Cell {
 /** A null `color` is an empty position, raised all the same. */
 export type PassCell = Omit<PassBead, 'color'> & { color: string | null }
 
+/** Names the position in a map of the pass's beads. */
+export const positionKey = ({ row, column }: GridPosition): string => `${row},${column}`
+
 export const isPainted = (cell: PassCell): cell is PassBead => cell.color !== null
 
 /** Each pass's in order along its line (on peyote's later lines only half the line is); none when the Frame has no
