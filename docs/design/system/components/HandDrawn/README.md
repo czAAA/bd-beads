@@ -183,7 +183,7 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
 
 ### Zip the ends
 
-Three Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
+Four Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
 2026-12-27. The piece is the subject, so its beads are plain, not the Delica pen: fill and outline, 1.6 to 1.3 like a Delica 11/0,
 each standing with its hole up, as in a ring that lies on a table. The end rows are the second color.
 
@@ -194,6 +194,9 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
 - **`zip-back`, face on:** the closed piece alone, the thread out of 7 in a loop to the needle, its point at the hole of 8, the
   "this one" bead. Only where the needle goes in is drawn: the way on from there is in the words, by the beads' numbers, which
   stand in the middle, as no thread is on them.
+- **`half-hitch`, face on:** a few beads along the piece's edge. The short thread between two of them stands up as an arch at
+  40% opacity, so the loop round it can be seen; the thread out of 1, the "this one" bead, goes behind it, back before it and behind itself to the
+  needle. Then the same beads, the knot tight, a dot in the thread's color, and the thread into 2.
 - **Thread:** in at the **middle of a bead's top, where the hole is**, straight down its centre, out at the middle of its bottom,
   then across to the next bead's top, each turn square with a 7px corner. It turns 4px above a bead and 5px below it, so it lies
   beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads

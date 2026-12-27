@@ -35,23 +35,16 @@ One thread holds the ring closed now. If it wears through, the ring opens. Go th
 
 ## Hide the thread
 
-Two loose ends are left: the thread on your needle and the tail from your first row. Both disappear inside the beads.
-
-1. Weave down through the row next to the join, turn at the edge, and come back up through three or four beads of the row after it. The turn keeps the thread from slipping out.
-2. Pull gently and cut close to the bead. The end slips back inside.
-3. Do the same with the tail, and your ring is done.
-
-Made a flat band? Hide its two ends the same way, starting with any row.
-
-## Optional: add a knot
-
-Is your thread slippery, or will you wear the ring every day? Tie a knot before the last few beads.
+Two loose ends are left: the thread on your needle and the tail from your first row.
 
 ::drawing[half-hitch]
 
-1. Your thread comes out of bead 1. Pass the needle under the thread between the two beads above, and pull until a small loop is left.
-2. Go through the loop, then through bead 2, and pull tight.
-3. Go on through a few more beads before you cut. Cut right at the knot, and it can come undone.
+1. Tie a knot. Your thread comes out of bead 1: pass the needle under the short thread beside it, then back through the loop, and pull tight. Go through bead 2 and tie one more.
+2. Go through three or four more beads, so the end is hidden inside them.
+3. Pull gently and cut close to the bead. Don't cut right at the knot, or it can come undone.
+4. Do the same with the tail, and your ring is done.
+
+Made a flat band? Hide its two ends the same way.
 
 ## Start a new thread
 

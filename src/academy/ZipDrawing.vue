@@ -120,6 +120,10 @@ defineProps<{
   fill: var(--accent);
 }
 
+.zip-drawing__knot {
+  fill: var(--drawing-thread);
+}
+
 .zip-drawing__number {
   fill: var(--bead-seam);
   font: var(--type-control);

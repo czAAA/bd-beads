@@ -1,11 +1,11 @@
 import { heading, threaded, type SketchStroke } from './beadSketch'
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 
-// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, and where the
-// needle goes in to start back.
+// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, where the
+// needle goes in to start back, and the knot that holds the thread's end.
 // Every bead stands with its hole up, and the thread runs down the middle of it, where the hole is. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and 4; layer 0 is the top edge.
 
-type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head'
+type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot'
 type BeadColor = 'base' | 'second' | 'this-one'
 
 interface ZipMark {
@@ -189,6 +189,18 @@ const FLAT_BEAD = 46
 /** From a bead's middle to its number, on the side away from the gap, clear of the thread. */
 const NUMBER_ASIDE = 13
 
+/** A bead face on, its hole up. `top` is its upper edge. */
+function flatBead(at: number, top: number, bead: number, seed: number): ZipMark {
+  const [l, r, t, b, soft, near] = [at - bead / 2 + 0.8, at + bead / 2 - 0.8, top + 0.8, top + bead * LONG - 0.8, 5, 1.4]
+  const shape = [
+    { x: at, y: t }, { x: r - soft, y: t }, { x: r - near, y: t + near }, { x: r, y: t + soft },
+    { x: r, y: b - soft }, { x: r - near, y: b - near }, { x: r - soft, y: b }, { x: at, y: b },
+    { x: l + soft, y: b }, { x: l + near, y: b - near }, { x: l, y: b - soft }, { x: l, y: t + soft },
+    { x: l + near, y: t + near }, { x: l + soft, y: t },
+  ]
+  return { kind: 'body', d: wobblyShape(shape, seed, 0.5) }
+}
+
 /** The two ends face on, `open` px between them, two beads deep. */
 function ends({ x, y, open, seed, marked = { side: 'left', layer: 0 } }: { x: number; y: number; open: number; seed: number; marked?: { side: 'left' | 'right'; layer: number } }) {
   const long = FLAT_BEAD * LONG
@@ -204,15 +216,8 @@ function ends({ x, y, open, seed, marked = { side: 'left', layer: 0 } }: { x: nu
     (['left', 'right'] as const).flatMap((side) =>
       [0, 1].map((deep): ZipMark => {
         const at = middle(side, layer, deep)
-        const [l, r, t, b, soft, near] = [at - FLAT_BEAD / 2 + 0.8, at + FLAT_BEAD / 2 - 0.8, y + layer * long + 0.8, y + (layer + 1) * long - 0.8, 5, 1.4]
-        const shape = [
-          { x: at, y: t }, { x: r - soft, y: t }, { x: r - near, y: t + near }, { x: r, y: t + soft },
-          { x: r, y: b - soft }, { x: r - near, y: b - near }, { x: r - soft, y: b }, { x: at, y: b },
-          { x: l + soft, y: b }, { x: l + near, y: b - near }, { x: l, y: b - soft }, { x: l, y: t + soft },
-          { x: l + near, y: t + near }, { x: l + soft, y: t },
-        ]
         const color = deep ? 'base' : side === marked.side && layer === marked.layer ? 'this-one' : standsOut(side, layer) ? 'second' : 'base'
-        return { kind: 'body', d: wobblyShape(shape, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0), 0.5), color, ...(deep && { tone: 'rest' }) }
+        return { ...flatBead(at, y + layer * long, FLAT_BEAD, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0)), color, ...(deep && { tone: 'rest' }) }
       }),
     ),
   )
@@ -265,9 +270,61 @@ function zipBack(): ZipFigure {
   }
 }
 
+const KNOT_BEAD = 56
+
+/** Beads along the piece's edge: the thread out of bead 1 goes under the short thread beside it and back through its own
+ * loop, then the knot is pulled tight and the thread goes into bead 2. */
+function halfHitch(): ZipFigure {
+  const top = 122
+  const edge = (x: number, seed: number) => {
+    const row = (from: number, y: number, count: number, rest: readonly number[]) =>
+      Array.from({ length: count }, (_, at): ZipMark => ({
+        ...flatBead(from + at * KNOT_BEAD, y, KNOT_BEAD, seed + y + at * 7),
+        color: y === top && at === 2 ? 'this-one' : 'base',
+        ...(rest.includes(at) && { tone: 'rest' }),
+      }))
+    const [a, b, one, two] = [0, 1, 2, 3].map((at) => ({ x: x + at * KNOT_BEAD, y: top })) as [Point, Point, Point, Point]
+    return { a, b, one, two, beads: [...row(x + KNOT_BEAD / 2, top + KNOT_BEAD * LONG, 3, [0, 1, 2]), ...row(x, top, 4, [])] }
+  }
+  const [loose, tight] = [edge(40, 41), edge(400, 42)]
+  const { b, one } = loose
+  const { long, strokes: needle } = threaded({ x: 0, y: 0 }, heading(0))
+  const [low, high, eye] = [top - 32, top - 66, long.points.at(-1)!]
+  const at = { x: one.x + 34, y: low }
+  const move = ({ x, y }: Point): Point => ({ x: x - eye.x + at.x, y: y - eye.y + at.y })
+  // Under and over by turns: over itself, behind the short thread, before it, then behind itself.
+  const up = [one, { x: one.x, y: high }, { x: b.x + 4, y: high }]
+  const behind = [{ x: b.x + 8, y: high }, { x: b.x - 22, y: high }, { x: b.x - 22, y: low }, { x: b.x - 8, y: low }]
+  const before = [{ x: b.x - 8, y: low }, at]
+  const line = (points: readonly Point[]): ZipMark => ({ kind: 'thread', d: rounded(points) })
+  /** The thread already in the piece, quiet beside the reader's own. */
+  const short = (points: readonly Point[]) => thread(rounded(points)).map((mark): ZipMark => (mark.kind === 'thread' ? { ...mark, tone: 'rest' } : mark))
+  const knot = { x: tight.b.x + 8, y: top - 7 }
+  return {
+    width: 612,
+    height: 214,
+    marks: [
+      ...loose.beads,
+      line(behind),
+      ...short([loose.a, { x: loose.a.x, y: top - 92 }, { x: b.x, y: top - 92 }, b]),
+      ...thread(rounded(before)),
+      ...strokes(needle.map((stroke) => ({ ...stroke, points: stroke.points.map(move) })), 95),
+      ...thread(rounded(up)),
+      ...arrow(292, 122),
+      ...tight.beads,
+      ...short([tight.a, { x: tight.a.x, y: knot.y }, { x: tight.b.x, y: knot.y }, tight.b]),
+      ...thread(rounded([tight.one, { x: tight.one.x, y: knot.y }, knot])),
+      ...thread(rounded([knot, { x: knot.x + 6, y: top - 20 }, { x: tight.two.x, y: top - 20 }, tight.two])),
+      { kind: 'knot', d: wobblyShape(Array.from({ length: 8 }, (_, turn) => ({ x: knot.x + 6 * Math.cos((turn * Math.PI) / 4), y: knot.y + 5 * Math.sin((turn * Math.PI) / 4) })), 96, 0.4) },
+    ],
+    numbers: [loose, tight].flatMap((side) => [side.one, side.two].map(({ x, y }, index) => ({ label: String(index + 1), at: { x, y: y + (KNOT_BEAD * LONG) / 2 } }))),
+  }
+}
+
 /** By their `::drawing[name]`. */
 export const ZIP_FIGURES = {
   'zip-ring': zipRing(),
   'peyote-zip': peyoteZip(),
   'zip-back': zipBack(),
+  'half-hitch': halfHitch(),
 } satisfies Record<string, ZipFigure>

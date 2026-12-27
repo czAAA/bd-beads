@@ -37,6 +37,14 @@ describe('the Drawings of "Zip the ends"', () => {
     expect(tip.y).toBeGreaterThan(eight!.y)
   })
 
+  it('ties the knot once, from bead 1 to bead 2, round a thread quieter than the reader’s own', () => {
+    const { numbers: labels, marks } = ZIP_FIGURES['half-hitch']
+    expect(labels.map(({ label }) => label)).toEqual(['1', '2', '1', '2'])
+    expect(marks.filter(({ kind }) => kind === 'knot')).toHaveLength(1)
+    // Loose, then tight.
+    expect(marks.filter(({ kind, tone }) => kind === 'thread' && tone === 'rest')).toHaveLength(2)
+  })
+
   it('keeps everything inside the picture, so a card or a phone cuts nothing', () => {
     for (const [name, { width, height, marks }] of FIGURES) {
       const all = marks.flatMap(({ d }) => points(d))

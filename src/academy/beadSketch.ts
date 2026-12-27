@@ -684,64 +684,6 @@ const WEAVE_IN_TAIL = finished({
   loops: [{ beads: wovenIn, direction: 'left' }],
 })
 
-// A half-hitch: the tail comes out of bead 1 and goes under the thread between two beads, then through the loop it makes
-// and on into bead 2.
-const HITCH_LEFT = { x: 10, y: 34 }
-const HITCH_RIGHT = { x: 140, y: 34 }
-const hitchLeft = holeOf(HITCH_LEFT)
-const hitchRight = holeOf(HITCH_RIGHT)
-/** Where the tail wraps the thread between the beads. */
-const KNOT = { x: (hitchLeft.x + hitchRight.x) / 2, y: hitchLeft.y }
-/** The beads the tail comes out of (1) and goes into (2), in the row below the work's thread. */
-const hitchOut: SketchBead = { at: { x: HITCH_LEFT.x, y: 104 }, color: 'base' }
-const hitchIn: SketchBead = { at: { x: HITCH_RIGHT.x, y: 104 }, color: 'this-one' }
-/** Where the tail enters bead 2. */
-const hitchInEnter = through(hitchIn.at, 'right')[0]!
-const hitchNeedle = threaded(right(hitchIn)[1]!, heading(0))
-
-const HALF_HITCH = finished({
-  width: 360,
-  height: 180,
-  seed: 701,
-  back: [
-    // The work's thread, from one bead to the next.
-    { kind: 'thread', points: path({ x: 0, y: hitchLeft.y + 2 }, through(HITCH_LEFT, 'right'), { x: KNOT.x, y: KNOT.y + 1 }, through(HITCH_RIGHT, 'right'), { x: 360, y: hitchRight.y - 2 }) },
-    // The tail out of bead 1, up and under the thread.
-    {
-      kind: 'thread',
-      points: path({ x: 0, y: holeOf(hitchOut.at).y + 4 }, right(hitchOut), { x: KNOT.x - 28, y: KNOT.y + 62 }, { x: KNOT.x - 10, y: KNOT.y + 30 }, { x: KNOT.x - 4, y: KNOT.y + 2 }, { x: KNOT.x - 2, y: KNOT.y - 10 }),
-    },
-    // Into bead 2 and on to the needle.
-    { kind: 'thread', points: path(right(hitchIn), hitchNeedle.approach) },
-  ],
-  beads: [{ at: HITCH_LEFT, color: 'base' }, { at: HITCH_RIGHT, color: 'base' }, hitchOut, hitchIn],
-  front: [
-    // Over the thread, down in front of it, round into a loop and through it, to bead 2.
-    {
-      kind: 'thread',
-      points: [
-        { x: KNOT.x - 2, y: KNOT.y - 10 },
-        { x: KNOT.x + 7, y: KNOT.y - 7 },
-        { x: KNOT.x + 9, y: KNOT.y + 8 },
-        { x: KNOT.x + 12, y: KNOT.y + 24 },
-        { x: KNOT.x + 3, y: KNOT.y + 36 },
-        { x: KNOT.x - 10, y: KNOT.y + 30 },
-        { x: KNOT.x - 8, y: KNOT.y + 17 },
-        { x: KNOT.x + 8, y: KNOT.y + 22 },
-        { x: KNOT.x + 20, y: KNOT.y + 46 },
-        { x: hitchInEnter.x - 10, y: hitchInEnter.y - 2 },
-        hitchInEnter,
-      ],
-    },
-    ...hitchNeedle.strokes,
-  ],
-  // Loop 1 is the tail out of bead 1 and under the thread; loop 2 goes through the loop it made, into bead 2.
-  loops: [
-    { beads: [hitchOut], direction: 'right' },
-    { beads: [hitchIn], direction: 'right' },
-  ],
-})
-
 // A slide clasp: its tube across the band's end, each loop sewn to a bead standing up in the last row.
 const CLASP_BAND = { x: 40, y: 128 }
 const claspEnd = band(CLASP_BAND, [
@@ -830,6 +772,5 @@ export const BEAD_SKETCHES = {
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
   'weave-in-tail': WEAVE_IN_TAIL,
-  'half-hitch': HALF_HITCH,
   'slide-clasp': SLIDE_CLASP,
 } satisfies Record<string, BeadSketchLayout>
