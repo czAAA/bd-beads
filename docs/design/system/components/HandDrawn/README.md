@@ -212,8 +212,9 @@ thread first comes out of is the "this one" color.
 - **`clasp-kinds`:** the three clasps closed, each between the two ends of its band, numbered under it: a slide clasp on a wide
   band, a toggle and a button with its bead loop on narrow ones.
 - **`slide-clasp`:** half the clasp beside the end. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
-- **`toggle-bar`, `clasp-button`:** the bar, or the button from its side, on a stem of three beads. Only the way out is drawn; the
-  way back is in the words, by the beads' numbers.
+- **`toggle-clasp`:** both ends of the band, facing, two beads deep at 34px a bead, so a phone nearly holds it: the ring sewn to the middle
+  bead of one, the "this one" bead, and the bar on the other's stem of three beads.
+- **`clasp-button`:** the button from its side, on the same stem. Only the way out is drawn; the way back is in the words.
 - **`clasp-loop`:** the bead loop at the other end, the button's place in it a dashed `muted` circle.
 - **Metal:** `muted` at 38% over `page-ground` under the `ink` outline. A small loop is a bare `ink` circle, and a thread through it passes
   over its near half and behind its far one.

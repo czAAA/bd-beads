@@ -29,21 +29,20 @@ status: draft
 
 ## Sew on a toggle clasp
 
-1. Start with the ring. Bring your thread out of a bead that sticks out, near the middle of the end. Go through the ring's small loop and back into the same bead from its other end. Do it once more.
+::drawing[toggle-clasp]
 
-::drawing[toggle-bar]
-
-2. Now the bar, on the other end. Your thread comes out of bead 1. Pick up beads 2, 3 and 4, a short stem that gives the bar room to tip, and go through the bar's small loop.
-3. Go back through 4, 3 and 2, and into bead 5. Pull until the stem has no gaps.
-4. Put the bar through the ring. If it doesn't go, take the stem out and add a bead.
+1. Start with the ring. Bring your thread out of the orange bead, in the middle of the end. Go through the ring's small loop and back into the same bead from its other end. Do it once more.
+2. Now the bar, on the other end. Your thread comes out of bead 1. Pick up a few beads for a short stem, here 2, 3 and 4, and go through the bar's small loop. It doesn't have to be 3 beads: it depends on your clasp. The bigger the bar, the longer the stem.
+3. Go back through the stem and into bead 5. Pull until the stem has no gaps.
+4. Put the bar through the ring. If it has no room to tip and go through, take the stem out and add a bead.
 5. Go through the stem and the bar's loop twice more, to make it strong.
 
 ## Sew on a button and a loop
 
 ::drawing[clasp-button]
 
-1. Take a button with a small loop on its back. Your thread comes out of bead 1, near the middle of the end. Pick up beads 2, 3 and 4, a short stem that leaves room under the button for the bead loop, and go through the button's loop.
-2. Go back through 4, 3 and 2, and into bead 5. Pull until the stem has no gaps, then go round twice more.
+1. Take a button with a small loop on its back. Your thread comes out of bead 1, near the middle of the end. Pick up a few beads for a short stem, here 2, 3 and 4, and go through the button's loop. It doesn't have to be 3 beads: the stem only has to leave room for the bead loop under the button.
+2. Go back through the stem and into bead 5. Pull until the stem has no gaps, then go round twice more.
 
 ::drawing[clasp-loop]
 

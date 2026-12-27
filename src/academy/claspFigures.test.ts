@@ -10,7 +10,7 @@ describe('the Drawings of "Add a clasp"', () => {
   it('numbers the beads as the steps name them', () => {
     expect(labels(CLASP_FIGURES['clasp-kinds'])).toEqual(['1', '2', '3'])
     expect(labels(CLASP_FIGURES['slide-clasp'])).toEqual(['1', '2', '3', '4', '5'])
-    expect(labels(CLASP_FIGURES['toggle-bar'])).toEqual(['1', '2', '3', '4', '5'])
+    expect(labels(CLASP_FIGURES['toggle-clasp'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['clasp-button'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['clasp-loop'])).toEqual(['1', '2'])
   })

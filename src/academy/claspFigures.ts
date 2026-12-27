@@ -3,7 +3,7 @@ import { heading, threaded } from './beadSketch'
 import { flatBead, LONG, rounded, strokes, thread, type ZipFigure, type ZipMark } from './zipFigures'
 
 // The Drawings of "Add a clasp" (HandDrawn card). A band lies flat, its beads' holes up; the beads that stand out of its
-// end are in the odd layers, layer 0 being the top edge.
+// end are in the odd layers, unless it is `flush`, layer 0 being the top edge.
 
 const BEAD = 46
 /** From a bead's middle to its number, clear of the thread down it. */
@@ -12,8 +12,6 @@ const NUMBER_ASIDE = 13
 const NUMBER_UNDER = 14
 /** How far past a bead's hole the thread turns. */
 const CLEAR = 6
-
-const standsOut = (layer: number) => layer % 2 === 1
 
 function oval(centre: Point, across: number, up: number, seed: number): string {
   return wobblyShape(Array.from({ length: 12 }, (_, at) => ({ x: centre.x + across * Math.cos((at * Math.PI) / 6), y: centre.y + up * Math.sin((at * Math.PI) / 6) })), seed, 0.35)
@@ -37,10 +35,11 @@ function box(left: number, top: number, width: number, height: number, seed: num
 }
 
 /** A band's end, `deep` beads of it, those furthest in faint. `edge` is the outer side of the beads that stand out, and
- * the band goes on to the left of it, or to the right. */
-function bandEnd({ edge, top, bead, layers, deep, seed, goes = 'left', first }: { edge: number; top: number; bead: number; layers: number; deep: number; seed: number; goes?: 'left' | 'right'; first?: number }) {
+ * the band goes on to the left of it, or to the right. `flush`: its top edge has a bead that stands out. */
+function bandEnd({ edge, top, bead, layers, deep, seed, goes = 'left', first, flush = false }: { edge: number; top: number; bead: number; layers: number; deep: number; seed: number; goes?: 'left' | 'right'; first?: number; flush?: boolean }) {
   const long = bead * LONG
   const side = goes === 'left' ? -1 : 1
+  const standsOut = (layer: number) => (layer % 2 === 1) !== flush
   const middle = (layer: number, at = 0) => edge + side * bead * (at + (standsOut(layer) ? 0.5 : 1))
   const hole = (layer: number) => ({ top: { x: middle(layer), y: top + layer * long }, bottom: { x: middle(layer), y: top + (layer + 1) * long } })
   const marks = Array.from({ length: layers }, (_, layer) =>
@@ -115,41 +114,76 @@ function stemBead(left: number, y: number, bead: number, seed: number): ZipMark 
   return { kind: 'body', d: box(left + 0.8, y - bead / 2 + 0.8, bead * LONG - 1.6, bead - 1.6, seed), color: 'base' }
 }
 
-/** The bar of a toggle or a button seen from its side, on a stem of three beads: the thread out of 1, through the stem and
- * the small loop, the needle turned back. */
-function onStem(what: 'bar' | 'button'): ZipFigure {
-  const [edge, top, layers] = [162, 14, 5]
-  const { marks, hole, long } = bandEnd({ edge, top, bead: BEAD, layers, deep: 3, seed: 71, first: 1 })
+/** Out of bead 1, through a stem of three beads and the small loop at its end, the needle turned back; bead 5 is the way
+ * in again. `side` is where the stem points from the band's end. */
+function onStem({ edge, top, bead, side, first, aside, under, rise, lift, seed }: { edge: number; top: number; bead: number; side: -1 | 1; first?: number; aside: number; under: number; rise: number; lift: number; seed: number }) {
+  const { marks, hole, long } = bandEnd({ edge, top, bead, layers: 5, deep: side > 0 ? 3 : 2, seed, goes: side > 0 ? 'left' : 'right', first })
   const y = top + 2.5 * long
-  const stem = [0, 1, 2].map((at) => edge + 4 + at * long)
-  const loop = { x: edge + 4 + 3 * long + 14, y }
+  const stem = [0, 1, 2].map((at) => edge + side * (4 + (at + 0.5) * long))
+  const loop = { x: edge + side * (18 + 3 * long), y }
   const wire = wireLoop(loop, 10)
   const [one, five] = [hole(1), hole(3)]
-  const right = loop.x + 10
-  const piece: ZipMark[] = what === 'bar'
-    ? [{ kind: 'metal', d: box(right, y - 80, 14, 160, 63) }]
-    : [
-        { kind: 'metal', d: wobblyShape([{ x: right, y: y - 62 }, { x: right + 9, y: y - 58 }, { x: right + 22, y: y - 34 }, { x: right + 27, y }, { x: right + 22, y: y + 34 }, { x: right + 9, y: y + 58 }, { x: right, y: y + 62 }, { x: right - 1, y: y + 30 }, { x: right - 1, y }, { x: right - 1, y: y - 30 }], 64, 0.4) },
-        { kind: 'eye', d: wobblyLine([{ x: right + 9, y: y - 44 }, { x: right + 14, y: y - 22 }, { x: right + 16, y }], 65, 0.4) },
-      ]
-  const needle = needleAt({ x: loop.x - 34, y: y - BEAD / 2 - 24 }, 180, 'eye', 98)
+  const needle = needleAt({ x: loop.x - side * rise, y: y - bead / 2 - lift }, side > 0 ? 180 : 0, 'eye', seed + 27)
   return {
-    width: 332,
-    height: 212,
+    y,
+    /** Where the loop meets what it holds. */
+    holds: loop.x + side * 10,
     marks: [
       ...marks,
-      ...stem.map((left, at) => stemBead(left, y, BEAD, 81 + at)),
-      ...piece,
+      ...stem.map((x, at) => stemBead(x - long / 2, y, bead, seed + 10 + at)),
       wire.back,
       ...thread(rounded([{ x: one.top.x, y: one.top.y + 4 }, { x: one.bottom.x, y }, { x: loop.x, y }, { x: loop.x, y: needle.eye.y }, needle.eye])),
       ...needle.marks,
       wire.front,
     ],
     numbers: [
-      { label: '1', at: beside(one) },
-      ...stem.map((left, at) => ({ label: String(at + 2), at: { x: left + long / 2, y: y + NUMBER_UNDER } })),
+      { label: '1', at: beside(one, -side * aside) },
+      ...stem.map((x, at) => ({ label: String(at + 2), at: { x, y: y + under } })),
       { label: '5', at: { x: five.top.x, y: (five.top.y + five.bottom.y) / 2 } },
     ],
+  }
+}
+
+/** The band's two ends, facing: the ring sewn to the middle bead of one, the bar on the other's stem. */
+function toggleClasp(): ZipFigure {
+  const [bead, top, edge] = [34, 20, 87]
+  const { marks, hole, long } = bandEnd({ edge, top, bead, layers: 5, deep: 2, seed: 71, first: 2, flush: true })
+  const { top: into, bottom: out } = hole(2)
+  const y = top + 2.5 * long
+  const loop = { x: edge + 13, y }
+  const wire = wireLoop(loop, 9)
+  const ring = { x: loop.x + 9 + 26, y }
+  const bar = onStem({ edge: 297, top, bead, side: -1, aside: 10, under: 10, rise: 8, lift: 34, seed: 74 })
+  return {
+    width: 384,
+    height: 178,
+    marks: [
+      ...marks,
+      { kind: 'wire', d: oval(ring, 26, 26, 70) },
+      { kind: 'wire', d: oval(ring, 20.5, 20.5, 71) },
+      wire.back,
+      ...thread(rounded([{ x: out.x, y: y }, { x: out.x, y: out.y + CLEAR }, { x: loop.x, y: out.y + CLEAR }, { x: loop.x, y: into.y - CLEAR }, { x: into.x, y: into.y - CLEAR }, { x: into.x, y }])),
+      wire.front,
+      ...bar.marks,
+      { kind: 'metal', d: box(bar.holds - 11, bar.y - 42, 11, 84, 63) },
+    ],
+    numbers: bar.numbers,
+  }
+}
+
+/** A button seen from its side, on its stem. */
+function claspButton(): ZipFigure {
+  const { marks, numbers, holds: x, y } = onStem({ edge: 162, top: 14, bead: BEAD, side: 1, first: 1, aside: NUMBER_ASIDE, under: NUMBER_UNDER, rise: 34, lift: 24, seed: 71 })
+  const dome = [[0, -62], [9, -58], [22, -34], [27, 0], [22, 34], [9, 58], [0, 62], [-1, 30], [-1, 0], [-1, -30]] as const
+  return {
+    width: 332,
+    height: 212,
+    marks: [
+      ...marks,
+      { kind: 'metal', d: wobblyShape(dome.map(([across, down]) => ({ x: x + across, y: y + down })), 64, 0.4) },
+      { kind: 'eye', d: wobblyLine([{ x: x + 9, y: y - 44 }, { x: x + 14, y: y - 22 }, { x: x + 16, y }], 65, 0.4) },
+    ],
+    numbers,
   }
 }
 
@@ -219,10 +253,10 @@ function claspKinds(): ZipFigure {
   const long = bead * LONG
   const strip = bead * (deep + 0.5)
   const apart = 34
-  const between = (left: number, right: number, layers: number, seed: number) => {
+  const between = (left: number, right: number, layers: number, seed: number, flush = false) => {
     const top = y - (layers * long) / 2
     return [
-      ...bandEnd({ edge: left, top, bead, layers, deep, seed }).marks,
+      ...bandEnd({ edge: left, top, bead, layers, deep, seed, flush }).marks,
       ...bandEnd({ edge: right, top, bead, layers, deep, seed: seed + 9, goes: 'right' }).marks,
     ]
   }
@@ -236,7 +270,7 @@ function claspKinds(): ZipFigure {
 
   // The bar lies across its ring, its stem over the ring's edge.
   const toggle = slideRight + strip + apart + strip
-  const ring = { x: toggle + 21, y }
+  const ring = { x: toggle + 29, y }
   const toggleRight = ring.x + 5 + 3 * long - 6
 
   const button = toggleRight + strip + apart + strip
@@ -252,8 +286,8 @@ function claspKinds(): ZipFigure {
       ...loops,
       { kind: 'metal', d: box(slide + 9, y - high / 2, 20, high, 68) },
       { kind: 'eye', d: wobblyLine([{ x: slide + 19, y: y - high / 2 + 5 }, { x: slide + 19, y }, { x: slide + 19, y: y + high / 2 - 5 }], 69, 0.4) },
-      ...between(toggle, toggleRight, 5, 301),
-      circle({ x: toggle - 3, y }, 4.5),
+      ...between(toggle, toggleRight, 5, 301, true),
+      circle({ x: toggle + 5, y }, 4.5),
       circle(ring, 20, 70),
       circle(ring, 15.5, 71),
       ...stem(ring.x + 5, 3, 131),
@@ -273,7 +307,7 @@ function claspKinds(): ZipFigure {
 export const CLASP_FIGURES = {
   'clasp-kinds': claspKinds(),
   'slide-clasp': slideClasp(),
-  'toggle-bar': onStem('bar'),
-  'clasp-button': onStem('button'),
+  'toggle-clasp': toggleClasp(),
+  'clasp-button': claspButton(),
   'clasp-loop': claspLoop(),
 } satisfies Record<string, ZipFigure>
