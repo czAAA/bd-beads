@@ -13,7 +13,7 @@ import type { DrawnProject } from './projectRenderer'
 import { beadInSpace, type Space } from './space'
 import { inGridPx, positionBoxPx } from './surfaceView'
 
-/** On every side, in the layer's px: two touching beads' rings then share one `marker` line. */
+/** On every side, in the layer's px. */
 export const RAISE_PX = 1
 
 /** To `angle` about the middle of a box centred on 0, 0; that middle is at `centre`. */
