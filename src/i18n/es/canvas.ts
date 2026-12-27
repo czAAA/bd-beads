@@ -75,6 +75,7 @@ export const canvas: CanvasTranslations = {
     showRowMarks: 'Mostrar marcas de fila',
     hideRowMarks: 'Ocultar marcas de fila',
     colorCounts: 'Cuentas por color',
+    beadOrder: 'Orden de las cuentas',
     rowMarksHidden: 'Las marcas de fila están ocultas.',
   },
   removeLine: {

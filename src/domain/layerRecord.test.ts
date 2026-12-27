@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { beadCopy, findBead } from './beads'
 import { changeFrame } from './changeFrame'
 import { createProject } from './createProject'
-import { backgroundOf, beadIdOfLayer, beadOfLayer, beadsOfLayer, canvasOf, frameOf, heldWeave, layerOf, lettersOn, withBackground, withColorCounts, withLayer, withLetters, withRowMarks, withStartBackground } from './layerRecord'
+import { backgroundOf, beadIdOfLayer, beadOfLayer, beadsOfLayer, canvasOf, frameOf, heldWeave, layerOf, lettersOn, withBackground, withBeadOrder, withColorCounts, withLayer, withLetters, withRowMarks, withStartBackground } from './layerRecord'
 import { withFrameSheet } from './frameSheet'
 import type { Project } from './project'
 import { beadCell } from './weave'
@@ -154,10 +154,10 @@ describe('the layer list (ADR 0079, ticket 0664)', () => {
   })
 
   it('keeps a Frame\'s id, Bead, switches and Row progress when its sheet is laid again, and removes it with none', () => {
-    const before = withColorCounts(withRowMarks(withLayers(framed(), { rowProgress: 2 }), FRAME_ID, false), FRAME_ID, false)
+    const before = withBeadOrder(withColorCounts(withRowMarks(withLayers(framed(), { rowProgress: 2 }), FRAME_ID, false), FRAME_ID, false), FRAME_ID, true)
     const moved = withFrameSheet(before, onCanvas(before, { row: 5, column: 5, rows: 2, columns: 2, technique: 'loom', beads: {} }), { frame: frameIdIn(before) })
     const { id, beadId, rowProgress } = frameOf(before)!
-    expect(frameOf(moved)).toMatchObject({ id, beadId, rowMarks: false, colorCounts: false, rowProgress, centre: onCanvas(before, { row: 5, column: 5, rows: 2, columns: 2, technique: 'loom', beads: {} }).centre })
+    expect(frameOf(moved)).toMatchObject({ id, beadId, rowMarks: false, colorCounts: false, beadOrder: true, rowProgress, centre: onCanvas(before, { row: 5, column: 5, rows: 2, columns: 2, technique: 'loom', beads: {} }).centre })
     expect(frameOf(moved)).not.toHaveProperty('name')
     expect(withFrameSheet(before, undefined, { frame: frameIdIn(before) }).layers).toEqual([canvasOf(before)])
   })

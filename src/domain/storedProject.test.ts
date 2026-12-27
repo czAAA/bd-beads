@@ -12,7 +12,7 @@ import { rotateCanvas, turnTableTo } from './rotate'
 import { coversOf } from './sheets'
 import { tableTurnOf } from './table'
 import { BEAD_CATALOG } from './beads'
-import { beadsOfLayer, canvasOf, colorCountsOn, frameOf, orientationOf, withColorCounts } from './layerRecord'
+import { beadOrderOn, beadsOfLayer, canvasOf, colorCountsOn, frameOf, orientationOf, withBeadOrder, withColorCounts } from './layerRecord'
 import { replaceBead } from './projectBead'
 import { frameSheetOf, withLayers } from '../testUtils/layerFields'
 import { legacyRecordOf } from '../testUtils/legacyFile'
@@ -251,17 +251,25 @@ describe('Row progress saved while the way could be chosen (ticket 1292)', () =>
   })
 })
 
-describe('Color counts, saved with the Frame (ticket 1517)', () => {
-  it('reads back what a save holds, and is on unless a file says off', () => {
-    const project = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })
-    const saved = (from: Project, counts?: unknown) => {
-      const stored = JSON.parse(JSON.stringify(encodeProject(from)))
-      if (counts !== undefined) stored.layers[1].colorCounts = counts
-      const read = normalizeProject(decodeProject(stored))
-      return colorCountsOn(read, frameIdIn(read))
-    }
-    expect(saved(project)).toBe(true)
-    expect(saved(withColorCounts(project, frameIdIn(project), false))).toBe(false)
-    expect(saved(project, 'no')).toBe(true)
+describe('Color counts and Bead order, saved with the Frame (tickets 1517, 1518)', () => {
+  const project = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })
+  const ref = frameIdIn(project)
+  /** Opened again from its save, the Frame's stored fields changed by `fields`. */
+  const reopened = (from: Project, fields = {}) => {
+    const stored = JSON.parse(JSON.stringify(encodeProject(from)))
+    Object.assign(stored.layers[1], fields)
+    return normalizeProject(decodeProject(stored))
+  }
+
+  it('reads back what a save holds, counts on unless a file says off', () => {
+    expect(colorCountsOn(reopened(project), ref)).toBe(true)
+    expect(colorCountsOn(reopened(withColorCounts(project, ref, false)), ref)).toBe(false)
+    expect(colorCountsOn(reopened(project, { colorCounts: 'no' }), ref)).toBe(true)
+  })
+
+  it('reads back the order, off unless a file says on', () => {
+    expect(beadOrderOn(reopened(project), ref)).toBe(false)
+    expect(beadOrderOn(reopened(withBeadOrder(project, ref, true)), ref)).toBe(true)
+    expect(beadOrderOn(reopened(project, { beadOrder: 'yes' }), ref)).toBe(false)
   })
 })

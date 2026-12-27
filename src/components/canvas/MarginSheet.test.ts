@@ -16,7 +16,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { frameOutsetPx } from '../../rendering/rulerScale'
-import { frameOf, withLayer, withRowMarks } from '../../domain/layerRecord'
+import { frameOf, withLayer, withBeadOrder, withRowMarks } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { withLayers } from '../../testUtils/layerFields'
@@ -581,10 +581,10 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
   const painted = (count: number) =>
     projectPalette(framed()).colors.slice(0, count).reduce((project, color, column) => paintAt(project, [{ row: 0, column }], color.hex), framed())
 
-  it('reads the size in beads then in cm as plain facts, the Bead\'s chip, the legend, Letters and Color counts, then Row progress', () => {
+  it('reads the size in beads then in cm as plain facts, the Bead\'s chip, the legend, Letters, Color counts and Bead order, then Row progress', () => {
     const wrapper = mountSheet({ project: painted(3) })
     const parts = [...facts(wrapper).element.children].map((part) => part.className.split(' ')[0])
-    expect(parts).toEqual(['margin-facts__size', 'margin-bead', 'margin-facts__legend', 'margin-facts__switch', 'margin-facts__switch'])
+    expect(parts).toEqual(['margin-facts__size', 'margin-bead', 'margin-facts__legend', 'margin-facts__switch', 'margin-facts__switch', 'margin-facts__switch'])
     expect(control(wrapper, 'margin-size').text()).toBe('40 × 11')
     expect(control(wrapper, 'margin-estimate').text()).toBe('≈ 6.0 × 1.7 cm')
     expect(facts(wrapper).find('.margin-facts__size button').exists()).toBe(false)
@@ -614,6 +614,8 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
     expect(actionCalls(wrapper, 'setLetters')).toEqual([[true]])
     await wrapper.get('.margin-facts [data-testid="color-counts"]').trigger('click')
     expect(actionCalls(wrapper, 'setColorCounts')).toEqual([[false]])
+    await wrapper.get('.margin-facts [data-testid="bead-order"]').trigger('click')
+    expect(actionCalls(wrapper, 'setBeadOrder')).toEqual([[true]])
   })
 
   it('closes the Bead\'s pickers on Escape, asking nothing', async () => {
@@ -984,20 +986,23 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     expect(isOpen(wrapper)).toBe(true)
   })
 
-  it('has Color counts under Show row marks, off and disabled while the marks are hidden (ticket 1517)', async () => {
-    const counts = (wrapper: VueWrapper) => wrapper.get('.frame-popover__body [data-testid="color-counts"]')
+  it.each([
+    { id: 'color-counts', name: 'Color counts', on: true, press: 'setColorCounts' },
+    { id: 'bead-order', name: 'Bead order', on: false, press: 'setBeadOrder' },
+  ] as const)('has $name under Show row marks, off and disabled while the marks are hidden (tickets 1517, 1518)', async ({ id, name, on, press }) => {
+    const control = (wrapper: VueWrapper) => wrapper.get(`.frame-popover__body [data-testid="${id}"]`)
     const shown = await open(woven())
     await unfold(shown, 'frame-popover-row-progress')
-    expect(counts(shown).attributes()).toMatchObject({ 'aria-checked': 'true', 'aria-label': 'Color counts' })
-    await counts(shown).trigger('click')
-    expect(actionCalls(shown, 'setColorCounts')).toEqual([[false]])
+    expect(control(shown).attributes()).toMatchObject({ 'aria-checked': `${on}`, 'aria-label': name })
+    await control(shown).trigger('click')
+    expect(actionCalls(shown, press)).toEqual([[!on]])
 
-    const project = woven()
+    const project = withBeadOrder(woven(), frameIdIn(woven()), true)
     const hidden = await open(withRowMarks(project, frameIdIn(project), false))
     await unfold(hidden, 'frame-popover-row-progress')
-    expect(counts(hidden).attributes()).toMatchObject({ 'aria-checked': 'false', 'aria-disabled': 'true' })
-    await counts(hidden).trigger('click')
-    expect(actionCalls(hidden, 'setColorCounts')).toEqual([])
+    expect(control(hidden).attributes()).toMatchObject({ 'aria-checked': 'false', 'aria-disabled': 'true' })
+    await control(hidden).trigger('click')
+    expect(actionCalls(hidden, press)).toEqual([])
   })
 
   /** Held, it may grow to the window's edge, so its height limit is not part of its place. */

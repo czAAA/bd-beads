@@ -182,7 +182,7 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
       }
     })
 
-    it(`cuts the Bead's label to what fits before a fact leaves the foot, every fact else whole, Color counts gone before Letters, in ${locale} (tickets 1213, 1258, 1517)`, async () => {
+    it(`cuts the Bead's label to what fits before a fact leaves the foot, every fact else whole, Bead order gone first, then Color counts, then Letters, in ${locale} (tickets 1213, 1258, 1517, 1518)`, async () => {
       zoom.value = 1
       colorCount.value = 1
       onTestFinished(() => {
@@ -198,7 +198,7 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
         expect(problems(root), `${across}`).toEqual([])
         const facts = root.querySelector<HTMLElement>('[data-testid="margin-facts"]')
         if (!facts) continue
-        switches.add(['margin-letters', 'color-counts'].filter((id) => facts.querySelector(`[data-testid="${id}"]`)).join())
+        switches.add(['margin-letters', 'color-counts', 'bead-order'].filter((id) => facts.querySelector(`[data-testid="${id}"]`)).join())
         const foot = root.querySelector<HTMLElement>('[data-testid="margin-foot"]')!
         expect(facts.offsetWidth, `${across}`).toBeLessThanOrEqual(foot.offsetWidth + 0.5)
         const name = root.querySelector<HTMLElement>('[data-testid="margin-bead-name"]')
@@ -207,7 +207,7 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
           expect(other.scrollWidth, `${across} ${other.textContent}`).toBeLessThanOrEqual(other.clientWidth + 0.5)
       }
       expect(cut, 'a sheet where the label is cut and kept').toBeGreaterThan(0)
-      expect([...switches].slice(0, 2)).toEqual(['margin-letters,color-counts', 'margin-letters'])
+      expect([...switches].slice(0, 3)).toEqual(['margin-letters,color-counts,bead-order', 'margin-letters,color-counts', 'margin-letters'])
     })
 
     it(`fits at every zoom from 25% to 150%, and on a narrow Frame, the sheet going bare where it is under the floor, in ${locale}`, async () => {

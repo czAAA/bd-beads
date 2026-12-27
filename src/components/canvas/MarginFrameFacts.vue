@@ -12,16 +12,16 @@ import { listedColorName } from '../../i18n/colorName'
 import { useI18n } from '../../i18n/useI18n'
 import LetterDisc from '../palette/LetterDisc.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
-import ColorCountsSwitch from './ColorCountsSwitch.vue'
 import MarginBeadCell from './MarginBeadCell.vue'
 import type { FactsForm } from './marginForms'
 import { rowWidth } from './rowFit'
+import RowMarksSwitch from './RowMarksSwitch.vue'
 import type { FrameActions } from './frameActions'
 
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'replaceBead' | 'setLetters' | 'setColorCounts'>
+  actions: Pick<FrameActions, 'replaceBead' | 'setLetters' | 'setColorCounts' | 'setBeadOrder'>
   /** The forms the foot allows, best first. */
   forms: readonly FactsForm[]
   /** In the sheet's drafting px; Infinity beside Row progress, which was fitted to the facts. */
@@ -73,7 +73,7 @@ function firstWordWidth(text: HTMLElement): number {
 }
 
 /** As one key: the foot fits the facts again when it changes. */
-const words = computed(() => JSON.stringify([t.value.frame.lettersLabel, t.value.rowProgress.colorCounts, size.value, estimate.value, bead.value && beadLabel(bead.value), legend.value.length]))
+const words = computed(() => JSON.stringify([t.value.frame.lettersLabel, t.value.rowProgress.colorCounts, t.value.rowProgress.beadOrder, size.value, estimate.value, bead.value && beadLabel(bead.value), legend.value.length]))
 const form = useFittingForm({
   forms: () => (layer.value ? props.forms : []),
   room: () => props.room,
@@ -87,6 +87,7 @@ const shows = computed(() => ({
   bead: form.value === 'all' || form.value === 'noEstimate' || form.value === 'noSize',
   letters: form.value !== 'legend',
   counts: form.value !== 'legend' && form.value !== 'noCounts',
+  order: form.value !== 'legend' && form.value !== 'noCounts' && form.value !== 'noOrder',
 }))
 defineExpose({ words })
 </script>
@@ -111,7 +112,11 @@ defineExpose({ words })
     </span>
     <span v-if="shows.counts" class="margin-facts__switch">
       <span aria-hidden="true">{{ t.rowProgress.colorCounts }}</span>
-      <ColorCountsSwitch :project="project" :frame="frame" :actions="actions" />
+      <RowMarksSwitch id="color-counts" :project="project" :frame="frame" :actions="actions" />
+    </span>
+    <span v-if="shows.order" class="margin-facts__switch">
+      <span aria-hidden="true">{{ t.rowProgress.beadOrder }}</span>
+      <RowMarksSwitch id="bead-order" :project="project" :frame="frame" :actions="actions" />
     </span>
   </div>
 </template>

@@ -10,7 +10,7 @@ import { recordingContext } from '../testUtils/recordingContext'
 import { strokedShapes } from '../testUtils/rowOutlines'
 import { LETTER_ON_DARK, LETTER_ON_LIGHT, PROJECT_THEMES } from './beadLook'
 import { renderOverlay, type OverlayInput } from './overlayRenderer'
-import { rowLabelsOf } from './rowLabels'
+import { orderLabelsOf, rowLabelsOf } from './rowLabels'
 import { spaceOf } from './space'
 
 const theme = PROJECT_THEMES.dark
@@ -34,7 +34,13 @@ function drawn(project: Project, more: Partial<OverlayInput> = {}) {
     const [x, y] = calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args as [number, number]
     return [{ text: args[0], x, y, ink: fillStyle }]
   })
-  return { texts, thread: strokedShapes(calls).filter(({ color }) => color === theme.thread).flatMap(({ shapes }) => shapes) }
+  // A tab is laid from its own middle: its two edges, then the bead's own color.
+  const tabs = calls.flatMap(({ name, args, fillStyle }, at) => {
+    if (name !== 'roundRect' || args[0] !== -(args[2] as number) / 2 || fillStyle === theme.marker || fillStyle === theme.markerCase) return []
+    const [x, y] = calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args as [number, number]
+    return [{ x, y, width: args[2] as number, height: args[3] as number, color: fillStyle }]
+  })
+  return { texts, tabs, thread: strokedShapes(calls).filter(({ color }) => color === theme.thread).flatMap(({ shapes }) => shapes) }
 }
 const saidAt = (project: Project, more?: Partial<OverlayInput>) => drawn(project, more).texts.map(({ text, x }) => [text, x])
 
@@ -90,5 +96,76 @@ describe('the numbers on the current row (ticket 1517)', () => {
     const beads = [9, 9, 8, 11].map((column) => ({ row: 1, column }))
     const labels = rowLabelsOf([{ color: COLORS.r!, positions: [face] }, { color: COLORS.b!, positions: beads.slice(0, 2) }, { color: COLORS.r!, positions: beads.slice(2) }], LETTERS)
     expect([...labels]).toEqual([['1,8', '2A'], ['1,9', '2B']])
+  })
+})
+
+describe('the row\'s beads numbered in the order they are picked up (ticket 1518)', () => {
+  const order = { order: true, counts: false }
+
+  it('says each bead\'s number from 1, none for an empty position, in place of the Letters', () => {
+    const project = projectOf('loom', 'rrb..ww')
+    expect(saidAt(project, { ...order, letters: LETTERS })).toEqual([['1', 10], ['2', 30], ['3', 50], ['4', 110], ['5', 130]])
+    expect(saidAt(project, { ...order, rowMarks: false })).toEqual([])
+  })
+
+  it('goes up and down the stacks of a Drop', () => {
+    const project = projectOf('brick', 'rrr', { settings: { brickDrop: 2 }, current: 0 })
+    const byPlace = drawn(project, order).texts.sort((a, b) => a.y - b.y || a.x - b.x).map(({ text }) => text)
+    expect([...byPlace].sort()).toEqual(['1', '2', '3', '4', '5', '6'])
+    // Each stack's two numbers follow one another, and each stack is strung the other way from the one before.
+    const [upper, lower] = [byPlace.slice(0, 3).map(Number), byPlace.slice(3).map(Number)]
+    expect(upper.map((number, at) => lower[at]! - number).map(Math.abs)).toEqual([1, 1, 1])
+    expect(new Set(upper.map((number, at) => Math.sign(lower[at]! - number))).size).toBe(2)
+  })
+
+  it('stays inside the bead on a row of over 100', () => {
+    const { context } = recordingContext()
+    const widths: number[] = []
+    const fillText = context.fillText.bind(context)
+    context.fillText = (text: string, x: number, y: number) => {
+      widths.push(text.length * 0.62 * Number(/[\d.]+px/.exec(context.font)![0].slice(0, -2)))
+      fillText(text, x, y)
+    }
+    const project = projectOf('loom', 'r'.repeat(120))
+    const ref = frameIdIn(project)
+    renderOverlay(context, { project, space: spaceOf(project, false, ref), region: { x: 0, y: 0, width: 2400, height: 800 }, zoom: 1, theme, order: true, layer: ref })
+    expect(widths).toHaveLength(120)
+    expect(Math.max(...widths)).toBeLessThanOrEqual(15.01)
+  })
+
+  it('has none under 16px a bead, the counts and Letters back as without it', () => {
+    const project = projectOf('loom', 'rrrb')
+    expect(saidAt(project, { order: true, zoom: 0.8 }).map(([text]) => text)).toEqual(['1', '2', '3', '4', '3'])
+    expect(saidAt(project, { order: true, zoom: 0.79 }).map(([text]) => text)).toEqual(['3'])
+    expect(saidAt(project, { ...order, zoom: 0.79, letters: LETTERS }).map(([text]) => text)).toEqual(['A', 'A', 'A', 'B'])
+  })
+
+  it('moves each count to a tab over the bead its group starts with, in that bead\'s color, none for a bead alone', () => {
+    const { texts, tabs } = drawn(projectOf('loom', 'rrrb..ww'), { order: true, letters: LETTERS })
+    expect(texts.slice(0, 6).map(({ text }) => text)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(tabs.map(({ x, color }) => [x, color])).toEqual([[10, COLORS.r], [130, COLORS.w]])
+    expect(texts.slice(6).map(({ text }) => text)).toEqual(['3A', '2C'])
+    // The row's beads are from 20 to 40 down, their numbers in the middle of them.
+    for (const { y, height } of tabs) {
+      expect(y).toBeLessThan(20)
+      expect(y + height / 2).toBeLessThan(26)
+    }
+  })
+
+  it('puts the tab under a Drop\'s lower bead and over its upper one', () => {
+    const project = projectOf('brick', 'rrbb', { settings: { brickDrop: 2 }, current: 1 })
+    const { tabs } = drawn(project, { order: true })
+    const on = drawn(project, order).texts
+    const [top, bottom] = [Math.min(...on.map(({ y }) => y)), Math.max(...on.map(({ y }) => y))]
+    expect(tabs).toHaveLength(2)
+    const first = on.find(({ text }) => text === '1')!
+    const tab = tabs.find(({ x }) => x === first.x)!
+    expect(tab.y < top || tab.y > bottom).toBe(true)
+    expect(tab.y > bottom).toBe(first.y === bottom)
+  })
+
+  it('says a Star\'s face bead once, by the first of its two numbers', () => {
+    const at = (column: number) => ({ row: 1, column })
+    expect([...orderLabelsOf([{ color: COLORS.r!, positions: [at(1), at(2), at(2), at(1)] }, { color: null, positions: [at(4)] }, { color: COLORS.b!, positions: [at(3)] }])]).toEqual([['1,1', '1'], ['1,2', '2'], ['1,3', '5']])
   })
 })

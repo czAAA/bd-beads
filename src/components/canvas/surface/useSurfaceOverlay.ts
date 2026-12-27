@@ -16,7 +16,7 @@ import type { Size } from '../../../rendering/cellSize'
 import { AREA_SHEET_OUTSET, type HandleId } from '../../../rendering/frameHandles'
 import { sizeCanvas, type LaidFrame } from './useSurfaceDrawing'
 import { spaceOf } from '../../../rendering/space'
-import { colorCountsOn, firstFrameId, framesOf } from '../../../domain/layerRecord'
+import { beadOrderOn, colorCountsOn, firstFrameId, framesOf } from '../../../domain/layerRecord'
 import { isMirrorOn, type MirrorSetting } from '../../../domain/mirror'
 
 // As --duration-fast, redrawn frame by frame; with reduced motion at once.
@@ -194,6 +194,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         rowMarks: marksShown.value,
         letters: shownLetters(props.project, ofFrame),
         counts: colorCountsOn(props.project, ofFrame),
+        order: beadOrderOn(props.project, ofFrame),
         pointer: pointerOn(),
         // The bead the open Radial toolbox was pressed on keeps the outline, in place of any hover preview.
         preview: props.outlinedCell ? { cells: [props.outlinedCell], color: null } : !tools.picking && (props.previewStamp || (props.previewCells?.length ?? 0) > 0) ? { cells: props.previewCells ?? [], stamp: props.previewStamp, color: props.previewColor ?? null } : undefined,
@@ -228,6 +229,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
           rowMarks: frame.marks,
           letters: shownLetters(frame.project, frame.ref),
           counts: colorCountsOn(frame.project, frame.ref),
+          order: beadOrderOn(frame.project, frame.ref),
           pointer: pointerOn(frame.ref as FrameId),
           marginOutline: marginOpacity.value,
           frameEditing: editingOf(frame.ref),

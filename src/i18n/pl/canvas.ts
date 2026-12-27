@@ -75,6 +75,7 @@ export const canvas: CanvasTranslations = {
     showRowMarks: 'Pokazuj oznaczenia rzędów',
     hideRowMarks: 'Ukryj oznaczenia rzędów',
     colorCounts: 'Liczba w kolorze',
+    beadOrder: 'Kolejność koralików',
     rowMarksHidden: 'Oznaczenia rzędów są ukryte.',
   },
   removeLine: {

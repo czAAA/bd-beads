@@ -165,6 +165,13 @@ const hasRuled = (deps: ControlDeps) => {
   const project = deps.activeProject()
   return project !== undefined && hasCanvasBeads(project)
 }
+const withRowMarksShown: Disableable = {
+  enabled: (deps: ControlDeps) => {
+    const project = deps.activeProject()
+    return !!project && rowMarksOn(project, frameOfDeps(deps, project))
+  },
+  disabledBody: (t: Translations) => t.rowProgress.rowMarksHidden,
+}
 const fitsDrawing: Disableable = {
   enabled: (deps: ControlDeps) => addsFrame.enabled!(deps) && hasBeads(deps),
   disabledBody: (t: Translations, deps: ControlDeps) => (addsFrame.enabled!(deps) ? t.tooltips.noBeadsToFit : addsFrame.disabledBody!(t, deps)),
@@ -599,13 +606,8 @@ export const CONTROLS: readonly ControlAction[] = [
     },
     disabledBody: (t: Translations) => t.tooltips.noProgressToReset,
   }),
-  unkeyed('color-counts', (t) => t.rowProgress.colorCounts, 'rowProgress', {
-    enabled: (deps: ControlDeps) => {
-      const project = deps.activeProject()
-      return !!project && rowMarksOn(project, frameOfDeps(deps, project))
-    },
-    disabledBody: (t: Translations) => t.rowProgress.rowMarksHidden,
-  }),
+  unkeyed('color-counts', (t) => t.rowProgress.colorCounts, 'rowProgress', withRowMarksShown),
+  unkeyed('bead-order', (t) => t.rowProgress.beadOrder, 'rowProgress', withRowMarksShown),
   unkeyed('fit-to-drawing', (t) => t.frame.fitToDrawing, 'canvas', {
     body: (t) => t.tooltips.fitToDrawing,
     ...fitsDrawing,

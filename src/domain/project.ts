@@ -38,6 +38,8 @@ export interface LayerFields extends Weave {
   rowMarks?: false
   /** Absent means on; only a Frame's switch shows. */
   colorCounts?: false
+  /** Absent means off; only a Frame's switch shows. */
+  beadOrder?: true
 }
 
 export interface CanvasLayer extends LayerFields {

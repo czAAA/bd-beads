@@ -26,8 +26,8 @@ import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
 import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, positionKey, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
 import { dropShadow, showsShadow } from './raisedShadow'
-import { drawRowLabels, rowLabelsOf } from './rowLabels'
-import { drawRowOutline, showsGroups } from './rowOutline'
+import { drawRowNumbers, rowNumbersOf } from './rowLabels'
+import { drawRowOutline } from './rowOutline'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
 import { drawTile, markLookAt, markLookOf } from './tonalTiles'
@@ -119,6 +119,8 @@ export interface OverlayInput {
   letters?: Readonly<Record<string, string>>
   /** Color counts: how many beads of each color come next, on the current row, in place of its Letters. */
   counts?: boolean
+  /** Bead order: each bead's number in the order they are picked up, a count then on a tab on the row's edge. */
+  order?: boolean
   /** Drawn with every tool, whatever the Rulers toggle says. Never given by an export. */
   mirror?: MirrorSetting
   mirrorArea?: AreaHandles
@@ -918,7 +920,7 @@ function onFrame(frame: FrameSheet | undefined, geometry: LayerGeometry | undefi
 export function renderOverlay(context: DrawingContext, input: OverlayInput): void {
   // The one this surface is, else the first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
-  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, counts, mirror, mirrorArea, areaSheet, rowMotion, replaceLook, covered = [], layer } = input
+  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, counts, order, mirror, mirrorArea, areaSheet, rowMotion, replaceLook, covered = [], layer } = input
 
   context.setTransform(1, 0, 0, 1, 0, 0)
   if (!input.over) context.clearRect(0, 0, region.width * pixelRatio, region.height * pixelRatio)
@@ -1003,7 +1005,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     const draft = drawsDraft(zoom * scale * pixelRatio)
     const pickUp = inPass.length > 0 && !draft ? pickUpOf(project, ref) : undefined
     // None while Replace color dims the row: its Letters then say what each bead would become.
-    const labels = counts && pickUp && showsGroups(zoom * scale) && !replaceLook?.dims ? rowLabelsOf(pickUp.groups, letters) : undefined
+    const numbers = pickUp && !replaceLook?.dims ? rowNumbersOf(pickUp, { counts, order, letters, zoom: zoom * scale }) : undefined
     // Under the current pass, so on peyote and brick stitch its lifted beads still lie over the one just finished.
     for (const { pass, elapsed } of showRows ? (rowMotion?.glints ?? []) : []) {
       const finished = beadsInPass(project, sheetSpace, geometry!, pass, ref).filter(isPainted)
@@ -1014,7 +1016,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (showRows) {
       // Its outline comes after the Selection.
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
-      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, labels ? undefined : letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !draft, replaceLook?.dims ? standingIn(ref) : undefined)
+      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, numbers ? undefined : letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !draft, replaceLook?.dims ? standingIn(ref) : undefined)
     }
     if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
     // In the Frame's own positions from its first, drawn alone too.
@@ -1041,10 +1043,10 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
       if (draft) drawBeadRings(context, inPass, sheetWeave, flatLook(theme))
       else {
-        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels })
+        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels })
         // Under the pointer the bead shows what it would become, as it does without its Letter.
         const previewed = new Set([...sheetCells, ...sheetStamp].map(positionKey))
-        if (labels) drawRowLabels(context, inPass.filter(({ position }) => !previewed.has(positionKey(position))), labels, zoom * scale)
+        if (numbers) drawRowNumbers(context, inPass, pickUp!, numbers, { zoom: zoom * scale, theme, covered: previewed })
       }
       context.globalAlpha = alpha
     }

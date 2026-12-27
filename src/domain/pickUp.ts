@@ -11,6 +11,7 @@ interface ColorGroup {
 
 export interface PickUp {
   pass: number
+  kind: 'row' | 'round' | 'strand' | 'loop'
   /** As the Word chart lists the pass, empty positions too. A Star's round has a face bead twice, once for each side. */
   positions: readonly GridPosition[]
   groups: readonly ColorGroup[]
@@ -23,7 +24,8 @@ export function pickUpOf(project: Layered, ref: FrameRef): PickUp | undefined {
   if (!frameById(project, ref)) return undefined
   const order = frameRowOrder(project, ref)
   const pass = rowProgressOf(project, ref)
-  if (pass >= order.count || order.stepOf?.(pass)?.kind === 'join') return undefined
+  const kind = order.stepOf?.(pass)?.kind ?? 'row'
+  if (pass >= order.count || kind === 'join') return undefined
   const beads = beadsOfLayer(project, ref)!
   const colorOf = ({ row, column }: GridPosition) => colorAt(beads, row, column)
   const listed = order.wordsOf?.(pass) ?? order.positionsOf(pass)
@@ -31,11 +33,11 @@ export function pickUpOf(project: Layered, ref: FrameRef): PickUp | undefined {
   const stacks = order.stacksOf?.(pass, listed)
   const positions = stacks?.flat() ?? listed
   const groups = runsBy(positions, colorOf).map((run) => ({ color: colorOf(run[0]!), positions: run }))
-  if (!stacks) return { pass, positions, groups }
+  if (!stacks) return { pass, kind, positions, groups }
   const strung = stacks.map((stack) => stack.filter((position) => colorOf(position) !== null)).filter((stack) => stack.length > 0)
   // A row starts with two stacks in one stitch, but the ladder.
   const stitches = order.isLadder?.(pass) || strung.length < 2 ? strung : [strung.slice(0, 2).flat(), ...strung.slice(2)]
-  return { pass, positions, groups, stitches }
+  return { pass, kind, positions, groups, stitches }
 }
 
 /** Cut where what `of` says changes. */
