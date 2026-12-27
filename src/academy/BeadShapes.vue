@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formFactorName } from '../domain/beads'
-import { drawnBead, drawnSize, SHAPES_FIGURE } from './beadForms'
+import { drawnBead, SHAPES_FIGURE } from './beadForms'
 import DrawnBead from './DrawnBead.vue'
 import { THREAD_TAIL, wobblyLine } from './handDrawn'
 
@@ -11,6 +11,7 @@ defineProps<{
 }>()
 
 const { width: WIDTH, height: HEIGHT } = SHAPES_FIGURE
+const SCALE = 29
 const MIDDLE = 38
 const NAME_Y = 92
 /** Without the names the beads stand in the middle of the height. */
@@ -19,7 +20,7 @@ const CENTRES = [40, 105, 170]
 
 const beads = ['toho/cube/1.5mm', 'toho/round/11-0', 'miyuki/delica/11-0'].map((id, at) => {
   const bead = drawnBead(id)
-  const half = drawnSize(bead).length / 2
+  const half = (bead.widthMm * SCALE) / 2
   return { bead, name: formFactorName(bead.formFactor), x: CENTRES[at]!, left: CENTRES[at]! - half, right: CENTRES[at]! + half }
 })
 const [first, last] = [beads[0]!, beads.at(-1)!]
@@ -31,7 +32,7 @@ const thread = wobblyLine(stops.map((x) => ({ x, y: MIDDLE })), 11, 1)
   <svg class="bead-shapes" :viewBox="`0 ${unnumbered ? UNNAMED_TOP : 0} ${WIDTH} ${HEIGHT}`" :width="WIDTH" :height="HEIGHT" aria-hidden="true" focusable="false">
     <path class="bead-shapes__thread" :d="thread" />
     <template v-for="{ bead, name, x } in beads" :key="bead.id">
-      <DrawnBead :bead="bead" view="side" color="base" :x="x" :y="MIDDLE" />
+      <DrawnBead :bead="bead" view="side" color="base" :x="x" :y="MIDDLE" :scale="SCALE" />
       <text v-if="!unnumbered" class="bead-shapes__name" :x="x" :y="NAME_Y" text-anchor="middle">{{ name }}</text>
     </template>
   </svg>

@@ -1,16 +1,14 @@
-import { findBead, type Bead } from '../domain/beads'
-import { DELICA_BOX, hatching, overshoots, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
+import { findBead, offeredBeads, type Bead } from '../domain/beads'
+import { hatching, overshoots, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
 
-// Beads of every Form factor in the Drawings' one pen (HandDrawn card), centred on 0, 0. A Delica from its side is
-// HandDrawnDelica's.
+// Beads of every Form factor and size in the Drawings' one pen (HandDrawn card), centred on 0, 0. A Delica 11/0 at 29px
+// to 1 mm has HandDrawnDelica's own strokes.
 
-/** The Delica 11/0 is drawn 38px for 1.3 mm; every bead is at its scale. */
-const PX_PER_MM = 29
 /** The same pen as HandDrawnDelica's. */
 const SEED = 77
 
-/** Across the hole, in mm: Miyuki's own, TOHO's from shops, all approximate. Only the end view shows it. */
-const HOLE_MM: Readonly<Record<string, number>> = { 'miyuki/delica/11-0': 0.7, 'miyuki/round/11-0': 0.8, 'toho/round/11-0': 0.7, 'toho/cube/1.5mm': 1.1 }
+/** Across the hole, in mm: Miyuki's own, TOHO's from shops, all approximate. Only an end view needs it. */
+const HOLE_MM: Readonly<Record<string, number>> = { 'miyuki/delica/11-0': 0.7, 'miyuki/round/11-0': 0.8, 'toho/cube/1.5mm': 1.1 }
 
 export interface BeadForm {
   fill: string
@@ -22,14 +20,8 @@ export interface BeadForm {
 
 export function drawnBead(id: string): Bead {
   const bead = findBead(id)
-  if (!bead || !(id in HOLE_MM)) throw new Error(`${id}: no bead the Drawings know`)
+  if (!bead) throw new Error(`${id}: no such bead`)
   return bead
-}
-
-/** As drawn, in px. */
-export function drawnSize(bead: Bead): { length: number; height: number } {
-  if (bead.formFactor.id === 'delica') return { length: DELICA_BOX.width - 2 * DELICA_BOX.inset, height: DELICA_BOX.height - 2 * DELICA_BOX.inset }
-  return { length: bead.widthMm * PX_PER_MM, height: bead.heightMm * PX_PER_MM }
 }
 
 /** Clockwise from the top. */
@@ -39,26 +31,37 @@ const circle = (radius: number, points: number): Point[] =>
     return { x: radius * Math.sin(angle), y: -radius * Math.cos(angle) }
   })
 
-const SOFT = 3.2
-const CUT = 0.8
-
-/** A box with near-sharp corners, clockwise from the top's middle, and the edges an overshoot carries on. */
-function box(width: number, height: number): { shape: Point[]; edges: [Point, Point][] } {
+/** A box, clockwise from the top's middle, and the edges an overshoot carries on. */
+function box(width: number, height: number, soft: number, cut: number): { shape: Point[]; edges: [Point, Point][] } {
   const [x, y] = [width / 2, height / 2]
-  const quarter = [{ x: x - SOFT, y: -y + 0.2 }, { x: x - CUT, y: -y + CUT }, { x, y: -y + SOFT }]
+  const quarter = [{ x: x - soft, y: -y + 0.2 }, { x: x - cut, y: -y + cut }, { x, y: -y + soft }]
   const right = [...quarter, { x, y: 0 }, ...quarter.map((point) => ({ x: point.x, y: -point.y })).reverse()]
   const left = right.map((point) => ({ x: -point.x, y: point.y })).reverse()
   return {
     shape: [{ x: 0, y: -y }, ...right, { x: 0, y }, ...left],
     edges: [-1, 1].flatMap((across) => [-1, 1].flatMap((down): [Point, Point][] => [
-      [{ x: 0, y: down * y }, { x: across * (x - SOFT), y: down * y }],
-      [{ x: across * x, y: 0 }, { x: across * x, y: down * (y - SOFT) }],
+      [{ x: 0, y: down * y }, { x: across * (x - soft), y: down * y }],
+      [{ x: across * x, y: 0 }, { x: across * x, y: down * (y - soft) }],
     ])),
   }
 }
 
+function delicaSide(length: number, height: number): BeadForm {
+  const k = length / 38
+  const { shape, edges } = box(length, height, 6 * k, 1.6 * k)
+  const [x, y] = [length / 2, height / 2]
+  const rim = (at: number, bow: number) => [{ x: at, y: -y + 4 * k }, { x: at + bow, y: 0 }, { x: at, y: y - 4 * k }]
+  return {
+    fill: smoothPath(shape, true),
+    hatching: hatching(0, y - 10 * Math.max(1, k * 0.8), y - 2.5 * k, SEED + 1),
+    inner: [wobblyLine(rim(-x + 6.5 * k, -1.2 * k), SEED + 2, 0.4), wobblyLine(rim(x - 6.5 * k, 1.2 * k), SEED + 3, 0.4)],
+    gloss: wobblyLine([{ x: -x + 11 * k, y: -y + 6.5 * k }, { x: -x + 15 * k, y: -y + 5 * k }, { x: -x + 20 * k, y: -y + 4.8 * k }], SEED + 4, 0.3),
+    outlines: [sketchOutline(shape, SEED + 5), ...overshoots(edges, SEED + 6)],
+  }
+}
+
 function cubeSide(size: number): BeadForm {
-  const { shape, edges } = box(size, size)
+  const { shape, edges } = box(size, size, 3.2, 0.8)
   const half = size / 2
   const [rim, short] = [half - 4.5, half - 8]
   // Flat faces: the bevel runs round all four sides.
@@ -79,7 +82,7 @@ function cubeSide(size: number): BeadForm {
 
 /** The hole is a square on its corner; `reach` is from its middle to a corner. */
 function cubeEnd(size: number, reach: number): BeadForm {
-  const { shape, edges } = box(size, size)
+  const { shape, edges } = box(size, size, 3.2, 0.8)
   const half = size / 2
   const corners = [{ x: 0, y: -reach }, { x: reach, y: 0 }, { x: 0, y: reach }, { x: -reach, y: 0 }]
   const between = (from: Point, to: Point, part: number): Point => ({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part })
@@ -108,12 +111,13 @@ function roundSide(length: number, height: number): BeadForm {
     })
   const [top, foot] = [cap(-180, -straight), cap(0, straight)]
   const shape = [...top.slice(3), { x: radius, y: 0 }, ...foot, { x: -radius, y: 0 }, ...top.slice(0, 3)]
-  const rim = (x: number, bow: number) => [{ x, y: -12 }, { x: x + bow, y: 0 }, { x, y: 12 }]
+  const k = length / 43.5
+  const rim = (x: number, bow: number) => [{ x, y: -12 * k }, { x: x + bow, y: 0 }, { x, y: 12 * k }]
   return {
     fill: smoothPath(shape, true),
-    hatching: hatching(0, half - 14, half - 5, SEED + 1),
-    inner: [wobblyLine(rim(-radius + 5, -0.6), SEED + 2, 0.4), wobblyLine(rim(radius - 5, 0.6), SEED + 3, 0.4)],
-    gloss: wobblyLine([{ x: -radius + 9, y: -half + 14 }, { x: -radius + 12.5, y: -half + 9.5 }, { x: -radius + 18, y: -half + 6.5 }], SEED + 4, 0.3),
+    hatching: hatching(0, half - 5 * k - 9 * Math.max(0.8, k * 0.8), half - 5 * k, SEED + 1),
+    inner: [wobblyLine(rim(-radius + 5 * k, -0.6), SEED + 2, 0.4), wobblyLine(rim(radius - 5 * k, 0.6), SEED + 3, 0.4)],
+    gloss: wobblyLine([{ x: -radius + 9 * k, y: -half + 14 * k }, { x: -radius + 12.5 * k, y: -half + 9.5 * k }, { x: -radius + 18 * k, y: -half + 6.5 * k }], SEED + 4, 0.3),
     outlines: [sketchOutline(shape, SEED + 5)],
   }
 }
@@ -128,27 +132,44 @@ function ringEnd(radius: number, hole: number): BeadForm {
   }
 }
 
-/** Lying on its side, its hole running left to right. None for a Delica, which is HandDrawnDelica. */
-export function sideForm(bead: Bead): BeadForm | undefined {
-  const { length, height } = drawnSize(bead)
-  if (bead.formFactor.id === 'delica') return undefined
+/** Lying on its side, its hole running left to right; `scale` is px to 1 mm. */
+export function sideForm(bead: Bead, scale: number): BeadForm {
+  const [length, height] = [bead.widthMm * scale, bead.heightMm * scale]
+  if (bead.formFactor.id === 'delica') return delicaSide(length, height)
   return bead.formFactor.id === 'cube' ? cubeSide(length) : roundSide(length, height)
 }
 
 /** Seen from its end, looking into the hole, which the page shows through (even-odd). */
-export function endForm(bead: Bead): BeadForm {
-  const { height } = drawnSize(bead)
-  const hole = (HOLE_MM[bead.id]! * PX_PER_MM) / 2
+export function endForm(bead: Bead, scale: number): BeadForm {
+  const across = HOLE_MM[bead.id]
+  if (!across) throw new Error(`${bead.id}: no hole size to draw its end with`)
+  const [height, hole] = [bead.heightMm * scale, (across * scale) / 2]
   return bead.formFactor.id === 'cube' ? cubeEnd(height, hole) : ringEnd(height / 2, hole)
-}
-
-/** A `::drawing[name]` of one bead with its sizes, by its name. */
-export const SIZED_BEADS: Readonly<Record<string, string>> = {
-  'bead-sizes': 'miyuki/delica/11-0',
-  'bead-sizes-cube': 'toho/cube/1.5mm',
-  'bead-sizes-round-miyuki': 'miyuki/round/11-0',
-  'bead-sizes-round-toho': 'toho/round/11-0',
 }
 
 /** `::drawing[bead-shapes]`: one of each shape on one thread. */
 export const SHAPES_FIGURE = { width: 210, height: 100 }
+
+export interface SizeRow {
+  brand: string
+  beads: Bead[]
+  /** Also seen from its end. */
+  end?: Bead
+}
+
+const smallestFirst = (brand: string, shape: string) =>
+  offeredBeads().filter((bead) => bead.brand.id === brand && bead.formFactor.id === shape).sort((a, b) => a.heightMm - b.heightMm)
+const sizeRow = (brand: string, shape: string, end?: string): SizeRow => {
+  const beads = smallestFirst(brand, shape)
+  return { brand: beads[0]!.brand.name, beads, ...(end && { end: drawnBead(end) }) }
+}
+
+/** A `::drawing[name]` of every size of one shape, a row for each maker. */
+export const SIZE_ROWS: Readonly<Record<string, SizeRow[]>> = {
+  'delica-sizes': [sizeRow('miyuki', 'delica', 'miyuki/delica/11-0')],
+  'round-sizes': [sizeRow('miyuki', 'round', 'miyuki/round/11-0'), sizeRow('toho', 'round')],
+  'cube-sizes': [sizeRow('toho', 'cube', 'toho/cube/1.5mm')],
+}
+
+/** Lengths no maker or shop gives: the app's own estimates, shown with "~". */
+export const ESTIMATED_LENGTHS: ReadonlySet<string> = new Set(['toho/round/10-0', 'toho/round/9-0', 'toho/round/7-0', 'toho/round/6-0', 'toho/round/3-0'])

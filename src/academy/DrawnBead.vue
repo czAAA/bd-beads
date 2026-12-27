@@ -2,18 +2,16 @@
 import { computed } from 'vue'
 import type { Bead } from '../domain/beads'
 import { endForm, sideForm } from './beadForms'
-import { DELICA_BOX, FILL_OFFSET } from './handDrawn'
-import HandDrawnDelica from './HandDrawnDelica.vue'
+import { FILL_OFFSET } from './handDrawn'
 
 // One bead of any shape inside a Drawing's own SVG, its centre at x, y.
-const props = defineProps<{ bead: Bead; view: 'side' | 'end'; color: 'base' | 'this-one'; x: number; y: number }>()
+const props = defineProps<{ bead: Bead; view: 'side' | 'end'; color: 'base' | 'this-one'; x: number; y: number; scale: number }>()
 
-const form = computed(() => (props.view === 'end' ? endForm(props.bead) : sideForm(props.bead)))
+const form = computed(() => (props.view === 'end' ? endForm(props.bead, props.scale) : sideForm(props.bead, props.scale)))
 </script>
 
 <template>
-  <HandDrawnDelica v-if="!form" :x="x - DELICA_BOX.width / 2" :y="y - DELICA_BOX.height / 2" :color="color" plain />
-  <g v-else class="drawn-bead" :class="`drawn-bead--${color}`" :transform="`translate(${x} ${y})`">
+  <g class="drawn-bead" :class="`drawn-bead--${color}`" :transform="`translate(${x} ${y})`">
     <path class="drawn-bead__fill" :d="form.fill" :transform="`translate(${FILL_OFFSET.x} ${FILL_OFFSET.y})`" />
     <path class="drawn-bead__hatching" :d="form.hatching" />
     <path v-for="(line, at) in form.inner" :key="`inner-${at}`" class="drawn-bead__inner" :d="line" />

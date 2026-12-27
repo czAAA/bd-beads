@@ -152,7 +152,7 @@ there; a Drawing moves to it when its Article is next reworked.
 
 ### Bead sizes
 
-`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows one bead twice, at one scale (owner, 2026-12-25):
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the Article's bead twice, at one scale (owner, 2026-12-25):
 
 - **From its side:** the bead in the "this one" color with no ring or marks, a short thread through it, its height beside it and its length under it.
 - **From its end:** a circle of the same height, the hole open to the page in its middle, its depth under it. It says that a Delica is a cylinder.
@@ -162,14 +162,19 @@ there; a Drawing moves to it when its Article is next reworked.
 
 No needle and no other bead stands beside it.
 
-### Round and Cube
+### Every size of a shape
 
-**Awaiting the owner's sign-off** (drawn 2026-12-27). Bead sizes for the other shapes, `bead-sizes-round-miyuki`, `bead-sizes-round-toho` and
-`bead-sizes-cube` (`src/academy/beadForms.ts`), in the same pen and at the Delica's scale, 29px to 1 mm. Every other Drawing keeps Delica 11/0.
+**Awaiting the owner's sign-off** (drawn 2026-12-27). `::drawing[delica-sizes]`, `round-sizes` and `cube-sizes`
+(`src/academy/BeadSizeRows.vue`, `beadForms.ts`): every size the app has of one shape in one picture, a row for each maker, in
+the same pen, at one scale in all three (24px to 1 mm). Every other Drawing keeps Delica 11/0.
 
-- **Round:** from its side a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
-- **Cube:** from its side a square with near-sharp corners and a bevel line along all four sides; from its end a square whose hole is a
-  smaller square standing on its corner.
+- **Row:** the beads from their side on one thread, smallest first, in the "this one" color with no ring or marks. The 11/0 (the
+  Cube's 1.5mm) stands once more past the thread, from its end.
+- **Figures:** under each bead its size in `type-control`, its height and its length in `type-meta`, `ink`; at the left the maker in `type-control` and the words
+  in `type-meta-small`, `muted`. From the Bead data, never typed in; "~" before a length no maker or shop gives.
+- **Round:** a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
+- **Cube:** a square with near-sharp corners and a bevel line along all four sides; from its end its hole is a smaller square
+  standing on its corner.
 - **`::drawing[bead-shapes]`** (`src/academy/BeadShapes.vue`): a Cube, a Round (TOHO 11/0) and a Delica on one thread, base color, each
   name under it in `type-control`, `ink`. On a card the names go.
 
