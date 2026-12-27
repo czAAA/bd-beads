@@ -5,6 +5,7 @@ import ThreadLength from './ThreadLength.vue'
 import BeadSketch from './BeadSketch.vue'
 import ZipDrawing from './ZipDrawing.vue'
 import { BEAD_SKETCHES, type BeadSketchLayout } from './beadSketch'
+import { CLASP_FIGURES } from './claspFigures'
 import { ZIP_FIGURES, type ZipFigure } from './zipFigures'
 
 const sketch = (layout: BeadSketchLayout): Component => defineComponent(() => () => h(BeadSketch, { sketch: layout }))
@@ -16,5 +17,5 @@ export const DRAWINGS: Record<string, Component> = {
   'beads-on-grid': BeadsOnGrid,
   'thread-length': ThreadLength,
   ...Object.fromEntries(Object.entries(BEAD_SKETCHES).map(([name, layout]) => [name, sketch(layout)])),
-  ...Object.fromEntries(Object.entries(ZIP_FIGURES).map(([name, figure]) => [name, zip(figure)])),
+  ...Object.fromEntries(Object.entries({ ...ZIP_FIGURES, ...CLASP_FIGURES }).map(([name, figure]) => [name, zip(figure)])),
 }

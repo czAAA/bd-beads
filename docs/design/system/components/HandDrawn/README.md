@@ -203,6 +203,27 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
   face on. In the closed piece it is inside the beads: only its way over the top edge and its loose end show.
 - **Numbers:** beside the thread, 13px from the bead's middle, on the side away from the gap.
 
+### Add a clasp
+
+Drawings in the look of Zip the ends' face-on ones (`src/academy/claspFigures.ts`, drawn by `ZipDrawing.vue`): a band's end
+lies flat, its holes up, three beads deep, the third at 40% opacity, the beads that stand out in the second color. The bead the
+thread first comes out of is the "this one" color.
+
+- **`slide-kind`:** a slide clasp closed between the two ends of a wide band, lying flat, three beads deep. No numbers.
+- **`toggle-kind`, `button-kind`** (`src/academy/claspKinds.ts`): how the clasp closes: open, an arrow, closed, with no numbers. Seen from
+  above and a little in front (42°), beads as tubes with their holes, two deep, the second paled but opaque, so what goes through,
+  over or under is seen.
+- **The start:** the thread's tail is dashed over the band's edge, and goes down through the beads to the first one named.
+- **`slide-first`:** the start, and the needle up through the first loop, one thread; two beads deep.
+- **`slide-clasp`:** half the clasp beside the end, with the start. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
+- **`toggle-clasp`:** both ends of the band, facing, two beads deep at 34px a bead, so a phone nearly holds it: the ring sewn to the middle
+  bead of one, the "this one" bead, and the bar on the other's stem of three beads.
+- **`clasp-button`:** the button from its side, on the same stem. Only the way out is drawn; the way back is in the words.
+- **`clasp-loop`:** the bead loop at the other end, the button's place in it a dashed `muted` circle.
+- **Metal:** `muted` at 38% over `page-ground` under the `ink` outline. A small loop is a bare `ink` circle, and a thread through it passes
+  over its near half and behind its far one.
+- **Numbers:** beside a thread down a bead, 14px under one across it (10px on the toggle's smaller beads), in the middle of a bead with no thread drawn on it.
+
 ### Pen circle
 
 One quick loop round what to look at on a screenshot (Academy card, Where to look), `penCircle` in `src/academy/handDrawn.ts`: it runs

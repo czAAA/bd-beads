@@ -37,8 +37,8 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
   })
 
   it('shows the thread 6px into each bead it runs through, at both ends', () => {
-    const sketch = BEAD_SKETCHES['slide-clasp']
-    const [start, end] = through(sketch.loops![0]!.beads[0]!.at, 'right') as [Point, Point]
+    const sketch = BEAD_SKETCHES['peyote-next-bead']
+    const [start, end] = through(sketch.loops![0]!.beads[1]!.at, 'right') as [Point, Point]
     const shown = sketch.front.filter((stroke) => stroke.kind === 'thread' && stroke.wobble === 0).map((stroke) => stroke.points)
     expect(shown).toContainEqual([start, { x: start.x + 6, y: start.y }])
     expect(shown).toContainEqual([end, { x: end.x - 6, y: end.y }])
@@ -133,16 +133,6 @@ describe('the sequence a sketch’s loops draw', () => {
     expect(numbers[0]!.at.y).toBeLessThan(first.at.y + DELICA_BOX.height - DELICA_BOX.inset - 5)
     // The needle's own tail is the one thread left.
     expect(sketch.front.filter((stroke) => stroke.kind === 'thread')).toHaveLength(1)
-  })
-
-  it('numbers "Add a clasp" 1 to 5: the sewn loop’s bead, the one below, the next looped bead, then two more to the one to sew', () => {
-    const sketch = BEAD_SKETCHES['slide-clasp']
-    expect(loopLabels(sketch)).toEqual([['1', '2', '3'], ['4', '5']])
-  })
-
-  it('makes the bead "Add a clasp" ends on, and only that one, the "this one" bead', () => {
-    const sketch = BEAD_SKETCHES['slide-clasp']
-    expect(sketch.beads.filter((one) => one.color === 'this-one')).toEqual([sketch.loops!.at(-1)!.beads.at(-1)])
   })
 
   it('gives every loop one arrowhead on its thread, along its way and about 9px long', () => {

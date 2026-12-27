@@ -35,7 +35,7 @@ export interface BeadSketchLayout {
   /** The thread passes behind the beads and through their holes. */
   back: SketchStroke[]
   beads: SketchBead[]
-  /** The thread showing at each bead's ends, a needle, a thread wrapped round a clasp's loop. */
+  /** The thread showing at each bead's ends, a needle. */
   front: SketchStroke[]
   /** The run the Drawing is about, whole, over beads that are bare: the thread in `back` is then faint, a number stands
    * under the thread on its bead, and only the last loop has its arrowhead, with no number of its own. */
@@ -244,14 +244,6 @@ export function sequenceOf(layout: BeadSketchLayout): Sequence {
     return { label: String(index + 1), at, arrow }
   })
   return { numbers, loops }
-}
-
-/** Clockwise from the top. */
-function ring(centre: Point, radius: number): Point[] {
-  return Array.from({ length: 8 }, (_, at) => {
-    const angle = (at * Math.PI) / 4 - Math.PI / 2
-    return { x: centre.x + Math.cos(angle) * radius, y: centre.y + Math.sin(angle) * radius }
-  })
 }
 
 /** Beads are `[column, half, role]`. */
@@ -647,80 +639,6 @@ const PEYOTE_NEXT_BEAD = finished({
   ],
 })
 
-// A slide clasp: its tube across the band's end, each loop sewn to a bead standing up in the last row.
-const CLASP_BAND = { x: 40, y: 128 }
-const claspEnd = band(CLASP_BAND, [
-  [1, 0, 'base'],
-  [3, 0, 'base'],
-  [5, 0, 'base'],
-  [0, 1, 'base'],
-  [2, 1, 'base'],
-  [4, 1, 'base'],
-  [1, 2, 'second'],
-  [3, 2, 'second'],
-  [5, 2, 'this-one'],
-])
-const lastRow = claspEnd.slice(6)
-const [claspOne, claspTwo, claspThree] = lastRow as [SketchBead, SketchBead, SketchBead]
-/** The beads of the middle row (`claspEnd`'s 4th and 5th: columns 2 and 4) the needle weaves through between two looped beads. */
-const [claspBetweenOne, claspBetweenTwo] = [claspEnd[4]!, claspEnd[5]!]
-/** How many of the clasp's loops are sewn already: the needle comes to the next. */
-const SEWN = 2
-const claspNeedle = threaded(right(claspThree)[1]!, heading(0))
-const TUBE = { left: 34, right: 320, top: 14, bottom: 38 }
-const loops = lastRow.map((bead) => ({ x: holeOf(bead.at).x, y: TUBE.bottom + 10 }))
-
-const SLIDE_CLASP = finished({
-  width: 490,
-  height: 190,
-  seed: 801,
-  back: [
-    {
-      kind: 'thread',
-      // Out of the first looped bead, down through the bead below and up through the second looped bead, on down and up to
-      // the third, the next one to sew.
-      points: path(
-        { x: through(claspOne.at, 'right')[0]!.x - 24, y: holeOf(claspOne.at).y + 20 },
-        right(claspOne),
-        right(claspBetweenOne),
-        right(claspTwo),
-        right(claspBetweenTwo),
-        right(claspThree),
-        claspNeedle.approach,
-      ),
-    },
-    {
-      kind: 'shape',
-      color: 'muted',
-      points: [
-        { x: (TUBE.left + TUBE.right) / 2, y: TUBE.top },
-        { x: TUBE.right - 8, y: TUBE.top },
-        { x: TUBE.right, y: (TUBE.top + TUBE.bottom) / 2 },
-        { x: TUBE.right - 8, y: TUBE.bottom },
-        { x: (TUBE.left + TUBE.right) / 2, y: TUBE.bottom },
-        { x: TUBE.left + 8, y: TUBE.bottom },
-        { x: TUBE.left, y: (TUBE.top + TUBE.bottom) / 2 },
-        { x: TUBE.left + 8, y: TUBE.top },
-      ],
-    },
-    ...loops.map((centre): SketchStroke => ({ kind: 'shape', points: ring(centre, 9) })),
-  ],
-  beads: claspEnd,
-  // The first two loops are sewn, each wrapped twice (the thread round it, back into the bead). The needle comes out of the
-  // third bead's row: 1 is the first looped bead, 2 the bead below, 3 the second looped bead, 4 and 5 the next two, and 5
-  // is the bead the step is about. The beads the needle leaves alone have no number.
-  loops: [
-    { beads: [claspOne, claspBetweenOne, claspTwo], direction: 'right' },
-    { beads: [claspBetweenTwo, claspThree], direction: 'right' },
-  ],
-  front: [...lastRow.slice(0, SEWN).map((bead, at): SketchStroke => {
-    // Out of the bead's end, up through its loop, and back into its other end.
-    const [from, to] = through(bead.at, 'right') as [Point, Point]
-    const loop = loops[at]!
-    return { kind: 'thread', points: [to, { x: to.x + 2, y: loop.y + 14 }, { x: loop.x + 3, y: loop.y - 6 }, { x: loop.x - 3, y: loop.y - 6 }, { x: from.x - 2, y: loop.y + 14 }, from] }
-  }), ...claspNeedle.strokes],
-})
-
 /** By their `::drawing[name]`. */
 export const BEAD_SKETCHES = {
   'peyote-band-start': PEYOTE_BAND_START,
@@ -734,5 +652,4 @@ export const BEAD_SKETCHES = {
   'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
-  'slide-clasp': SLIDE_CLASP,
 } satisfies Record<string, BeadSketchLayout>
