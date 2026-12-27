@@ -110,12 +110,14 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect(has(wrapper, 'margin-letters')).toBe(true)
   })
 
-  it('holds the Letters and Color counts switches in Beads needed\'s heading (tickets 1278, 1517)', async () => {
+  it('holds the Letters, Color counts and Bead order switches in Beads needed\'s heading (tickets 1278, 1517, 1518)', async () => {
     const wrapper = laid('long')
     await wrapper.get('[data-testid="bead-quantities"] h3 [data-testid="margin-letters"]').trigger('click')
     expect(actionCalls(wrapper, 'setLetters')).toHaveLength(1)
     await wrapper.get('[data-testid="bead-quantities"] h3 [data-testid="color-counts"]').trigger('click')
     expect(actionCalls(wrapper, 'setColorCounts')).toEqual([[false]])
+    await wrapper.get('[data-testid="bead-quantities"] h3 [data-testid="bead-order"]').trigger('click')
+    expect(actionCalls(wrapper, 'setBeadOrder')).toEqual([[true]])
   })
 
   it('gives each color a row with Replace, whatever the sheet\'s form (tickets 1471, 1505)', () => {

@@ -12,7 +12,7 @@ import { mirrorSettingOf, withMirror, withMirrorMode, withMirrorPlace } from './
 import { withColors, type BeadMap } from './canvas'
 import { withFrame } from '../testUtils/withFrame'
 import { BEAD_CATALOG } from './beads'
-import { backgroundOf, beadsOfLayer, canvasOf, frameOf, withBackground, withColorCounts, withLetters, withRowMarks } from './layerRecord'
+import { backgroundOf, beadsOfLayer, canvasOf, frameOf, withBackground, withBeadOrder, withColorCounts, withLetters, withRowMarks } from './layerRecord'
 import { frameSheetOf, layersView, withLayers } from '../testUtils/layerFields'
 
 const cubeBead = BEAD_CATALOG.find((bead) => bead.id === 'toho/cube/1.5mm')!
@@ -45,12 +45,12 @@ describe('snapshotOf and restoreSnapshot', () => {
     expect(restoreSnapshot(before, snapshot).layers[1]).toBe(before.layers[1])
   })
 
-  it('keep Show row marks and Color counts as they are now, whichever way they were switched (ticket 1517)', () => {
+  it('keep Show row marks, Color counts and Bead order as they are now, whichever way they were switched (tickets 1517, 1518)', () => {
     const on = createProject({ technique: 'loom', beadId: roundBead.id, size: { width: 4, height: 4, unit: 'beads' } })
-    const off = withColorCounts(withRowMarks(on, FRAME_ID, false), FRAME_ID, false)
+    const changed = withBeadOrder(withColorCounts(withRowMarks(on, FRAME_ID, false), FRAME_ID, false), FRAME_ID, true)
 
-    expect(frameOf(restoreSnapshot(off, snapshotOf(on)))).toMatchObject({ rowMarks: false, colorCounts: false })
-    expect(restoreSnapshot(on, snapshotOf(off)).layers).toEqual(on.layers)
+    expect(frameOf(restoreSnapshot(changed, snapshotOf(on)))).toMatchObject({ rowMarks: false, colorCounts: false, beadOrder: true })
+    expect(restoreSnapshot(on, snapshotOf(changed)).layers).toEqual(on.layers)
   })
 
   it('put the Frame back where it was on the table, under the Canvas as it lies now (ticket 1188)', () => {

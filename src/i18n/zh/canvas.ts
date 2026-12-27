@@ -75,6 +75,7 @@ export const canvas: CanvasTranslations = {
     showRowMarks: '显示行标记',
     hideRowMarks: '隐藏行标记',
     colorCounts: '颜色计数',
+    beadOrder: '穿珠顺序',
     rowMarksHidden: '行标记已隐藏。',
   },
   removeLine: {

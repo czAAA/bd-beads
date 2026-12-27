@@ -89,7 +89,9 @@ export const canvas = {
     hideRowMarks: 'Hide row marks',
     /** The switch for how many beads of each color come next, on the current row's beads. */
     colorCounts: 'Color counts',
-    /** Why that switch is off. */
+    /** The switch for each of its beads' number in the order they are picked up. */
+    beadOrder: 'Bead order',
+    /** Why those switches are off. */
     rowMarksHidden: 'Row marks are hidden.',
   },
   removeLine: {

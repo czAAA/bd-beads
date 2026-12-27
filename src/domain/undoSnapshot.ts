@@ -39,8 +39,8 @@ export function snapshotOf(project: Project, options: { mirrorBar?: boolean } = 
   }
 }
 
-/** Keeps the Project's name, the Canvas's orientation, each layer's switches (Letters, row marks, Color counts) and its Background
- * as they are now. */
+/** Keeps the Project's name, the Canvas's orientation, each layer's switches (Letters, row marks, Color counts, Bead order) and its
+ * Background as they are now. */
 export function restoreSnapshot(project: Project, entry: UndoEntry): Project {
   const { paletteCodes: _codes, paletteLetters: _letters, ...rest } = project
   const { name, orientation, origin, tableTurn } = canvasOf(project)

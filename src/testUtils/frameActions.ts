@@ -20,6 +20,7 @@ export const spyFrameActions = (): FrameActions => ({
   replaceBead: vi.fn(),
   setLetters: vi.fn(),
   setColorCounts: vi.fn(),
+  setBeadOrder: vi.fn(),
   setBackground: vi.fn(),
   step: vi.fn(),
   resize: vi.fn(),

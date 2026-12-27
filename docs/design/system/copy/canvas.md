@@ -70,14 +70,14 @@ What a screen reader hears after the counter's words, for the needle: "Row 7 of 
 | Starts at the right | Начало справа | Початок справа | Пачатак справа | 从右端开始 | Empieza por la derecha | Początek z prawej |
 | Starts at the bottom | Начало снизу | Початок знизу | Пачатак знізу | 从下端开始 | Empieza por abajo | Początek u dołu |
 
-## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; the counter's "Rows {first}&{last} of {total}", Color counts and why it is off are in the app, the rest not yet)
+## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; the counter's "Rows {first}&{last} of {total}", Color counts, Bead order and why they are off are in the app, the rest not yet)
 
 The two switches beside Letters (BeadBoard card), a press on the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Color counts (switch) | Счёт по цветам | Лік за кольорами | Лік па колерах | 颜色计数 | Cuentas por color | Liczba w kolorze |
-| Bead order (switch) | Порядок бисерин | Порядок бісерин | Парадак бісерын | 穿珠顺序 | Orden de las cuentas | Kolejność koralików |
+| Bead order (switch) | Порядок бисеринок | Порядок бісерин | Парадак бісерын | 穿珠顺序 | Orden de las cuentas | Kolejność koralików |
 | Row marks are hidden. (the switches' Tooltip while disabled) | Отметки рядов скрыты. | Позначки рядів сховано. | Адзнакі радоў схаваныя. | 行标记已隐藏。 | Las marcas de fila están ocultas. | Oznaczenia rzędów są ukryte. |
 | {count} empty (heard only: empty positions in the row, "5 A, 2 B, 3 empty"; ticket 1517) | пустых: {count} | порожніх: {count} | пустых: {count} | {count} 个空位 | vacías: {count} | pustych: {count} |
 | Show the thread (the needle) | Показать нить | Показати нитку | Паказаць нітку | 显示走线 | Mostrar el hilo | Pokaż nić |

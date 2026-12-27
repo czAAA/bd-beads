@@ -2,7 +2,7 @@ import { nearestQuarterTurn } from './canvasOrientation'
 import { frameGeometryOf } from './frameGeometryOf'
 import type { FrameRef, GridPosition } from './grid'
 import { frameById, type Layered } from './layerRecord'
-import { pickUpOf } from './pickUp'
+import { pickUpOf, type PickUp } from './pickUp'
 import { frameRowOrder } from './rowProgress'
 import { frameAngleOf } from './table'
 
@@ -10,7 +10,7 @@ export interface PassStart {
   pass: number
   /** The first bead the Word chart lists for it, from the same Row order: an empty position is not one. */
   position: GridPosition
-  kind: 'row' | 'round' | 'strand' | 'loop'
+  kind: PickUp['kind']
   /** A grid's row is picked up along the Frame's own columns, on (1) or back (-1). */
   along?: 1 | -1
   /** A Custom frame's pass goes on to this bead; none for a pass of one. */
@@ -23,16 +23,14 @@ export interface PassStart {
 export function passStartOf(project: Layered, ref: FrameRef): PassStart | undefined {
   const pickUp = pickUpOf(project, ref)
   if (!pickUp) return undefined
-  const { pass } = pickUp
+  const { pass, kind } = pickUp
   const order = frameRowOrder(project, ref)
-  const step = order.stepOf?.(pass)
-  if (step?.kind === 'join') return undefined
   const beads = pickUp.groups.flatMap(({ color, positions }) => (color === null ? [] : positions))
   const [position, second] = beads
   if (!position) return undefined
   // Along a stacked row is the way to the next stack's bead in the same row.
   const next = pickUp.stitches ? beads.find(({ row, column }) => row === position.row && column !== position.column) : second
-  const start = { pass, position, beads, kind: step?.kind ?? ('row' as const) }
+  const start = { pass, position, beads, kind }
   // A Custom frame's pass goes to its next bead; one of a single bead keeps the way its row is worked.
   if (!order.stepOf) return { ...start, along: order.backwardOf?.(pass) ? -1 : 1 }
   if (next) return { ...start, next }

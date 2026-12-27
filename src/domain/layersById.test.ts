@@ -11,7 +11,7 @@ import { changeFrame, type FrameChangeResult } from './changeFrame'
 import { deleteAll } from './drawing'
 import { withFrameCentre } from './framePlacement'
 import { withFrameSheet } from './frameSheet'
-import { backgroundOf, beadsOfLayer, colorCountsOn, frameById, frameIdOf, frameOf, framesOf, layerOf, lettersOn, rowMarksOn, withBackground, withColorCounts, withLayer, withLetters, withRowMarks, wovenLayerOf } from './layerRecord'
+import { backgroundOf, beadOrderOn, beadsOfLayer, colorCountsOn, frameById, frameIdOf, frameOf, framesOf, layerOf, lettersOn, rowMarksOn, withBackground, withBeadOrder, withColorCounts, withLayer, withLetters, withRowMarks, wovenLayerOf } from './layerRecord'
 import { layerAt, onLayer } from './layers'
 import { withColors } from './canvas'
 import { mirrorSettingOf, withMirrorPlace } from './mirror'
@@ -77,6 +77,15 @@ describe('a Frame named by its id (ticket 1216)', () => {
     expect(withColorCounts(off, SECOND, true)).toEqual(project)
     const hidden = withRowMarks(project, SECOND, false)
     expect([colorCountsOn(hidden, SECOND), colorCountsOn(withRowMarks(hidden, SECOND, true), SECOND)]).toEqual([false, true])
+  })
+
+  it('switches Bead order on per Frame, off by default and while the row marks are hidden (ticket 1518)', () => {
+    const project = twoFrames()
+    const on = withBeadOrder(project, SECOND, true)
+    expect([beadOrderOn(project, SECOND), beadOrderOn(on, SECOND), beadOrderOn(on, frameIdIn(project))]).toEqual([false, true, false])
+    expect(withBeadOrder(on, SECOND, false)).toEqual(project)
+    const hidden = withRowMarks(on, SECOND, false)
+    expect([beadOrderOn(hidden, SECOND), beadOrderOn(withRowMarks(hidden, SECOND, true), SECOND)]).toEqual([false, true])
   })
 
   it('removes only the Frame named', () => {

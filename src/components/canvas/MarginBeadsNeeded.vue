@@ -6,13 +6,13 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import BeadQuantities from '../palette/BeadQuantities.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
-import ColorCountsSwitch from './ColorCountsSwitch.vue'
+import RowMarksSwitch from './RowMarksSwitch.vue'
 import type { FrameActions } from './frameActions'
 
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'setLetters' | 'setColorCounts'>
+  actions: Pick<FrameActions, 'setLetters' | 'setColorCounts' | 'setBeadOrder'>
 }>()
 
 const { t } = useI18n()
@@ -30,7 +30,11 @@ const solo = computed(() => soloFrame(props.project, props.frame))
           </span>
           <span class="margin-beads__switch">
             <span aria-hidden="true">{{ t.rowProgress.colorCounts }}</span>
-            <ColorCountsSwitch :project="project" :frame="frame" :actions="actions" />
+            <RowMarksSwitch id="color-counts" :project="project" :frame="frame" :actions="actions" />
+          </span>
+          <span class="margin-beads__switch">
+            <span aria-hidden="true">{{ t.rowProgress.beadOrder }}</span>
+            <RowMarksSwitch id="bead-order" :project="project" :frame="frame" :actions="actions" />
           </span>
         </span>
       </template>
