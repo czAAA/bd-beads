@@ -8,16 +8,17 @@ const labels = (figure: ZipFigure) => figure.numbers.map(({ label }) => label)
 
 describe('the Drawings of "Add a clasp"', () => {
   it('numbers the beads as the steps name them', () => {
-    expect(labels(CLASP_FIGURES['clasp-kinds'])).toEqual(['1', '2', '3'])
+    expect(labels(CLASP_FIGURES['slide-first'])).toEqual(['1'])
+    expect(labels(CLASP_FIGURES['slide-next'])).toEqual(['1', '2', '3'])
     expect(labels(CLASP_FIGURES['slide-clasp'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['toggle-clasp'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['clasp-button'])).toEqual(['1', '2', '3', '4', '5'])
     expect(labels(CLASP_FIGURES['clasp-loop'])).toEqual(['1', '2'])
   })
 
-  it('has one "this one" bead in each Drawing with a thread, and none in the first', () => {
+  it('has one "this one" bead in each Drawing with a thread, and none in a kind’s own', () => {
     for (const [name, { marks }] of FIGURES) {
-      expect(marks.filter(({ color }) => color === 'this-one'), name).toHaveLength(name === 'clasp-kinds' ? 0 : 1)
+      expect(marks.filter(({ color }) => color === 'this-one'), name).toHaveLength(name.endsWith('-kind') ? 0 : 1)
     }
   })
 

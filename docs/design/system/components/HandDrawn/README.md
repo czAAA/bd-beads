@@ -205,13 +205,18 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
 
 ### Add a clasp
 
-Five Drawings in the look of Zip the ends' face-on ones (`src/academy/claspFigures.ts`, drawn by `ZipDrawing.vue`): a band's end
+Drawings in the look of Zip the ends' face-on ones (`src/academy/claspFigures.ts`, drawn by `ZipDrawing.vue`): a band's end
 lies flat, its holes up, three beads deep, the third at 40% opacity, the beads that stand out in the second color. The bead the
 thread first comes out of is the "this one" color.
 
-- **`clasp-kinds`:** the three clasps closed, each between the two ends of its band, numbered under it: a slide clasp on a wide
-  band, a toggle and a button with its bead loop on narrow ones.
-- **`slide-clasp`:** half the clasp beside the end. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
+- **`slide-kind`, `toggle-kind`, `button-kind`:** how each clasp closes: open, an arrow, closed, with no numbers. The slide clasp lies flat,
+  its thin half on its way up into the wide one, a small arrow beside it, every loop joined to its tube. The other two
+  (`src/academy/claspKinds.ts`) are seen from above and a little in front (42°), beads as tubes with their holes, two deep, the
+  second paled but opaque, so what goes through, over or under is seen.
+- **The start:** the thread's tail is dashed over the band's edge, and goes down through the beads to the first one named.
+- **`slide-first`:** the start, and the needle up through the first loop, one thread; two beads deep. **`slide-next`:** that loop's two rounds
+  at 40% opacity, only outside the bead, and in full only the single thread from bead 1 through 2 and 3 to the next loop.
+- **`slide-clasp`:** the older one-picture version, only in the translations until they follow the English.
 - **`toggle-clasp`:** both ends of the band, facing, two beads deep at 34px a bead, so a phone nearly holds it: the ring sewn to the middle
   bead of one, the "this one" bead, and the bar on the other's stem of three beads.
 - **`clasp-button`:** the button from its side, on the same stem. Only the way out is drawn; the way back is in the words.

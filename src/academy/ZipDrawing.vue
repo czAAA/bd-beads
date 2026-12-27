@@ -124,11 +124,26 @@ defineProps<{
   fill: var(--drawing-thread);
 }
 
+/* Opaque, as each bead lies over the next. */
+.zip-drawing--pale {
+  fill: color-mix(in srgb, var(--marker, var(--page-ground)) 40%, var(--page-ground));
+  stroke: color-mix(in srgb, var(--ink) 40%, var(--page-ground));
+}
+
+.zip-drawing__hole.zip-drawing--pale {
+  fill: var(--page-ground);
+}
+
 /* A clasp's own parts. */
 .zip-drawing__metal {
   fill: color-mix(in srgb, var(--muted) 38%, var(--page-ground));
   stroke: var(--ink);
   stroke-width: var(--hand-drawn-outline);
+}
+
+/* Metal whose outline is drawn on its own, as it goes on past this piece of it. */
+.zip-drawing__plate {
+  fill: color-mix(in srgb, var(--muted) 38%, var(--page-ground));
 }
 
 .zip-drawing__wire {

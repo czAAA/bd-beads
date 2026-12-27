@@ -4,15 +4,15 @@ import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 // The Drawings of "Zip the ends" (HandDrawn card), and the pen every Drawing of a flat piece shares. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and
 // 4; layer 0 is the top edge.
 
-type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot' | 'metal' | 'wire' | 'gap'
+type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot' | 'metal' | 'plate' | 'wire' | 'gap'
 
 export interface ZipMark {
   kind: Kind
   d: string
   /** A bead's own, for its body and its end. */
   color?: Role
-  /** `far`: the inside of the ring's far wall. `rest`: the piece going on past what the Drawing is about. */
-  tone?: 'far' | 'rest'
+  /** `far`: the inside of the ring's far wall. `rest`: the piece going on past what the Drawing is about; `pale`: the same, where beads overlap. */
+  tone?: 'far' | 'rest' | 'pale'
 }
 
 export interface ZipFigure {
@@ -99,7 +99,7 @@ function looseEnd(exit: Point, drop: number): ZipMark[] {
   ]
 }
 
-function arrow(x: number, y: number): ZipMark[] {
+export function arrow(x: number, y: number): ZipMark[] {
   return [
     { kind: 'way', d: wobblyLine([{ x, y }, { x: x + 17, y: y - 3 }, { x: x + 34, y }], 71, 0.5) },
     { kind: 'way', d: wobblyLine([{ x: x + 25, y: y - 7 }, { x: x + 35, y }, { x: x + 25, y: y + 7 }], 72, 0.4) },

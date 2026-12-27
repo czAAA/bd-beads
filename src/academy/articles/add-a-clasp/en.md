@@ -11,21 +11,32 @@ status: draft
 
 ## Kinds of clasps
 
-::drawing[clasp-kinds]
+::drawing[slide-kind]
 
-1. [Slide clasp](/academy/add-a-clasp/#sew-on-a-slide-clasp): two tubes, one slides into the other. Good for a wide band, as it holds the whole width. Some close with a magnet, and you sew them on the same way.
-2. [Toggle clasp](/academy/add-a-clasp/#sew-on-a-toggle-clasp): a bar goes through a ring and turns across it. Good for a narrow band, as it holds only the middle.
-3. [Button and loop](/academy/add-a-clasp/#sew-on-a-button-and-a-loop): a button on one end, a loop of your own beads on the other.
+[Slide clasp](/academy/add-a-clasp/#sew-on-a-slide-clasp): a thin tube slides into the end of a wider one. Good for a wide band, as it holds the whole width. Some close with a magnet, and you sew them on the same way.
+
+::drawing[toggle-kind]
+
+[Toggle clasp](/academy/add-a-clasp/#sew-on-a-toggle-clasp): the bar goes up through the ring end first, then turns and lies across it, too long to slip back. Good for a narrow band, as it holds only the middle.
+
+::drawing[button-kind]
+
+[Button and loop](/academy/add-a-clasp/#sew-on-a-button-and-a-loop): a loop of your own beads goes over the button and stays under it, round its stem.
 
 ## Sew on a slide clasp
 
-::drawing[slide-clasp]
+::drawing[slide-first]
 
 1. Slide the clasp apart and lay one half along the end of the band, its loops beside the beads that stick out. If they don't line up, keep the clasp in the middle and use the nearest bead for each loop.
-2. Bring your thread out of bead 1, beside the first loop.
-3. Go through the loop and back into bead 1 from its other end. Pull snug and do it once more, so two threads hold the loop.
-4. Go through 2, then 3, and sew the next loop the same way. Then 4, 5, and on to the last loop.
-5. Slide the clasp closed, so you can't sew the other half on backwards. Curl the band round without a twist, and sew that half to the other end the same way.
+2. Start at the corner of the band. Go down through the corner bead, then through bead 1, and leave a 15 cm tail, long enough to hide later.
+3. Go up through the first loop, then down through bead 1 again. Pull snug.
+
+::drawing[slide-next]
+
+4. Go up through the same loop and down through bead 1 once more. Two threads now hold the loop.
+5. Move on to the next loop with a single thread: down through 2, then 3.
+6. Go up through that loop and down through 3, twice, as before. Go on the same way to the last loop.
+7. Slide the clasp closed, so you can't sew the other half on backwards. Curl the band round without a twist, and sew that half to the other end the same way.
 
 ## Sew on a toggle clasp
 
