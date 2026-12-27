@@ -18,7 +18,7 @@ export interface ExpandedContent {
   phone?: PhoneLayout
   chrome: Insets
   round: Insets
-  numbers: { left: number; top: number }
+  numbers: { left: number; top: number; right?: number; bottom?: number }
   fontPx: number
 }
 
@@ -40,7 +40,9 @@ export const NO_PARTS: ExpandedParts = { top: 0, bottom: 0, legend: 0, pill: 0 }
 export function expandedSides({ compact, numbers }: Pick<ExpandedContent, 'compact' | 'numbers'>): Insets {
   const inset = MARGIN_PX.expanded.inset[compact ? 'compact' : 'full']
   const gap = MARGIN_PX.expanded.numbers
-  return { top: numbers.top ? gap + numbers.top + gap : inset, left: numbers.left ? inset + numbers.left + gap : inset, right: inset, bottom: inset }
+  // A phone has no width to spare for the needle past a row's far end.
+  const [right, bottom] = compact ? [0, 0] : [numbers.right ?? 0, numbers.bottom ?? 0]
+  return { top: numbers.top ? gap + numbers.top + gap : inset, left: numbers.left ? inset + numbers.left + gap : inset, right: inset + right, bottom: inset + bottom }
 }
 
 /** From the zoom each axis alone fits at: the whole Frame from `least` up, else `reading` with the rows running on,

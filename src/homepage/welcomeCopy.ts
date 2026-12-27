@@ -38,7 +38,7 @@ function shareLastWord(names: readonly string[]): string[] {
 
 /** With the counter's own words, as the announcer says them. */
 export function cuffName(t: Translations, cuff: Layered): string {
-  return fillBlanks(t.homepage.welcome.cuff, { counter: rowProgressAnnouncement(t.rowProgress, cuff, firstFrameId(cuff)) })
+  return fillBlanks(t.homepage.welcome.cuff, { counter: rowProgressAnnouncement(t.rowProgress, cuff, firstFrameId(cuff), false) })
 }
 
 export interface WelcomePromise {

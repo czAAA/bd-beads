@@ -38,6 +38,8 @@ export function recordingContext() {
     moveTo: record('moveTo'),
     lineTo: record('lineTo'),
     arcTo: record('arcTo'),
+    bezierCurveTo: record('bezierCurveTo'),
+    quadraticCurveTo: record('quadraticCurveTo'),
     arc: record('arc'),
     fillText: record('fillText'),
     translate: record('translate'),

@@ -64,6 +64,7 @@ watch(
         />
       </div>
       <p class="frame-progress__count" data-testid="frame-popover-position">{{ count.step }}</p>
+      <span class="frame-progress__start" data-testid="frame-popover-start">{{ count.start }}</span>
       <ProgressTrack
         class="frame-progress__track"
         :share="position.total > 0 ? position.current / position.total : 0"
@@ -107,6 +108,16 @@ watch(
 
 .frame-progress__moves :deep(.app-button) {
   flex: 1 1 auto;
+}
+
+.frame-progress__start {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .frame-progress__count {

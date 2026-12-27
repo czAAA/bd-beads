@@ -101,7 +101,7 @@ describe('the cuff woven on the Welcome tile (ticket 1157)', () => {
     expect(announce).not.toHaveBeenCalled()
     woven.moveRow(1)
     expect(announce).toHaveBeenCalledTimes(1)
-    expect(announce).toHaveBeenLastCalledWith(rowProgressAnnouncement(en.rowProgress, woven.project.value, frameIdIn(woven.project.value)))
+    expect(announce).toHaveBeenLastCalledWith(rowProgressAnnouncement(en.rowProgress, woven.project.value, frameIdIn(woven.project.value), false))
     expect(announce).toHaveBeenLastCalledWith('Row 7 of 96')
     stop()
   })

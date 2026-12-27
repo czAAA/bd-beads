@@ -9,7 +9,7 @@ Every control here is a second trigger or the only trigger of a registry action,
 ## Width
 
 - **4 bead positions on every side**, fixed, not a setting. The keep-out rules of the Frame card apply to them.
-- 4 is what the content needs at 100% zoom, where a loom bead is 20px and the band **80px**: the top band holds the inset, the tool row and the column numbers; the bottom band the two-row foot (24px facts over the 26px strip, 12px up), clear of the Frame's line; the left band the row numbers. Three beads cannot hold it; five or more is empty paper.
+- 4 is what the content needs at 100% zoom, where a loom bead is 20px and the band **80px**: the top band holds the inset, the tool row and the column numbers; the bottom band the two-row foot (24px facts over the 26px strip, 12px up), clear of the Frame's line; the left band the row numbers, 38px off the beads while row marks show so the needle fits between (ticket 1512). Three beads cannot hold it; five or more is empty paper.
 
 ## The sheet
 

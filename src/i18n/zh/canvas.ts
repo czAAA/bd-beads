@@ -68,6 +68,8 @@ export const canvas: CanvasTranslations = {
     everyRowDone: '每一行都已完成。',
     announcePosition: '第 {current} {unit}，共 {total} {unit}',
     rowsPosition: '第 {rows} 行，共 {total} 行',
+    startsAt: { left: '从左端开始', top: '从上端开始', right: '从右端开始', bottom: '从下端开始' },
+    positionAndStart: '{position}。{start}',
     showRowMarks: '显示行标记',
     hideRowMarks: '隐藏行标记',
   },

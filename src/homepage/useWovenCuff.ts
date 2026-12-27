@@ -27,6 +27,7 @@ export function useWovenCuff(deps: WovenCuffDeps): { project: ShallowRef<Project
   /** Only a press is said aloud: the weaving by itself is not news. */
   let pressing = false
   const rows = useRowOps({
+    saysStart: false,
     currentProject: () => project.value,
     replaceProject: (next) => (project.value = next),
     showToast: () => undefined,

@@ -9,6 +9,8 @@ import type { FlowDeps } from '../shell/flowDeps'
 export interface RowOpsDeps extends Pick<FlowDeps, 'currentProject' | 'messages' | 'showToast' | 'dialogs'> {
   replaceProject: (project: Project) => void
   announce?: (text: string) => void
+  /** False on the Homepage's cuff, which draws no needle. */
+  saysStart?: false
 }
 
 /** What the Pattern's motion plays from. Opening a Project, Undo, Redo and Reset progress move the pointer too, and
@@ -50,7 +52,7 @@ export function useRowOps(deps: RowOpsDeps) {
     if (pressed) rowPress.value = { id: ++presses, frame, done: to > from, from, to, patternDone: to === total }
     else stopRowMotion()
     deps.replaceProject(moved)
-    deps.announce?.(rowProgressAnnouncement(deps.messages().rowProgress, moved, frame))
+    deps.announce?.(rowProgressAnnouncement(deps.messages().rowProgress, moved, frame, deps.saysStart))
   }
 
   function onMoveRow(delta: number, frame?: FrameRef) {

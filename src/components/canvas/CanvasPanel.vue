@@ -376,7 +376,7 @@ const pillPattern = computed(() => {
   if (!content || !frame) return undefined
   const sides = expandedSides(content)
   const inset = MARGIN_PX.expanded.inset[content.compact ? 'compact' : 'full']
-  const numbers = { left: content.numbers.left ? sides.left - inset : 0, top: content.numbers.top ? sides.top - MARGIN_PX.expanded.numbers : 0 }
+  const numbers = { left: content.numbers.left ? sides.left - inset : 0, top: content.numbers.top ? sides.top - MARGIN_PX.expanded.numbers : 0, right: sides.right - inset, bottom: sides.bottom - inset }
   return expandedPattern(frame, numbers, content.chrome, content.round, { width: drawingSize.width.value, height: drawingSize.height.value })
 })
 /** As it last measured itself, in the box it docks round. */

@@ -18,6 +18,8 @@ export type DrawingContext = Pick<
   | 'moveTo'
   | 'lineTo'
   | 'arcTo'
+  | 'bezierCurveTo'
+  | 'quadraticCurveTo'
   | 'arc'
   | 'roundRect'
   | 'drawImage'
@@ -99,6 +101,8 @@ export interface ProjectTheme {
   danger: string
   /** `bead-outline`: a hover preview that has no color to show. */
   outline: string
+  /** `drawing-thread`: the needle's and every other thread, so `marker` never means thread. */
+  thread: string
   /** Its own color at `opacity` over the board, never grey; `grey` is the greyscale option. `whole` fades the
    * rim and the letter as much. */
   finished: { grey: boolean; opacity: number; whole?: true }
@@ -132,6 +136,7 @@ export const LIGHT_THEME: ProjectTheme = withAutoMargin('light', {
   accent: '#fa520f',
   danger: '#b91c1c',
   outline: '#1f1f1f',
+  thread: '#7f5ee0',
   finished: { grey: false, opacity: FINISHED_OPACITY },
 })
 
@@ -157,6 +162,7 @@ export const DARK_THEME: ProjectTheme = withAutoMargin('dark', {
   accent: '#faff69',
   danger: '#f87171',
   outline: '#ffffff',
+  thread: '#b9a7ee',
   finished: { grey: false, opacity: FINISHED_OPACITY },
 })
 
@@ -182,6 +188,7 @@ const CONTRAST_THEME: ProjectTheme = {
   accent: '#a82c00',
   danger: '#a82c00',
   outline: '#000000',
+  thread: '#7f5ee0',
   finished: { grey: false, opacity: FINISHED_OPACITY },
   // White paper with a black edge whatever is picked; the inner border is `margin-line`.
   margin: { fill: '#ffffff', line: '#595959', edge: '#000000', edgeWidth: 2, ruler: '#3d3d3d', rulerStrong: '#1f1f1f' },

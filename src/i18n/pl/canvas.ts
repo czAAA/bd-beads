@@ -68,6 +68,8 @@ export const canvas: CanvasTranslations = {
     everyRowDone: 'Wszystkie rzędy są gotowe.',
     announcePosition: '{unit} {current} z {total}',
     rowsPosition: 'Rzędy {rows} z {total}',
+    startsAt: { left: 'Początek z lewej', top: 'Początek u góry', right: 'Początek z prawej', bottom: 'Początek u dołu' },
+    positionAndStart: '{position}. {start}',
     showRowMarks: 'Pokazuj oznaczenia rzędów',
     hideRowMarks: 'Ukryj oznaczenia rzędów',
   },

@@ -24,6 +24,8 @@ export function installFakeCanvas(): {
     moveTo: () => undefined,
     lineTo: () => undefined,
     arcTo: () => undefined,
+    bezierCurveTo: () => undefined,
+    quadraticCurveTo: () => undefined,
     arc: () => undefined,
     fillText: () => undefined,
     translate: () => undefined,
