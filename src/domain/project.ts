@@ -36,7 +36,7 @@ export interface LayerFields extends Weave {
   letters?: boolean
   /** The dimming of finished rows and the current-row ring. Absent means on; only a Frame's switch shows. */
   rowMarks?: false
-  /** How many beads of each color come next, on the current row's beads. Absent means on; only a Frame's switch shows. */
+  /** Absent means on; only a Frame's switch shows. */
   colorCounts?: false
 }
 

@@ -55,7 +55,7 @@ export function rowProgressCount(words: Translations['rowProgress'], project: La
   return { step, short: `${rows}/${order.lastNumber}`, ...spoken(step) }
 }
 
-/** The current row as the Word chart writes it, "5 A, 2 B, 3 empty"; none while Color counts is off, nor for a row
+/** The current row's runs, "5 A, 2 B, 3 empty"; none while Color counts is off, nor for a row
  * with no bead. */
 function rowBeads(words: Translations['rowProgress'], project: Layered & { paletteLetters?: SwatchLetters }, frame: FrameRef): string | undefined {
   const groups = colorCountsOn(project, frame) ? (pickUpOf(project, frame)?.groups ?? []) : []

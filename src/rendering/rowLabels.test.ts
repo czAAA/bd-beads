@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { frameOf } from '../domain/layerRecord'
+import { startSideOf } from '../domain/passStart'
 import type { Project } from '../domain/project'
 import type { Technique, Weave } from '../domain/weave'
 import { frameIdIn } from '../testUtils/frameId'
@@ -49,11 +50,14 @@ describe('the numbers on the current row (ticket 1517)', () => {
   })
 
   it('is on the bead at the needle\'s side: the right end of a row woven back', () => {
-    // Brick stitch's rows, 0 being the ladder: the same beads, so each number moves to its run's other end.
-    const at = [1, 2].map((current) => new Map(saidAt(projectOf('brick', 'rrrbb', { current })) as [string, number][]))
-    const [there, back] = at[0]!.get('3')! < at[1]!.get('3')! ? at : [...at].reverse()
-    expect(back!.get('3')! - there!.get('3')!).toBeGreaterThanOrEqual(30)
-    expect(back!.get('2')! - there!.get('2')!).toBeGreaterThanOrEqual(10)
+    // Brick stitch's rows go back and forth. Beads are counted from the row's leftmost.
+    const at = [1, 2].map((current) => projectOf('brick', 'rrrbb', { current }))
+    expect(new Set(at.map((project) => startSideOf(project, frameIdIn(project))))).toEqual(new Set(['left', 'right']))
+    for (const project of at) {
+      const leftmost = Math.min(...drawn(project, { counts: false, letters: LETTERS }).texts.map(({ x }) => x))
+      const said = new Map(drawn(project).texts.map(({ text, x }) => [text, (x - leftmost) / 20]))
+      expect(said).toEqual(new Map(startSideOf(project, frameIdIn(project)) === 'right' ? [['3', 2], ['2', 4]] : [['3', 0], ['2', 3]]))
+    }
   })
 
   it('is one label with the Letter, the run\'s other beads saying nothing', () => {

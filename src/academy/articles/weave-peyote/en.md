@@ -69,7 +69,7 @@ Go on from step 2 of [the even band](/academy/weave-peyote/#weave-an-even-band) 
 
 ::demo[row-done]
 
-The highlighted beads are the ones to add now, and the rows you have done are dimmed. A little needle points to the bead to start with. Press **Row done** after every row, and you always know where you are. Rows 1 and 2 are one string, so they are one press.
+The highlighted beads are the ones to add now, and the rows you have done are dimmed. A little needle points to the bead to start with. A number on a bead is how many of that color come one after another. Press **Row done** after every row, and you always know where you are. Rows 1 and 2 are one string, so they are one press.
 
 ## Weave an even band
 
