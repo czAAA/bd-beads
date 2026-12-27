@@ -1,47 +1,78 @@
 ---
 title: Add a clasp
-lead: A flat bracelet closes with a clasp sewn to its two ends. Choose one that suits the band, then sew it on through the end rows, twice through every loop.
+lead: A clasp turns a flat band into a bracelet you can put on and take off by yourself. Pick one of three, weave the band to the right length, and sew it on.
 category: pattern-to-piece
 stage: finish
 technique: all
-readTime: 5
+readTime: 4
 order: 3
 status: draft
 ---
 
-## How long the bracelet should be
-
-Measure round your wrist where the bracelet will sit, snug, and add 1.5 to 2 cm so it can move. That is the band and the clasp together: take away the clasp's length, closed, and you have the length to weave. Decide it before you weave the last rows.
-
 ## Which clasp
 
-- **Slide clasp**, also called a tube clasp: a tube with a row of small loops on each half, sold in widths to match a band. The halves slide into each other. It is the neatest finish for a flat peyote or loom band. Choose one as wide as the band, or a little narrower.
-- **Magnetic clasp**: easy to close with one hand. Choose a strong one, as a weak one can open as the wrist moves.
-- **Toggle clasp**: a ring and a bar. It suits a narrow band, or the middle of a wider one.
-- **Button and loop**: a button with a shank, or a large bead, at one end, and a loop of seed beads at the other that just slips over it. Made of beads, it matches the band.
+::drawing[clasp-kinds]
 
-## Before you sew
+1. [A slide clasp](/academy/add-a-clasp/#sew-on-a-slide-clasp): two tubes, one slides into the other. It holds the whole width, so it suits a wide band. Buy one as wide as your band or a little narrower.
+2. [A toggle clasp](/academy/add-a-clasp/#sew-on-a-toggle-clasp): a bar goes through a ring and turns across it. It holds only the middle, so it suits a narrow band.
+3. [A button and a loop](/academy/add-a-clasp/#sew-on-a-button-and-a-loop): you make the loop from your own beads, so it matches the band.
 
-Use a new thread, or a long tail, woven in from a few rows back so it comes out at the end row. A thread that has done all the weaving is worn, and the clasp takes the strain. Make sure the band's ends are finished: rows complete, and on loom the warps woven in.
+## How long to weave the band
+
+The clasp is part of the bracelet's length, so have it beside you before you weave the last rows.
+
+::drawing[band-length]
+
+Add W and E, then take away C:
+
+- **W** is your wrist, measured where the bracelet will sit.
+- **E** is the ease, spare length so the bracelet can move: 1.5 cm.
+- **C** is the clasp, closed, with its loops. For a toggle or a button, count the beads that hold it too.
+
+The [editor](/app/) shows your pattern's size in cm under its Frame, so you can check the length before you weave. No pattern yet? [A Band starter](/academy/starters/#make-a-project-from-one) asks for your wrist and sets the length for you, with 1.5 cm left for the clasp.
 
 ## Sew on a slide clasp
 
-1. Lay the clasp against the end of the band, its loops on the beads standing out of the last row.
-2. With the thread coming out of the bead under a loop, pass through the loop, then into the same bead from its other end, so the thread wraps the loop and the bead together.
-3. Go round the same way once more: two passes through every loop.
-4. Weave through the end rows to the next bead with a loop over it, and sew that loop the same way, until every loop is on. In the drawing the loops over 1 and 3 are sewn: from 3 go through 4, then through 5, the bead under the next loop.
-5. Weave the thread in and cut it. Slide the other half into this one, lay the band flat without a twist, and sew the other half to the other end the same way.
-
 ::drawing[slide-clasp]
 
-If the clasp has fewer loops than the end row has beads standing out, center it and sew each loop to the bead under it.
+1. Slide the clasp apart and lay one half along the end of the band, its loops beside the beads that stick out.
+2. Take the thread left from weaving, or a new one if it is short. Weave it through the beads until it comes out of bead 1, beside the first loop.
+3. Go through the loop and back into bead 1 from its other end. Pull snug, and do it once more: you pull on the clasp every time you open it, so each loop gets the thread twice.
+4. Go through 2, then 3, and sew the next loop the same way. Then 4, 5, and on to the last loop.
+5. Slide the clasp closed, curl the band round without a twist, and sew the other half to the other end. With the clasp closed, you can't sew it on backwards.
 
-## Sew on a button and loop
+The loops don't match your beads? Keep the clasp in the middle, and sew each loop to the nearest bead that sticks out.
 
-The button: come out of a bead in the middle of the end row, pass through the button's shank, and go back into the band a bead or two along. Go round three or four times, then weave in. A large bead sits better on a short stem: pick up two or three seed beads, the large bead and one seed bead, then go back through the large bead and the stem into the band.
+## Sew on a toggle clasp
 
-The loop: at the other end, come out of a bead in the middle of the end row and pick up enough seed beads to go round the button with a little room. Try it over the button, then go back into the end row a bead or two from where you came out. Pass through the loop two or three times more. It should need a slight push to go over the button, so it doesn't slip off.
+The ring goes on one end. Bring your thread out of a bead that sticks out, in the middle or close to it. Go through the ring's small loop and back into the same bead from its other end. Do it twice.
 
-## Sew on a toggle
+The bar goes on the other end, on a short stem of beads. The bar has to tip to go through the ring, and without the stem it has no room.
 
-Sew the ring on like one loop of a slide clasp, in the middle of one end. For the bar, come out of the middle of the other end and pick up a stem of a few seed beads, then the bar's loop, and go back down the stem into the band. Make the stem long enough for the bar to tip and pass through the ring: try it before you go round the stem two or three times more.
+::drawing[toggle-bar]
+
+1. Your thread comes out of bead 1, near the middle. Pick up beads 2, 3 and 4 and go through the bar's small loop.
+2. Go back through 4, 3 and 2, and into bead 5. Pull until the stem has no gaps.
+3. Try it: does the bar go through the ring? If not, take the stem out and add a bead.
+4. Go through the stem and the bar's loop twice more, to make it strong.
+
+## Sew on a button and a loop
+
+Use a button with a small loop on its back, so no thread shows on its face. It stands on a stem too, which leaves room under it for the bead loop.
+
+::drawing[clasp-button]
+
+1. Your thread comes out of bead 1, near the middle. Pick up beads 2, 3 and 4 and go through the button's loop.
+2. Go back through 4, 3 and 2, and into bead 5. Pull until the stem has no gaps, then go round twice more.
+
+Now the loop, on the other end of the band. The dashed circle is the button.
+
+::drawing[clasp-loop]
+
+3. Your thread comes out of bead 1. Pick up enough beads to go round the button.
+4. Hold the loop closed with your fingers and try it on the button. It should go over with a small push. Too loose, and it slips off by itself: take a bead away. Too tight: add one.
+5. Go into bead 2 and pull snug. Go through the whole loop twice more, as it wears the most.
+
+## Hide the thread
+
+[Hide the loose ends inside the beads](/academy/zip-the-ends/#hide-the-thread), and your bracelet is ready to wear.

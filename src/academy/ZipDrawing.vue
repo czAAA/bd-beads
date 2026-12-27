@@ -124,6 +124,25 @@ defineProps<{
   fill: var(--drawing-thread);
 }
 
+/* A clasp's own parts. */
+.zip-drawing__metal {
+  fill: color-mix(in srgb, var(--muted) 38%, var(--page-ground));
+  stroke: var(--ink);
+  stroke-width: var(--hand-drawn-outline);
+}
+
+.zip-drawing__wire {
+  stroke: var(--ink);
+  stroke-width: var(--hand-drawn-outline);
+}
+
+/* What isn't there yet. */
+.zip-drawing__gap {
+  stroke: var(--muted);
+  stroke-width: var(--hand-drawn-outline);
+  stroke-dasharray: 4 4;
+}
+
 .zip-drawing__number {
   fill: var(--bead-seam);
   font: var(--type-control);

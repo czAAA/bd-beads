@@ -1,12 +1,12 @@
 import { heading, threaded, type Role, type SketchStroke } from './beadSketch'
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 
-// The Drawings of "Zip the ends" (HandDrawn card). The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and
+// The Drawings of "Zip the ends" (HandDrawn card), and the pen every Drawing of a flat piece shares. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and
 // 4; layer 0 is the top edge.
 
-type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot'
+type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot' | 'metal' | 'wire' | 'gap'
 
-interface ZipMark {
+export interface ZipMark {
   kind: Kind
   d: string
   /** A bead's own, for its body and its end. */
@@ -25,7 +25,7 @@ export interface ZipFigure {
 
 const LAYERS = 6
 /** A Delica 11/0's length for its width: 1.3 mm by 1.6 mm. */
-const LONG = 1.3 / 1.6
+export const LONG = 1.3 / 1.6
 /** How far above the table the reader's eye is. */
 const TILT = (23 * Math.PI) / 180
 const [SIN, COS] = [Math.sin(TILT), Math.cos(TILT)]
@@ -43,7 +43,7 @@ interface Hole {
   bottom: Point
 }
 
-function rounded(points: readonly Point[]): string {
+export function rounded(points: readonly Point[]): string {
   const towards = (from: Point, to: Point): Point => {
     const share = Math.min(CORNER / Math.hypot(to.x - from.x, to.y - from.y), 0.5)
     return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
@@ -73,9 +73,9 @@ function head(from: Point, to: Point, rise: number): ZipMark {
 }
 
 /** The thread over the beads, parted from them by a casing, along all of it unless `cased` says where. */
-const thread = (d: string, cased: readonly string[] = [d]): ZipMark[] => [...cased.map((part): ZipMark => ({ kind: 'casing', d: part })), { kind: 'thread', d }]
+export const thread = (d: string, cased: readonly string[] = [d]): ZipMark[] => [...cased.map((part): ZipMark => ({ kind: 'casing', d: part })), { kind: 'thread', d }]
 
-function strokes(from: readonly SketchStroke[], seed: number): ZipMark[] {
+export function strokes(from: readonly SketchStroke[], seed: number): ZipMark[] {
   return from.flatMap((stroke, at): ZipMark[] => {
     if (stroke.kind === 'thread') return [{ kind: stroke.long ? 'long' : 'thread', d: wobblyLine(stroke.points, seed + at, stroke.wobble) }]
     return [stroke.kind === 'shape' ? { kind: 'needle', d: wobblyShape(stroke.points, seed + at, 0.3) } : { kind: 'eye', d: smoothPath(stroke.points) }]
@@ -187,8 +187,8 @@ const FLAT_BEAD = 46
 const NUMBER_ASIDE = 13
 
 /** A bead face on, its hole up. `top` is its upper edge. */
-function flatBead(at: number, top: number, bead: number, seed: number): ZipMark {
-  const [l, r, t, b, soft, near] = [at - bead / 2 + 0.8, at + bead / 2 - 0.8, top + 0.8, top + bead * LONG - 0.8, 5, 1.4]
+export function flatBead(at: number, top: number, bead: number, seed: number): ZipMark {
+  const [l, r, t, b, soft, near] = [at - bead / 2 + 0.8, at + bead / 2 - 0.8, top + 0.8, top + bead * LONG - 0.8, Math.min(5, bead / 6), Math.min(1.4, bead / 20)]
   const shape = [
     { x: at, y: t }, { x: r - soft, y: t }, { x: r - near, y: t + near }, { x: r, y: t + soft },
     { x: r, y: b - soft }, { x: r - near, y: b - near }, { x: r - soft, y: b }, { x: at, y: b },

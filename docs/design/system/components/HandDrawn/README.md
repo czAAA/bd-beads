@@ -168,6 +168,8 @@ No needle and no other bead stands beside it.
 P × W × Bw + T ≈ the thread (passes, width, bead width, tails). Letters and result in `type-serif-heading`, `ink`; signs in `type-title` and the example's figure under each letter
 in `type-control`, both `muted`; one line in the thread's color under the result. The list below it says what each letter is.
 The example is the Article's own band, 6 beads by 12 lines.
+`::drawing[band-length]` (`src/academy/BandLength.vue`) is the same formula line (`FormulaLine.vue`) for a band a clasp closes: W + E − C = the band
+(wrist, ease, clasp), for a 16 cm wrist.
 
 ### Beads on the grid
 
@@ -202,6 +204,22 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
   beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads
   face on. In the closed piece it is inside the beads: only its way over the top edge and its loose end show.
 - **Numbers:** beside the thread, 13px from the bead's middle, on the side away from the gap.
+
+### Add a clasp
+
+Five Drawings in the look of Zip the ends' face-on ones (`src/academy/claspFigures.ts`, drawn by `ZipDrawing.vue`): a band's end
+lies flat, its holes up, three beads deep, the third at 40% opacity, the beads that stand out in the second color. The bead the
+thread first comes out of is the "this one" color.
+
+- **`clasp-kinds`:** the three clasps closed, each between the two ends of its band, numbered under it: a slide clasp on a wide
+  band, a toggle and a button with its bead loop on narrow ones.
+- **`slide-clasp`:** half the clasp beside the end. The loops at 1 and 3 are sewn, and the needle goes up through the one at 5.
+- **`toggle-bar`, `clasp-button`:** the bar, or the button from its side, on a stem of three beads. Only the way out is drawn; the
+  way back is in the words, by the beads' numbers.
+- **`clasp-loop`:** the bead loop at the other end, the button's place in it a dashed `muted` circle.
+- **Metal:** `muted` at 38% over `page-ground` under the `ink` outline. A small loop is a bare `ink` circle, and a thread through it passes
+  over its near half and behind its far one.
+- **Numbers:** beside a thread down a bead, 14px under one across it, in the middle of a bead with no thread drawn on it.
 
 ### Pen circle
 
