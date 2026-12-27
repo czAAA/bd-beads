@@ -168,8 +168,6 @@ No needle and no other bead stands beside it.
 P × W × Bw + T ≈ the thread (passes, width, bead width, tails). Letters and result in `type-serif-heading`, `ink`; signs in `type-title` and the example's figure under each letter
 in `type-control`, both `muted`; one line in the thread's color under the result. The list below it says what each letter is.
 The example is the Article's own band, 6 beads by 12 lines.
-`::drawing[band-length]` (`src/academy/BandLength.vue`) is the same formula line (`FormulaLine.vue`) for a band a clasp closes: W + E − C = the band
-(wrist, ease, clasp), for a 16 cm wrist.
 
 ### Beads on the grid
 

@@ -1,5 +1,4 @@
 import { defineComponent, h, type Component } from 'vue'
-import BandLength from './BandLength.vue'
 import BeadSizes from './BeadSizes.vue'
 import BeadsOnGrid from './BeadsOnGrid.vue'
 import ThreadLength from './ThreadLength.vue'
@@ -17,7 +16,6 @@ export const DRAWINGS: Record<string, Component> = {
   'bead-sizes': BeadSizes,
   'beads-on-grid': BeadsOnGrid,
   'thread-length': ThreadLength,
-  'band-length': BandLength,
   ...Object.fromEntries(Object.entries(BEAD_SKETCHES).map(([name, layout]) => [name, sketch(layout)])),
   ...Object.fromEntries(Object.entries({ ...ZIP_FIGURES, ...CLASP_FIGURES }).map(([name, figure]) => [name, zip(figure)])),
 }
