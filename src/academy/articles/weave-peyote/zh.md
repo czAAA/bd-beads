@@ -118,8 +118,8 @@ order: 1
 
 - 每一针都拉紧，直到珠子之间看不到线，但要在织带卷起来之前停手。
 - 不知道编到哪里了？[按图样逐行编织](/academy/keep-your-place/)会告诉你怎么退回一行，以及怎么在纸上读每一行。
-- 织带还没编完，线却快用完了？趁还剩大约 15 厘米时停下：把线头藏进珠子里需要这么长。然后[开始一根新线](/academy/weave-in-the-thread-ends/#start-a-new-thread)。
+- 织带还没编完，线却快用完了？趁还剩大约 15 厘米时停下：把线头藏进珠子里需要这么长。然后[开始一根新线](/academy/zip-the-ends/)。
 
 ## 完成织带
 
-最后一行编好了。想把织带戴起来，可以[把两端拼接在一起](/academy/zip-the-ends/)，或者[缝上扣头](/academy/add-a-clasp/)。然后[把松着的线头藏进珠子里](/academy/weave-in-the-thread-ends/)。
+最后一行编好了。想把织带戴起来，可以[把两端拼接在一起](/academy/zip-the-ends/)，或者[缝上扣头](/academy/add-a-clasp/)。然后[把松着的线头藏进珠子里](/academy/zip-the-ends/)。

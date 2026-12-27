@@ -118,8 +118,8 @@ Przykład ma 7 koralików szerokości. Z każdą inną nieparzystą liczbą jest
 
 - Dociągaj każdy ścieg, aż nie widać nici między koralikami, i przestań, zanim pasek zacznie się zwijać.
 - Nie wiesz, gdzie jesteś? [Pracuj według schematu rząd po rzędzie](/academy/keep-your-place/) pokazuje, jak cofnąć się o rząd i jak czytać rzędy na papierze.
-- Nić się kończy, a pasek jeszcze nie jest gotowy? Przestań, póki masz około 15 cm: tyle trzeba, żeby schować koniec w koralikach. Potem [zacznij nową nić](/academy/weave-in-the-thread-ends/#start-a-new-thread).
+- Nić się kończy, a pasek jeszcze nie jest gotowy? Przestań, póki masz około 15 cm: tyle trzeba, żeby schować koniec w koralikach. Potem [zacznij nową nić](/academy/zip-the-ends/).
 
 ## Wykończ pasek
 
-Ostatni rząd jest gotowy. Żeby pasek dało się nosić, [zszyj jego końce](/academy/zip-the-ends/) albo [przyszyj zapięcie](/academy/add-a-clasp/). Potem [schowaj luźne końce nici](/academy/weave-in-the-thread-ends/) w koralikach.
+Ostatni rząd jest gotowy. Żeby pasek dało się nosić, [zszyj jego końce](/academy/zip-the-ends/) albo [przyszyj zapięcie](/academy/add-a-clasp/). Potem [schowaj luźne końce nici](/academy/zip-the-ends/) w koralikach.

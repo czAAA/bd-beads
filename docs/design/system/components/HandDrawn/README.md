@@ -183,7 +183,7 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
 
 ### Zip the ends
 
-Two Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
+Three Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
 2026-12-27. The piece is the subject, so its beads are plain, not the Delica pen: fill and outline, 1.6 to 1.3 like a Delica 11/0,
 each standing with its hole up, as in a ring that lies on a table. The end rows are the second color.
 
@@ -191,6 +191,8 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
   its end and its hole; the far wall is 72% of its color over `bead-seam`; a few `muted` strokes at the right are the table.
 - **`peyote-zip`, face on:** the two ends flat, two beads deep, the second bead at 40% opacity, then pulled together. The bead the
   thread comes out of is the "this one" color, with no ring or marks.
+- **`hide-thread`, face on:** the closed piece with the thread's way back over it: out of 7, up the join, down the row beside it, and
+  cut; then the same piece with only the turns at its edges to see. Its numbers go on from `peyote-zip`'s, and 7 is the "this one" color.
 - **Thread:** in at the **middle of a bead's top, where the hole is**, straight down its centre, out at the middle of its bottom,
   then across to the next bead's top, each turn square with a 7px corner. It turns 4px above a bead and 5px below it, so it lies
   beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads

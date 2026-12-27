@@ -1,7 +1,8 @@
 import { heading, threaded, type SketchStroke } from './beadSketch'
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 
-// The two Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, and its two ends face on.
+// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, and the
+// thread's way back through the closed piece.
 // Every bead stands with its hole up, and the thread runs down the middle of it, where the hole is. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and 4; layer 0 is the top edge.
 
 type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head'
@@ -188,20 +189,31 @@ const FLAT_BEAD = 46
 /** From a bead's middle to its number, on the side away from the gap, clear of the thread. */
 const NUMBER_ASIDE = 13
 
-/** The two ends face on, `open` px between them, two beads deep. */
-function ends({ x, y, open, seed }: { x: number; y: number; open: number; seed: number }) {
+interface Ends {
+  x: number
+  y: number
+  open: number
+  seed: number
+  /** How many beads deep each end is drawn; the last is the piece going on. */
+  deep?: { left: number; right: number }
+  /** The layer of the left end's bead the thread comes out of. */
+  from?: number
+}
+
+/** The two ends face on, `open` px between them. */
+function ends({ x, y, open, seed, deep: depth = { left: 2, right: 2 }, from = 0 }: Ends) {
   const long = FLAT_BEAD * LONG
   const middle = (side: 'left' | 'right', layer: number, deep: number) => {
-    const from = open / 2 + (standsOut(side, layer) ? 0 : FLAT_BEAD / 2) + (deep + 0.25) * FLAT_BEAD
-    return side === 'right' ? x + from : x - from
+    const aside = open / 2 + (standsOut(side, layer) ? 0 : FLAT_BEAD / 2) + (deep + 0.25) * FLAT_BEAD
+    return side === 'right' ? x + aside : x - aside
   }
-  const hole = (side: 'left' | 'right', layer: number): Hole => {
-    const at = middle(side, layer, 0)
+  const hole = (side: 'left' | 'right', layer: number, deep = 0): Hole => {
+    const at = middle(side, layer, deep)
     return { top: { x: at, y: y + layer * long }, bottom: { x: at, y: y + (layer + 1) * long } }
   }
   const marks = layers.flatMap((layer) =>
     (['left', 'right'] as const).flatMap((side) =>
-      [0, 1].map((deep): ZipMark => {
+      Array.from({ length: depth[side] }, (_, deep): ZipMark => {
         const at = middle(side, layer, deep)
         const [l, r, t, b, soft, near] = [at - FLAT_BEAD / 2 + 0.8, at + FLAT_BEAD / 2 - 0.8, y + layer * long + 0.8, y + (layer + 1) * long - 0.8, 5, 1.4]
         const shape = [
@@ -210,12 +222,12 @@ function ends({ x, y, open, seed }: { x: number; y: number; open: number; seed: 
           { x: l + soft, y: b }, { x: l + near, y: b - near }, { x: l, y: b - soft }, { x: l, y: t + soft },
           { x: l + near, y: t + near }, { x: l + soft, y: t },
         ]
-        const color = deep ? 'base' : side === 'left' && layer === 0 ? 'this-one' : standsOut(side, layer) ? 'second' : 'base'
-        return { kind: 'body', d: wobblyShape(shape, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0), 0.5), color, ...(deep && { tone: 'rest' }) }
+        const color = deep ? 'base' : side === 'left' && layer === from ? 'this-one' : standsOut(side, layer) ? 'second' : 'base'
+        return { kind: 'body', d: wobblyShape(shape, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0), 0.5), color, ...(deep === depth[side] - 1 && { tone: 'rest' }) }
       }),
     ),
   )
-  return { marks, long, out: hole('left', 0), way: layers.map((layer) => hole(standsOut('right', layer) ? 'right' : 'left', layer)) }
+  return { marks, hole, out: hole('left', 0), way: layers.map((layer) => hole(standsOut('right', layer) ? 'right' : 'left', layer)) }
 }
 
 function peyoteZip(): ZipFigure {
@@ -243,8 +255,56 @@ function peyoteZip(): ZipFigure {
   }
 }
 
+/** Back up through the join, then down beside it, and cut: the thread inside the closed piece, and the piece once it is hidden. */
+function hideThread(): ZipFigure {
+  const [deep, from, rise] = [{ left: 2, right: 3 }, LAYERS - 1, 16]
+  const closed = ends({ x: 112, y: 40, open: 0, seed: 33, deep, from })
+  const hidden = ends({ x: 452, y: 40, open: 0, seed: 34, deep, from })
+  const seven = closed.way.at(-1)!
+  const eight = closed.hole('right', from)
+  const join = closed.way.slice(0, -1)
+  const beside = [0, 1, 2, 3].map((layer) => closed.hole('right', layer, 1))
+  const [two, nine] = [join[0]!, beside[0]!]
+  const under = seven.bottom.y + rise
+  const start = { x: seven.bottom.x, y: seven.bottom.y - 12 }
+  const way = [
+    start,
+    { x: seven.bottom.x, y: under },
+    { x: eight.bottom.x, y: under },
+    ...zigzag([...join, eight]).reverse().slice(1),
+    ...over(two.top, nine.top, rise).slice(1),
+    ...zigzag(beside),
+  ]
+  const inside = ({ top, bottom }: Hole) => rounded([{ x: top.x, y: top.y + 3 }, { x: bottom.x, y: bottom.y - 3 }])
+  const number = (label: number, { top, bottom }: Hole, side: number) => ({ label: String(label), at: { x: top.x + side * NUMBER_ASIDE, y: (top.y + bottom.y) / 2 } })
+  return {
+    width: 612,
+    height: 292,
+    marks: [
+      ...closed.marks,
+      ...thread(rounded(way), [inside({ top: { x: start.x, y: start.y - 3 }, bottom: seven.bottom }), ...[eight, ...join, ...beside].map(inside)]),
+      head(seven.bottom, eight.bottom, -rise),
+      head(two.top, nine.top, rise),
+      ...arrow(290, 152),
+      ...hidden.marks,
+      // Pulled snug, only its turns at the edges show.
+      ...[
+        [hidden.out.top, hidden.way[0]!.top, 5] as const,
+        [hidden.way[0]!.top, hidden.hole('right', 0, 1).top, 5] as const,
+        [hidden.way.at(-1)!.bottom, hidden.hole('right', from).bottom, -5] as const,
+      ].flatMap(([out, into, by]) => thread(rounded([...over(out, into, by), into]))),
+    ],
+    numbers: [
+      ...closed.way.map((hole, at) => number(at + 2, hole, at % 2 ? -1 : 1)),
+      number(8, eight, 1),
+      ...beside.map((hole, at) => number(at + 9, hole, at % 2 ? 1 : -1)),
+    ],
+  }
+}
+
 /** By their `::drawing[name]`. */
 export const ZIP_FIGURES = {
   'zip-ring': zipRing(),
   'peyote-zip': peyoteZip(),
+  'hide-thread': hideThread(),
 } satisfies Record<string, ZipFigure>

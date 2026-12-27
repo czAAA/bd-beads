@@ -12,8 +12,13 @@ describe('the Drawings of "Zip the ends"', () => {
     expect(marks.filter(({ color }) => color === 'this-one')).toHaveLength(2)
   })
 
-  it('runs the thread down the middle of each numbered bead, where its hole is, clear of its number', () => {
-    const { numbers: labels, marks } = ZIP_FIGURES['peyote-zip']
+  it('numbers the thread’s way back on from the zip’s 2 to 7, up to 12', () => {
+    const labels = ZIP_FIGURES['hide-thread'].numbers
+    expect(labels.map(({ label }) => label)).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'])
+  })
+
+  it.each(['peyote-zip', 'hide-thread'] as const)('runs the thread of %s down the middle of each numbered bead, where its hole is, clear of its number', (name) => {
+    const { numbers: labels, marks } = ZIP_FIGURES[name]
     const boxes = (kind: string) => marks.filter((mark) => mark.kind === kind).map(({ d }) => {
       const [xs, ys] = [points(d).map(({ x }) => x), points(d).map(({ y }) => y)]
       return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
