@@ -11,7 +11,7 @@ One page of the Academy: a title, a lead, a read time and a body of text, pictur
 _Avoid_: post, guide, lesson, tutorial, page (alone)
 
 **Drawing**:
-A hand-drawn figure in an Article, written in its body as `::drawing[name]` on a line of its own: HandDrawn beads lying on their side, their thread and the needle, for what the app doesn't draw (HandDrawn card, Drawings: approved 2026-12-20, built by tickets 1422 and 1423). Every bead in it is the same drawing, only its color changes; its thread runs in numbered Thread loops, at most 3 and about 12 beads, or the figure splits into two Drawings. Decoration: the words beside it carry the meaning.
+A hand-drawn figure in an Article, written in its body as `::drawing[name]` on a line of its own: HandDrawn beads lying on their side, their thread and the needle, for what the app doesn't draw (HandDrawn card, Drawings: approved 2026-12-20, built by tickets 1422 and 1423). Every bead in it is the same drawing, only its color changes; its thread runs in numbered Thread loops, at most 3 and about 12 beads, or the figure splits into two Drawings. The Drawings of "Zip the ends" (ticket 1526) are the exception: plain beads standing with their hole up, a whole piece of them, and one thread with no Thread loops. A Drawing is light in every theme, on a light sheet. Decoration: the words beside it carry the meaning.
 _Avoid_: illustration, sketch, picture
 
 **Demo**:

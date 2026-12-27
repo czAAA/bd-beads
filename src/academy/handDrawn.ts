@@ -99,6 +99,12 @@ export function wobblyLine(points: readonly Point[], seed: number, amplitude = N
   return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })))
 }
 
+/** A closed shape, its points in order round it, each nudged by up to `amplitude` either way. */
+export function wobblyShape(points: readonly Point[], seed: number, amplitude = NUDGE): string {
+  const random = seededRandom(seed)
+  return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })), true)
+}
+
 /** How far past its start the circle runs on, as a quick pen does, and how much wider it is by then. */
 const CIRCLE_TURN = 1.08
 const CIRCLE_DRIFT = 0.05

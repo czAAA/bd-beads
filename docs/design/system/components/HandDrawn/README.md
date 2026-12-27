@@ -47,9 +47,18 @@ its hole and leaves on the other side, and has loose tails of about 16px past th
 ## Drawings
 
 Approved 2026-12-20 (ticket 1421), in the app since tickets 1422 and 1423. A **Drawing** is a figure in an Article,
-`::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). Dark is the theme
-it was designed in. Light and high-contrast values are derived from the dark ones when they are built, not designed
-separately. Delica 11/0 is the only bead.
+`::drawing[name]`: Delica 11/0s lying on their side, their thread and the needle (glossary, Academy). It has one look, the light one, in every theme (Always light). Delica 11/0 is the only bead.
+
+### Always light
+
+Owner's rule, 2026-12-27, for the whole Academy: a Drawing has **no dark version**. In light, dark and high contrast it is the same picture,
+in the light theme's colors, on a **light sheet**: the class `light-sheet`, which gives its element the light tokens whatever the theme.
+
+- **In an Article:** the sheet is light `page-ground`, as wide as the column, `radius-lg`, 16px above and below the Drawing, with
+  its Enlarge sign on it. In the light theme it is the page's own color, so only the dark and high-contrast pages show its edge.
+- **Enlarged:** a sheet of light `canvas` in the dialog. The dialog itself follows the theme.
+- **On a card:** the picture's `board` is the light one.
+- **Design a Drawing in light only.** The index's stage path is a control, not a Drawing, and follows the theme. So do pictures of the app.
 
 ### One pen
 
@@ -76,12 +85,12 @@ The outline stays `ink`.
 
 ### Thread
 
-- **Color and width:** lavender `#b9a7ee`, 2.5px, the same for its ends into each bead, x-ray dashes and the needle's
+- **Color and width:** lavender, 2.5px, the same for its ends into each bead, x-ray dashes and the needle's
   tail. It is never `ink` (an `ink` thread disappears into the bead outlines)
   and never a bead color. The stage path's connecting line is the same. Token `drawing-thread`, width
   `--drawing-thread-width`.
-- **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it (8.6:1 on dark `canvas`). Its light
-  and high-contrast values are darkened from it until they reach 4.5:1 there: `#7f5ee0` (4.6:1 on white).
+- **Contrast:** at least 4.5:1 on the page, because loop numbers are drawn in it: `#7f5ee0` on the light sheet (4.6:1 on white).
+  The dark `#b9a7ee` is the stage path's and the editor's.
 - **Path:** behind the beads, through each hole, wavering 1 to 2px.
 - **Into each bead:** where it goes into a bead and comes out, it shows 6px in from each end, solid, over the fill.
 
@@ -172,6 +181,28 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
   bare: fill and outline only, with no hatching, rims, gloss or overshoots.
 - **Grid:** the same pen in `muted` at 55% opacity, `--hand-drawn-inner`; no line where a bead's own outline stands.
 
+### Zip the ends
+
+Four Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
+2026-12-27. The piece is the subject, so its beads are plain, not the Delica pen: fill and outline, 1.6 to 1.3 like a Delica 11/0,
+each standing with its hole up, as in a ring that lies on a table. The end rows are the second color.
+
+- **`zip-ring`, open and closed:** the ring seen from a little above, its two ends facing the reader, then closed. Each bead shows
+  its end and its hole; the far wall is 72% of its color over `bead-seam`; a few `muted` strokes at the right are the table.
+- **`peyote-zip`, face on:** the two ends flat, two beads deep, the second bead at 40% opacity, then pulled together. The bead the
+  thread comes out of is the "this one" color, with no ring or marks.
+- **`zip-back`, face on:** the closed piece alone, the thread out of 7 in a loop to the needle, its point at the hole of 8, the
+  "this one" bead. Only where the needle goes in is drawn: the way on from there is in the words, by the beads' numbers, which
+  stand in the middle, as no thread is on them.
+- **`half-hitch`, face on:** a few beads along the piece's edge. The short thread between two of them stands up as an arch at
+  40% opacity, so the loop round it can be seen; the thread out of 1, the "this one" bead, goes behind it, back before it and behind itself to the
+  needle. Then the same beads, the knot tight, a dot in the thread's color, and the thread into 2.
+- **Thread:** in at the **middle of a bead's top, where the hole is**, straight down its centre, out at the middle of its bottom,
+  then across to the next bead's top, each turn square with a 7px corner. It turns 4px above a bead and 5px below it, so it lies
+  beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads
+  face on. In the closed piece it is inside the beads: only its way over the top edge and its loose end show.
+- **Numbers:** beside the thread, 13px from the bead's middle, on the side away from the gap.
+
 ### Pen circle
 
 One quick loop round what to look at on a screenshot (Academy card, Where to look), `penCircle` in `src/academy/handDrawn.ts`: it runs
@@ -180,8 +211,8 @@ One quick loop round what to look at on a screenshot (Academy card, Where to loo
 ## Rules
 
 - Colors: role tokens only (`ink`, `muted`, `bead-seam`, the Drawings' bead roles), and
-  `color-mix()` of them. `ink` flips with the theme, so the sketch works in light, dark and high contrast without a
-  second set. The exception is a Drawing's bead and thread colors (Drawings), which are their own tokens.
+  `color-mix()` of them. A Drawing takes their light values in every theme (Always light);
+  on the stage path `ink` flips with the theme. The exception is a Drawing's bead and thread colors (Drawings), which are their own tokens.
 - No motion, no glow, no drop shadow, no gradient fill. A drawing never animates.
 - Proportions are true to the real thing: a Delica 11/0 seen from the side is a short cylinder a little taller
   than it is long (about 1.6 × 1.3 mm; drawn 38 × 46px in a 44 × 52px box with room for the pen), flat ends, soft

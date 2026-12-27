@@ -233,7 +233,8 @@ onBeforeUnmount(() => {
   /* Wider than a phone's screen (its numbers sit on the beads): it scrolls sideways instead of poking out. */
   display: flex;
   overflow-x: auto;
-  padding: var(--space-16) 0;
+  margin: var(--space-12) 0;
+  border-radius: var(--radius-lg); /* The light sheet's, where it is wider than the screen. */
 }
 
 .academy-article__end {

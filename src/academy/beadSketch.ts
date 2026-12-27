@@ -4,7 +4,7 @@ import { DELICA_BOX, FILL_OFFSET, type Point } from './handDrawn'
 
 /** Most beads are `base`; `this-one` is the bead the text is about, at most one per Drawing; `second` is a second
  * pattern color. */
-type Role = 'base' | 'this-one' | 'second'
+export type Role = 'base' | 'this-one' | 'second'
 
 /** `at` is its box's top left (`DELICA_BOX`). */
 interface SketchBead {
@@ -134,7 +134,7 @@ function needleTail(eye: Point, direction: Point): SketchStroke {
 /** What follows a thread that leaves its last bead at `exit`: bare thread to the needle's eye (`approach`, to add to
  * the thread's path) and the threaded needle. `solid` and `long` are the same thread in two, its second part marked as
  * longer than it is drawn. `direction` is a unit vector. */
-function threaded(exit: Point, direction: Point): { approach: Point[]; solid: Point; long: SketchStroke; strokes: SketchStroke[] } {
+export function threaded(exit: Point, direction: Point): { approach: Point[]; solid: Point; long: SketchStroke; strokes: SketchStroke[] } {
   const at = (distance: number) => ({ x: exit.x + direction.x * distance, y: exit.y + direction.y * distance })
   const [solid, eye] = [at(NEEDLE_SOLID), at(NEEDLE_GAP)]
   return {
@@ -148,7 +148,7 @@ function threaded(exit: Point, direction: Point): { approach: Point[]; solid: Po
 const longThread = (points: Point[]): SketchStroke => ({ kind: 'thread', wobble: 0.4, long: true, points })
 
 /** A unit vector, `degrees` above the way right. */
-const heading = (degrees: number): Point => ({ x: Math.cos((degrees * Math.PI) / 180), y: -Math.sin((degrees * Math.PI) / 180) })
+export const heading = (degrees: number): Point => ({ x: Math.cos((degrees * Math.PI) / 180), y: -Math.sin((degrees * Math.PI) / 180) })
 
 /** Found where a thread's path goes from one end of a bead's hole to the other. */
 function stubs(back: readonly SketchStroke[], beads: readonly SketchBead[]): SketchStroke[] {
@@ -647,140 +647,6 @@ const PEYOTE_NEXT_BEAD = finished({
   ],
 })
 
-// Zip the ends: the last row's beads standing up between the first row's, the thread zigzagging from one to the other.
-const ZIP_END = { x: 30, y: 128 }
-const ZIP_START = { x: 30, y: 46 }
-const endEdge = band(ZIP_END, [
-  [1, 0, 'base'],
-  [3, 0, 'base'],
-  [5, 0, 'base'],
-  [0, 1, 'base'],
-  [2, 1, 'base'],
-  [4, 1, 'base'],
-])
-const startEdge = band(ZIP_START, [
-  [1, 0, 'second'],
-  [3, 0, 'second'],
-  [5, 0, 'this-one'],
-  [0, 1, 'second'],
-  [2, 1, 'second'],
-  [4, 1, 'second'],
-])
-const [e0, e2, e4] = endEdge.slice(3) as [SketchBead, SketchBead, SketchBead]
-const [s1, s3, s5] = startEdge.slice(0, 3) as [SketchBead, SketchBead, SketchBead]
-const zipNeedle = threaded(right(s5)[1]!, heading(0))
-
-const PEYOTE_ZIP = finished({
-  width: 482,
-  height: 200,
-  seed: 501,
-  back: [
-    {
-      kind: 'thread',
-      points: path({ x: 0, y: holeOf(e0.at).y + 20 }, right(e0), right(s1), right(e2), right(s3), right(e4), right(s5), zipNeedle.approach),
-    },
-  ],
-  beads: [...startEdge, ...endEdge],
-  front: zipNeedle.strokes,
-  // One loop, the zigzag: 1 (last row, at the edge), 2 (row 1), 3, 4, 5 and 6 (row 1's last, the one the text is about).
-  loops: [{ beads: [e0, s1, e2, s3, e4, s5], direction: 'right' }],
-})
-
-// Weave in a tail: back through beads the thread already runs through, here along a row's zigzag to the band's edge.
-const WEAVE_BAND = { x: 175, y: 140 }
-const wovenIn = band(WEAVE_BAND, [
-  [5, 2, 'this-one'],
-  [4, 1, 'second'],
-  [3, 2, 'second'],
-  [2, 1, 'second'],
-  [1, 2, 'second'],
-  [0, 1, 'second'],
-])
-const weaveRest = band(WEAVE_BAND, [
-  [1, 0, 'base'],
-  [3, 0, 'base'],
-  [5, 0, 'base'],
-  [0, 3, 'base'],
-  [2, 3, 'base'],
-  [4, 3, 'base'],
-])
-const tailEnters = holeOf(wovenIn[0]!.at)
-const weaveNeedle = threaded(left(wovenIn.at(-1)!)[1]!, heading(180))
-
-const WEAVE_IN_TAIL = finished({
-  width: 490,
-  height: 200,
-  seed: 601,
-  back: [
-    {
-      kind: 'thread',
-      points: path({ x: 490, y: tailEnters.y + 46 }, { x: tailEnters.x + 34, y: tailEnters.y + 6 }, wovenIn.flatMap(left), weaveNeedle.approach),
-    },
-  ],
-  beads: [...weaveRest, ...wovenIn],
-  front: weaveNeedle.strokes,
-  // One loop: in at 1, along the zigzag, the needle ending it at 6.
-  loops: [{ beads: wovenIn, direction: 'left' }],
-})
-
-// A half-hitch: the tail comes out of bead 1 and goes under the thread between two beads, then through the loop it makes
-// and on into bead 2.
-const HITCH_LEFT = { x: 10, y: 34 }
-const HITCH_RIGHT = { x: 140, y: 34 }
-const hitchLeft = holeOf(HITCH_LEFT)
-const hitchRight = holeOf(HITCH_RIGHT)
-/** Where the tail wraps the thread between the beads. */
-const KNOT = { x: (hitchLeft.x + hitchRight.x) / 2, y: hitchLeft.y }
-/** The beads the tail comes out of (1) and goes into (2), in the row below the work's thread. */
-const hitchOut: SketchBead = { at: { x: HITCH_LEFT.x, y: 104 }, color: 'base' }
-const hitchIn: SketchBead = { at: { x: HITCH_RIGHT.x, y: 104 }, color: 'this-one' }
-/** Where the tail enters bead 2. */
-const hitchInEnter = through(hitchIn.at, 'right')[0]!
-const hitchNeedle = threaded(right(hitchIn)[1]!, heading(0))
-
-const HALF_HITCH = finished({
-  width: 360,
-  height: 180,
-  seed: 701,
-  back: [
-    // The work's thread, from one bead to the next.
-    { kind: 'thread', points: path({ x: 0, y: hitchLeft.y + 2 }, through(HITCH_LEFT, 'right'), { x: KNOT.x, y: KNOT.y + 1 }, through(HITCH_RIGHT, 'right'), { x: 360, y: hitchRight.y - 2 }) },
-    // The tail out of bead 1, up and under the thread.
-    {
-      kind: 'thread',
-      points: path({ x: 0, y: holeOf(hitchOut.at).y + 4 }, right(hitchOut), { x: KNOT.x - 28, y: KNOT.y + 62 }, { x: KNOT.x - 10, y: KNOT.y + 30 }, { x: KNOT.x - 4, y: KNOT.y + 2 }, { x: KNOT.x - 2, y: KNOT.y - 10 }),
-    },
-    // Into bead 2 and on to the needle.
-    { kind: 'thread', points: path(right(hitchIn), hitchNeedle.approach) },
-  ],
-  beads: [{ at: HITCH_LEFT, color: 'base' }, { at: HITCH_RIGHT, color: 'base' }, hitchOut, hitchIn],
-  front: [
-    // Over the thread, down in front of it, round into a loop and through it, to bead 2.
-    {
-      kind: 'thread',
-      points: [
-        { x: KNOT.x - 2, y: KNOT.y - 10 },
-        { x: KNOT.x + 7, y: KNOT.y - 7 },
-        { x: KNOT.x + 9, y: KNOT.y + 8 },
-        { x: KNOT.x + 12, y: KNOT.y + 24 },
-        { x: KNOT.x + 3, y: KNOT.y + 36 },
-        { x: KNOT.x - 10, y: KNOT.y + 30 },
-        { x: KNOT.x - 8, y: KNOT.y + 17 },
-        { x: KNOT.x + 8, y: KNOT.y + 22 },
-        { x: KNOT.x + 20, y: KNOT.y + 46 },
-        { x: hitchInEnter.x - 10, y: hitchInEnter.y - 2 },
-        hitchInEnter,
-      ],
-    },
-    ...hitchNeedle.strokes,
-  ],
-  // Loop 1 is the tail out of bead 1 and under the thread; loop 2 goes through the loop it made, into bead 2.
-  loops: [
-    { beads: [hitchOut], direction: 'right' },
-    { beads: [hitchIn], direction: 'right' },
-  ],
-})
-
 // A slide clasp: its tube across the band's end, each loop sewn to a bead standing up in the last row.
 const CLASP_BAND = { x: 40, y: 128 }
 const claspEnd = band(CLASP_BAND, [
@@ -868,8 +734,5 @@ export const BEAD_SKETCHES = {
   'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
-  'peyote-zip': PEYOTE_ZIP,
-  'weave-in-tail': WEAVE_IN_TAIL,
-  'half-hitch': HALF_HITCH,
   'slide-clasp': SLIDE_CLASP,
 } satisfies Record<string, BeadSketchLayout>

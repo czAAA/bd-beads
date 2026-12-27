@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
 </script>
 
 <template>
-  <button type="button" class="enlargeable" :class="{ 'enlargeable--drawing': drawing }" :aria-label="t.academy.enlarge" aria-haspopup="dialog" data-testid="academy-enlarge" @click="enlarge">
+  <button type="button" class="enlargeable" :class="{ 'enlargeable--drawing light-sheet': drawing }" :aria-label="t.academy.enlarge" aria-haspopup="dialog" data-testid="academy-enlarge" @click="enlarge">
     <span ref="picture" class="enlargeable__picture"><slot /></span>
     <span class="enlargeable__sign"><AppIcon name="zoom-in" :size="20" /></span>
   </button>
@@ -65,7 +65,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
       <IconButton variant="plain" icon="close" :icon-size="20" :label="t.shell.close" data-testid="academy-enlarged-close" @click="open = false" />
     </template>
     <div ref="view" class="enlargeable__view" :class="{ 'enlargeable__view--scrolls': scrolls }" :tabindex="scrolls ? 0 : undefined" :role="scrolls ? 'group' : undefined" :aria-label="scrolls ? title : undefined">
-      <div class="enlargeable__large" :style="{ width: `${size.width}px`, height: `${size.height}px`, zoom: scale }" data-testid="academy-enlarged-picture"><slot /></div>
+      <div class="enlargeable__large" :class="{ 'enlargeable__large--drawing light-sheet': drawing }" :style="{ width: `${size.width}px`, height: `${size.height}px`, zoom: scale }" data-testid="academy-enlarged-picture"><slot /></div>
     </div>
   </AppModal>
 </template>
@@ -87,6 +87,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
   cursor: zoom-in;
 }
 
+/* A drawing has no dark version: in every theme it lies on a light sheet, as wide as the column (HandDrawn card, Always light). */
 .enlargeable--drawing {
   display: flex;
   flex: none;
@@ -95,6 +96,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
   width: auto;
   min-width: 100%;
   max-width: none;
+  padding: var(--space-16) 0;
+  color: var(--ink);
+  background: var(--page-ground);
 }
 
 .enlargeable:focus-visible,
@@ -136,10 +140,16 @@ onBeforeUnmount(() => window.removeEventListener('resize', measure))
 }
 
 .enlargeable__large {
-  /* What a drawing leaves clear round its thread is the ground it lies on, here the dialog's. */
-  --page-ground: var(--overlay-fill);
-
   margin: 0 auto;
+}
+
+/* A drawing's light sheet, in every theme. In the light one it is the dialog's own ground. */
+.enlargeable__large--drawing {
+  --page-ground: var(--canvas);
+
+  color: var(--ink);
+  background: var(--page-ground);
+  border-radius: var(--radius-lg);
 }
 
 /* A step's number stands half outside the picture, which the scroll would cut. */
