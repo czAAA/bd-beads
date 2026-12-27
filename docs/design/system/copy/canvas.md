@@ -77,7 +77,7 @@ The two switches beside Letters (BeadBoard card), a press on the needle and the 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
 | Color counts (switch) | Счёт по цветам | Лік за кольорами | Лік па колерах | 颜色计数 | Cuentas por color | Liczba w kolorze |
-| Bead order (switch) | Порядок бисерин | Порядок бісерин | Парадак бісерын | 穿珠顺序 | Orden de las cuentas | Kolejność koralików |
+| Bead order (switch) | Порядок бисеринок | Порядок бісерин | Парадак бісерын | 穿珠顺序 | Orden de las cuentas | Kolejność koralików |
 | Row marks are hidden. (the switches' Tooltip while disabled) | Отметки рядов скрыты. | Позначки рядів сховано. | Адзнакі радоў схаваныя. | 行标记已隐藏。 | Las marcas de fila están ocultas. | Oznaczenia rzędów są ukryte. |
 | {count} empty (heard only: empty positions in the row, "5 A, 2 B, 3 empty"; ticket 1517) | пустых: {count} | порожніх: {count} | пустых: {count} | {count} 个空位 | vacías: {count} | pustych: {count} |
 | Show the thread (the needle) | Показать нить | Показати нитку | Паказаць нітку | 显示走线 | Mostrar el hilo | Pokaż nić |
