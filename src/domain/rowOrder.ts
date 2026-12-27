@@ -44,6 +44,8 @@ export interface RowOrder {
   /** For the Word chart: a brick stitch Drop's block cut into stacks in the order they go on the needle, which
    * `positionsOf` lists row by row. Of `among`, else the whole pass; none where that is one row of beads. */
   stacksOf?(pass: number, among?: readonly GridPosition[]): GridPosition[][] | undefined
+  /** Whether the pass is the first block of stacks, a stack a stitch; every later one starts with two in one. */
+  isLadder?(pass: number): boolean
   /** What the Word chart reads where the face shows only part of a pass: a Star's round round its front and its
    * mirrored back, a face bead read once on each side; none where it reads `positionsOf`. */
   wordsOf?(pass: number): GridPosition[] | undefined
@@ -217,8 +219,9 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
   const positionsOf = (pass: number) => (backwardOf(pass) ? cellsOf(pass).reverse() : cellsOf(pass))
   // A Frame with no beads is woven whole, so all of it is strung.
   const strung = bounds ? ({ row, column }: GridPosition) => colorAt(sheet.beads!, row, column) !== null : undefined
+  const isLadder = (pass: number) => passes.lineOf(pass) === lead
   const stacksOf = (pass: number, among: readonly GridPosition[] = positionsOf(pass)) =>
-    among.length > 0 ? inStacks(among, reversed(among[0]!.row) ? -1 : 1, passes.lineOf(pass) === lead, strung) : undefined
+    among.length > 0 ? inStacks(among, reversed(among[0]!.row) ? -1 : 1, isLadder(pass), strung) : undefined
 
   return {
     fromLast,
@@ -226,7 +229,7 @@ function orderOverRows(sheet: RowsSheet, turn: Rotation): RowOrder {
     count,
     passAt,
     positionsOf,
-    ...(block > 1 ? { stacksOf } : {}),
+    ...(block > 1 ? { stacksOf, isLadder } : {}),
     lineOf: (pass) => lines[passes.lineOf(pass)]?.[0],
     numbersOf,
     marksOf,
@@ -244,6 +247,7 @@ interface LayoutPass {
   spine?: SpineRow
   words?: GridPosition[]
   stacks?: GridPosition[][]
+  ladder?: boolean
   backward?: boolean
   otherEndOf?: number
 }
@@ -363,7 +367,7 @@ function layoutPasses(layout: FrameLayout, lines: 'round' | 'row'): LayoutPass[]
         // An earring's top names its rows the way the work grows, away from its first block.
         const stacks = lines === 'row' && layout.rowsAPass ? inStacks(named(read), 1, index === 0) : undefined
         const sided = { ...(backAndForth ? { backward } : {}), ...(startsUnder ? { otherEndOf: first } : {}) }
-        passes.push({ step, positions: named(read), ...sided, ...(stacks ? { stacks } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
+        passes.push({ step, positions: named(read), ...sided, ...(stacks ? { stacks, ladder: index === 0 } : {}), ...(sides ? { sides } : {}), ...(words ? { words: named(words) } : {}), ...(spine ? { spine } : {}) })
       }
     }
   }
@@ -412,6 +416,7 @@ export function layoutOrder(layout: FrameLayout, lines: 'round' | 'row'): RowOrd
     sidesOf: (pass) => passes[pass]?.sides,
     spineOf: (pass) => passes[pass]?.spine,
     stacksOf: (pass) => passes[pass]?.stacks,
+    isLadder: (pass) => passes[pass]?.ladder === true,
     wordsOf: (pass) => passes[pass]?.words,
     ...(layout.backAndForth ? { backwardOf: (pass: number) => passes[pass]?.backward === true, otherEndOf: (pass: number) => passes[pass]?.otherEndOf } : {}),
   }

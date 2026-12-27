@@ -34,23 +34,23 @@ const rowNumbers = (layout: RulerLayout) => layout.labels.filter((label) => labe
 const covered = (layout: RulerLayout) => layout.labels.filter((label) => needleCovers(layout.needle!, label)).map((label) => `${label.axis} ${label.text}`)
 
 describe('the needle at the current row (ticket 1512)', () => {
-  it('points at the first bead from outside the row, 2px off its raised edge, and is 32px long', () => {
+  it('points at the first bead from outside the row, 2px off its outline, and is 32px long', () => {
     const project = painted('loom', 4, 6)
     const { surface, ref, layout } = viewOf(project)
     const first = surface.beadToPoint({ row: 0, column: 0 }, ref)
 
-    // Half the 20px bead, the 1px it is raised by and the 2px off.
-    expect(layout.needle).toEqual({ tip: { x: first.x - 13, y: first.y }, along: { x: 1, y: 0 }, scale: 1 })
-    expect(needleEnd(layout.needle!)).toEqual({ x: first.x - 45, y: first.y })
+    // Half the 20px bead, the 1px it is raised by, the 2.2px its outline reaches past that and the 2px off.
+    expect(layout.needle).toEqual({ tip: { x: first.x - 15.2, y: first.y }, along: { x: 1, y: 0 }, scale: 1 })
+    expect(needleEnd(layout.needle!)).toEqual({ x: first.x - 47.2, y: first.y })
   })
 
-  it('stands the row numbers 38px off the Frame, clear of it, with a line from the current one up to it', () => {
+  it('stands the row numbers 40.2px off the Frame, clear of it, with a line from the current one up to it', () => {
     const project = painted('loom', 12, 6)
     const { surface, ref, layout } = viewOf(project)
     const beadsLeft = surface.beadToPoint({ row: 0, column: 0 }, ref).x - 10
 
     // The widest number's right edge; a narrower one is centred on the same line.
-    expect(Math.max(...rowNumbers(layout).map((label) => label.x + label.width / 2))).toBeCloseTo(beadsLeft - 38)
+    expect(Math.max(...rowNumbers(layout).map((label) => label.x + label.width / 2))).toBeCloseTo(beadsLeft - 40.2)
     expect(covered(layout)).toEqual([])
     // The needle stands right beside its number, so no line fits between them.
     expect(layout.numberLines).toEqual([])

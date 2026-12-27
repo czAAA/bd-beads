@@ -2,7 +2,7 @@ import type { Rect } from '../domain/canvas'
 import { frameShapeOf, turnedGrid } from '../domain/frameShape'
 import { passStartOf, type PassStart } from '../domain/passStart'
 import { MARGIN_PX } from './marginSizes'
-import { RAISE_PX } from './passCells'
+import { rowEdgePx } from './rowOutline'
 import { laidRect } from '../domain/frameOrientation'
 import { nearestQuarterTurn } from '../domain/canvasOrientation'
 import { frameAngleOf } from '../domain/table'
@@ -675,7 +675,7 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const marked = needled !== false && passMark && rowMarksOn(project, ref) && rowProgressOn(project, ref)
   // Expanded, the sheet is at 1.
   const needleScale = expanded ? 1 : (sheetScale ?? 1)
-  const raise = frame ? RAISE_PX * surface.zoom * frameBeadScale(project, ref) : 0
+  const raise = frame ? rowEdgePx(frameWeave(project, ref), surface.zoom * frameBeadScale(project, ref)) : 0
   // Held while row marks show, the last row done too, so the numbers never step in as the rows go.
   const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameScale.frameOutset, gap: frameScale.gap }) : 0
   const laid = boxes.map((box) => {
@@ -800,11 +800,12 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const columns = parts.length ? Math.max(...parts.map(({ span, strands }) => (strands ? span.columns : 0))) : frame.columns
   const across = nearestQuarterTurn(frameAngleOf(project, ref)) % 180 !== 0
   const { band: numbersBand } = rowBand(rows, two, fontPx)
-  // As `rulerLayout` stands them off: the expanded sheet at 1, its beads raised a px or so.
+  // As `rulerLayout` stands them off: the expanded sheet at 1, its row's outline as at 100%.
   const atFull = rulerScale(1, fontPx)
   const marked = rowMarksOn(project, ref) && rowProgressOn(project, ref)
-  const room = marked ? needleRoom({ scale: 1, raise: RAISE_PX, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
-  const farEnd = Math.max(0, RAISE_PX + NEEDLE_PX.off + NEEDLE_PX.reach - frameOutsetPx(1) - MARGIN_PX.expanded.inset.full)
+  const raise = rowEdgePx(frameWeave(project, ref), 1)
+  const room = marked ? needleRoom({ scale: 1, raise, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
+  const farEnd = Math.max(0, raise + NEEDLE_PX.off + NEEDLE_PX.reach - frameOutsetPx(1) - MARGIN_PX.expanded.inset.full)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   const bands = across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }

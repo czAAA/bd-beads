@@ -9,6 +9,7 @@ import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
 import type { ReplaceLook } from '../domain/replaceColor'
 import { rowProgressOf, rowProgressOn } from '../domain/rowProgress'
+import { pickUpOf } from '../domain/pickUp'
 import { selectionFrame, selectionHasHandles, selectionLayer as selectionLayerOf, type PastedCell, type PasteStamp, type Selection } from '../domain/selection'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { GLINT_COLOR, ROW_MOTION, glintMs, glintWash } from './rowMotion'
@@ -25,6 +26,7 @@ import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
 import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
 import { dropShadow, showsShadow } from './raisedShadow'
+import { drawRowOutline } from './rowOutline'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
 import { drawTile, markLookAt, markLookOf } from './tonalTiles'
@@ -36,6 +38,7 @@ import type { LayoutPoint, LayoutSymmetry } from '../domain/frameLayout'
 // redrawing them. Coordinates are the base layer's: a Project's own px through the same transform, so an overlay lands
 // on its bead at every zoom.
 
+/** The draft look's ring round each bead of the current pass. */
 const MARKER_RING_PX = 2
 
 /** The `canvas` line directly inside the ring. */
@@ -1002,7 +1005,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       drawGlint(context, finished, sheetWeave, elapsed, shapesOf(theme, zoom * scale * pixelRatio))
     }
     if (showRows) {
-      // Its rings come after the Selection.
+      // Its outline comes after the Selection.
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
       drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !drawsDraft(zoom * scale * pixelRatio), replaceLook?.dims ? standingIn(ref) : undefined)
     }
@@ -1029,7 +1032,8 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (inPass.length > 0) {
       const alpha = context.globalAlpha
       if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
-      drawBeadRings(context, inPass, sheetWeave, shapesOf(theme, zoom * scale * pixelRatio))
+      if (drawsDraft(zoom * scale * pixelRatio)) drawBeadRings(context, inPass, sheetWeave, flatLook(theme))
+      else drawRowOutline(context, inPass, pickUpOf(project, ref), { weave: sheetWeave, zoom: zoom * scale, theme, letters })
       context.globalAlpha = alpha
     }
     if (replaceLook) {
