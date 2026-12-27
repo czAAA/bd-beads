@@ -118,8 +118,8 @@ El ejemplo tiene 7 cuentas de ancho. Con cualquier otro número impar funciona i
 
 - Tensa cada puntada hasta que no se vea hilo entre las cuentas, y para antes de que la tira se enrosque.
 - ¿Te has perdido? [Sigue el esquema fila por fila](/academy/keep-your-place/) explica cómo volver una fila atrás o leer las filas en papel.
-- ¿Se acaba el hilo y la tira no está lista? Para cuando aún te queden unos 15 cm: es lo que necesitas para esconder el extremo entre las cuentas. Después [empieza un hilo nuevo](/academy/zip-the-ends/).
+- ¿Se acaba el hilo y la tira no está lista? Para cuando aún te queden unos 15 cm: es lo que necesitas para esconder el extremo entre las cuentas. Después toma un hilo nuevo, entra unas filas más atrás, sal por la misma cuenta que el viejo y sigue tejiendo.
 
 ## Termina la tira
 
-La última fila está hecha. Para llevar la tira puesta, [une sus dos extremos](/academy/zip-the-ends/) o [ponle un cierre](/academy/add-a-clasp/). Después [esconde los hilos sueltos](/academy/zip-the-ends/) entre las cuentas.
+La última fila está hecha. Quita la cuenta de tope. Para llevar la tira puesta, [une sus dos extremos](/academy/zip-the-ends/) o [ponle un cierre](/academy/add-a-clasp/). Después [esconde los hilos sueltos](/academy/zip-the-ends/#hide-the-thread) entre las cuentas.

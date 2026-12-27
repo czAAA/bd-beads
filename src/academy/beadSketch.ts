@@ -647,43 +647,6 @@ const PEYOTE_NEXT_BEAD = finished({
   ],
 })
 
-// Weave in a tail: back through beads the thread already runs through, here along a row's zigzag to the band's edge.
-const WEAVE_BAND = { x: 175, y: 140 }
-const wovenIn = band(WEAVE_BAND, [
-  [5, 2, 'this-one'],
-  [4, 1, 'second'],
-  [3, 2, 'second'],
-  [2, 1, 'second'],
-  [1, 2, 'second'],
-  [0, 1, 'second'],
-])
-const weaveRest = band(WEAVE_BAND, [
-  [1, 0, 'base'],
-  [3, 0, 'base'],
-  [5, 0, 'base'],
-  [0, 3, 'base'],
-  [2, 3, 'base'],
-  [4, 3, 'base'],
-])
-const tailEnters = holeOf(wovenIn[0]!.at)
-const weaveNeedle = threaded(left(wovenIn.at(-1)!)[1]!, heading(180))
-
-const WEAVE_IN_TAIL = finished({
-  width: 490,
-  height: 200,
-  seed: 601,
-  back: [
-    {
-      kind: 'thread',
-      points: path({ x: 490, y: tailEnters.y + 46 }, { x: tailEnters.x + 34, y: tailEnters.y + 6 }, wovenIn.flatMap(left), weaveNeedle.approach),
-    },
-  ],
-  beads: [...weaveRest, ...wovenIn],
-  front: weaveNeedle.strokes,
-  // One loop: in at 1, along the zigzag, the needle ending it at 6.
-  loops: [{ beads: wovenIn, direction: 'left' }],
-})
-
 // A slide clasp: its tube across the band's end, each loop sewn to a bead standing up in the last row.
 const CLASP_BAND = { x: 40, y: 128 }
 const claspEnd = band(CLASP_BAND, [
@@ -771,6 +734,5 @@ export const BEAD_SKETCHES = {
   'peyote-odd-row-four': PEYOTE_ODD_ROW_FOUR,
   'peyote-odd-edge': PEYOTE_ODD_EDGE,
   'peyote-next-bead': PEYOTE_NEXT_BEAD,
-  'weave-in-tail': WEAVE_IN_TAIL,
   'slide-clasp': SLIDE_CLASP,
 } satisfies Record<string, BeadSketchLayout>

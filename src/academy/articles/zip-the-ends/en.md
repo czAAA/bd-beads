@@ -6,7 +6,7 @@ stage: finish
 technique: peyote
 readTime: 3
 order: 1
-status: draft
+status: ready
 ---
 
 ::drawing[zip-ring]

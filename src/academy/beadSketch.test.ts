@@ -37,7 +37,7 @@ describe('the HandDrawn steps of weaving and finishing (ticket 1401)', () => {
   })
 
   it('shows the thread 6px into each bead it runs through, at both ends', () => {
-    const sketch = BEAD_SKETCHES['weave-in-tail']
+    const sketch = BEAD_SKETCHES['slide-clasp']
     const [start, end] = through(sketch.loops![0]!.beads[0]!.at, 'right') as [Point, Point]
     const shown = sketch.front.filter((stroke) => stroke.kind === 'thread' && stroke.wobble === 0).map((stroke) => stroke.points)
     expect(shown).toContainEqual([start, { x: start.x + 6, y: start.y }])
