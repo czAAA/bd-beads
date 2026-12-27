@@ -19,7 +19,7 @@ defineProps<{
         :d="mark.d"
       />
       <template v-if="!unnumbered">
-        <text v-for="number in figure.numbers" :key="number.label" class="zip-drawing__number" :class="{ 'zip-drawing__number--quiet': number.quiet }" :x="number.at.x" :y="number.at.y">{{ number.label }}</text>
+        <text v-for="number in figure.numbers" :key="number.label" class="zip-drawing__number" :x="number.at.x" :y="number.at.y">{{ number.label }}</text>
       </template>
     </svg>
   </span>
@@ -126,9 +126,5 @@ defineProps<{
   font-weight: 600;
   text-anchor: middle;
   dominant-baseline: central;
-}
-
-.zip-drawing__number--quiet {
-  opacity: 0.5;
 }
 </style>

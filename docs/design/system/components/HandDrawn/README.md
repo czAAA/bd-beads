@@ -183,7 +183,7 @@ running up and down. Approved 2026-12-25: the thread is what the eye follows, so
 
 ### Zip the ends
 
-Four Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
+Three Drawings in one component (`src/academy/ZipDrawing.vue`, their shapes in `src/academy/zipFigures.ts`), signed off
 2026-12-27. The piece is the subject, so its beads are plain, not the Delica pen: fill and outline, 1.6 to 1.3 like a Delica 11/0,
 each standing with its hole up, as in a ring that lies on a table. The end rows are the second color.
 
@@ -191,10 +191,9 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
   its end and its hole; the far wall is 72% of its color over `bead-seam`; a few `muted` strokes at the right are the table.
 - **`peyote-zip`, face on:** the two ends flat, two beads deep, the second bead at 40% opacity, then pulled together. The bead the
   thread comes out of is the "this one" color, with no ring or marks.
-- **`zip-back`, face on:** `peyote-zip` again with larger beads, for two threads in each. The first thread is at 40% opacity and its
-  numbers at 50%; the second goes back over it, numbered on from 7. The two stand 4px either side of the hole's middle, each with
-  its number on its own side. 7, where the way back starts, is the "this one" color.
-- **`hide-thread`, face on:** the closed piece alone, the thread on from 14 to the far edge, round it and cut two beads later.
+- **`zip-back`, face on:** the closed piece alone, the thread out of 7 in a loop to the needle, its point at the hole of 8, the
+  "this one" bead. Only where the needle goes in is drawn: the way on from there is in the words, by the beads' numbers, which
+  stand in the middle, as no thread is on them.
 - **Thread:** in at the **middle of a bead's top, where the hole is**, straight down its centre, out at the middle of its bottom,
   then across to the next bead's top, each turn square with a 7px corner. It turns 4px above a bead and 5px below it, so it lies
   beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads

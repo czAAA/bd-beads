@@ -1,8 +1,8 @@
 import { heading, threaded, type SketchStroke } from './beadSketch'
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 
-// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, the
-// thread's way back through them, and its end hidden in the closed piece.
+// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, and where the
+// needle goes in to start back.
 // Every bead stands with its hole up, and the thread runs down the middle of it, where the hole is. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and 4; layer 0 is the top edge.
 
 type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head'
@@ -22,8 +22,7 @@ export interface ZipFigure {
   height: number
   /** Back to front. */
   marks: ZipMark[]
-  /** `quiet`: from the Drawing before, so the reader can match the two. */
-  numbers: { label: string; at: Point; quiet?: boolean }[]
+  numbers: { label: string; at: Point }[]
 }
 
 const LAYERS = 6
@@ -74,12 +73,6 @@ const over = (from: Point, to: Point, rise: number): Point[] => [from, { x: from
 function head(from: Point, to: Point, rise: number): ZipMark {
   const at = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise }
   return { kind: 'head', d: `M${at.x - 4} ${at.y - 4.5}L${at.x + 5} ${at.y}L${at.x - 4} ${at.y + 4.5}Z` }
-}
-
-/** The same, pointing left. */
-function back(from: Point, to: Point, rise: number): ZipMark {
-  const at = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise }
-  return { kind: 'head', d: `M${at.x + 4} ${at.y - 4.5}L${at.x - 5} ${at.y}L${at.x + 4} ${at.y + 4.5}Z` }
 }
 
 /** The thread over the beads, parted from them by a casing, along all of it unless `cased` says where. */
@@ -196,42 +189,30 @@ const FLAT_BEAD = 46
 /** From a bead's middle to its number, on the side away from the gap, clear of the thread. */
 const NUMBER_ASIDE = 13
 
-interface Ends {
-  x: number
-  y: number
-  open: number
-  seed: number
-  bead?: number
-  /** How many beads deep each end is drawn; the last is the piece going on. */
-  deep?: { left: number; right: number }
-  /** The layer of the left end's bead the thread comes out of. */
-  from?: number
-}
-
-/** The two ends face on, `open` px between them. */
-function ends({ x, y, open, seed, bead = FLAT_BEAD, deep: depth = { left: 2, right: 2 }, from = 0 }: Ends) {
-  const long = bead * LONG
+/** The two ends face on, `open` px between them, two beads deep. */
+function ends({ x, y, open, seed, marked = { side: 'left', layer: 0 } }: { x: number; y: number; open: number; seed: number; marked?: { side: 'left' | 'right'; layer: number } }) {
+  const long = FLAT_BEAD * LONG
   const middle = (side: 'left' | 'right', layer: number, deep: number) => {
-    const aside = open / 2 + (standsOut(side, layer) ? 0 : bead / 2) + (deep + 0.25) * bead
-    return side === 'right' ? x + aside : x - aside
+    const from = open / 2 + (standsOut(side, layer) ? 0 : FLAT_BEAD / 2) + (deep + 0.25) * FLAT_BEAD
+    return side === 'right' ? x + from : x - from
   }
-  const hole = (side: 'left' | 'right', layer: number, deep = 0): Hole => {
-    const at = middle(side, layer, deep)
+  const hole = (side: 'left' | 'right', layer: number): Hole => {
+    const at = middle(side, layer, 0)
     return { top: { x: at, y: y + layer * long }, bottom: { x: at, y: y + (layer + 1) * long } }
   }
   const marks = layers.flatMap((layer) =>
     (['left', 'right'] as const).flatMap((side) =>
-      Array.from({ length: depth[side] }, (_, deep): ZipMark => {
+      [0, 1].map((deep): ZipMark => {
         const at = middle(side, layer, deep)
-        const [l, r, t, b, soft, near] = [at - bead / 2 + 0.8, at + bead / 2 - 0.8, y + layer * long + 0.8, y + (layer + 1) * long - 0.8, 5, 1.4]
+        const [l, r, t, b, soft, near] = [at - FLAT_BEAD / 2 + 0.8, at + FLAT_BEAD / 2 - 0.8, y + layer * long + 0.8, y + (layer + 1) * long - 0.8, 5, 1.4]
         const shape = [
           { x: at, y: t }, { x: r - soft, y: t }, { x: r - near, y: t + near }, { x: r, y: t + soft },
           { x: r, y: b - soft }, { x: r - near, y: b - near }, { x: r - soft, y: b }, { x: at, y: b },
           { x: l + soft, y: b }, { x: l + near, y: b - near }, { x: l, y: b - soft }, { x: l, y: t + soft },
           { x: l + near, y: t + near }, { x: l + soft, y: t },
         ]
-        const color = deep ? 'base' : side === 'left' && layer === from ? 'this-one' : standsOut(side, layer) ? 'second' : 'base'
-        return { kind: 'body', d: wobblyShape(shape, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0), 0.5), color, ...(deep === depth[side] - 1 && { tone: 'rest' }) }
+        const color = deep ? 'base' : side === marked.side && layer === marked.layer ? 'this-one' : standsOut(side, layer) ? 'second' : 'base'
+        return { kind: 'body', d: wobblyShape(shape, seed + layer * 40 + deep * 3 + (side === 'left' ? 500 : 0), 0.5), color, ...(deep && { tone: 'rest' }) }
       }),
     ),
   )
@@ -263,104 +244,24 @@ function peyoteZip(): ZipFigure {
   }
 }
 
-const inside = ({ top, bottom }: Hole) => rounded([{ x: top.x, y: top.y + 3 }, { x: bottom.x, y: bottom.y - 3 }])
-const aside = ({ top, bottom }: Hole, by: number): Hole => ({ top: { x: top.x + by, y: top.y }, bottom: { x: bottom.x + by, y: bottom.y } })
-const beside = (label: number, { top, bottom }: Hole, by: number) => ({ label: String(label), at: { x: top.x + by, y: (top.y + bottom.y) / 2 } })
-
-/** Wider than in `peyoteZip`: two threads and two numbers share a bead. */
-const SHARED_BEAD = 56
-/** From a bead's middle to each of its two threads, and to their numbers. */
-const [APART, SHARED_NUMBER] = [4, 17]
-/** How far past a bead the inner and the outer of two threads turn, so they run side by side and never cross in the gap. */
-const [INNER, OUTER] = [4, 10]
-
-/** `peyoteZip` again, its thread quiet, and the second one back from 7 to 1. */
+/** The closed piece, its thread out of bead 7 and the needle at the hole of 8, the way back's first bead. */
 function zipBack(): ZipFigure {
-  const from = LAYERS - 1
-  const open = ends({ x: 163, y: 48, open: 62, seed: 31, bead: SHARED_BEAD, from })
-  const closed = ends({ x: 536, y: 48, open: 0, seed: 32, bead: SHARED_BEAD, from })
-  const seven = open.way.at(-1)!
-  const eight = open.hole('right', from)
-  const join = open.way.slice(0, -1)
-  // Over the top edge the first thread is the outer one, so in bead 1 the two stand the other way round.
-  const [firstOut, secondIn] = [aside(open.out, -APART), aside(open.out, APART)]
-  const [first, second] = [join.map((hole) => aside(hole, APART)), join.map((hole) => aside(hole, -APART))]
-  /** Down the join; on the right end the first thread is the outer one, on the left the second. */
-  const down = (holes: readonly Hole[], isFirst: boolean): Point[] =>
-    holes.flatMap(({ top, bottom }, at) => {
-      const turn = (at % 2 === 0) === isFirst ? OUTER : INNER
-      return [...(at ? [{ x: top.x, y: top.y - turn }] : []), { x: bottom.x, y: bottom.y + turn + 1 }]
-    })
-  const under = seven.bottom.y + 18
-  const wayThere = [
-    { x: firstOut.bottom.x, y: firstOut.bottom.y - 6 },
-    ...over(firstOut.top, first[0]!.top, 30).slice(1),
-    ...down(first, true),
-    { x: seven.top.x, y: seven.top.y - INNER },
-    seven.bottom,
-  ]
-  const wayBack = [
-    seven.bottom,
-    { x: seven.bottom.x, y: under },
-    { x: eight.bottom.x, y: under },
-    { x: eight.top.x, y: eight.top.y - INNER },
-    ...down(second, false).reverse(),
-    ...over(second[0]!.top, secondIn.top, 18).slice(1),
-    { x: secondIn.bottom.x, y: secondIn.bottom.y - 6 },
-  ]
-  const end = closed.out.bottom
+  const layer = LAYERS - 1
+  const { marks, hole, way } = ends({ x: 118, y: 14, open: 0, seed: 32, marked: { side: 'right', layer } })
+  const [seven, eight] = [way.at(-1)!, hole('right', layer)]
+  const { long, strokes: needle } = threaded({ x: 0, y: 0 }, heading(98))
+  // Drawn from nowhere, then moved so its point is at the hole.
+  const point = needle.find(({ kind }) => kind === 'shape')!.points[0]!
+  const by = { x: eight.bottom.x - point.x, y: eight.bottom.y + 3 - point.y }
+  const move = ({ x, y }: Point): Point => ({ x: x + by.x, y: y + by.y })
+  const eye = move(long.points.at(-1)!)
+  const from = seven.bottom
+  const loop = [from, { x: from.x, y: from.y + 26 }, { x: from.x + 4, y: eye.y - 4 }, { x: (from.x + eye.x) / 2, y: eye.y + 20 }, { x: eye.x - 3, y: eye.y + 13 }, eye]
   return {
-    width: 676,
-    height: 350,
-    marks: [
-      ...open.marks,
-      ...thread(rounded(wayThere), [firstOut, ...first, seven].map(inside)).map((mark): ZipMark => (mark.kind === 'thread' ? { ...mark, tone: 'rest' } : mark)),
-      ...thread(rounded(wayBack), [eight, ...second, secondIn].map(inside)),
-      head(seven.bottom, eight.bottom, -18),
-      back(second[0]!.top, secondIn.top, 18),
-      ...arrow(336, 178),
-      ...closed.marks,
-      ...thread(rounded([...over(closed.out.top, closed.way[0]!.top, 12), closed.way[0]!.top])),
-      ...thread(rounded([...over(closed.way.at(-1)!.bottom, closed.hole('right', from).bottom, -12), closed.hole('right', from).bottom])),
-      // Out of bead 1, over the piece and off to the left.
-      ...thread(rounded([{ x: end.x, y: end.y - 2 }, { x: end.x, y: end.y + 14 }, { x: end.x - 26, y: end.y + 18 }])),
-      { kind: 'long', d: smoothPath([{ x: end.x - 26, y: end.y + 18 }, { x: end.x - 58, y: end.y + 22 }, { x: end.x - 88, y: end.y + 17 }]) },
-    ],
-    numbers: [
-      { ...beside(1, open.out, -SHARED_NUMBER), quiet: true },
-      ...join.map((hole, at) => ({ ...beside(at + 2, hole, SHARED_NUMBER), quiet: true })),
-      beside(7, seven, -SHARED_NUMBER),
-      beside(8, eight, SHARED_NUMBER),
-      ...join.map((hole, at) => beside(13 - at, hole, -SHARED_NUMBER)),
-      beside(14, open.out, SHARED_NUMBER),
-    ],
-  }
-}
-
-/** On from bead 1 to the far edge, round it, and a little way back: where the end is cut. */
-function hideThread(): ZipFigure {
-  const piece = ends({ x: 168, y: 24, open: 0, seed: 33, deep: { left: 3, right: 2 } })
-  const down = [piece.out, ...[1, 2, 3, 4, 5].map((layer) => piece.hole('left', layer, 1))]
-  const up = [piece.hole('left', 5), piece.hole('left', 4)]
-  const [turn, into] = [down.at(-1)!.bottom, up[0]!.bottom]
-  const under = turn.y + 16
-  const way = [
-    { x: piece.out.top.x, y: piece.out.bottom.y - 12 },
-    ...zigzag(down).slice(0, -1),
-    { x: turn.x, y: under },
-    { x: into.x, y: under },
-    ...zigzag([...up].reverse()).reverse().slice(1),
-    { x: up[1]!.top.x, y: up[1]!.top.y - CLEAR.above },
-  ]
-  const start: Hole = { top: { x: piece.out.top.x, y: piece.out.bottom.y - 15 }, bottom: piece.out.bottom }
-  return {
-    width: 292,
-    height: 276,
-    marks: [...piece.marks, ...thread(rounded(way), [start, ...down.slice(1), ...up].map(inside)), head(turn, into, -16)],
-    numbers: [
-      ...down.map((hole, at) => beside(at + 14, hole, at && at % 2 === 0 ? -NUMBER_ASIDE : NUMBER_ASIDE)),
-      ...up.map((hole, at) => beside(at + 20, hole, NUMBER_ASIDE)),
-    ],
+    width: 236,
+    height: 380,
+    marks: [...marks, { kind: 'thread', d: smoothPath(loop) }, ...strokes(needle.map((stroke) => ({ ...stroke, points: stroke.points.map(move) })), 93)],
+    numbers: [...way, eight].map(({ top, bottom }, at) => ({ label: String(at + 2), at: { x: top.x, y: (top.y + bottom.y) / 2 } })),
   }
 }
 
@@ -369,5 +270,4 @@ export const ZIP_FIGURES = {
   'zip-ring': zipRing(),
   'peyote-zip': peyoteZip(),
   'zip-back': zipBack(),
-  'hide-thread': hideThread(),
 } satisfies Record<string, ZipFigure>

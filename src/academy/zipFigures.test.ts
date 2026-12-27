@@ -12,15 +12,8 @@ describe('the Drawings of "Zip the ends"', () => {
     expect(marks.filter(({ color }) => color === 'this-one')).toHaveLength(2)
   })
 
-  it('numbers the way back on from 7, two numbers to each bead of the join, and the hidden end on from 14', () => {
-    const labels = (name: keyof typeof ZIP_FIGURES) => ZIP_FIGURES[name].numbers.map(({ label }) => Number(label)).sort((a, b) => a - b)
-    expect(labels('zip-back')).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
-    expect((ZIP_FIGURES['zip-back'] as ZipFigure).numbers.filter(({ quiet }) => quiet).map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6'])
-    expect(labels('hide-thread')).toEqual([14, 15, 16, 17, 18, 19, 20, 21])
-  })
-
-  it.each(['peyote-zip', 'hide-thread'] as const)('runs the thread of %s down the middle of each numbered bead, where its hole is, clear of its number', (name) => {
-    const { numbers: labels, marks } = ZIP_FIGURES[name]
+  it('runs the thread down the middle of each numbered bead, where its hole is, clear of its number', () => {
+    const { numbers: labels, marks } = ZIP_FIGURES['peyote-zip']
     const boxes = (kind: string) => marks.filter((mark) => mark.kind === kind).map(({ d }) => {
       const [xs, ys] = [points(d).map(({ x }) => x), points(d).map(({ y }) => y)]
       return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
@@ -32,6 +25,16 @@ describe('the Drawings of "Zip the ends"', () => {
       expect(Math.abs(inside.left - (bead.left + bead.right) / 2), label).toBeLessThan(1.5)
       expect(Math.abs(inside.left - at.x), label).toBeGreaterThan(8)
     }
+  })
+
+  it('points the needle at the bottom of bead 8, beside 7, to start back', () => {
+    const { numbers: labels, marks } = ZIP_FIGURES['zip-back']
+    expect(labels.map(({ label }) => label)).toEqual(['2', '3', '4', '5', '6', '7', '8'])
+    const [seven, eight] = labels.slice(-2).map(({ at }) => at)
+    expect(eight!.y).toBe(seven!.y)
+    const tip = points(marks.find(({ kind }) => kind === 'needle')!.d).reduce((top, at) => (at.y < top.y ? at : top))
+    expect(Math.abs(tip.x - eight!.x)).toBeLessThan(3)
+    expect(tip.y).toBeGreaterThan(eight!.y)
   })
 
   it('keeps everything inside the picture, so a card or a phone cuts nothing', () => {

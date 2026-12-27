@@ -23,22 +23,22 @@ When the piece is a closed one: a ring, or a tube round something. Curl it round
 2. Your thread comes out of bead 1. Go through 2, then 3, and on to 7, from one end to the other.
 3. Pull gently every few beads. The gap closes, and the join looks like any other row.
 
-## Go back with a second thread
+## Go back to make it strong
 
-One thread holds the ring closed now. If it wears through, the ring opens. So go back the way you came, and two threads hold it.
+One thread holds the ring closed now. If it wears through, the ring opens. Go through the same beads again, and two threads hold it.
 
 ::drawing[zip-back]
 
-1. Your thread comes out of bead 7. Go through 8, the bead beside it, then 9, 10 and on to 14. From 9 on, these are the beads you have just zipped, backwards.
-2. Pull gently, so the second thread lies as close as the first.
+1. Your thread comes out of bead 7. Put the needle into 8, the bead beside it.
+2. Go back up through the beads you have just zipped: 6, 5, 4, 3 and 2. You are at the top edge again.
+3. Pull gently, until no loop is left.
 
 ## Hide the thread
 
-::drawing[hide-thread]
-
-1. From 14, go on through the beads to the other edge, 19. Turn there, and go through 20 and 21. The turns at the edges hold the thread, so it can't slip out.
-2. Pull gently and cut the thread close to bead 21. The end goes back inside.
-3. Hide the tail from your first row the same way.
+1. Turn at the edge: put the needle into the next bead along it, and go through the beads to the other edge.
+2. Turn there too, and go through three or four more beads. The turns hold the thread, so it can't slip out.
+3. Pull gently and cut the thread close to the last bead. The end goes back inside.
+4. Hide the tail from your first row the same way.
 
 A flat band's thread is hidden the same way: start from the bead it comes out of.
 
