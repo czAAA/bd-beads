@@ -6,7 +6,7 @@ stage: finish
 technique: all
 readTime: 3
 order: 3
-status: draft
+status: ready
 ---
 
 ## Kinds of clasps
