@@ -68,6 +68,8 @@ export const canvas: CanvasTranslations = {
     everyRowDone: 'Все ряды готовы.',
     announcePosition: '{unit} {current} из {total}',
     rowsPosition: 'Ряды {rows} из {total}',
+    startsAt: { left: 'Начало слева', top: 'Начало сверху', right: 'Начало справа', bottom: 'Начало снизу' },
+    positionAndStart: '{position}. {start}',
     showRowMarks: 'Показывать отметки рядов',
     hideRowMarks: 'Скрыть отметки рядов',
   },

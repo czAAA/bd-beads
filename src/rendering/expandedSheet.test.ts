@@ -9,6 +9,8 @@ describe('expandedSides', () => {
 
   it('leaves a side without numbers its inset alone, smaller under bp-tablet', () => {
     expect(expandedSides({ compact: true, numbers: { left: 0, top: 0 } })).toEqual({ top: 4, left: 4, right: 4, bottom: 4 })
+    // The needle's room past a row's far end (ticket 1512).
+    expect(expandedSides({ compact: false, numbers: { left: 13, top: 11, right: 22 } })).toMatchObject({ right: 28, bottom: 6 })
   })
 })
 

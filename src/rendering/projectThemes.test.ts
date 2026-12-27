@@ -28,6 +28,7 @@ const FIELDS: Record<Exclude<keyof ProjectTheme, 'rim' | 'rimOnBlack' | 'ownColo
   accent: 'accent',
   danger: 'danger',
   outline: 'bead-outline',
+  thread: 'drawing-thread',
 }
 
 describe('ProjectTheme', () => {

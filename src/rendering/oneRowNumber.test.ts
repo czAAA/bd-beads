@@ -64,7 +64,8 @@ describe('a row has one number everywhere (ticket 1508)', () => {
       expect(rows.filter((label) => label.pass === 72).map((label) => label.text), `${zoom}`).toEqual(['74'])
       expect(rows.some((label) => label.text === '1&2'), `${zoom}`).toBe(true)
       expect(rows.flatMap((a, at) => rows.slice(at + 1).filter((b) => overlaps(a, b)).map((b) => `${a.text}/${b.text}`)), `${zoom}`).toEqual([])
-      const columns = new Set(rows.filter((label) => !label.text.includes('&')).map((label) => Math.round(turn ? label.y : label.x)))
+      // Lying sideways, the current number may stand past the needle instead (ticket 1512).
+      const columns = new Set(rows.filter((label) => !label.text.includes('&') && !(turn && label.pass === 72)).map((label) => Math.round(turn ? label.y : label.x)))
       expect(columns.size, `${zoom}`).toBe(2)
     }
   })

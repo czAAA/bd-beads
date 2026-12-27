@@ -1054,6 +1054,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       pixelRatio,
       theme,
       rowMarks: showRows,
+      ...(replaceLook?.dims ? { markAlpha: REPLACE_DIM.rowMark } : {}),
       glide: rowMotion?.glide,
     }, ref)
   }

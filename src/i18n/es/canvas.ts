@@ -68,6 +68,8 @@ export const canvas: CanvasTranslations = {
     everyRowDone: 'Todas las filas están terminadas.',
     announcePosition: '{unit} {current} de {total}',
     rowsPosition: 'Filas {rows} de {total}',
+    startsAt: { left: 'Empieza por la izquierda', top: 'Empieza por arriba', right: 'Empieza por la derecha', bottom: 'Empieza por abajo' },
+    positionAndStart: '{position}. {start}',
     showRowMarks: 'Mostrar marcas de fila',
     hideRowMarks: 'Ocultar marcas de fila',
   },

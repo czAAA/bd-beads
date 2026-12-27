@@ -3,6 +3,7 @@ import type { FrameSheet, Rect } from '../domain/canvas'
 import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import type { DrawingContext } from './beadLook'
 import type { RulerScale } from './rulerScale'
+import { drawNeedle, drawNumberLine } from './needle'
 import { shownBox, type RuledBox, type RulerDot, type RulerLabel, type RulerLayout } from './rulers'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
 import { layoutPosition } from '../domain/frameLayout'
@@ -31,6 +32,8 @@ export interface RulerDrawInput {
   theme: ProjectTheme
   /** Defaults to `rowProgressOn(project, ref)`. */
   rowMarks?: boolean
+  /** The needle's and the number lines' opacity, under 1 while the row marks are dimmed. */
+  markAlpha?: number
   /** The pass the marker left and the ms since the press, so the pill and the tick glide on from it, or fade out
    * once every pass is done. */
   glide?: { from: number; elapsed: number }
@@ -203,13 +206,17 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
   for (const box of layout.boxes) {
     if (box.outlined !== false) strokeBoxLine(context, box, surface, theme)
   }
+  const marked = rowMarks && layout.passMark
+  const { markAlpha = 1 } = input
+  // Under the headers, which hide the beads it lies by.
+  if (marked && layout.needle) faded(context, markAlpha, () => drawNeedle(context, layout.needle!, looks.frame.theme))
   // The paper under numbers held at the expanded room's edge: the beads run on beneath it.
   context.fillStyle = theme.margin.fill
   for (const header of layout.headers) context.fillRect(header.x, header.y, header.width, header.height)
   for (const dot of layout.dots) {
     drawDot(context, dot, looks[dot.kind].scale, looks[dot.kind].theme)
   }
-  const marked = rowMarks && layout.passMark
+  if (marked) for (const line of layout.numberLines) faded(context, markAlpha, () => drawNumberLine(context, line, looks.frame.theme))
   const pass = marked ? passOnScreen(input, undefined, ref) : undefined
   const pad = MARGIN_PX.pass.pillPad * layout.sheetScale
   const { glide } = input

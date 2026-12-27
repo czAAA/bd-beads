@@ -109,13 +109,13 @@ export function turnedAbout(box: PillRect, degrees: number, view: { width: numbe
 
 /** As the pill stands against it: its line with the room its numbers take, cut to the `window` the rows are seen in,
  * in the px of the box the pill docks round (`round`, inside `area`). */
-export function expandedPattern(frame: PillRect, numbers: { left: number; top: number }, window: Insets, round: Insets, area: { width: number; height: number }): PillRect {
+export function expandedPattern(frame: PillRect, numbers: { left: number; top: number; right?: number; bottom?: number }, window: Insets, round: Insets, area: { width: number; height: number }): PillRect {
   const within = (value: number, start: number, end: number) => Math.max(start, Math.min(end, value))
   const across = (value: number) => within(value, window.left, area.width - window.right)
   const down = (value: number) => within(value, window.top, area.height - window.bottom)
   const left = across(frame.left - numbers.left)
   const top = down(frame.top - numbers.top)
-  return { left: left - round.left, top: top - round.top, width: across(frame.left + frame.width) - left, height: down(frame.top + frame.height) - top }
+  return { left: left - round.left, top: top - round.top, width: across(frame.left + frame.width + (numbers.right ?? 0)) - left, height: down(frame.top + frame.height + (numbers.bottom ?? 0)) - top }
 }
 
 /** On its side, centred along it, `gap` away, never closer than `edge` to the end of the box it docks round. */

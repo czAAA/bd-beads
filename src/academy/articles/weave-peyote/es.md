@@ -68,7 +68,7 @@ Sigue desde el paso 2 de [la tira par](/academy/weave-peyote/#weave-an-even-band
 
 ::demo[row-done]
 
-Las cuentas resaltadas son las que toca añadir ahora, y las filas hechas quedan atenuadas. Pulsa **Fila terminada** después de cada fila y siempre sabrás dónde estás. Las filas 1 y 2 se ensartan juntas, así que es una sola pulsación.
+Las cuentas resaltadas son las que toca añadir ahora, y las filas hechas quedan atenuadas. Una agujita señala la cuenta por la que empezar. Pulsa **Fila terminada** después de cada fila y siempre sabrás dónde estás. Las filas 1 y 2 se ensartan juntas, así que es una sola pulsación.
 
 ## Teje una tira par
 

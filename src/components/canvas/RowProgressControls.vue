@@ -73,14 +73,15 @@ const count = computed(() => rowProgressCount(t.value.rowProgress, props.project
 const arrowTurn = computed(() => arrowWayOf(props.project, props.frame))
 const canReset = computed(() => rowProgressStarted(props.project, props.frame))
 
-type Item = 'back' | 'counter' | 'track' | 'reset' | 'marks' | 'divider' | 'done'
-const ITEMS: readonly Item[] = ['back', 'divider', 'counter', 'track', 'reset', 'marks', 'divider', 'done']
+type Item = 'back' | 'counter' | 'start' | 'track' | 'reset' | 'marks' | 'divider' | 'done'
+const ITEMS: readonly Item[] = ['back', 'divider', 'counter', 'start', 'track', 'reset', 'marks', 'divider', 'done']
 const woven = computed(() => props.form === 'woven')
 const items = computed(() => {
   const gone: Partial<Record<Item, boolean>> = {
     track: props.drop >= 1 && props.phone !== 'upright',
     reset: woven.value,
     marks: woven.value,
+    start: woven.value,
   }
   // The margin's strip stands on the sheet with no rules; the cuff keeps them.
   const left = ITEMS.filter((item) => !gone[item] && (woven.value || item !== 'divider'))
@@ -132,6 +133,12 @@ const arrowDone = computed(() => props.drop >= 3)
         <span class="row-progress__count-step">{{ count.step }}</span><span class="row-progress__count-short">{{ count.short }}</span>
       </template>
     </p>
+    <!-- The needle's words, beside the counter so its own stay as they are (ticket 1512). -->
+    <span
+      v-else-if="item === 'start'"
+      class="row-progress__start"
+      :data-testid="`${testid}-start`"
+    >{{ count.start }}</span>
     <ProgressTrack
       v-else-if="item === 'track'"
       class="row-progress__track row-progress__track--margin"
@@ -223,6 +230,17 @@ const arrowDone = computed(() => props.drop >= 3)
 
 .row-progress__count-short {
   display: none;
+}
+
+/* Heard, never seen: the needle shows it. Clear, so the sheet's scale makes no visible box of it. */
+.row-progress__start {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* Short of room, Pattern done is its check alone, its words still read out. */

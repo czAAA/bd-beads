@@ -193,8 +193,8 @@ describe('the numbers of a ruled box', () => {
     }
   })
 
-  it('stand 3px clear of the line, which is 7px outside the beads, on each side', () => {
-    const { labels } = framed(frame)
+  it('stand 3px clear of the line, which is 7px outside the beads, on each side, the row marks hidden', () => {
+    const { labels } = layoutOf(bareProject({ technique: 'loom', beads: {}, frame: { ...frame, technique: 'loom', beads: {}, rowMarks: false } }))
     const topOne = labels.find((l) => l.axis === 'column' && l.text === '1' && l.y < 0)!
     const leftOne = labels.find((l) => l.axis === 'row' && l.text === '1' && l.x < 0)!
 
@@ -336,7 +336,8 @@ describe('the first and last number (Rulers card, ticket 1278)', () => {
   })
 
   it.each([0.5, 0.6, 0.7, 0.8, 1])('take no line beside them away where peyote\'s two columns stand on a sheet at %s', (sheetScale) => {
-    const { labels } = framed({ row: 0, column: 0, rows: 7, columns: 13 }, { technique: 'peyote', sheetScale })
+    // Scrolled off the viewport's edge, past which a number is not drawn.
+    const { labels } = framed({ row: 0, column: 0, rows: 7, columns: 13 }, { technique: 'peyote', sheetScale, scroll: { x: -200, y: -200 } })
     const rows = labels.filter((l) => l.axis === 'row').map((l) => l.text)
 
     expect(rows.sort((a, b) => parseInt(a) - parseInt(b))).toEqual(['1&2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'])
@@ -697,20 +698,25 @@ describe('frameNumberBands', () => {
   }
 
   it('is the widest row number on the left and a column number\'s height on top (ticket 1169)', () => {
-    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 18, top: 10 })
+    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 46, top: 10, right: 22 })
+  })
+
+  it('keeps no room for a needle where the row marks are hidden (ticket 1512)', () => {
+    const hidden = bareProject({ technique: 'loom', beads: {}, frame: { row: 0, column: 0, rows: 120, columns: 30, technique: 'loom', beads: {}, rowMarks: false } })
+    expect(frameNumberBands(hidden, 10, frameIdIn(hidden))).toEqual({ left: 18, top: 10 })
   })
 
   it('numbers the columns on the left and the rows on top on a Frame seen turned a quarter', () => {
-    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 10 })
+    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 38, bottom: 22 })
   })
 
   it('does not follow the Canvas turned alone: the Frame\'s own turn is what is seen (spec 1234)', () => {
     const upright = subject({ row: 0, column: 0, rows: 120, columns: 30 })
-    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 18, top: 10 })
+    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 46, top: 10, right: 22 })
   })
 
   it('takes a turned three-digit column number\'s length on top', () => {
-    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 6, top: 18 })
+    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 34, top: 18, right: 22 })
   })
 
   it('is none without a Frame', () => {
@@ -937,7 +943,7 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     const made = earring('brick', { ...settings, fringeLength: 12 })
     const ref = frameIdIn(made)
     // Two digits down the fringe, one line across the strands.
-    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 12, top: 10 })
-    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 10 })
+    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 40, top: 10, right: 22 })
+    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 38, bottom: 22 })
   })
 })

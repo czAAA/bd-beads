@@ -27,12 +27,13 @@ export interface CuffView {
   rulers: RulerLayout
 }
 
-/** As the Drawing surface lays them (ProjectSurface): the Frame's numbers on, a Piece's off, as the cuff has none. */
+/** As the Drawing surface lays them (ProjectSurface): the Frame's numbers on, a Piece's off, as the cuff has none.
+ * No needle: room for it above the rows, which lie sideways here, would draw the cuff a tenth smaller. */
 function viewAt(project: Project, zoom: number, fontPx: number, scroll: Scroll, viewport: { width: number; height: number }) {
   const space = spaceOf(project, true, firstFrameId(project))
   const { weave } = layerOf(project, 'canvas')
   const surface = surfaceView({ space, technique: weave.technique, techniqueSettings: weave.techniqueSettings, cell: weave.cell, frame: placedFrame(project, firstFrameId(project)), frameLayer: firstFrameId(project), rotation: laidTurnOf(project, firstFrameId(project)), zoom, scroll, viewport })
-  return { space, surface, rulers: rulerLayout(project, surface, { fontPx, numbers: false }, firstFrameId(project)) }
+  return { space, surface, rulers: rulerLayout(project, surface, { fontPx, numbers: false, needle: false }, firstFrameId(project)) }
 }
 
 /** With room for the pill. */

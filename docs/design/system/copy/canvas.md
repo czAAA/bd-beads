@@ -59,9 +59,20 @@ The counter names its step in the announcer's words: `{unit} {current} of {total
 
 English follows the audit (UX-059, UX-062, UX-063); whether a peyote beader says "pass" or "row" for a step is open for a beader's answer.
 
+## The end a row starts at (ticket 1512)
+
+What a screen reader hears after the counter's words, for the needle: "Row 7 of 10. Starts at the left".
+
+| English | Русский | Українська | Беларуская | 中文 | Español | Polski |
+|---|---|---|---|---|---|---|
+| Starts at the left | Начало слева | Початок зліва | Пачатак злева | 从左端开始 | Empieza por la izquierda | Początek z lewej |
+| Starts at the top | Начало сверху | Початок зверху | Пачатак зверху | 从上端开始 | Empieza por arriba | Początek u góry |
+| Starts at the right | Начало справа | Початок справа | Пачатак справа | 从右端开始 | Empieza por la derecha | Początek z prawej |
+| Starts at the bottom | Начало снизу | Початок знизу | Пачатак знізу | 从下端开始 | Empieza por abajo | Początek u dołu |
+
 ## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; only the counter's "Rows {first}&{last} of {total}" is in the app yet)
 
-The two switches beside Letters (BeadBoard card), the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
+The two switches beside Letters (BeadBoard card), a press on the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
 
 | English | Русский | Українська | Беларуская | 中文 | Español | Polski |
 |---|---|---|---|---|---|---|
