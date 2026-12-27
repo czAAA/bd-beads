@@ -20,6 +20,8 @@ import MarginSheet from './MarginSheet.vue'
 import type { FrameActions } from './frameActions'
 import EmptyCanvas from './EmptyCanvas.vue'
 import ProjectSurface from './ProjectSurface.vue'
+import RowNeedle from './RowNeedle.vue'
+import { NEEDLE_HIT_PX, type NeedleAnchor } from './needleAnchor'
 import ReferenceAdjust from './ReferenceAdjust.vue'
 import ReferencePictureBar from './ReferencePictureBar.vue'
 import ReferencePreviews from './ReferencePreviews.vue'
@@ -35,7 +37,7 @@ import { colorName } from '../../i18n/colorName'
 import { codeName } from '../../i18n/colorLabel'
 import { catalogOfColor, loadCatalogsOf, useBeadColorsList } from '../../composables/palette/useBeadColors'
 import { controlAction } from '../../composables/shell/controlRegistry'
-import type { FrameAnchor, SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
+import { overlapsSelectionHandles, type FrameAnchor, type SelectionAnchor } from '../../composables/tools/selectionBarPlacement'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { expandedPattern, litPillTool, turnedAbout, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
 import { expandedSides } from '../../rendering/expandedSheet'
@@ -47,6 +49,7 @@ import { hasProjectBeads } from '../../domain/layerBeads'
 import { beadOfLayer, frameById, frameIdOf, frameOf, framesOf, layerOf, rowMarksOn } from '../../domain/layerRecord'
 import type { FrameId } from '../../domain/grid'
 import { placeFrame } from '../../domain/mirror'
+import { passStartOf } from '../../domain/passStart'
 import type { Project } from '../../domain/project'
 import { canvasWeave, layerWeave } from '../../domain/layerWeave'
 import { cellSizePx } from '../../rendering/cellSize'
@@ -73,6 +76,8 @@ const {
   referenceImage,
   pictureBar,
   toggleRowHighlight,
+  setColorCounts,
+  setBeadOrder,
   onClearSelection,
   onFillSelection,
   hasPaintColor,
@@ -104,6 +109,7 @@ const {
   paintStroke,
   toolAndColor,
   rowOps,
+  rowThread,
   rotateFrameFlow,
   undoHistory,
   selectModes,
@@ -286,6 +292,34 @@ const shownSheets = computed(() => {
   const anchor = id && sheetAnchors.value[id]
   return id && anchor ? ({ [id]: anchor } as Record<FrameId, FrameAnchor>) : sheetAnchors.value
 })
+/** Round the row's first bead, whichever side of it the needle stands. */
+const NEEDLE_ROOM_PX = 64
+const needleAnchors = ref<Readonly<Record<string, NeedleAnchor>>>({})
+function underSelection({ x, y }: NeedleAnchor): boolean {
+  const selected = selectionAnchor.value?.box
+  return !!selected && overlapsSelectionHandles({ left: x - NEEDLE_HIT_PX / 2, top: y - NEEDLE_HIT_PX / 2, width: NEEDLE_HIT_PX, height: NEEDLE_HIT_PX }, selected)
+}
+/** In the box the bars stand in, which cuts one off at the expanded rows' window. */
+const needles = computed(() => {
+  const chrome = canvasView.expandedContent?.chrome
+  const [left, top] = [chrome?.left ?? 0, chrome?.top ?? 0]
+  return Object.entries(needleAnchors.value).map(([id, anchor]) => ({
+    frame: id as FrameId,
+    anchor: { ...anchor, x: anchor.x - left, y: anchor.y - top },
+    yields: frameFlow.settingFrames.includes(id as FrameId) || underSelection(anchor),
+  }))
+})
+/** The view goes to the needle the keyboard has reached. */
+function revealNeedle(frame: FrameId) {
+  canvasView.bringIntoView(
+    (surface) => {
+      const start = activeProject.value && passStartOf(activeProject.value, frame)
+      const at = start && surface.beadToPoint(start.position, frame)
+      return at && { x: at.x - NEEDLE_ROOM_PX, y: at.y - NEEDLE_ROOM_PX, width: 2 * NEEDLE_ROOM_PX, height: 2 * NEEDLE_ROOM_PX }
+    },
+    { frame },
+  )
+}
 /** Bars are placed in the whole drawing area, or, the Frame expanded, in the window its rows are seen in. */
 function inRows<A extends { box: { left: number; top: number }; viewport: { width: number; height: number } }>(anchor: A | undefined): A | undefined {
   const chrome = canvasView.expandedContent?.chrome
@@ -344,6 +378,8 @@ const actionsOf = (frame: FrameId): FrameActions =>
     setSetting: (id, value) => frameFlow.setWeaveSetting(frame, id, value),
     replaceBead: (beadId) => replaceBead.onRequestReplaceBead(frame, beadId),
     setLetters: (on) => exportFlow.onSetLetters(on, frame),
+    setColorCounts: (on) => setColorCounts(on, frame),
+    setBeadOrder: (on) => setBeadOrder(on, frame),
     setBackground: (background) => backgroundFlow.setBackground(frame, background),
     step: (edge, step) => frameFlow.stepEdge(edge, step, frame),
     resize: (columns, rows) => frameFlow.resizeTo(columns, rows, frame),
@@ -503,6 +539,7 @@ const drawingStyle = computed(() => {
                 :show-rulers="showRulers"
                 :stroking="paintStroke.strokeMode !== null"
                 :row-press="rowOps.rowPress"
+                :thread="rowThread.shown"
                 :frame-turns="rotateFrameFlow.frameTurns"
                 :frame-turned="rotateFrameFlow.frameTurned"
                 :input-mode="penInput.surfaceInputMode"
@@ -542,6 +579,7 @@ const drawingStyle = computed(() => {
                 @mirror-anchor="mirrorAnchor = $event"
                 @frame-anchor="frameAnchor = $event"
                 @frame-anchors="frameAnchors = $event"
+                @needle-anchors="needleAnchors = $event"
                 @pressing="surfacePressing = $event"
                 :hold-opens="radialToolbox.canOpen"
                 :hold-ends="radialToolbox.holdEnds"
@@ -786,6 +824,19 @@ const drawingStyle = computed(() => {
           />
           </div>
 
+          <!-- Under the sheets' own controls, and before them in the page order. -->
+          <div class="app-shell__bars app-shell__needles" :style="rowsInsetStyle">
+            <RowNeedle
+              v-for="needle in needles"
+              :key="needle.frame"
+              :anchor="needle.anchor"
+              :threaded="rowThread.shown?.frame === needle.frame"
+              :yields="needle.yields"
+              @press="rowThread.toggle(needle.frame)"
+              @reveal="revealNeedle(needle.frame)"
+            />
+          </div>
+
           <!-- Expanded, that Frame's sheet is the rails round its rows, over every other Frame. -->
           <component
             :is="sheetPart(id)"
@@ -951,6 +1002,12 @@ const drawingStyle = computed(() => {
 .app-shell__bars {
   position: absolute;
   inset: 0;
+}
+
+/* The paper round an expanded Frame's rows covers them. */
+.app-shell__needles {
+  overflow: hidden;
+  overflow: clip;
 }
 
 /** Wins over the bead marker. */

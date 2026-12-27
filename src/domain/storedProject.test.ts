@@ -12,7 +12,7 @@ import { rotateCanvas, turnTableTo } from './rotate'
 import { coversOf } from './sheets'
 import { tableTurnOf } from './table'
 import { BEAD_CATALOG } from './beads'
-import { beadsOfLayer, canvasOf, frameOf, orientationOf } from './layerRecord'
+import { beadOrderOn, beadsOfLayer, canvasOf, colorCountsOn, frameOf, orientationOf, withBeadOrder, withColorCounts } from './layerRecord'
 import { replaceBead } from './projectBead'
 import { frameSheetOf, withLayers } from '../testUtils/layerFields'
 import { legacyRecordOf } from '../testUtils/legacyFile'
@@ -248,5 +248,28 @@ describe('Row progress saved while the way could be chosen (ticket 1292)', () =>
   it('reads back the one count a save of today holds', () => {
     const woven = moveToRow(made('peyote'), 5, frameIdIn(made('peyote')))
     expect(opened(JSON.parse(JSON.stringify(woven)))).toBe(5)
+  })
+})
+
+describe('Color counts and Bead order, saved with the Frame (tickets 1517, 1518)', () => {
+  const project = createProject({ technique: 'loom', beadId: cubeBead.id, size: { width: 3, height: 4, unit: 'beads' } })
+  const ref = frameIdIn(project)
+  /** Opened again from its save, the Frame's stored fields changed by `fields`. */
+  const reopened = (from: Project, fields = {}) => {
+    const stored = JSON.parse(JSON.stringify(encodeProject(from)))
+    Object.assign(stored.layers[1], fields)
+    return normalizeProject(decodeProject(stored))
+  }
+
+  it('reads back what a save holds, counts on unless a file says off', () => {
+    expect(colorCountsOn(reopened(project), ref)).toBe(true)
+    expect(colorCountsOn(reopened(withColorCounts(project, ref, false)), ref)).toBe(false)
+    expect(colorCountsOn(reopened(project, { colorCounts: 'no' }), ref)).toBe(true)
+  })
+
+  it('reads back the order, off unless a file says on', () => {
+    expect(beadOrderOn(reopened(project), ref)).toBe(false)
+    expect(beadOrderOn(reopened(withBeadOrder(project, ref, true)), ref)).toBe(true)
+    expect(beadOrderOn(reopened(project, { beadOrder: 'yes' }), ref)).toBe(false)
   })
 })

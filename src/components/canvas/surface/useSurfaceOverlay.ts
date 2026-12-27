@@ -10,13 +10,14 @@ import type { ProjectTheme } from '../../../rendering/beadLook'
 import { drawLanding, drawTakenPlaces, type HeldFrameLook } from '../../../rendering/heldFrame'
 import { renderOverlay, type RowMotion } from '../../../rendering/overlayRenderer'
 import type { RulerLayout } from '../../../rendering/rulers'
+import type { RowThread } from '../../../rendering/threadRun'
 import type { Space } from '../../../rendering/space'
 import type { Scroll, SurfaceView, ViewLayer } from '../../../rendering/surfaceView'
 import type { Size } from '../../../rendering/cellSize'
 import { AREA_SHEET_OUTSET, type HandleId } from '../../../rendering/frameHandles'
 import { sizeCanvas, type LaidFrame } from './useSurfaceDrawing'
 import { spaceOf } from '../../../rendering/space'
-import { firstFrameId, framesOf } from '../../../domain/layerRecord'
+import { beadOrderOn, colorCountsOn, firstFrameId, framesOf } from '../../../domain/layerRecord'
 import { isMirrorOn, type MirrorSetting } from '../../../domain/mirror'
 
 // As --duration-fast, redrawn frame by frame; with reduced motion at once.
@@ -119,6 +120,7 @@ export interface SurfaceOverlayDeps {
   marginOpacity: Ref<number>
   rowMotion: Ref<RowMotion | undefined>
   rowMotionOf: (frame: FrameId) => RowMotion | undefined
+  threadOf: (frame: FrameId) => RowThread | undefined
   oncePerFrame: (draw: () => void) => () => void
   /** Each draws its rulers, Row progress, Selection and previews on its own placement. */
   others?: Ref<readonly LaidFrame[]>
@@ -127,7 +129,7 @@ export interface SurfaceOverlayDeps {
 }
 
 export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
-  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, markerAt, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, markerIn, others, held } = deps
+  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, markerAt, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, threadOf, markerIn, others, held } = deps
 
   /** A stepper or a key has just changed the Frame's size: the size tooltip shows then too. */
   const sizeFlash = ref(false)
@@ -181,6 +183,8 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
     const context = canvas.getContext('2d')
     const { tools } = props
     if (context) {
+      const on = toValue(layer)
+      const ofFrame = on === 'canvas' ? firstFrameId(props.project) : on
       const drawing: Parameters<typeof renderOverlay>[1] = {
         project: props.project,
         space: space.value,
@@ -190,7 +194,9 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         theme: theme.value,
         frameTheme: frameTheme.value,
         rowMarks: marksShown.value,
-        letters: shownLetters(props.project, toValue(layer) === 'canvas' ? firstFrameId(props.project) : toValue(layer)),
+        letters: shownLetters(props.project, ofFrame),
+        counts: colorCountsOn(props.project, ofFrame),
+        order: beadOrderOn(props.project, ofFrame),
         pointer: pointerOn(),
         // The bead the open Radial toolbox was pressed on keeps the outline, in place of any hover preview.
         preview: props.outlinedCell ? { cells: [props.outlinedCell], color: null } : !tools.picking && (props.previewStamp || (props.previewCells?.length ?? 0) > 0) ? { cells: props.previewCells ?? [], stamp: props.previewStamp, color: props.previewColor ?? null } : undefined,
@@ -224,6 +230,8 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
           frameTheme: frame.theme,
           rowMarks: frame.marks,
           letters: shownLetters(frame.project, frame.ref),
+          counts: colorCountsOn(frame.project, frame.ref),
+          order: beadOrderOn(frame.project, frame.ref),
           pointer: pointerOn(frame.ref as FrameId),
           marginOutline: marginOpacity.value,
           frameEditing: editingOf(frame.ref),
@@ -231,6 +239,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
           rulers: { layout: frame.rulers, surface: frame.surface },
           mirrorArea: drawing.mirrorArea && { ...drawing.mirrorArea, surface: frame.surface },
           rowMotion: rowMotionOf(frame.ref as FrameId),
+          thread: threadOf(frame.ref as FrameId),
           areaSheet: drawing.areaSheet && { ...drawing.areaSheet, surface: frame.surface },
           layer: frame.ref,
           over: true,
@@ -267,6 +276,7 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
       hotFrame,
       // A string, so an unchanged glint or glide is no change.
       () => others?.value?.map((frame) => JSON.stringify(rowMotionOf(frame.ref as FrameId) ?? null)).join('|'),
+      () => others?.value?.map((frame) => threadOf(frame.ref as FrameId)?.share).join('|'),
       () => props.selectionTooltip,
       () => props.areaTooltip,
       () => props.mirror,

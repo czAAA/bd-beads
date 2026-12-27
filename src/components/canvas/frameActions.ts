@@ -26,6 +26,8 @@ export interface FrameActions {
   /** Asks first, as Reset progress does. */
   replaceBead: (beadId: string) => void
   setLetters: (on: boolean) => void
+  setColorCounts: (on: boolean) => void
+  setBeadOrder: (on: boolean) => void
   setBackground: (background: Background) => void
   step: (edge: FrameEdge, step: 1 | -1) => void
   resize: (columns: number, rows: number) => void

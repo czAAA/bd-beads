@@ -9,9 +9,9 @@ import { surfaceView, type Region, type Scroll, type SurfaceView } from '../rend
 
 /** At 100%, as the editor sets them off a phone. */
 const RULER_FONT_PX = 11
-/** Past the current pass's pill, for the ring round its beads. */
-const RING_PX = 2
-const EDGE_PX = MARGIN_PX.pass.pillPad + RING_PX
+/** Past the current pass's pill, for the outline round its beads. */
+const OUTLINE_PX = 2
+const EDGE_PX = MARGIN_PX.pass.pillPad + OUTLINE_PX
 /** Before the drawing's own size is known. */
 const FIRST_GUESS = { width: 1000, height: 1000 }
 /** Each pass moves the view and its numbers by less than a px after the first two. */

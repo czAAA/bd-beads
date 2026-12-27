@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { createProject } from '../domain/createProject'
+import { frameOf } from '../domain/layerRecord'
+import { placedFrame } from '../domain/layerWeave'
+import type { Project } from '../domain/project'
+import { moveToRow } from '../domain/rowProgress'
+import { threadPathOf } from '../domain/threadPath'
+import type { Technique } from '../domain/weave'
+import { frameIdIn } from '../testUtils/frameId'
+import { withLayers } from '../testUtils/layerFields'
+import { recordingContext } from '../testUtils/recordingContext'
+import { DARK_THEME } from './beadLook'
+import { OPEN_SPACE } from './space'
+import { surfaceView } from './surfaceView'
+import { drawThread, needleOnThread, THREAD_PX, threadHead, threadLine } from './threadRun'
+
+function painted(technique: Technique, rows: number, columns: number): Project {
+  const base = createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: columns, height: rows, unit: 'beads' } })
+  const beads = Object.fromEntries(Array.from({ length: rows }, (_, row) => [row, Object.fromEntries(Array.from({ length: columns }, (_, column) => [column, '#e63746']))]))
+  return moveToRow(withLayers(base, { frame: { ...frameOf(base)!, beads, quarterTurns: undefined, angle: 0 }, rowProgress: 0 }), 1, frameIdIn(base))
+}
+
+function lineOf(project: Project, zoom = 1) {
+  const ref = frameIdIn(project)
+  const { technique, cell } = frameOf(project)!
+  const surface = surfaceView({ space: OPEN_SPACE, technique, cell, frame: placedFrame(project, ref)!, frameLayer: ref, rotation: 0, zoom, scroll: { x: -500, y: -500 } })
+  return { surface, ref, line: threadLine(project, ref, surface, threadPathOf(project, ref)!, 1) }
+}
+
+describe('the needle running through the current row (ticket 1519)', () => {
+  it('starts outside the row and goes along its beads as they lie on screen', () => {
+    const { surface, ref, line } = lineOf(painted('peyote', 4, 6), 1.5)
+    const [first, next] = [surface.beadToPoint({ row: 2, column: 5 }, ref), surface.beadToPoint({ row: 3, column: 4 }, ref)]
+    const start = threadHead(line, 0)
+    expect(start.x).toBeGreaterThan(first.x + 15)
+    expect(start.y).toBeCloseTo(first.y)
+    // Half a bead and what stands out at the edge, then over that bead and the one it goes on through.
+    const heights = line.stretches[0]!.filter(({ x }) => Math.abs(x - next.x) < 15.1).map(({ y }) => y)
+    expect(heights.some((y) => Math.abs(y - next.y) < 0.01)).toBe(true)
+  })
+
+  it('points the needle the way the thread goes on, its point a needle ahead of the thread', () => {
+    const { line } = lineOf(painted('peyote', 4, 6))
+    const { tip, along } = needleOnThread(line, 0, 1)
+    expect(along.x).toBeCloseTo(-1)
+    expect(threadHead(line, 0).x - tip.x).toBeCloseTo(THREAD_PX.lead)
+    expect(needleOnThread(line, 1, 1).along.x).toBeCloseTo(-1)
+  })
+
+  it('stops on loom with the needle\'s point at the first bead\'s own edge, clear of the button beside it', () => {
+    const { surface, ref, line } = lineOf(painted('loom', 3, 6))
+    const { tip, along } = needleOnThread(line, 1, 1)
+    expect(along.x).toBeCloseTo(-1)
+    expect(tip.x).toBeCloseTo(surface.beadToPoint({ row: 1, column: 0 }, ref).x - 10)
+  })
+
+  it('draws the thread only as far as the needle has gone, in the thread\'s color over a case', () => {
+    const { line } = lineOf(painted('loom', 3, 6))
+    const drawn = (share: number) => {
+      const context = recordingContext()
+      drawThread(context.context as never, line, share, 1, DARK_THEME)
+      const strokes = context.named('stroke').map(({ strokeStyle }) => strokeStyle)
+      const xs = context.named('lineTo').filter(({ strokeStyle }) => strokeStyle === DARK_THEME.thread).map(({ args }) => args[0] as number)
+      return { strokes: strokes.slice(0, 2), reach: Math.max(...xs) }
+    }
+    expect(drawn(0.25).strokes).toEqual([DARK_THEME.markerCase, DARK_THEME.thread])
+    expect(drawn(0.25).reach).toBeCloseTo(threadHead(line, 0.25).x)
+    expect(drawn(1).reach).toBeGreaterThan(drawn(0.25).reach + 40)
+  })
+})

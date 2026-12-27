@@ -131,7 +131,7 @@ describe('an Article’s demo run of the editor', () => {
     const button = root.querySelector<HTMLElement>('[data-testid="academy-demo-pause"]')!
     expect(button.textContent).toBe('Pause')
     // On the script's own Project, not the demo's library.
-    expect(root.querySelector('[data-testid="academy-demo-body"]')!.textContent).toContain('4 × 4')
+    expect(root.querySelector('[data-testid="academy-demo-body"]')!.textContent).toContain('Rows 1&2 of 8')
     button.click()
     await expect.poll(() => button.textContent).toBe('Play')
   })

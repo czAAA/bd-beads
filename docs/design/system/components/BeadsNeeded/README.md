@@ -2,8 +2,7 @@
 
 How many beads of each color one Frame needs, in the one table every list of colors uses (BeadsTable card, ticket 1505).
 
-- **Section:** a PanelSection whose heading carries the total only while folded, "978 · ≈ 10.6 g"; open, the table's Total row says it. The Letters switch stands at the end of the heading line.
-- **Color counts and Bead order** (approved 2026-12-26, not yet in the app; tickets 1517 and 1518): their switches stand beside Letters wherever Letters is, here and on the expanded sheet (BeadBoard card, Current row marks).
+- **Section:** a PanelSection whose heading carries the total only while folded, "978 · ≈ 10.6 g"; open, the table's Total row says it. On a Frame's sheet the Letters, Color counts and Bead order switches stand at the end of the heading line (On the expanded sheet, below).
 - **Weight:** count ÷ the Bead's beads per gram (a catalog field), rounded up to 0.1 g, always with one decimal ("1.0 g", never "0.41 g"; a single bead "0.1 g"). An unknown Bead shows no grams.
 - **The Bead to buy (ticket 0974):** the first line of the body, under the header, in `meta` `muted`, names the Frame's Bead as the Layer settings summary does ("TOHO Cube 1.5mm"), with or without painted beads; none with no Frame.
 - **Palette colors (ticket 0974):** when any row's color has no catalog code (a Palette or Custom color), one line under the rows, in `meta` `muted`, says "Palette colors, not bead codes". The reason is behind the header's Info button, after the weight's line: "Colors without a code are the Palette's own, picked on screen rather than from the Bead's color catalog, so no bead is named for them. A color picked from the color catalog shows its code here." The button is then named "About these counts" (and shows with an unknown Bead too); while every color has its code there is no line and the button explains the weight only.
@@ -18,7 +17,7 @@ How many beads of each color one Frame needs, in the one table every list of col
 
 Hand-written from DESIGN.md §5.8; static rendition.
 
-**On the expanded sheet (tickets 1497, 1505).** The same table on the sheet's own fill, under a heading in `control` `ink` with Letters at its end. There is no Bead line, since the sheet's top line names the Bead.
+**On the expanded sheet (tickets 1497, 1505).** The same table on the sheet's own fill, under a heading in `control` `ink` with **Letters**, **Color counts** (ticket 1517) and **Bead order** (ticket 1518; BeadBoard card) at its end, 16px apart. Where they don't fit beside the heading they take a line of their own under it, at its right end, and wrap there if they must. There is no Bead line, since the sheet's top line names the Bead.
 
 - **Under a wide Frame** it runs across the sheet, side by side in as many blocks as fit, and scrolls where there are more rows than its room: a heading, two rows and the Total at least.
 - **Beside a long Frame** (960px wide and over) it is one column, at least `--legend-column` (16rem), growing left as far as the first tool's icon.

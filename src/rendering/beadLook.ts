@@ -312,7 +312,7 @@ function roundedRectPath(context: DrawingContext, x: number, y: number, width: n
 }
 
 // The browser's own roundRect is a fast path that arcs don't get; arcs where a browser has no roundRect yet.
-function fillShape(context: DrawingContext, x: number, y: number, width: number, height: number, radius: number): void {
+export function fillShape(context: DrawingContext, x: number, y: number, width: number, height: number, radius: number): void {
   if (radius <= 0) {
     context.fillRect(x, y, width, height)
     return
@@ -664,16 +664,26 @@ export function drawBeadLetter(context: DrawingContext, { x, y, size, width = si
   const side = Math.min(width, height)
   const fontSize = (side * LETTER_HEIGHT_SHARE) / Math.max(1, letter.length * LETTER_WIDTH_EM + LETTER_BASE_EM)
   context.font = `600 ${fontSize}px Inter, system-ui, sans-serif`
+  context.fillStyle = ink ?? (dimmed && theme.finished.whole ? finishedColor(letterInk(color), theme) : letterInk(shown))
+  fillUpright(context, letter, { x: x + width / 2, y: y + height / 2 }, fontSize)
+}
+
+/** In the font and fill set, centred on `at`, as `drawUpright` has it. */
+export function fillUpright(context: DrawingContext, text: string, at: { x: number; y: number }, fontSize: number): void {
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  context.fillStyle = ink ?? (dimmed && theme.finished.whole ? finishedColor(letterInk(color), theme) : letterInk(shown))
-  // Undo the turn (and any mirror) the bead is drawn at, keeping its size: the letter stands upright on the screen.
+  drawUpright(context, at, () => context.fillText(text, 0, fontSize * LETTER_DROP_EM))
+}
+
+/** `draw` has `at` as its 0, 0. Undoes the turn (and any mirror) the bead is drawn at, keeping its size: what it draws
+ * stands upright on the screen. */
+export function drawUpright(context: DrawingContext, at: { x: number; y: number }, draw: () => void): void {
   const { a, b, c, d } = context.getTransform()
   const det = a * d - b * c
   const kept = Math.sqrt(Math.abs(det)) / det
   context.save()
-  context.translate(x + width / 2, y + height / 2)
+  context.translate(at.x, at.y)
   if (det !== 0) context.transform(d * kept, -b * kept, -c * kept, a * kept, 0, 0)
-  context.fillText(letter, 0, fontSize * LETTER_DROP_EM)
+  draw()
   context.restore()
 }

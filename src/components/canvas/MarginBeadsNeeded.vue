@@ -6,12 +6,13 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import BeadQuantities from '../palette/BeadQuantities.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
+import RowMarksSwitch from './RowMarksSwitch.vue'
 import type { FrameActions } from './frameActions'
 
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'setLetters'>
+  actions: Pick<FrameActions, 'setLetters' | 'setColorCounts' | 'setBeadOrder'>
 }>()
 
 const { t } = useI18n()
@@ -22,9 +23,19 @@ const solo = computed(() => soloFrame(props.project, props.frame))
   <div class="margin-beads" data-testid="margin-beads">
     <BeadQuantities :project="solo" sheet>
       <template #end>
-        <span class="margin-beads__letters">
-          <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
-          <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="actions.setLetters" />
+        <span class="margin-beads__switches">
+          <span class="margin-beads__switch">
+            <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
+            <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="actions.setLetters" />
+          </span>
+          <span class="margin-beads__switch">
+            <span aria-hidden="true">{{ t.rowProgress.colorCounts }}</span>
+            <RowMarksSwitch id="color-counts" :project="project" :frame="frame" :actions="actions" />
+          </span>
+          <span class="margin-beads__switch">
+            <span aria-hidden="true">{{ t.rowProgress.beadOrder }}</span>
+            <RowMarksSwitch id="bead-order" :project="project" :frame="frame" :actions="actions" />
+          </span>
         </span>
       </template>
     </BeadQuantities>
@@ -37,7 +48,14 @@ const solo = computed(() => soloFrame(props.project, props.frame))
   min-width: 0;
 }
 
-.margin-beads__letters {
+.margin-beads__switches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: var(--space-16);
+}
+
+.margin-beads__switch {
   display: flex;
   align-items: center;
   gap: var(--space-8);

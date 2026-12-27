@@ -38,7 +38,7 @@ const fold = useTitleBlockFold()
 const touch = useMediaQuery('(pointer: coarse)')
 const frameLayer = computed(() => frameById(props.project, props.frame))
 
-const ALL_FACTS: readonly FactsForm[] = ['all', 'noEstimate', 'noSize', 'noBead', 'legend']
+const ALL_FACTS: readonly FactsForm[] = ['all', 'noEstimate', 'noSize', 'noBead', 'noOrder', 'noCounts', 'legend']
 /** None folded by hand or with Name and size on the margin off. */
 const factForms = computed<readonly FactsForm[]>(() => {
   return props.expanded || !canvas.margin.titleBlock.value || fold.folded.value ? [] : ALL_FACTS

@@ -11,7 +11,7 @@ import type { ShelfRefusal } from '../../domain/shelf'
 import type { Project } from '../../domain/project'
 import type { Tool } from '../../domain/tool'
 import type { Translations } from '../../i18n/translations'
-import { frameOf, lastEditedFrameId } from '../../domain/layerRecord'
+import { frameOf, lastEditedFrameId, rowMarksOn } from '../../domain/layerRecord'
 import { framesFull } from '../../domain/frameLimit'
 import { framesFullReason } from '../../i18n/framesFullReason'
 import type { FrameRef } from '../../domain/grid'
@@ -38,6 +38,8 @@ export interface ControlDeps {
   /** Dismisses the paste preview, else clears the Selection; true if either was there. */
   backOutOfSelect: () => boolean
   collapseFrame: () => boolean
+  /** Of the current row; true if it was shown. */
+  clearThread: () => boolean
   onUndo: () => void
   onRedo: () => void
   onSelectTool: (tool: Tool) => void
@@ -165,6 +167,13 @@ const hasRuled = (deps: ControlDeps) => {
   const project = deps.activeProject()
   return project !== undefined && hasCanvasBeads(project)
 }
+const withRowMarksShown: Disableable = {
+  enabled: (deps: ControlDeps) => {
+    const project = deps.activeProject()
+    return !!project && rowMarksOn(project, frameOfDeps(deps, project))
+  },
+  disabledBody: (t: Translations) => t.rowProgress.rowMarksHidden,
+}
 const fitsDrawing: Disableable = {
   enabled: (deps: ControlDeps) => addsFrame.enabled!(deps) && hasBeads(deps),
   disabledBody: (t: Translations, deps: ControlDeps) => (addsFrame.enabled!(deps) ? t.tooltips.noBeadsToFit : addsFrame.disabledBody!(t, deps)),
@@ -237,6 +246,7 @@ export const CONTROLS: readonly ControlAction[] = [
     chords: [{ key: 'Escape', shift: 'any', label: 'Esc' }],
     allowWhileTyping: true,
     run: (deps) => {
+      if (deps.clearThread()) return
       if (deps.cancelColorPick()) return
       if (deps.leaveMirrorMode()) return
       if (deps.backOutOfSelect()) return
@@ -599,6 +609,11 @@ export const CONTROLS: readonly ControlAction[] = [
     },
     disabledBody: (t: Translations) => t.tooltips.noProgressToReset,
   }),
+  // The needle the canvas draws, and the button in its place while the thread shows.
+  unkeyed('show-thread', (t) => t.rowProgress.showThread, 'rowProgress', { body: (t) => t.tooltips.showThread }),
+  unkeyed('clear-thread', (t) => t.rowProgress.clearThread, 'rowProgress', { icon: 'reset', body: (t) => t.tooltips.clearThread, shownKey: 'Esc' }),
+  unkeyed('color-counts', (t) => t.rowProgress.colorCounts, 'rowProgress', withRowMarksShown),
+  unkeyed('bead-order', (t) => t.rowProgress.beadOrder, 'rowProgress', withRowMarksShown),
   unkeyed('fit-to-drawing', (t) => t.frame.fitToDrawing, 'canvas', {
     body: (t) => t.tooltips.fitToDrawing,
     ...fitsDrawing,

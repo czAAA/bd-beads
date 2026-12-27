@@ -12,6 +12,7 @@ import { placedFrame } from '../../domain/layerWeave'
 import { rowProgressOn } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import type { ReplaceLook } from '../../domain/replaceColor'
+import { clamp } from '../../domain/clamp'
 import type { TablePoint } from '../../domain/table'
 import { selectionFrame, selectionLayer, type PasteStamp, type Selection } from '../../domain/selection'
 import { toolCapabilities, type ToolCapabilities } from '../../domain/tool'
@@ -45,6 +46,11 @@ import { useMarginCue, useSurfaceOverlay } from './surface/useSurfaceOverlay'
 import { placeFrame, type MirrorSetting } from '../../domain/mirror'
 import { useSurfacePointer, type SurfacePointerEvents } from './surface/useSurfacePointer'
 import { useRowMotion } from './surface/useRowMotion'
+import { useThreadRun } from './surface/useThreadRun'
+import type { ShownThread } from '../../composables/project/useRowThread'
+import { threadLine } from '../../rendering/threadRun'
+import { NEEDLE_PX } from '../../rendering/needle'
+import { NEEDLE_HIT_PX, type NeedleAnchor } from './needleAnchor'
 import { useFrameTurn } from './surface/useFrameTurn'
 import { useLookFade } from './surface/useLookFade'
 import type { RowPress } from '../../composables/project/useRowOps'
@@ -110,6 +116,8 @@ const props = withDefaults(defineProps<{
   fillRefusals?: number
   /** The Pattern's motion plays from the press, never from the pointer changing. */
   rowPress?: RowPress
+  /** Shown through a Frame's current row: the needle runs along it once. */
+  thread?: ShownThread
   /** Counts the presses of Rotate Frame: each is seen turning, never an Undo. */
   frameTurns?: number
   /** Only the Frame the surface draws as its own plays the turn. */
@@ -137,6 +145,9 @@ const emit = defineEmits<SurfacePointerEvents & {
   'frame-anchor': [anchor: FrameAnchor | undefined]
   /** As `frame-anchor`, for every Frame; a Frame out of view has none. */
   'frame-anchors': [anchors: Readonly<Record<string, FrameAnchor>>]
+  /** In the surface's pixels: the needle at each shown Frame's current row, or its place while the thread shows; a
+   * Frame without one has none. */
+  'needle-anchors': [anchors: Readonly<Record<string, NeedleAnchor>>]
   /** Every bead in view was drawn. */
   drawn: []
   'surface-view': [view: SurfaceView]
@@ -563,6 +574,44 @@ const pickChipText = computed(() => {
 const { oncePerFrame } = useFrameScheduler()
 // The Row motion's fade and Rotate Frame's turn copy the shared surface.
 const rowMotion = useRowMotion({ props, beads: baseEl, fade: fadeEl, view: () => [props.zoom, props.scroll, layerSize.value, props.twist], frame: () => primary.value })
+/** What the surface shows of its drawing: all of it, or the expanded rows' window. */
+const seenWindow = computed(() => {
+  const { left, top, right, bottom } = props.expanded?.chrome ?? { left: 0, top: 0, right: 0, bottom: 0 }
+  return { left, top, right: size.value.width - right, bottom: size.value.height - bottom }
+})
+const { threadOf } = useThreadRun({
+  thread: () => props.thread,
+  line: ({ frame, path }) => {
+    const look = everyFrame.value.find(({ ref }) => ref === frame)
+    const needle = frameRulersOf.value.get(frame)?.needle
+    return look && needle && threadLine(look.project, frame, look.view, path, needle.scale)
+  },
+  toScreen: (point) => tableView.value.toScreen(point),
+  window: () => seenWindow.value,
+  view: () => ({ zoom: props.zoom, scroll: props.scroll }),
+  carry: (dx, dy) => emit('carry', dx, dy),
+})
+const needleAnchors = computed(() =>
+  Object.fromEntries(everyFrame.value.flatMap(({ ref }) => {
+    const needle = frameRulersOf.value.get(ref)?.needle
+    if (!needle || size.value.width === 0) return []
+    const { tip, along, scale } = needle
+    const half = (NEEDLE_PX.reach * scale) / 2
+    const [point, middle] = [tip, { x: tip.x - along.x * half, y: tip.y - along.y * half }].map((at) => tableView.value.toScreen(at)) as [Scroll, Scroll]
+    const { left, top, right, bottom } = seenWindow.value
+    const anchor: NeedleAnchor = {
+      // A phone has no room past the rows' far end: the button moves in over the edge there.
+      x: clamp(middle.x, left + NEEDLE_HIT_PX / 2, right - NEEDLE_HIT_PX / 2),
+      y: clamp(middle.y, top + NEEDLE_HIT_PX / 2, bottom - NEEDLE_HIT_PX / 2),
+      length: NEEDLE_PX.reach * scale,
+      scale,
+      degrees: (Math.atan2(along.y, along.x) * 180) / Math.PI + tableView.value.degrees,
+      seen: point.x >= left && point.x <= right && point.y >= top && point.y <= bottom && !underSheet(point),
+    }
+    return [[ref, anchor] as const]
+  })),
+)
+watch(needleAnchors, (anchors) => emit('needle-anchors', anchors), { immediate: true, flush: 'post' })
 const frameTurn = useFrameTurn({
   turns: () => (props.frameTurned && props.frameTurned !== primary.value ? undefined : props.frameTurns),
   beads: baseEl,
@@ -591,7 +640,7 @@ watch(layerSurface, (view) => emit('surface-view', view), { immediate: true, flu
 const overlayDeps = {
   space, theme, frameTheme, marksShown, oncePerFrame,
   markerAt: pointer.markerAt, framing: pointer.framing, touchInput: pointer.touchInput, hotHandle: pointer.hotHandle, hotFrame: pointer.hotFrame, hotAreaHandle: pointer.hotAreaHandle, marginOpacity: marginCue.opacity,
-  rowMotion: rowMotion.rowMotion, rowMotionOf: rowMotion.rowMotionOf,
+  rowMotion: rowMotion.rowMotion, rowMotionOf: rowMotion.rowMotionOf, threadOf,
   /** Every layer shares the Table turn. */
   markerIn: (frame: FrameId, marker: { screen: { x: number; y: number } }) => frameLooks.value.some((look) => look.ref === frame) ? tableView.value.toDrawn(marker.screen) : undefined,
 }

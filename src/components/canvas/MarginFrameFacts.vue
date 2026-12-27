@@ -15,12 +15,13 @@ import AppSwitch from '../ui/AppSwitch.vue'
 import MarginBeadCell from './MarginBeadCell.vue'
 import type { FactsForm } from './marginForms'
 import { rowWidth } from './rowFit'
+import RowMarksSwitch from './RowMarksSwitch.vue'
 import type { FrameActions } from './frameActions'
 
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'replaceBead' | 'setLetters'>
+  actions: Pick<FrameActions, 'replaceBead' | 'setLetters' | 'setColorCounts' | 'setBeadOrder'>
   /** The forms the foot allows, best first. */
   forms: readonly FactsForm[]
   /** In the sheet's drafting px; Infinity beside Row progress, which was fitted to the facts. */
@@ -72,7 +73,7 @@ function firstWordWidth(text: HTMLElement): number {
 }
 
 /** As one key: the foot fits the facts again when it changes. */
-const words = computed(() => JSON.stringify([t.value.frame.lettersLabel, size.value, estimate.value, bead.value && beadLabel(bead.value), legend.value.length]))
+const words = computed(() => JSON.stringify([t.value.frame.lettersLabel, t.value.rowProgress.colorCounts, t.value.rowProgress.beadOrder, size.value, estimate.value, bead.value && beadLabel(bead.value), legend.value.length]))
 const form = useFittingForm({
   forms: () => (layer.value ? props.forms : []),
   room: () => props.room,
@@ -85,6 +86,8 @@ const shows = computed(() => ({
   size: form.value === 'all' || form.value === 'noEstimate',
   bead: form.value === 'all' || form.value === 'noEstimate' || form.value === 'noSize',
   letters: form.value !== 'legend',
+  counts: form.value !== 'legend' && form.value !== 'noCounts',
+  order: form.value !== 'legend' && form.value !== 'noCounts' && form.value !== 'noOrder',
 }))
 defineExpose({ words })
 </script>
@@ -103,9 +106,17 @@ defineExpose({ words })
       <LetterDisc v-for="color in shownLegend" :key="color.hex" class="margin-facts__disc" :hex="color.hex" :letter="color.letter" aria-hidden="true" />
       <span v-if="moreColors" class="margin-facts__more" aria-hidden="true" data-testid="margin-legend-more">+{{ moreColors }}</span>
     </span>
-    <span v-if="shows.letters" class="margin-facts__letters">
+    <span v-if="shows.letters" class="margin-facts__switch">
       <span aria-hidden="true">{{ t.frame.lettersLabel }}</span>
       <AppSwitch :model-value="lettersOn(project, frame)" :label="t.frame.lettersLabel" data-testid="margin-letters" @update:model-value="actions.setLetters" />
+    </span>
+    <span v-if="shows.counts" class="margin-facts__switch">
+      <span aria-hidden="true">{{ t.rowProgress.colorCounts }}</span>
+      <RowMarksSwitch id="color-counts" :project="project" :frame="frame" :actions="actions" />
+    </span>
+    <span v-if="shows.order" class="margin-facts__switch">
+      <span aria-hidden="true">{{ t.rowProgress.beadOrder }}</span>
+      <RowMarksSwitch id="bead-order" :project="project" :frame="frame" :actions="actions" />
     </span>
   </div>
 </template>
@@ -121,7 +132,7 @@ defineExpose({ words })
 
 .margin-facts__size,
 .margin-facts__legend,
-.margin-facts__letters {
+.margin-facts__switch {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -142,7 +153,7 @@ defineExpose({ words })
   color: var(--body);
 }
 
-.margin-facts__letters {
+.margin-facts__switch {
   gap: var(--space-8);
   font: var(--type-small);
   color: var(--body);

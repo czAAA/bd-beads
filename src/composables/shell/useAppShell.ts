@@ -39,7 +39,7 @@ import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { canvasOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
+import { canvasOf, lettersOn, projectNameOf, quarterTurnOf, rowMarksOn, withBeadOrder, withColorCounts, withRowMarks, withStartBackground, type Layered } from '../../domain/layerRecord'
 import { canvasWeave } from '../../domain/layerWeave'
 import { useExportFlow } from '../export/useExportFlow'
 import { useImportClashFlow } from '../import/useImportClashFlow'
@@ -70,6 +70,7 @@ import { useRemoveColorFlow } from '../palette/useRemoveColorFlow'
 import { provideReplaceColor, useReplaceColorFlow } from '../palette/useReplaceColorFlow'
 import { useReplaceBeadFlow } from '../palette/useReplaceBeadFlow'
 import { useRowOps } from '../project/useRowOps'
+import { useRowThread } from '../project/useRowThread'
 import { useRowInView } from '../canvas/useRowInView'
 import { useDuplicateProject } from '../project/useDuplicateProject'
 import { useLinkedFileNames } from '../project/useLinkedFileNames'
@@ -282,6 +283,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     currentProject,
     restore: (snapshot) => {
       rowOps.stopRowMotion()
+      rowThread.clear()
       editing.restore(snapshot)
     },
     settle: () => editing.settle(),
@@ -799,6 +801,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
 
   useRowInView({ currentProject, bringIntoView, placed: viewPlaced, isAtFit })
   const rowOps = useRowOps({ ...flowDeps, replaceProject, announce })
+  const rowThread = useRowThread({ currentProject })
 
   if (!demo) useSaveOnPageHide(flushPendingSave, noteClosing)
 
@@ -989,6 +992,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     anyDialogOpen: () => dialogs.open.value !== undefined,
     backOutOfSelect: selectModes.backOutOfSelect,
     collapseFrame: backToCanvas,
+    clearThread: rowThread.clear,
     onUndo,
     onRedo,
     onSelectTool,
@@ -1076,7 +1080,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     canvas: {
       t,
       locale,
-      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, replaceColor, rotateCanvasFlow, rotateFrameFlow, rowOps, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
+      ...handFlows({ appPage, backgroundFlow, canvasPointer, canvasView, convertImage, deleteProject, exportFlow, feedback, fitFlow, frameFlow, gesture, importFile, mirror, overlays, paintStroke, penInput, pictureBar, pillTileNames, radialToolbox, referenceImage, removeLine, replaceBead, replaceColor, rotateCanvasFlow, rotateFrameFlow, rowOps, rowThread, safeStart, saveReminder, selectModes, shelfFlow, sinceFile, spacePan, toastFlow, toolAndColor, toolPill, undoHistory }),
       readClipboardImage: services.readClipboardImage,
       onClosePage: closePage,
       activeProject,
@@ -1091,6 +1095,8 @@ function wireAppShell(services: Services, options: ShellOptions) {
       onOpenShelf,
       /** Saved with the Project, no Undo step. */
       toggleRowHighlight: (frame: FrameId) => replaceProject(withRowMarks(currentProject()!, frame, !rowMarksOn(currentProject()!, frame))),
+      setColorCounts: (on: boolean, frame: FrameId) => replaceProject(withColorCounts(currentProject()!, frame, on)),
+      setBeadOrder: (on: boolean, frame: FrameId) => replaceProject(withBeadOrder(currentProject()!, frame, on)),
       /** Not the tool's own: a Custom color picked joins the Palette. */
       onSelectCustomColor,
       /** A hold that opened the ring drops what its press started, as a pinch drops its first finger's, and the move

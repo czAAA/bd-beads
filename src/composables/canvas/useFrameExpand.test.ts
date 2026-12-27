@@ -243,8 +243,8 @@ describe('useFrameExpand (ticket 1169)', () => {
     const wide = expand.room(1, 30)
     compact.value = true
     const narrow = expand.room(1, 30)
-    // And the needle's 22px past a row's far end, which only the wider screen keeps (ticket 1512).
-    expect(wide.right - narrow.right).toBe(6 - 4 + 22)
+    // And the needle's 24.2px past a row's far end, which only the wider screen keeps (ticket 1512).
+    expect(wide.right - narrow.right).toBeCloseTo(6 - 4 + 24.2)
     stop()
   })
 

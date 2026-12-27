@@ -271,6 +271,8 @@ function readLayer(stored: StoredLayer, fallbackId: string, weave: Weave, earlie
     beads: stored.beads ?? {},
     ...(stored.letters === true ? { letters: true } : {}),
     ...(stored.rowMarks === false ? { rowMarks: false } : {}),
+    ...(stored.colorCounts === false ? { colorCounts: false } : {}),
+    ...(stored.beadOrder === true ? { beadOrder: true } : {}),
   }
 }
 

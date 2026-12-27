@@ -14,6 +14,7 @@ import { TOOLTIP_HOLD_MS } from '../../domain/hold'
 import { closePanel } from '../../testUtils/pill'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { fakeTimers } from '../../testUtils/fakeClock'
+import { bareProject } from '../../testUtils/layerFields'
 import { withoutComments } from '../../testUtils/styleSources'
 
 describe('AppButton', () => {
@@ -581,5 +582,15 @@ describe('AppSwitch', () => {
   it('shows its registry action as a Tooltip', () => {
     const wrapper = mount(AppSwitch, { props: { modelValue: true, action: CONTROLS.find((control) => control.id === 'row-highlight') } })
     expect(wrapper.findComponent(AppTooltip).exists()).toBe(true)
+  })
+
+  it('has no Tooltip of its name alone, which stands beside it, but says why it is off limits', () => {
+    const action = CONTROLS.find((control) => control.id === 'color-counts')
+    const at = (rowMarks: boolean) => {
+      const project = bareProject({ beads: {}, frame: { row: 0, column: 0, rows: 2, columns: 2, technique: 'loom', beads: {}, ...(rowMarks ? {} : { rowMarks: false }) } })
+      return mount(AppSwitch, { props: { modelValue: true, action, deps: { activeProject: () => project } } }).findComponent(AppTooltip)
+    }
+    expect(at(true).exists()).toBe(false)
+    expect(at(false).props()).toMatchObject({ disabled: true, disabledBody: 'Row marks are hidden.' })
   })
 })
