@@ -1,15 +1,12 @@
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 import { heading, threaded } from './beadSketch'
 import { CLASP_KINDS } from './claspKinds'
-import { flatBead, LONG, rounded, strokes, thread, type ZipFigure, type ZipMark } from './zipFigures'
+import { FLAT_BEAD, flatBead, LONG, NUMBER_ASIDE, rounded, strokes, thread, type ZipFigure, type ZipMark } from './zipFigures'
 
 // The Drawings of "Add a clasp" (HandDrawn card). A band lies flat, its beads' holes up; the beads that stand out of its
 // end are in the odd layers, unless it is `flush`, layer 0 being the top edge.
 
-const BEAD = 46
-/** From a bead's middle to its number, clear of the thread down it. */
-const NUMBER_ASIDE = 13
-/** The same, under a thread that runs across it. */
+/** From a bead's middle to its number, under a thread that runs across it. */
 const NUMBER_UNDER = 14
 /** How far past a bead's hole the thread turns. */
 const CLEAR = 6
@@ -108,13 +105,24 @@ function slideKind(): ZipFigure {
   }
 }
 
+/** A band's end with half a slide clasp beside it, a loop at every bead that stands out. `front` is drawn over the thread. */
+function slideHalf({ edge, top, layers, deep }: { edge: number; top: number; layers: number; deep: number }) {
+  const { marks, hole, long } = bandEnd({ edge, top, bead: FLAT_BEAD, layers, deep, seed: 51, first: 1 })
+  const loops = Array.from({ length: (layers - 1) / 2 }, (_, at) => ({ x: edge + 14, y: top + (2 * at + 1.5) * long }))
+  const wires = loops.map((centre) => wireLoop(centre, 10))
+  const [left, tubeTop, high] = [edge + 24, top + 8, layers * long - 16]
+  const back: ZipMark[] = [
+    ...marks,
+    { kind: 'metal', d: box(left, tubeTop, 26, high, 61) },
+    { kind: 'eye', d: wobblyLine([{ x: left + 18, y: tubeTop + 12 }, { x: left + 18, y: tubeTop + high / 2 }, { x: left + 18, y: tubeTop + high - 12 }], 62, 0.5) },
+    ...wires.map((wire) => wire.back),
+  ]
+  return { hole, loops, back, front: wires.map((wire) => wire.front) }
+}
+
 /** The end of the band with a slide clasp's two first loops: the thread's start, and the needle up through the first one. */
 function slideFirst(): ZipFigure {
-  const [edge, top, layers] = [118, 44, 5]
-  const { marks, hole, long } = bandEnd({ edge, top, bead: BEAD, layers, deep: 2, seed: 51, first: 1 })
-  const loops = [1, 3].map((layer) => ({ x: edge + 14, y: top + (layer + 0.5) * long }))
-  const wires = loops.map((centre) => wireLoop(centre, 10))
-  const [tubeLeft, tubeTop, tubeHigh] = [edge + 24, top + 8, layers * long - 16]
+  const { hole, loops, back, front } = slideHalf({ edge: 118, top: 44, layers: 5, deep: 2 })
   const one = hole(1)
   const out = one.bottom
   const from = start(hole, 1)
@@ -124,15 +132,12 @@ function slideFirst(): ZipFigure {
     width: 190,
     height: 250,
     marks: [
-      ...marks,
-      { kind: 'metal', d: box(tubeLeft, tubeTop, 26, tubeHigh, 61) },
-      { kind: 'eye', d: wobblyLine([{ x: tubeLeft + 18, y: tubeTop + 12 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh / 2 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh - 12 }], 62, 0.5) },
-      ...wires.map(({ back }) => back),
+      ...back,
       from.tail,
       ...thread(rounded([...from.way, out])),
       ...thread(smoothPath(slack)),
       ...needle.marks,
-      ...wires.map(({ front }) => front),
+      ...front,
     ],
     numbers: [{ label: '1', at: beside(one) }],
   }
@@ -140,11 +145,7 @@ function slideFirst(): ZipFigure {
 
 /** One half of a slide clasp beside the band's end: the loops at 1 and 3 are sewn, the needle goes up through the one at 5. */
 function slideClasp(): ZipFigure {
-  const [edge, top, layers] = [162, 40, 7]
-  const { marks, hole, long } = bandEnd({ edge, top, bead: BEAD, layers, deep: 3, seed: 51, first: 1 })
-  const loops = [1, 3, 5].map((layer) => ({ x: edge + 14, y: top + (layer + 0.5) * long }))
-  const wires = loops.map((centre) => wireLoop(centre, 10))
-  const [tubeLeft, tubeTop, tubeHigh] = [edge + 24, top + 8, layers * long - 16]
+  const { hole, loops, back, front } = slideHalf({ edge: 162, top: 40, layers: 7, deep: 3 })
   const way = [1, 2, 3, 4, 5].map(hole)
   // Out at a bead's bottom, up through its loop, and in again at its top.
   const wraps = [0, 2].map((at) => {
@@ -162,15 +163,12 @@ function slideClasp(): ZipFigure {
     width: 234,
     height: 382,
     marks: [
-      ...marks,
-      { kind: 'metal', d: box(tubeLeft, tubeTop, 26, tubeHigh, 61) },
-      { kind: 'eye', d: wobblyLine([{ x: tubeLeft + 18, y: tubeTop + 12 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh / 2 }, { x: tubeLeft + 18, y: tubeTop + tubeHigh - 12 }], 62, 0.5) },
-      ...wires.map(({ back }) => back),
+      ...back,
       from.tail,
       ...[...thread(rounded(run)), ...wraps].sort((a, b) => Number(a.kind === 'thread') - Number(b.kind === 'thread')),
       { kind: 'thread', d: smoothPath(slack) },
       ...needle.marks,
-      ...wires.map(({ front }) => front),
+      ...front,
     ],
     numbers: way.map((bead, at) => ({ label: String(at + 1), at: beside(bead) })),
   }
@@ -244,7 +242,7 @@ function toggleClasp(): ZipFigure {
 
 /** A button seen from its side, on its stem. */
 function claspButton(): ZipFigure {
-  const { marks, numbers, holds: x, y } = onStem({ edge: 162, top: 40, bead: BEAD, side: 1, first: 1, aside: NUMBER_ASIDE, under: NUMBER_UNDER, rise: 34, lift: 24, seed: 71 })
+  const { marks, numbers, holds: x, y } = onStem({ edge: 162, top: 40, bead: FLAT_BEAD, side: 1, first: 1, aside: NUMBER_ASIDE, under: NUMBER_UNDER, rise: 34, lift: 24, seed: 71 })
   const dome = [[0, -62], [9, -58], [22, -34], [27, 0], [22, 34], [9, 58], [0, 62], [-1, 30], [-1, 0], [-1, -30]] as const
   return {
     width: 332,

@@ -182,9 +182,9 @@ function zipRing(): ZipFigure {
   }
 }
 
-const FLAT_BEAD = 46
+export const FLAT_BEAD = 46
 /** From a bead's middle to its number, on the side away from the gap, clear of the thread. */
-const NUMBER_ASIDE = 13
+export const NUMBER_ASIDE = 13
 
 /** A bead face on, its hole up. `top` is its upper edge. */
 export function flatBead(at: number, top: number, bead: number, seed: number): ZipMark {

@@ -104,7 +104,6 @@ function hoop(seen: Seen, middle: Spot, radius: number, thick: number, from: num
   ]
 }
 
-/** The small loop between a band and its clasp. */
 const smallLoop = (seen: Seen, x: number, y: number, z = LIES): ZipMark => ({
   kind: 'wire',
   d: smoothPath(Array.from({ length: 12 }, (_, at) => seen({ x: x + 5.5 * Math.cos((at * Math.PI) / 6), y: y + 5.5 * Math.sin((at * Math.PI) / 6), z })), true),
@@ -182,8 +181,8 @@ function buttonKind(): ZipFigure {
   const out = (seen: Seen, seed: number) => round(seen, { x: edge + DEEP / 2 + 0.5, y: 0, z: LIES }, RIGHT, DEEP, BEAD / 2 - 0.6, seed, { color: 'base' })
   const right1 = loop1 + radius + 11
   const right2 = post1 + radius + 11
-  const flat = loop(open, loop1, right1, LIES, 5700)
-  const round2 = loop(closed, post1, right2, BEAD * 1.35, 6700)
+  const openLoop = loop(open, loop1, right1, LIES, 5700)
+  const closedLoop = loop(closed, post1, right2, BEAD * 1.35, 6700)
   return {
     width: 254 + right2 + 46,
     height: 132,
@@ -193,16 +192,16 @@ function buttonKind(): ZipFigure {
       ...post(open, post1, 5510),
       ...button(open, post1, 5600),
       ...end(open, { edge: right1, goes: 1, layers, seed: 5300 }),
-      flat.thread,
-      ...flat.beads.flatMap(({ marks }) => marks),
+      openLoop.thread,
+      ...openLoop.beads.flatMap(({ marks }) => marks),
       ...arrow(right1 + 48, 74),
       ...end(closed, { edge, goes: -1, layers, seed: 6000 }),
       ...end(closed, { edge: right2, goes: 1, layers, seed: 6300 }),
       ...out(closed, 6500),
-      round2.thread,
-      ...round2.beads.filter(({ y }) => y < 0).flatMap(({ marks }) => marks),
+      closedLoop.thread,
+      ...closedLoop.beads.filter(({ y }) => y < 0).flatMap(({ marks }) => marks),
       ...post(closed, post1, 6510),
-      ...round2.beads.filter(({ y }) => y >= 0).flatMap(({ marks }) => marks),
+      ...closedLoop.beads.filter(({ y }) => y >= 0).flatMap(({ marks }) => marks),
       ...button(closed, post1, 6600),
     ],
     numbers: [],

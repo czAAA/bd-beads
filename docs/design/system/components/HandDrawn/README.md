@@ -222,7 +222,7 @@ thread first comes out of is the "this one" color.
 - **`clasp-loop`:** the bead loop at the other end, the button's place in it a dashed `muted` circle.
 - **Metal:** `muted` at 38% over `page-ground` under the `ink` outline. A small loop is a bare `ink` circle, and a thread through it passes
   over its near half and behind its far one.
-- **Numbers:** beside a thread down a bead, 14px under one across it, in the middle of a bead with no thread drawn on it.
+- **Numbers:** beside a thread down a bead, 14px under one across it (10px on the toggle's smaller beads), in the middle of a bead with no thread drawn on it.
 
 ### Pen circle
 

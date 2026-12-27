@@ -134,7 +134,6 @@ defineProps<{
   fill: var(--page-ground);
 }
 
-/* A clasp's own parts. */
 .zip-drawing__metal {
   fill: color-mix(in srgb, var(--muted) 38%, var(--page-ground));
   stroke: var(--ink);
