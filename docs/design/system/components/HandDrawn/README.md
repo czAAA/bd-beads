@@ -191,9 +191,10 @@ each standing with its hole up, as in a ring that lies on a table. The end rows 
   its end and its hole; the far wall is 72% of its color over `bead-seam`; a few `muted` strokes at the right are the table.
 - **`peyote-zip`, face on:** the two ends flat, two beads deep, the second bead at 40% opacity, then pulled together. The bead the
   thread comes out of is the "this one" color, with no ring or marks.
-- **Thread:** it runs down the **middle of each bead, where the hole is**, over the bead with a `page-ground` casing, and straight
-  across the gap to the next, turning a third of the bead in from its top and bottom, so no bead's edge is hidden. In the closed
-  piece it is inside the beads: only its way over the top edge and its loose end show.
+- **Thread:** in at the **middle of a bead's top, where the hole is**, straight down its centre, out at the middle of its bottom,
+  then across to the next bead's top, each turn square with a 7px corner. It turns 4px above a bead and 5px below it, so it lies
+  beside the bead's edge, not on it. A `page-ground` casing parts it from the beads: all along on the ring, only inside the beads
+  face on. In the closed piece it is inside the beads: only its way over the top edge and its loose end show.
 - **Numbers:** beside the thread, 13px from the bead's middle, on the side away from the gap.
 
 ### Pen circle

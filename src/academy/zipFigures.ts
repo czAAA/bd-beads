@@ -30,10 +30,10 @@ const LONG = 1.3 / 1.6
 /** How far above the table the reader's eye is. */
 const TILT = (23 * Math.PI) / 180
 const [SIN, COS] = [Math.sin(TILT), Math.cos(TILT)]
-/** Where in a bead its thread turns over to the next, as a share of the bead from its top and its bottom. */
-const BEND = 0.33
-/** How round it turns. */
-const CORNER = 6
+/** How round the thread turns. */
+const CORNER = 7
+/** How far past a bead's hole it turns, so it lies beside the bead's edge and never on it. */
+const CLEAR = { above: 4, below: 5 }
 
 const layers = Array.from({ length: LAYERS }, (_, layer) => layer)
 const standsOut = (side: 'left' | 'right', layer: number) => (layer % 2 === 0) === (side === 'right')
@@ -44,38 +44,38 @@ interface Hole {
   bottom: Point
 }
 
-/** From `into`, where it enters the first bead: down the middle of each bead, then straight across to the next. It crosses a bead's side, never along its
- * top or bottom edge, so each bead keeps its outline. */
-function zigzag(into: Point, holes: readonly Hole[]): string {
-  const corners = holes.flatMap(({ top, bottom }, at): Point[] => {
-    const bend = (bottom.y - top.y) * BEND
-    return [...(at ? [{ x: top.x, y: top.y + bend }] : [into]), ...(at < holes.length - 1 ? [{ x: bottom.x, y: bottom.y - bend }] : [bottom])]
-  })
+/** A line through its points, each turn rounded. */
+function rounded(points: readonly Point[]): string {
   const towards = (from: Point, to: Point): Point => {
     const share = Math.min(CORNER / Math.hypot(to.x - from.x, to.y - from.y), 0.5)
     return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
   }
-  return corners
-    .map((corner, at) => {
-      const [before, after] = [corners[at - 1], corners[at + 1]]
-      if (!before || !after) return `L${corner.x} ${corner.y}`
-      const [into, out] = [towards(corner, before), towards(corner, after)]
-      return `L${into.x} ${into.y}Q${corner.x} ${corner.y} ${out.x} ${out.y}`
+  return points
+    .map((point, at) => {
+      const [before, after] = [points[at - 1], points[at + 1]]
+      if (!before) return `M${point.x} ${point.y}`
+      if (!after) return `L${point.x} ${point.y}`
+      const [into, out] = [towards(point, before), towards(point, after)]
+      return `L${into.x} ${into.y}Q${point.x} ${point.y} ${out.x} ${out.y}`
     })
     .join('')
 }
 
+/** In at each bead's top, down its middle and out at its bottom, then across to the next one's top. */
+const zigzag = (holes: readonly Hole[]): Point[] =>
+  holes.flatMap(({ top, bottom }, at) => [...(at ? [{ x: top.x, y: top.y - CLEAR.above }] : []), { x: bottom.x, y: bottom.y + CLEAR.below }])
+
 /** Over the top edge, from the bead the thread comes out of to the first it goes into. */
-const over = (from: Point, to: Point, rise: number) => `M${from.x} ${from.y}C${from.x} ${from.y - rise} ${to.x} ${to.y - rise} ${to.x} ${to.y}`
+const over = (from: Point, to: Point, rise: number): Point[] => [from, { x: from.x, y: from.y - rise }, { x: to.x, y: to.y - rise }]
 
 /** On the thread at the top of its way over, pointing right. */
 function head(from: Point, to: Point, rise: number): ZipMark {
-  const at = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise * 0.75 }
+  const at = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - rise }
   return { kind: 'head', d: `M${at.x - 4} ${at.y - 4.5}L${at.x + 5} ${at.y}L${at.x - 4} ${at.y + 4.5}Z` }
 }
 
-/** The thread over the beads, parted from them by its casing. */
-const thread = (d: string): ZipMark[] => [{ kind: 'casing', d }, { kind: 'thread', d }]
+/** The thread over the beads, parted from them by a casing, along all of it unless `cased` says where. */
+const thread = (d: string, cased: readonly string[] = [d]): ZipMark[] => [...cased.map((part): ZipMark => ({ kind: 'casing', d: part })), { kind: 'thread', d }]
 
 function strokes(from: readonly SketchStroke[], seed: number): ZipMark[] {
   return from.flatMap((stroke, at): ZipMark[] => {
@@ -84,11 +84,12 @@ function strokes(from: readonly SketchStroke[], seed: number): ZipMark[] {
   })
 }
 
-/** The whole run: `start`, then out of the last bead, round towards the right, and on to the needle. */
-function toNeedle(start: string, exit: Point, drop: number, degrees: number, seed: number): ZipMark[] {
-  const corner = { x: exit.x + drop, y: exit.y + drop }
-  const { solid, long, strokes: needle } = threaded(corner, heading(degrees))
-  return [...thread(`${start}L${exit.x} ${exit.y}Q${exit.x} ${corner.y} ${corner.x} ${corner.y}L${solid.x} ${solid.y}`), ...strokes([long, ...needle], seed)]
+/** The whole run: along `way`, out of the last bead, and on to the right to the needle. */
+function toNeedle(way: readonly Point[], drop: number, degrees: number, seed: number, cased?: readonly string[]): ZipMark[] {
+  const out = way.at(-1)!
+  const corner = { x: out.x, y: out.y + drop }
+  const { solid, long, strokes: needle } = threaded({ x: corner.x + drop, y: corner.y }, heading(degrees))
+  return [...thread(rounded([...way.slice(0, -1), corner, solid]), cased), ...strokes([long, ...needle], seed)]
 }
 
 /** The thread left hanging once the zip is done. */
@@ -120,10 +121,10 @@ function ring({ x, ground, bead, gap, seed }: { x: number; ground: number; bead:
     return { layer, at, angle, near: Math.cos(angle), up: (LAYERS - layer) * long }
   }
   type Place = ReturnType<typeof place>
-  /** The middle of a bead's top end, `out` px further from the ring's middle. */
-  const top = ({ angle, near, up }: Place, out = 0): Point => ({
-    x: x + (radius + out) * Math.sin(angle),
-    y: ground - radius * SIN + (radius + out) * near * SIN - up * COS,
+  /** The middle of a bead's top end. */
+  const top = ({ angle, near, up }: Place): Point => ({
+    x: x + radius * Math.sin(angle),
+    y: ground - radius * SIN + radius * near * SIN - up * COS,
   })
   const isEnd = ({ layer, at }: Place) => (layer % 2 ? at === AROUND - 1 : at === 0)
 
@@ -152,16 +153,15 @@ function ring({ x, ground, bead, gap, seed }: { x: number; ground: number; bead:
       ]
     })
   const last = AROUND - 1
-  /** Down the front of a bead, in its middle. */
-  const front = (layer: number, at: number): Hole => {
-    const from = top(place(layer, at), bead / 2)
-    return { top: from, bottom: { x: from.x, y: from.y + long * COS } }
+  const hole = (layer: number, at: number): Hole => {
+    const from = top(place(layer, at))
+    return { top: from, bottom: { x: from.x, y: from.y + long * COS + (bead / 2) * SIN } }
   }
   return {
     marks: [...table, ...beads],
     out: top(place(0, last)),
     into: top(place(0, 0)),
-    way: layers.map((layer) => front(layer, standsOut('right', layer) ? 0 : last)),
+    way: layers.map((layer) => hole(layer, standsOut('right', layer) ? 0 : last)),
   }
 }
 
@@ -173,11 +173,11 @@ function zipRing(): ZipFigure {
     height: 240,
     marks: [
       ...open.marks,
-      ...toNeedle(over(open.out, open.into, 26) + zigzag(open.into, open.way), open.way.at(-1)!.bottom, 12, 2, 81),
-      head(open.out, open.into, 26),
+      ...toNeedle([...over(open.out, open.into, 22), ...zigzag(open.way)], 6, 2, 81),
+      head(open.out, open.into, 22),
       ...arrow(268, 122),
       ...closed.marks,
-      ...thread(over(closed.out, closed.into, 11)),
+      ...thread(rounded([...over(closed.out, closed.into, 12), closed.into])),
       ...looseEnd(closed.way.at(-1)!.bottom, 10),
     ],
     numbers: [],
@@ -222,18 +222,21 @@ function peyoteZip(): ZipFigure {
   const open = ends({ x: 138, y: 44, open: 58, seed: 31 })
   const closed = ends({ x: 474, y: 44, open: 0, seed: 32 })
   // Seen from inside bead 1, which it comes up through.
-  const start = `M${open.out.bottom.x} ${open.out.bottom.y - 6}L${open.out.top.x} ${open.out.top.y}${over(open.out.top, open.way[0]!.top, 34).replace('M', 'L')}${zigzag(open.way[0]!.top, open.way)}`
+  const start = { x: open.out.bottom.x, y: open.out.bottom.y - 6 }
+  const way = [start, ...over(open.out.top, open.way[0]!.top, 24).slice(1), ...zigzag(open.way)]
+  // Only inside the beads: between them it lies close by their edges, which a casing would hide.
+  const cased = [open.out, ...open.way].map(({ top, bottom }, at) => rounded([{ x: top.x, y: top.y + 3 }, { x: bottom.x, y: bottom.y - (at ? 3 : 6) }]))
   const numbered = [{ ...open.out, side: -1 }, ...open.way.map((hole, at) => ({ ...hole, side: at % 2 ? -1 : 1 }))]
   return {
     width: 588,
     height: 312,
     marks: [
       ...open.marks,
-      ...toNeedle(start, open.way.at(-1)!.bottom, 16, 4, 91),
-      head(open.out.top, open.way[0]!.top, 34),
+      ...toNeedle(way, 15, 3, 91, cased),
+      head(open.out.top, open.way[0]!.top, 24),
       ...arrow(308, 156),
       ...closed.marks,
-      ...thread(over(closed.out.top, closed.way[0]!.top, 16)),
+      ...thread(rounded([...over(closed.out.top, closed.way[0]!.top, 16), closed.way[0]!.top])),
       ...looseEnd(closed.way.at(-1)!.bottom, 14),
     ],
     numbers: numbered.map(({ top, bottom, side }, at) => ({ label: String(at + 1), at: { x: top.x + side * NUMBER_ASIDE, y: (top.y + bottom.y) / 2 } })),
