@@ -35,12 +35,13 @@ One thread holds the ring closed now. If it wears through, the ring opens. Go th
 
 ## Hide the thread
 
-1. Turn at the edge: put the needle into the next bead along it, and go through the beads to the other edge.
-2. Turn there too, and go through three or four more beads. The turns hold the thread, so it can't slip out.
-3. Pull gently and cut the thread close to the last bead. The end goes back inside.
-4. Hide the tail from your first row the same way.
+Two loose ends are left: the thread on your needle and the tail from your first row. Both disappear inside the beads.
 
-A flat band's thread is hidden the same way: start from the bead it comes out of.
+1. Weave down through the row next to the join, turn at the edge, and come back up through three or four beads of the row after it. The turn keeps the thread from slipping out.
+2. Pull gently and cut close to the bead. The end slips back inside.
+3. Do the same with the tail, and your ring is done.
+
+Made a flat band? Hide its two ends the same way, starting with any row.
 
 ## Optional: add a knot
 
