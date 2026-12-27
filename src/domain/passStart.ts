@@ -1,9 +1,9 @@
-import { colorAt } from './canvas'
 import { nearestQuarterTurn } from './canvasOrientation'
 import { frameGeometryOf } from './frameGeometryOf'
 import type { FrameRef, GridPosition } from './grid'
-import { beadsOfLayer, frameById, type Layered } from './layerRecord'
-import { frameRowOrder, rowProgressOf } from './rowProgress'
+import { frameById, type Layered } from './layerRecord'
+import { pickUpOf } from './pickUp'
+import { frameRowOrder } from './rowProgress'
 import { frameAngleOf } from './table'
 
 export interface PassStart {
@@ -21,20 +21,17 @@ export interface PassStart {
 
 /** None for a join, a pass with no bead, or once every pass is done. */
 export function passStartOf(project: Layered, ref: FrameRef): PassStart | undefined {
-  if (!frameById(project, ref)) return undefined
+  const pickUp = pickUpOf(project, ref)
+  if (!pickUp) return undefined
+  const { pass } = pickUp
   const order = frameRowOrder(project, ref)
-  const pass = rowProgressOf(project, ref)
   const step = order.stepOf?.(pass)
-  if (pass >= order.count || step?.kind === 'join') return undefined
-  const beadMap = beadsOfLayer(project, ref)!
-  const listed = order.wordsOf?.(pass) ?? order.positionsOf(pass)
-  // A brick Drop's block is picked up stack by stack, not row by row.
-  const stacks = order.stacksOf?.(pass, listed)
-  const beads = (stacks?.flat() ?? listed).filter(({ row, column }) => colorAt(beadMap, row, column) !== null)
+  if (step?.kind === 'join') return undefined
+  const beads = pickUp.groups.flatMap(({ color, positions }) => (color === null ? [] : positions))
   const [position, second] = beads
   if (!position) return undefined
   // Along a stacked row is the way to the next stack's bead in the same row.
-  const next = stacks ? beads.find(({ row, column }) => row === position.row && column !== position.column) : second
+  const next = pickUp.stitches ? beads.find(({ row, column }) => row === position.row && column !== position.column) : second
   const start = { pass, position, beads, kind: step?.kind ?? ('row' as const) }
   // A Custom frame's pass goes to its next bead; one of a single bead keeps the way its row is worked.
   if (!order.stepOf) return { ...start, along: order.backwardOf?.(pass) ? -1 : 1 }

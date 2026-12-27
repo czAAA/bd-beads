@@ -4,6 +4,7 @@ import { isPair, settingsOf } from './frameShape'
 import { SECOND_EARRING_COLUMN } from './frameLayout'
 import { frameRowMarks, frameRowOrder } from './rowProgress'
 import { joinedNumbers } from './rowNumbers'
+import { runsBy } from './pickUp'
 import { frameQuarterTurnOf } from './table'
 import { frameWeave } from './layerWeave'
 import { beadsOfLayer, frameById } from './layerRecord'
@@ -174,13 +175,7 @@ function stackRuns(project: Project, beads: BeadMap, stacks: readonly GridPositi
 }
 
 function runsOf(letters: readonly (string | undefined)[]): WordRun[] {
-  const runs: WordRun[] = []
-  for (const letter of letters) {
-    const last = runs[runs.length - 1]
-    if (last && last.letter === letter) last.count += 1
-    else runs.push({ count: 1, letter })
-  }
-  return runs
+  return runsBy(letters, (letter) => letter).map((run) => ({ count: run.length, letter: run[0] }))
 }
 
 /** Each its corner pair's beads and then its singles; a corner of one bead is a single. */

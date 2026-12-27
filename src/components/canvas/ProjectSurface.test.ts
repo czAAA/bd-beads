@@ -819,12 +819,12 @@ describe('ProjectSurface', () => {
     // The second row woven holds no bead.
     await mountSurface(projectOf(20, 10, { beads, rowProgress: 1 }))
     const empty = context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)
-    expect(empty).toHaveLength(1)
+    expect(empty).toHaveLength(2)
 
     context.calls.length = 0
     await mountSurface(projectOf(20, 10, { beads, rowProgress: progress }))
-    // The marker is two strokes, its `marker` line and its `canvas` line: the rings round the beads in the pass (tickets 375, 376, 1031), over whatever else the overlay strokes.
-    expect(context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)).toHaveLength(1)
+    // The outline's two `marker` lines, the case color between them (ticket 1516), over whatever else the overlay strokes.
+    expect(context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)).toHaveLength(2)
   })
 
   describe('moving the canvas', () => {

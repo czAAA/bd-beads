@@ -15,7 +15,7 @@ import type { Project } from '../domain/project'
 import type { Selection } from '../domain/selection'
 import { DARK_THEME, DEFAULT_THEME, PROJECT_THEMES, flatLook } from './beadLook'
 import { GLINT_COLOR, ROW_MOTION } from './rowMotion'
-import { beadRoundness, type Technique } from '../domain/weave'
+import { type Technique } from '../domain/weave'
 import { recordingContext, shadowRecording } from '../testUtils/recordingContext'
 import { renderOverlay as renderOverlayWith } from './overlayRenderer'
 import { AREA_SHEET_OUTSET } from './frameHandles'
@@ -28,20 +28,15 @@ import { rulerLayout } from './rulers'
 import { canvasOf, frameOf, quarterTurnOf, withCanvas } from '../domain/layerRecord'
 import { withFrameSheet } from '../domain/frameSheet'
 import { withLayers } from '../testUtils/layerFields'
+import { outlinedBoxes, strokedShapes } from '../testUtils/rowOutlines'
 import { type BeadMap } from '../domain/canvas'
 import { MIRROR_OFF, type MirrorSetting } from '../domain/mirror'
 
-/** The rings round the current beads (ticket 375): the rounded rectangles of the first stroked path. */
+/** The draft look's rings round the current beads (ticket 375): the rounded rectangles of the first stroked path. */
 function ringRects(calls: ReturnType<typeof recordingContext>['calls']): ReturnType<typeof recordingContext>['calls'] {
   const stroke = calls.findIndex((call) => call.name === 'stroke')
   const begin = calls.slice(0, stroke).map((call) => call.name).lastIndexOf('beginPath')
   return calls.slice(begin, stroke).filter((call) => call.name === 'roundRect')
-}
-
-/** The `canvas` lines inside the rings (ticket 1031): the rounded rectangles of the second stroked path. */
-function caseRects(calls: ReturnType<typeof recordingContext>['calls']): ReturnType<typeof recordingContext>['calls'] {
-  const first = calls.findIndex((call) => call.name === 'stroke')
-  return ringRects(calls.slice(first + 1))
 }
 
 /** A test Project that draws no Row progress says `marks: false` on its Frame; the wrapper below hands that to the renderer as `rowMarks`, as an export does. */
@@ -141,124 +136,65 @@ describe('renderOverlay', () => {
   })
 
   describe('the row being woven (rows along the grid\'s rows)', () => {
-    it('strokes one ring path round the beads of the row a line, `marker` then `canvas`, and no line joins them (tickets 352, 376, 1031)', () => {
+    it('strokes one outline round the row\'s touching beads of one color: `marker`, the case color, `marker` (ticket 1516)', () => {
       const project = projectOf('loom', 4, 5, { currentRow: 2 })
-      const { context, calls, named } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      expect(named('stroke').map((call) => call.strokeStyle)).toEqual([DEFAULT_THEME.marker, DEFAULT_THEME.markerCase])
-      expect(ringRects(calls)).toHaveLength(4)
-      expect(caseRects(calls)).toHaveLength(4)
-    })
-
-    it('lays the `marker` line on the raised bead\'s edge, 1px outside the cell, and the `canvas` line directly inside it (tickets 1031, 1032)', () => {
-      // The raised bead's corner is the bead's own, 1px rounder.
-      const R = beadRoundness('peyote') * CELL_SIZE_PX + 1
-      const project = ownCell(projectOf('peyote', 5, 3, { currentRow: 0 }))
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      const [ring, line] = [ringRects(calls)[0]!.args, caseRects(calls)[0]!.args]
-      // Peyote 5 wide is woven from its first row, here y 0..20 (ticket 1488).
-      expect(ring).toEqual([0, 0, 20, 20, R - 1])
-      expect(line).toEqual([1.5, 1.5, 17, 17, R - 2.5])
+      expect(strokedShapes(calls).map(({ color, shapes }) => [color, shapes.length])).toEqual([[DEFAULT_THEME.marker, 1], [DEFAULT_THEME.markerCase, 1], [DEFAULT_THEME.marker, 1]])
+      expect(outlinedBoxes(calls)).toEqual([[0, 40, 80, 20]])
     })
 
-    it('rings every bead of the row on its raised edge, so two touching beads share one 2px `marker` line (tickets 375, 376, 1032)', () => {
-      const project = projectOf('loom', 3, 3, { currentRow: 1 })
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      const outline = ringRects(calls)
-      // Row 1 of a 3-wide loom: beads at x 0, 20, 40 and y 20, raised to -1..21 and so on, each line centred 1px inside that: the 2px lines of two neighbours both cover 19..21.
-      expect(outline.map((call) => call.args)).toEqual([[0, 20, 20, 20, 0], [20, 20, 20, 20, 0], [40, 20, 20, 20, 0]])
-    })
-
-    it('rings the painted beads alone, an empty edge column left out (ticket 1506)', () => {
+    it('leaves an empty edge column out (ticket 1506)', () => {
       const project = projectOf('peyote', 8, 3, { currentRow: 0 })
       const beads = Object.fromEntries([0, 1, 2].map((row) => [row, Object.fromEntries(Array.from({ length: 7 }, (_, column) => [column, '#e63746']))]))
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project: withLayers(project, { frame: { ...frameOf(project)!, beads } }), region: whole(project), zoom: 1 })
 
-      expect(ringRects(calls)).toHaveLength(7)
+      expect(outlinedBoxes(calls)).toEqual([[0, 0, 140, 30]])
     })
 
-    it('rings only the peyote beads woven in the current pass (ticket 375)', () => {
+    it('outlines only the peyote beads woven in the current pass (ticket 375)', () => {
       // Pass 1 is the first half of the second row woven: the beads at even positions.
       const project = projectOf('peyote', 5, 3, { currentRow: 1 })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      expect(ringRects(calls)).toHaveLength(3)
+      expect(outlinedBoxes(calls)).toHaveLength(3)
     })
 
-    it('lets the last row\'s rings reach 1px past the Project\'s edge, as its raised beads do', () => {
-      const project = projectOf('loom', 4, 5, { currentRow: 4 })
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      // Row 4 is y 80..100, the Project's own edge: the raised bead and its ring reach 1px past it (ticket 1032).
-      expect(ringRects(calls)[1]!.args).toEqual([20, 80, 20, 20, 0])
-    })
-
-    it('rings a brick stitch row where it sits, half a bead across', () => {
+    it('outlines a brick stitch row where it sits, half a bead across', () => {
       const brick = projectOf('brick', 3, 4, { currentRow: 1 })
       const { context, calls } = recordingContext()
       renderOverlay(context, { project: brick, region: whole(brick), zoom: 1 })
 
       // Woven from the last of 4 rows: pass 1 is row 2, an unshifted one.
-      expect(ringRects(calls)[0]!.args.slice(0, 2)).toEqual([0, 40])
+      expect(outlinedBoxes(calls)).toEqual([[0, 40, 60, 20]])
     })
 
-    it('rings each peyote bead with its raised corner radius, less the half stroke', () => {
-      // The raised bead's corner is 1px rounder, its ring's centre 1px in: the bead's own radius.
-      const R = beadRoundness('peyote') * CELL_SIZE_PX
-      const project = ownCell(projectOf('peyote', 5, 3, { currentRow: 0 }))
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      expect(ringRects(calls).map((call) => call.args[4])).toEqual([R, R, R, R, R])
-    })
-
-    it('marks the whole row, its empty positions too (ticket 1251)', () => {
+    it('marks the whole row, its empty positions too, each stretch of them on its own (ticket 1251)', () => {
       const base = projectOf('loom', 3, 3, { currentRow: 1 })
       const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: { 1: '#e63746' }, 1: { 0: '#e63746', 2: '#e63746' } } } })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      expect(ringRects(calls).map((call) => call.args.slice(0, 2))).toEqual([[0, 20], [20, 20], [40, 20]])
-    })
-
-    it("rings a round bead's empty position in the painted one's shape (ticket 1252)", () => {
-      const made = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 3, unit: 'beads' } })
-      const project = withLayers(made, { frame: { ...frameOf(made)!, beads: { 0: { 2: '#e63746' }, 1: { 0: '#e63746' } } }, rowProgress: 1 })
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      const radii = ringRects(calls).map((call) => call.args[4])
-      expect(radii).toHaveLength(3)
-      expect(new Set(radii).size).toBe(1)
+      expect(outlinedBoxes(calls)).toEqual([[0, 20, 20, 20], [20, 20, 20, 20], [40, 20, 20, 20]])
     })
 
     it('marks a pass with no beads (ticket 1251)', () => {
       const project = projectOf('loom', 3, 3, { currentRow: 1 }, 0, false)
-      const { context, named } = recordingContext()
+      const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      expect(named('stroke')).toHaveLength(2)
+      expect(outlinedBoxes(calls)).toEqual([[0, 20, 60, 20]])
     })
 
-    it('rings nothing for a row that is not there', () => {
+    it('outlines nothing for a row that is not there', () => {
       const project = projectOf('loom', 4, 4, { currentRow: 9 })
       const { context, named } = recordingContext()
 
@@ -398,7 +334,7 @@ describe('renderOverlay', () => {
   })
 
   describe('the pass being woven on a Custom frame (ticket 0594)', () => {
-    it('rings each bead of the current round turned to its panel\'s angle, empty ones too', () => {
+    it('outlines each bead of the current round turned to its panel\'s angle, empty ones too, and ties those of one color', () => {
       const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })) })
       const placed = changeFrame(open, { custom: { shape: 'triangle', size: 4, centre: { row: 20, column: 20 } } }, frameIdIn(open))
       if (placed.kind !== 'changed') throw new Error('expected a Triangle')
@@ -410,18 +346,17 @@ describe('renderOverlay', () => {
       renderOverlay(context, { project, region: whole(project), zoom: 1, space: spaceOf(project, true, frameIdIn(project)) })
 
       expect(named('rotate').map((call) => call.args[0])).toEqual(expect.arrayContaining(round.map(({ angle }) => angle)))
-      // Each ring turned with its bead has both its lines (ticket 1031).
-      expect(named('stroke').map((call) => call.strokeStyle)).toEqual(Array(round.length).fill([DEFAULT_THEME.marker, DEFAULT_THEME.markerCase]).flat())
-      // Each turned bead is raised in its own box, centred on its place: its `marker` line 1px outside it (ticket 1032).
-      // Its box turned in its points (ticket 1265): the line, 10px each way from the middle, starts and ends mid top side.
-      const marker = calls.filter((call, at) => call.name === 'lineTo' && calls[at + 1]?.name === 'stroke' && calls[at + 1]!.strokeStyle === DEFAULT_THEME.marker)
-      const tops = round.map((position) => {
-        const { box, angle } = frameGeometryOf(project, frameIdIn(project)).place(position)!
-        const centre = { x: (box.x + box.width / 2) * CELL_SIZE_PX, y: (box.y + box.height / 2) * CELL_SIZE_PX }
-        return [centre.x + 10 * Math.sin(angle), centre.y - 10 * Math.cos(angle)]
+      const strokes = strokedShapes(calls)
+      const { marker, markerCase } = DEFAULT_THEME
+      expect(strokes.map(({ color }) => color)).toEqual([marker, markerCase, marker, markerCase, marker])
+      // Each outline goes round its own bead's middle, turned with it (its corners are half the turned box away).
+      const middles = strokes[0]!.shapes.map((points) => points.slice(1, 5)).map((corners) => [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis]!, 0) / 4))
+      const centres = round.map((position) => {
+        const { box } = frameGeometryOf(project, frameIdIn(project)).place(position)!
+        return [(box.x + box.width / 2) * CELL_SIZE_PX, (box.y + box.height / 2) * CELL_SIZE_PX]
       })
-      const sorted = (points: unknown[][]) => points.map((point) => point.map((value) => Math.round((value as number) * 100) / 100).join()).sort()
-      expect(sorted(marker.map((call) => call.args))).toEqual(sorted(tops))
+      const sorted = (points: number[][]) => points.map((point) => point.map((value) => Math.round(value * 100) / 100).join()).sort()
+      expect(sorted(middles)).toEqual(sorted(centres))
     })
 
     it('glints the round just finished one bead at a time in its Row order, each turned to its panel (ticket 0730)', () => {
@@ -480,7 +415,7 @@ describe('renderOverlay', () => {
       expect(turnedMidPath(calls)).toEqual([])
     })
 
-    it('changes none on a Custom frame either: its rings, shadows, glints and hover preview', () => {
+    it('changes none on a Custom frame either: its outlines, shadows, glints and hover preview', () => {
       const project = triangle()
       const preview = { cells: frameLayoutOf(frameOf(project)!)!.positions.slice(0, 3).map(({ row, column }) => ({ row, column, layer: frameIdIn(project) })), color: '#e63746' }
       for (const color of [preview.color, null]) {
@@ -505,7 +440,7 @@ describe('renderOverlay', () => {
       const project = turned(projectOf('loom', 5, 8, { currentRow: 3 }), 1)
       const { calls } = drawn(project)
 
-      expect(ringRects(calls).map((call) => call.args.slice(2, 4))).toEqual(Array(5).fill([20, 20]))
+      expect(outlinedBoxes(calls)).toEqual([[expect.any(Number), expect.any(Number), 20, 100]])
       // Only the raised beads themselves are still drawn turned.
       expect(calls.filter((call) => call.name === 'rotate')).toHaveLength(5)
     })
@@ -590,18 +525,6 @@ describe('renderOverlay', () => {
 
       expect(screen.named('roundRect')[0]!.args).toEqual([0, 0, 20, expect.closeTo(26.67, 1), 6])
       expect(contrast.named('roundRect')[0]!.args).toEqual([0.5, 0.5, 19, expect.closeTo(25.67, 1), 9.5])
-    })
-
-    it('rings a touching round bead by its own corner, not as a pill (ticket 1252)', () => {
-      const made = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 3, unit: 'beads' } })
-      const painted = onLayer(made, frameIdIn(made), (view) => paintCells(view, [{ row: 0, column: 0 }, { row: 1, column: 0 }], '#e63746'))
-      const project = moveToRow(painted, 1, frameIdIn(painted))
-      const { context, calls } = recordingContext()
-
-      renderOverlay(context, { project, region: whole(project), zoom: 1 })
-
-      // The raised bead is 22 wide: 30% of that, less the ring line's 1px to its centre.
-      expect(ringRects(calls)[0]!.args[4]).toBeCloseTo(5.6)
     })
 
     it('follows a shifted peyote column and rounds its outline (ticket 0734)', () => {
@@ -1303,7 +1226,7 @@ describe('the overlay of a Frame woven in its own Technique (ticket 492)', () =>
     return withLayers(base, { frame: { ...frameOf(base)!, technique: 'peyote', row: 2, column: 3 } })
   }
 
-  it('rings the current pass in the Frame\'s Weave, drawn from its own first position\'s corner', () => {
+  it('outlines the current pass in the Frame\'s Weave, drawn from its own first position\'s corner', () => {
     const project = mixed()
     const { context, calls } = recordingContext()
 
@@ -1311,8 +1234,7 @@ describe('the overlay of a Frame woven in its own Technique (ticket 492)', () =>
 
     expect(calls.find((call) => call.name === 'translate')?.args).toEqual([0, 0])
     // 3 wide, so woven from the first row: pass 1 is row 1's two edge beads, in the columns not shifted.
-    const rings = ringRects(calls).map((call) => call.args as number[])
-    expect(rings.map(([x, y]) => [x!, y!])).toEqual([[0, 20], [40, 20]])
+    expect(outlinedBoxes(calls)).toEqual([[0, 20, 20, 20], [40, 20, 20, 20]])
   })
 
   it('outlines a Selection of the Frame inside the Frame\'s layer and one of the Canvas outside it', () => {

@@ -207,9 +207,9 @@ describe('the numbers of a ruled box', () => {
 
   it('line up on the dots’ line, whatever the digits: a 1-digit row number is as far from the beads as a 2-digit one', () => {
     // At 70% a 12-row ruler's step is 5, so 1, 5 and 12 carry numbers and the other beads dots.
-    const { labels, dots } = framed({ ...frame, rows: 12 }, { zoom: 0.7 })
-    const left = labels.filter((l) => l.axis === 'row' && l.x < 0)
-    const leftDots = dots.filter((d) => d.axis === 'row' && d.x < 0)
+    const { labels, dots } = framed({ ...frame, rows: 12 }, { zoom: 0.7, scroll: { x: -50, y: 0 } })
+    const left = labels.filter((l) => l.axis === 'row' && l.x < 50)
+    const leftDots = dots.filter((d) => d.axis === 'row' && d.x < 50)
 
     expect(left.map((l) => l.text)).toEqual(['1', '5', '12'])
     expect(new Set(left.map((l) => l.x)).size).toBe(1)
@@ -698,7 +698,7 @@ describe('frameNumberBands', () => {
   }
 
   it('is the widest row number on the left and a column number\'s height on top (ticket 1169)', () => {
-    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 46, top: 10, right: 22 })
+    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 48.2, top: 10, right: expect.closeTo(24.2) })
   })
 
   it('keeps no room for a needle where the row marks are hidden (ticket 1512)', () => {
@@ -707,16 +707,16 @@ describe('frameNumberBands', () => {
   })
 
   it('numbers the columns on the left and the rows on top on a Frame seen turned a quarter', () => {
-    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 38, bottom: 22 })
+    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 40.2, bottom: expect.closeTo(24.2) })
   })
 
   it('does not follow the Canvas turned alone: the Frame\'s own turn is what is seen (spec 1234)', () => {
     const upright = subject({ row: 0, column: 0, rows: 120, columns: 30 })
-    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 46, top: 10, right: 22 })
+    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 48.2, top: 10, right: expect.closeTo(24.2) })
   })
 
   it('takes a turned three-digit column number\'s length on top', () => {
-    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 34, top: 18, right: 22 })
+    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 36.2, top: 18, right: expect.closeTo(24.2) })
   })
 
   it('is none without a Frame', () => {
@@ -943,7 +943,7 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     const made = earring('brick', { ...settings, fringeLength: 12 })
     const ref = frameIdIn(made)
     // Two digits down the fringe, one line across the strands.
-    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 40, top: 10, right: 22 })
-    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 38, bottom: 22 })
+    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 42.2, top: 10, right: expect.closeTo(24.2) })
+    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 40.2, bottom: expect.closeTo(24.2) })
   })
 })
