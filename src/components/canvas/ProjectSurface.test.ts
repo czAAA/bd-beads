@@ -823,7 +823,7 @@ describe('ProjectSurface', () => {
 
     context.calls.length = 0
     await mountSurface(projectOf(20, 10, { beads, rowProgress: progress }))
-    // The outline's two `marker` lines, a dark one between them (ticket 1516), over whatever else the overlay strokes.
+    // The outline's two `marker` lines, the case color between them (ticket 1516), over whatever else the overlay strokes.
     expect(context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)).toHaveLength(2)
   })
 

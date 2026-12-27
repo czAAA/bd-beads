@@ -4,7 +4,7 @@ import { beadsOfLayer, frameById, type Layered } from './layerRecord'
 import { frameRowOrder, rowProgressOf } from './rowProgress'
 
 /** Beads of one color picked up one after another, the first of them first; a null color is empty positions. */
-export interface ColorGroup {
+interface ColorGroup {
   color: string | null
   positions: readonly GridPosition[]
 }

@@ -6,8 +6,6 @@ import { bodyCorner, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { cornerOf, folded, inLayer, RAISE_PX, turnedPoint, type PassCell } from './passCells'
 
-// The current row's outlines, ties and stitch lines (ticket 1516; BeadBoard card, Current row marks).
-
 /** In screen px at 100% zoom. `inset` is from the raised bead's edge in to the line's outer side; the lines overlap a
  * little, so nothing shows between them. */
 const LINES = [
@@ -16,6 +14,7 @@ const LINES = [
   { color: 'marker', width: 1.5, inset: 2.5 },
 ] as const
 const TIE_PX = { width: 2.5, case: 1, into: 2 } as const
+/** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the outline does. */
 const STITCH_PX = { width: 2.25, case: 1 } as const
 /** Of the bead's short side, from its middle to where a stitch line stops short of its Letter. */
 const LETTER_ROOM = 0.36
