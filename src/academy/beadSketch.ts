@@ -4,7 +4,7 @@ import { DELICA_BOX, FILL_OFFSET, type Point } from './handDrawn'
 
 /** Most beads are `base`; `this-one` is the bead the text is about, at most one per Drawing; `second` is a second
  * pattern color. */
-type Role = 'base' | 'this-one' | 'second'
+export type Role = 'base' | 'this-one' | 'second'
 
 /** `at` is its box's top left (`DELICA_BOX`). */
 interface SketchBead {

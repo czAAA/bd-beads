@@ -1,18 +1,16 @@
-import { heading, threaded, type SketchStroke } from './beadSketch'
+import { heading, threaded, type Role, type SketchStroke } from './beadSketch'
 import { smoothPath, wobblyLine, wobblyShape, type Point } from './handDrawn'
 
-// The Drawings of "Zip the ends": a ring of peyote standing on a table, open and closed, its two ends face on, where the
-// needle goes in to start back, and the knot that holds the thread's end.
-// Every bead stands with its hole up, and the thread runs down the middle of it, where the hole is. The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and 4; layer 0 is the top edge.
+// The Drawings of "Zip the ends" (HandDrawn card). The left end stands out in layers 1, 3 and 5, the right end in 0, 2 and
+// 4; layer 0 is the top edge.
 
 type Kind = 'body' | 'end' | 'hole' | 'table' | 'way' | 'casing' | 'thread' | 'long' | 'needle' | 'eye' | 'head' | 'knot'
-type BeadColor = 'base' | 'second' | 'this-one'
 
 interface ZipMark {
   kind: Kind
   d: string
   /** A bead's own, for its body and its end. */
-  color?: BeadColor
+  color?: Role
   /** `far`: the inside of the ring's far wall. `rest`: the piece going on past what the Drawing is about. */
   tone?: 'far' | 'rest'
 }
@@ -45,7 +43,6 @@ interface Hole {
   bottom: Point
 }
 
-/** A line through its points, each turn rounded. */
 function rounded(points: readonly Point[]): string {
   const towards = (from: Point, to: Point): Point => {
     const share = Math.min(CORNER / Math.hypot(to.x - from.x, to.y - from.y), 0.5)

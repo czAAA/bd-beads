@@ -25,7 +25,6 @@ const theme = useResolvedTheme()
 
 <template>
   <a class="article-card" :href="academyUrl(pagesBase(), shown.slug, stage)" :lang="shown.fallback ? 'en' : undefined" data-testid="academy-card">
-    <!-- A Drawing is light in every theme. -->
     <span class="article-card__picture" :class="{ 'light-sheet': picture && 'drawing' in picture }">
       <img v-if="picture && 'file' in picture" :src="pictureUrl(picture.file, theme)" alt="" />
       <component :is="DRAWINGS[picture.drawing]" v-else-if="picture" unnumbered class="article-card__drawing" :style="{ zoom: picture.zoom }" />
