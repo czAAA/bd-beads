@@ -152,7 +152,7 @@ there; a Drawing moves to it when its Article is next reworked.
 
 ### Bead sizes
 
-`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows the Article's bead twice, at one scale (owner, 2026-12-25):
+`::drawing[bead-sizes]` (`src/academy/BeadSizes.vue`) shows one bead twice, at one scale (owner, 2026-12-25):
 
 - **From its side:** the bead in the "this one" color with no ring or marks, a short thread through it, its height beside it and its length under it.
 - **From its end:** a circle of the same height, the hole open to the page in its middle, its depth under it. It says that a Delica is a cylinder.
@@ -161,6 +161,17 @@ there; a Drawing moves to it when its Article is next reworked.
 - **Name:** centred under both, the shape in `type-control`, the brand and size in `type-meta-small`, `muted`.
 
 No needle and no other bead stands beside it.
+
+### Round and Cube
+
+**Awaiting the owner's sign-off** (drawn 2026-12-27). Bead sizes for the other shapes, `bead-sizes-round-miyuki`, `bead-sizes-round-toho` and
+`bead-sizes-cube` (`src/academy/beadForms.ts`), in the same pen and at the Delica's scale, 29px to 1 mm. Every other Drawing keeps Delica 11/0.
+
+- **Round:** from its side a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
+- **Cube:** from its side a square with near-sharp corners and a bevel line along all four sides; from its end a square whose hole is a
+  smaller square standing on its corner.
+- **`::drawing[bead-shapes]`** (`src/academy/BeadShapes.vue`): a Cube, a Round (TOHO 11/0) and a Delica on one thread, base color, each
+  name under it in `type-control`, `ink`. On a card the names go.
 
 ### Thread length
 

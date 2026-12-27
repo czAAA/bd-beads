@@ -20,7 +20,7 @@ describe('the Academy’s articles (ticket 1392)', () => {
   // article adds its own, so none is missing unnoticed.
   it('lists every article and language that falls back to English', () => {
     const fallbacks = articlesIn('en').flatMap(({ slug }) => LOCALES.filter((locale) => articleIn(slug, locale)!.fallback).map((locale) => ({ slug, locale })))
-    expect(fallbacks).toEqual([])
+    expect(fallbacks).toEqual(LOCALES.filter((locale) => locale !== 'en').map((locale) => ({ slug: 'bead-shapes', locale })))
   })
 
   it('shows a language its own file, and the English one with the fallback marked where it has none', () => {
