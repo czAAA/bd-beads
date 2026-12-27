@@ -18,6 +18,7 @@ function mountTable(overrides: Partial<AppShortcutTableDeps> = {}) {
     cancelColorPick: () => false,
     leaveMirrorMode: () => false,
     collapseFrame: () => false,
+    clearThread: () => false,
     onPickColorKey: vi.fn(),
     backOutOfSelect: vi.fn(() => false),
     onUndo: vi.fn(),
@@ -256,6 +257,14 @@ describe('useAppShortcutTable', () => {
     press({ key: 'Escape' })
     expect(expanded.deps.collapseFrame).toHaveBeenCalled()
     expect(expanded.deps.onSelectTool).not.toHaveBeenCalled()
+  })
+
+  it('Escape clears the thread through the current row before anything else (ticket 1519)', () => {
+    const { deps } = mountTable({ clearThread: vi.fn(() => true), cancelColorPick: vi.fn(() => true), collapseFrame: vi.fn(() => true) })
+    press({ key: 'Escape' })
+    expect(deps.clearThread).toHaveBeenCalledOnce()
+    expect(deps.cancelColorPick).not.toHaveBeenCalled()
+    expect(deps.collapseFrame).not.toHaveBeenCalled()
   })
 
   it('Escape leaves the tool alone when it dismissed something', () => {

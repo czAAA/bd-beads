@@ -93,6 +93,9 @@ export const canvas = {
     beadOrder: 'Bead order',
     /** Why those switches are off. */
     rowMarksHidden: 'Row marks are hidden.',
+    /** A press on the needle at the current row, and on the button in its place while the thread shows. */
+    showThread: 'Show the thread',
+    clearThread: 'Clear the thread',
   },
   removeLine: {
     rowTitle: 'Remove row?',

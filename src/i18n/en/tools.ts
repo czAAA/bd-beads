@@ -171,6 +171,8 @@ export const tools = {
     frameFromStarter: 'Make a Frame from a Starter in the middle of the view.',
     resetProgress: 'Clear every row marked done and start again from the first.',
     noProgressToReset: 'No rows are marked done yet.',
+    showThread: 'The needle goes through this row once, the way you thread it.',
+    clearThread: 'The row goes back to how it was.',
     moveFrame: 'Drag to move the Frame together with its beads.',
     rowProgressLockedFrame: 'Rows are marked done. Reset progress to change the Frame.',
     frameSizeLocked: 'Rows are marked done. Reset progress to change the size.',

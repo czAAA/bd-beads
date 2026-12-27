@@ -77,6 +77,8 @@ export const canvas: CanvasTranslations = {
     colorCounts: '颜色计数',
     beadOrder: '穿珠顺序',
     rowMarksHidden: '行标记已隐藏。',
+    showThread: '显示走线',
+    clearThread: '清除走线',
   },
   removeLine: {
     rowTitle: '删除这一行？',

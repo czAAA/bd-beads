@@ -77,6 +77,8 @@ export const canvas: CanvasTranslations = {
     colorCounts: 'Лік за кольорами',
     beadOrder: 'Порядок бісерин',
     rowMarksHidden: 'Позначки рядів сховано.',
+    showThread: 'Показати нитку',
+    clearThread: 'Прибрати нитку',
   },
   removeLine: {
     rowTitle: 'Видалити ряд?',

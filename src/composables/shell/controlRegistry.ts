@@ -38,6 +38,8 @@ export interface ControlDeps {
   /** Dismisses the paste preview, else clears the Selection; true if either was there. */
   backOutOfSelect: () => boolean
   collapseFrame: () => boolean
+  /** Of the current row; true if it was shown. */
+  clearThread: () => boolean
   onUndo: () => void
   onRedo: () => void
   onSelectTool: (tool: Tool) => void
@@ -244,6 +246,7 @@ export const CONTROLS: readonly ControlAction[] = [
     chords: [{ key: 'Escape', shift: 'any', label: 'Esc' }],
     allowWhileTyping: true,
     run: (deps) => {
+      if (deps.clearThread()) return
       if (deps.cancelColorPick()) return
       if (deps.leaveMirrorMode()) return
       if (deps.backOutOfSelect()) return
@@ -606,6 +609,9 @@ export const CONTROLS: readonly ControlAction[] = [
     },
     disabledBody: (t: Translations) => t.tooltips.noProgressToReset,
   }),
+  // The needle the canvas draws, and the button in its place while the thread shows.
+  unkeyed('show-thread', (t) => t.rowProgress.showThread, 'rowProgress', { body: (t) => t.tooltips.showThread }),
+  unkeyed('clear-thread', (t) => t.rowProgress.clearThread, 'rowProgress', { icon: 'reset', body: (t) => t.tooltips.clearThread, shownKey: 'Esc' }),
   unkeyed('color-counts', (t) => t.rowProgress.colorCounts, 'rowProgress', withRowMarksShown),
   unkeyed('bead-order', (t) => t.rowProgress.beadOrder, 'rowProgress', withRowMarksShown),
   unkeyed('fit-to-drawing', (t) => t.frame.fitToDrawing, 'canvas', {

@@ -77,6 +77,8 @@ export const canvas: CanvasTranslations = {
     colorCounts: 'Liczba w kolorze',
     beadOrder: 'Kolejność koralików',
     rowMarksHidden: 'Oznaczenia rzędów są ukryte.',
+    showThread: 'Pokaż nić',
+    clearThread: 'Usuń nić',
   },
   removeLine: {
     rowTitle: 'Usunąć rząd?',

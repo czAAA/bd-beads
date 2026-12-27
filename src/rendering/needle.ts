@@ -58,6 +58,17 @@ export function drawNeedle(context: DrawingContext, needle: Needle, theme: Proje
     context.bezierCurveTo(first.x, first.y, second.x, second.y, end.x, end.y)
     context.stroke()
   }
+  context.restore()
+  drawNeedleBody(context, needle, theme)
+}
+
+export function drawNeedleBody(context: DrawingContext, needle: Needle, theme: ProjectTheme): void {
+  const { scale } = needle
+  const at = (back: number, off = 0) => from(needle, back, off)
+  context.save()
+  context.setLineDash([])
+  context.lineCap = 'round'
+  context.lineJoin = 'round'
 
   const [point, upper, heel, round, lower, under] = [at(0), at(9, 1.5), at(21, 2.2), at(NEEDLE_PX.body), at(21, -2.2), at(9, -1.5)]
   context.beginPath()

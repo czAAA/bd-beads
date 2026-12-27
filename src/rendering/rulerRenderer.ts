@@ -4,6 +4,7 @@ import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgre
 import type { DrawingContext } from './beadLook'
 import type { RulerScale } from './rulerScale'
 import { drawNeedle, drawNumberLine } from './needle'
+import { drawThread, threadLine, type RowThread } from './threadRun'
 import { shownBox, type RuledBox, type RulerDot, type RulerLabel, type RulerLayout } from './rulers'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
 import { layoutPosition } from '../domain/frameLayout'
@@ -34,6 +35,8 @@ export interface RulerDrawInput {
   rowMarks?: boolean
   /** The needle's and the number lines' opacity, under 1 while the row marks are dimmed. */
   markAlpha?: number
+  /** Through the current row, in the resting needle's place. */
+  thread?: RowThread
   /** The pass the marker left and the ms since the press, so the pill and the tick glide on from it, or fade out
    * once every pass is done. */
   glide?: { from: number; elapsed: number }
@@ -207,9 +210,15 @@ export function drawRulers(context: DrawingContext, input: RulerDrawInput, ref: 
     if (box.outlined !== false) strokeBoxLine(context, box, surface, theme)
   }
   const marked = rowMarks && layout.passMark
-  const { markAlpha = 1 } = input
+  const { markAlpha = 1, thread } = input
   // Under the headers, which hide the beads it lies by.
-  if (marked && layout.needle) faded(context, markAlpha, () => drawNeedle(context, layout.needle!, looks.frame.theme))
+  const { needle } = layout
+  if (marked && needle) {
+    faded(context, markAlpha, () => {
+      if (thread) drawThread(context, threadLine(project, ref, surface, thread.path, needle.scale), thread.share, needle.scale, looks.frame.theme)
+      else drawNeedle(context, needle, looks.frame.theme)
+    })
+  }
   // The paper under numbers held at the expanded room's edge: the beads run on beneath it.
   context.fillStyle = theme.margin.fill
   for (const header of layout.headers) context.fillRect(header.x, header.y, header.width, header.height)

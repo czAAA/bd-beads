@@ -157,6 +157,8 @@ export const tools: ToolsTranslations = {
     frameFromStarter: 'Crea un marco desde un punto de partida en el centro de la vista.',
     resetProgress: 'Borra todas las filas marcadas como terminadas y empieza de nuevo desde la primera.',
     noProgressToReset: 'Aún no hay filas marcadas como terminadas.',
+    showThread: 'La aguja recorre esta fila una vez, tal como va el hilo.',
+    clearThread: 'La fila vuelve a como estaba.',
     moveFrame: 'Arrastra para mover el marco junto con sus cuentas.',
     rowProgressLockedFrame: 'Hay filas marcadas como terminadas. Reinicia el progreso para cambiar el marco.',
     frameSizeLocked: 'Hay filas marcadas como terminadas. Reinicia el progreso para cambiar el tamaño.',

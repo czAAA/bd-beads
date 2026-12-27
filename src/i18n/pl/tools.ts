@@ -159,6 +159,8 @@ export const tools: ToolsTranslations = {
     frameFromStarter: 'Tworzy ramkę ze startera pośrodku widoku.',
     resetProgress: 'Czyści wszystkie rzędy oznaczone jako gotowe i zaczyna od pierwszego.',
     noProgressToReset: 'Żaden rząd nie jest jeszcze oznaczony jako gotowy.',
+    showThread: 'Igła przejdzie raz przez ten rząd tak, jak biegnie nić.',
+    clearThread: 'Rząd wróci do poprzedniego wyglądu.',
     moveFrame: 'Przeciągnij, aby przesunąć ramkę razem z koralikami.',
     rowProgressLockedFrame: 'Rzędy są oznaczone jako gotowe. Zresetuj postęp, aby zmienić ramkę.',
     frameSizeLocked: 'Rzędy są oznaczone jako gotowe. Zresetuj postęp, aby zmienić rozmiar.',

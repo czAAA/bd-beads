@@ -26,7 +26,7 @@ Las notas bajo los colores dicen dónde está la fila 1 en el dibujo y, para el 
 
 ## Sigue tu sitio en la app
 
-Abre el proyecto en una tableta o un portátil junto a tus cuentas. Debajo del marco, en la hoja que lo rodea, está la tira del **progreso por filas**. Las cuentas de la fila en la que estás tienen un círculo alrededor y aparecen un poco levantadas; las filas que marcaste como terminadas se ven atenuadas. Una agujita dibujada señala la cuenta por la que empieza la fila. El número en una cuenta dice cuántas de ese color ensartas seguidas.
+Abre el proyecto en una tableta o un portátil junto a tus cuentas. Debajo del marco, en la hoja que lo rodea, está la tira del **progreso por filas**. Las cuentas de la fila en la que estás tienen un círculo alrededor y aparecen un poco levantadas; las filas que marcaste como terminadas se ven atenuadas. Una agujita dibujada señala la cuenta por la que empieza la fila. Tócala y recorrerá la fila tal como va el hilo. El número en una cuenta dice cuántas de ese color ensartas seguidas.
 
 - **«Fila terminada»** marca la fila en la que estás y pasa a la siguiente.
 - **«Atrás una fila»** retrocede una, si pulsaste «Fila terminada» demasiado pronto o deshiciste una fila.

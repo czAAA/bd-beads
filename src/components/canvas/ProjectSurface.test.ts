@@ -32,6 +32,8 @@ import { findBead } from '../../domain/beads'
 import { scaledBead } from '../../testUtils/squareBead'
 import { moveToRow, resetRowProgress, rowProgressOf } from '../../domain/rowProgress'
 import type { RowPress } from '../../composables/project/useRowOps'
+import type { NeedleAnchor } from './needleAnchor'
+import { threadPathOf } from '../../domain/threadPath'
 import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
 import { PATTERN_DONE_MS, ROW_MOTION } from '../../rendering/rowMotion'
 import { FRAME_TURN_MS } from '../../rendering/frameTurn'
@@ -2676,6 +2678,128 @@ describe('ProjectSurface with a Frame', () => {
       expect(redShown()).toBe(true)
       await at(ROW_MOTION.patternDoneDelay)
       expect(patternDone(wrapper).exists()).toBe(false)
+    })
+  })
+
+  describe('the thread through the current row (ticket 1519)', () => {
+    /** A brick stitch row of two by six beads, whose resting needle has a curl of thread and its stacks stitch lines. */
+    function threaded(columns = 6) {
+      const project = projectOf(columns, 4, { frame: { ...frameOf(projectOf(columns, 4, {}, 'brick'))!, techniqueSettings: { brickDrop: 2 } } }, 'brick')
+      const painted = withFrameGrid(project, frameGrid(project).map((cells) => cells.map(() => ({ color: '#e63746' }))))
+      return { project: painted, thread: { frame: frameIdIn(painted), path: threadPathOf(painted, frameIdIn(painted))! } }
+    }
+    const thread = () => context.named('stroke').filter(({ strokeStyle }) => strokeStyle === DEFAULT_THEME.thread).length
+    const curls = () => context.named('bezierCurveTo').length
+    /** How far right the thread reaches. */
+    const reach = () => Math.max(...context.named('lineTo').filter(({ strokeStyle }) => strokeStyle === DEFAULT_THEME.thread).map(({ args }) => args[0] as number))
+    const VIEW = { x: -300, y: -300 }
+
+    it('runs along the row at 240px a second and stops there, drawing nothing more', async () => {
+      const at = frameClock()
+      const { project, thread: shown } = threaded()
+      const { wrapper } = await mountSurface(project, 1, VIEW)
+      await at(0)
+      expect(curls()).toBeGreaterThan(0)
+
+      await wrapper.setProps({ thread: shown })
+      await at(1000)
+      await at(1000)
+      context.calls.length = 0
+      await at(1500)
+      await at(1500)
+      // The resting needle and the stitch lines are gone: one thread is all there is of that color.
+      expect(curls()).toBe(0)
+      expect(thread()).toBe(1)
+      const line = context.calls.filter(({ name, strokeStyle }) => ['moveTo', 'lineTo'].includes(name) && strokeStyle === DEFAULT_THEME.thread).map(({ args }) => args as [number, number])
+      const gone = line.slice(1).reduce((sum, [x, y], at) => sum + Math.hypot(x - line[at]![0], y - line[at]![1]), 0)
+      expect(gone).toBeCloseTo(120)
+      const halfASecond = reach()
+
+      for (const time of [2000, 9000, 9001, 9002]) await at(time)
+      context.calls.length = 0
+      await at(9500)
+      await at(9600)
+      expect(context.calls).toHaveLength(0)
+
+      await wrapper.setProps({ project: { ...project } })
+      await at(9700)
+      expect(reach()).toBeGreaterThan(halfASecond)
+
+      context.calls.length = 0
+      await wrapper.setProps({ thread: undefined })
+      await at(9800)
+      expect(curls()).toBeGreaterThan(0)
+    })
+
+    it('shows the whole thread at once under reduced motion', async () => {
+      vi.stubGlobal('matchMedia', fakeMatchMedia({ '(prefers-reduced-motion: reduce)': true }).matchMedia)
+      const at = frameClock()
+      const { project, thread: shown } = threaded()
+      const { wrapper } = await mountSurface(project, 1, VIEW)
+      await at(0)
+      context.calls.length = 0
+      await wrapper.setProps({ thread: shown })
+      await at(1)
+      const whole = reach()
+      expect(whole).toBeGreaterThan(300 + 5 * 20)
+      context.calls.length = 0
+      await at(5000)
+      expect(context.calls).toHaveLength(0)
+    })
+
+    it('takes the view along a row longer than it, until the person moves it themselves', async () => {
+      const at = frameClock()
+      const { project, thread: shown } = threaded(200)
+      const { wrapper } = await mountSurface(project, 1, { x: -300, y: -300 })
+      await at(0)
+      await wrapper.setProps({ thread: shown })
+      /** The parent moves the view as it is asked to. */
+      const run = async (time: number) => {
+        const before = wrapper.emitted('carry')?.length ?? 0
+        await at(time)
+        const asked = (wrapper.emitted('carry') ?? []).slice(before) as [number, number][]
+        const { x, y } = wrapper.props('scroll')
+        for (const [dx, dy] of asked) await wrapper.setProps({ scroll: { x: x - dx, y: y - dy } })
+        return asked
+      }
+      await run(0)
+      // A brick stitch row goes up and down, so it is slow to cross: 900px of view, then the view goes with it.
+      let time = 0
+      while (time < 60_000 && !wrapper.emitted('carry')) await run((time += 100))
+      const [first] = wrapper.emitted('carry')![0] as [number, number]
+      expect(first).toBeLessThan(0)
+      expect((await run((time += 2000)))[0]?.[0]).toBeLessThan(0)
+
+      await wrapper.setProps({ scroll: { x: 0, y: -300 } })
+      const count = wrapper.emitted('carry')!.length
+      await run((time += 1000))
+      await run((time += 1000))
+      expect(wrapper.emitted('carry')).toHaveLength(count)
+    })
+
+    it('leaves the view alone along a row that fits it, even beside its edge', async () => {
+      const at = frameClock()
+      const { project, thread: shown } = threaded(45)
+      // 900px of beads in a view 1000px wide, starting 20px in.
+      const { wrapper } = await mountSurface(project, 1, { x: -20, y: -300 })
+      await at(0)
+      await wrapper.setProps({ thread: shown })
+      for (let time = 0; time < 60_000; time += 500) await at(time)
+      expect(wrapper.emitted('carry')).toBeUndefined()
+    })
+
+    it('says where each Frame\'s needle lies and whether it is seen; none once every row is done', async () => {
+      const { project } = threaded()
+      const ref = frameIdIn(project)
+      const { wrapper } = await mountSurface(project, 1, VIEW)
+      const anchor = () => (wrapper.emitted('needle-anchors')!.at(-1)![0] as Record<string, NeedleAnchor>)[ref]
+      expect(anchor()).toMatchObject({ length: 32, degrees: 0, seen: true })
+      expect(anchor()!.x).toBeLessThan(300)
+
+      await wrapper.setProps({ scroll: { x: 300, y: -300 } })
+      expect(anchor()!.seen).toBe(false)
+      await wrapper.setProps({ project: moveToRow(project, 2, ref) })
+      expect(anchor()).toBeUndefined()
     })
   })
 
