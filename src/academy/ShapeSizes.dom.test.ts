@@ -18,8 +18,11 @@ describe('every size of one maker’s shape in one Drawing', () => {
     expect(drawing(name).findAll('.drawn-bead')).toHaveLength(SIZE_FIGURES[name]!.length * 2)
   })
 
-  it('says each size, height and length from the Bead data, the smallest first', () => {
-    expect(textOf('delica-sizes')).toEqual(['Miyuki', 'height, mm', 'length, mm', '15/0', '1.3', '1.1', '11/0', '1.6', '1.3', '10/0', '2.2', '1.7', '8/0', '3.0', '2.7'])
+  it('says each size’s height, length and depth from the Bead data, the smallest first', () => {
+    expect(textOf('delica-sizes')).toEqual([
+      'height, mm', 'length, mm', 'depth, mm', 'Miyuki',
+      '1.3', '1.1', '1.3', '15/0', '1.6', '1.3', '1.6', '11/0', '2.2', '1.7', '2.2', '10/0', '3.0', '2.7', '3.0', '8/0',
+    ])
   })
 
   it('marks a length nobody publishes with ~', () => {

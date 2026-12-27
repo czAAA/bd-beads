@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { findBead, formFactorName } from '../domain/beads'
 import { useI18n } from '../i18n/useI18n'
-import { DELICA_BOX, FILL_OFFSET, hatching, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
+import { DELICA_BOX, FILL_OFFSET, hatching, sizeArrow, sketchOutline, smoothPath, wobblyLine, type Point } from './handDrawn'
 import HandDrawnDelica from './HandDrawnDelica.vue'
 
 // The Article's bead from its side, its thread through it, and from its end, looking into the hole; its sizes from the
@@ -21,7 +21,6 @@ const END_X = 200
 /** The upright arrow, clear of the thread's tail. */
 const BESIDE = SIDE.right + 24
 const UNDER = MIDDLE + RADIUS + 13
-const HEAD = 4
 /** How far the thread shows over the bead, in from each end of its hole. */
 const THREAD_IN = 6
 const HOLE = 0.44 * RADIUS
@@ -32,13 +31,6 @@ const circle = (radius: number, points: number): Point[] =>
     const angle = (index / points) * 2 * Math.PI
     return { x: END_X + radius * Math.sin(angle), y: MIDDLE - radius * Math.cos(angle) }
   })
-
-function arrow(from: Point, to: Point, seed: number): string {
-  const flat = from.y === to.y
-  const head = ({ x, y }: Point, way: number) => (flat ? `M${x + way * HEAD} ${y - HEAD}L${x} ${y}L${x + way * HEAD} ${y + HEAD}` : `M${x - HEAD} ${y + way * HEAD}L${x} ${y}L${x + HEAD} ${y + way * HEAD}`)
-  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
-  return wobblyLine([from, middle, to], seed, 0.4) + head(from, 1) + head(to, -1)
-}
 
 const thread = [
   wobblyLine([{ x: 0, y: MIDDLE + 2 }, { x: SIDE.left, y: MIDDLE }, { x: SIDE.left + THREAD_IN, y: MIDDLE }], 11, 0.4),
@@ -53,9 +45,9 @@ const end = {
   hole: sketchOutline(circle(HOLE, 10), 84),
 }
 const arrows = [
-  arrow({ x: BESIDE, y: MIDDLE - RADIUS }, { x: BESIDE, y: MIDDLE + RADIUS }, 49),
-  arrow({ x: SIDE.left, y: UNDER }, { x: SIDE.right, y: UNDER }, 48),
-  arrow({ x: END_X - RADIUS, y: UNDER }, { x: END_X + RADIUS, y: UNDER }, 50),
+  sizeArrow({ x: BESIDE, y: MIDDLE - RADIUS }, { x: BESIDE, y: MIDDLE + RADIUS }, 49),
+  sizeArrow({ x: SIDE.left, y: UNDER }, { x: SIDE.right, y: UNDER }, 48),
+  sizeArrow({ x: END_X - RADIUS, y: UNDER }, { x: END_X + RADIUS, y: UNDER }, 50),
 ]
 
 const bead = findBead('miyuki/delica/11-0')!

@@ -15,7 +15,7 @@ const MIDDLE = 38
 const NAME_Y = 92
 /** Without the names the beads stand in the middle of the height. */
 const UNNAMED_TOP = MIDDLE - HEIGHT / 2
-const CENTRES = [40, 105, 170]
+const CENTRES = [33, 108, 183]
 
 const beads = ['toho/cube/1.5mm', 'toho/round/11-0', 'miyuki/delica/11-0'].map((id, at) => {
   const bead = drawnBead(id)

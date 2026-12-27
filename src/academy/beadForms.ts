@@ -161,8 +161,18 @@ export function endForm(bead: Bead, scale: number): BeadForm {
   return bead.formFactor.id === 'cube' ? cubeEnd(height, hole) : ringEnd(height / 2, hole)
 }
 
+/** How far each bead's own short thread shows past either end of its hole, in px. */
+export const SHORT_THREAD = 9
+
+/** Into the hole at one end and out at the other, over the bead's edge so it is seen to go in. */
+export function shortThread(bead: Bead, scale: number): string[] {
+  const half = (bead.widthMm * scale) / 2
+  const inside = half - Math.min(6, half * 0.3)
+  return [-1, 1].map((way) => wobblyLine([{ x: way * (half + SHORT_THREAD), y: 1 }, { x: way * half, y: 0 }, { x: way * inside, y: 0 }], SEED + 20 + way, 0.4))
+}
+
 /** `::drawing[bead-shapes]`: one of each shape. */
-export const SHAPES_FIGURE = { width: 210, height: 100 }
+export const SHAPES_FIGURE = { width: 214, height: 100 }
 
 /** Every size the app has of one maker's shape, the smallest first. */
 const sizesOf = (brand: string, shape: string): Bead[] =>

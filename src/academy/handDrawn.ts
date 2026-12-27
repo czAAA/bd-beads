@@ -99,6 +99,19 @@ export function wobblyLine(points: readonly Point[], seed: number, amplitude = N
   return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })))
 }
 
+const ARROW_HEAD = 4
+
+/** Two-headed, level or upright, beside what it measures. */
+export function sizeArrow(from: Point, to: Point, seed: number): string {
+  const flat = from.y === to.y
+  const head = ({ x, y }: Point, way: number) =>
+    flat
+      ? `M${x + way * ARROW_HEAD} ${y - ARROW_HEAD}L${x} ${y}L${x + way * ARROW_HEAD} ${y + ARROW_HEAD}`
+      : `M${x - ARROW_HEAD} ${y + way * ARROW_HEAD}L${x} ${y}L${x + ARROW_HEAD} ${y + way * ARROW_HEAD}`
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  return wobblyLine([from, middle, to], seed, 0.4) + head(from, 1) + head(to, -1)
+}
+
 /** A closed shape, its points in order round it, each nudged by up to `amplitude` either way. */
 export function wobblyShape(points: readonly Point[], seed: number, amplitude = NUDGE): string {
   const random = seededRandom(seed)

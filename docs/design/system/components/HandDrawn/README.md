@@ -166,17 +166,20 @@ No needle and no other bead stands beside it.
 
 **Awaiting the owner's sign-off** (drawn 2026-12-27). `::drawing[delica-sizes]`, `round-sizes-miyuki`, `round-sizes-toho` and
 `cube-sizes` (`src/academy/ShapeSizes.vue`, `beadForms.ts`): every size the app has of one maker's shape, in the same pen, at one
-scale in all four (19px to 1 mm). Two makers are never on one picture. Every other Drawing keeps Delica 11/0.
+scale in all four (22px to 1 mm). Two makers are never on one picture. Every other Drawing keeps Delica 11/0.
 
-- **Columns:** one a size, smallest first: the bead from its side and, under it, from its end with its hole, in the "this one" color with no
-  ring or marks. No thread.
-- **Figures:** under each column the size in `type-control`, the height and the length in `type-meta`, `ink`; at the left the maker in
-  `type-control` and the words in `type-meta-small`, `muted`. From the Bead data, never typed in; "~" before a length no maker or shop gives.
+- **Columns:** one a size, smallest first, four in a row at most: the bead from its side and, under it, from its end with its hole, in
+  the "this one" color with no ring or marks, standing on one line. Each side view has its
+  own short thread, 9px past either end; no thread joins two beads.
+- **Sizes:** each a two-headed `muted` arrow as in Bead sizes: the height beside the side view, the length under it, the depth under the
+  end view. The figure is in `type-meta`, `ink`; its word stands once a row, at the left, in `type-meta-small`, `muted`. From the Bead data,
+  never typed in; "~" before a length no maker or shop gives.
+- **Names:** under each column the size in `type-control`, at the left the maker.
 - **Round:** a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
 - **Cube:** a square with near-sharp corners and a bevel line along all four sides; from its end its hole is a smaller square
   standing on its corner.
 - **Small beads:** the hatching's four strokes stand closer, so they stay inside.
-- **`::drawing[bead-shapes]`** (`src/academy/BeadShapes.vue`): a Cube, a Round (TOHO 11/0) and a Delica side by side, base color, no thread,
+- **`::drawing[bead-shapes]`** (`src/academy/BeadShapes.vue`): a Cube, a Round (TOHO 11/0) and a Delica side by side, base color, each on its own short thread,
   each name under it in `type-control`, `ink`. On a card the names go.
 
 ### Thread length
