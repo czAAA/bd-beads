@@ -45,12 +45,3 @@ Two loose ends are left: the thread on your needle and the tail from your first 
 4. Do the same with the tail, and your ring is done.
 
 Made a flat band? Hide its two ends the same way.
-
-## Start a new thread
-
-Does the thread run out before the piece is done?
-
-1. Stop while you still have about 15 cm: you need that much to hide the end. Close to a zip, keep twice the piece's width more, to go across and back.
-2. Take a new thread and leave a 15 cm tail. Go in a few rows back, and zigzag through the beads, with a turn or two, to the bead your old thread comes out of.
-3. Come out of that bead the same way, and weave on.
-4. A few rows later, hide both ends as above.
