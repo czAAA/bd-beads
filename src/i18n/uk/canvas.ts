@@ -70,8 +70,12 @@ export const canvas: CanvasTranslations = {
     rowsPosition: 'Ряди {rows} з {total}',
     startsAt: { left: 'Початок зліва', top: 'Початок зверху', right: 'Початок справа', bottom: 'Початок знизу' },
     positionAndStart: '{position}. {start}',
+    positionAndBeads: '{position}. {beads}',
+    emptyBeads: 'порожніх: {count}',
     showRowMarks: 'Показувати позначки рядів',
     hideRowMarks: 'Сховати позначки рядів',
+    colorCounts: 'Лік за кольорами',
+    rowMarksHidden: 'Позначки рядів сховано.',
   },
   removeLine: {
     rowTitle: 'Видалити ряд?',

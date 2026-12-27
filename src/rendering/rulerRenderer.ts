@@ -16,7 +16,7 @@ import { areaHandles, frameHandles, outsetBox, type Handle, type HandleId, type 
 import { frameById } from '../domain/layerRecord'
 import { ROW_MOTION, easeIn, easeStandard } from './rowMotion'
 
-const MONO_FONT = '"DM Mono", "JetBrains Mono", ui-monospace, monospace'
+export const MONO_FONT = '"DM Mono", "JetBrains Mono", ui-monospace, monospace'
 
 const PIECE_RADIUS_PX = 6
 const FRAME_RADIUS_PX = 7

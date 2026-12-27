@@ -5,6 +5,7 @@ import type { LayerGeometry } from '../domain/layerGeometry'
 import { beadsOfLayer, frameById } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
 import { frameRowOrder } from '../domain/rowProgress'
+import { cellKey } from '../domain/selection'
 import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching, type ProjectTheme } from './beadLook'
@@ -101,6 +102,8 @@ export function raisedBy<Cell extends PassCell>(bead: Cell, by: number): Cell {
 
 /** A null `color` is an empty position, raised all the same. */
 export type PassCell = Omit<PassBead, 'color'> & { color: string | null }
+
+export const positionKey = ({ row, column }: GridPosition): string => cellKey(row, column)
 
 export const isPainted = (cell: PassCell): cell is PassBead => cell.color !== null
 

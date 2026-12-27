@@ -272,13 +272,15 @@ export function withFrameFields(project: Project, change: Partial<Pick<FrameLaye
 }
 
 /** What a Frame made anew in place of another keeps (ADR 0079). */
-export function frameIdentity({ id, beadId, bead, background, letters, rowProgress }: Omit<FrameLayer, keyof FrameSheet | 'angle' | 'centre'> & LayerFields): Omit<FrameLayer, keyof FrameSheet | 'angle' | 'centre'> {
+export function frameIdentity({ id, beadId, bead, background, letters, rowMarks, colorCounts, rowProgress }: Omit<FrameLayer, keyof FrameSheet | 'angle' | 'centre'> & LayerFields): Omit<FrameLayer, keyof FrameSheet | 'angle' | 'centre'> {
   return {
     id,
     beadId,
     ...(bead ? { bead } : {}),
     ...(background !== undefined ? { background } : {}),
     ...(letters ? { letters: true } : {}),
+    ...(rowMarks === false ? { rowMarks } : {}),
+    ...(colorCounts === false ? { colorCounts } : {}),
     rowProgress,
   }
 }
@@ -307,31 +309,38 @@ export function lettersOn(project: Layered, layer: Layer): boolean {
   return heldLayer(project, layer)?.letters === true
 }
 
-/** The same Project for a Frame it lacks. Not stamped. */
-export function withLetters(project: Project, layer: Layer, on: boolean): Project {
+/** A switch saved with the layer; `undefined` puts it back to what it is with nothing saved. The same Project for a
+ * Frame it lacks. Not stamped, no Undo step. */
+function withSwitch<K extends 'letters' | 'rowMarks' | 'colorCounts'>(project: Project, layer: Layer, name: K, value: LayerFields[K]): Project {
   const held = heldLayer(project, layer)
-  if (!held || (held.letters === true) === on) return project
+  if (!held || held[name] === value) return project
   const set = <T extends LayerFields>(own: T): T => {
     if (own !== held) return own
-    const { letters: _letters, ...rest } = own
-    return (on ? { ...rest, letters: true } : rest) as T
+    const { [name]: _was, ...rest } = own
+    return (value === undefined ? rest : { ...rest, [name]: value }) as T
   }
   return { ...project, layers: mapLayers(project.layers, set) }
 }
 
+export const withLetters = (project: Project, layer: Layer, on: boolean): Project => withSwitch(project, layer, 'letters', on ? true : undefined)
+
 /** On unless set off, and for a Frame the Project lacks. */
 export const rowMarksOn = (project: Layered, layer: Layer): boolean => heldLayer(project, layer)?.rowMarks !== false
 
-/** No Undo step. The same Project for a Frame it lacks. */
-export function withRowMarks(project: Project, layer: Layer, on: boolean): Project {
-  const held = heldLayer(project, layer)
-  if (!held || (held.rowMarks !== false) === on) return project
-  const set = <T extends LayerFields>(own: T): T => {
-    if (own !== held) return own
-    const { rowMarks: _rowMarks, ...rest } = own
-    return (on ? rest : { ...rest, rowMarks: false }) as T
-  }
-  return { ...project, layers: mapLayers(project.layers, set) }
+export const withRowMarks = (project: Project, layer: Layer, on: boolean): Project => withSwitch(project, layer, 'rowMarks', on ? undefined : false)
+
+/** On unless set off; off while the row marks are hidden, whatever is saved. */
+export const colorCountsOn = (project: Layered, layer: Layer): boolean => rowMarksOn(project, layer) && heldLayer(project, layer)?.colorCounts !== false
+
+export const withColorCounts = (project: Project, layer: Layer, on: boolean): Project => withSwitch(project, layer, 'colorCounts', on ? undefined : false)
+
+/** Each layer's switches as `now` has them, which no Undo step holds. */
+export function withSwitchesOf(project: Project, now: Project): Project {
+  const layers: Layer[] = ['canvas', ...framesOf(now).map(frameIdOf)]
+  return layers.reduce((kept, layer) => {
+    const { letters, rowMarks, colorCounts } = heldLayer(now, layer)!
+    return withSwitch(withSwitch(withSwitch(kept, layer, 'letters', letters), layer, 'rowMarks', rowMarks), layer, 'colorCounts', colorCounts)
+  }, project)
 }
 
 /** A Frame's counted from its first row and column; none for a Frame the Project lacks. */

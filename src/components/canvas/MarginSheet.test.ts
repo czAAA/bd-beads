@@ -16,7 +16,7 @@ import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { frameOutsetPx } from '../../rendering/rulerScale'
-import { frameOf, withLayer } from '../../domain/layerRecord'
+import { frameOf, withLayer, withRowMarks } from '../../domain/layerRecord'
 import { withFrameSheet } from '../../domain/frameSheet'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { withLayers } from '../../testUtils/layerFields'
@@ -581,10 +581,10 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
   const painted = (count: number) =>
     projectPalette(framed()).colors.slice(0, count).reduce((project, color, column) => paintAt(project, [{ row: 0, column }], color.hex), framed())
 
-  it('reads the size in beads then in cm as plain facts, the Bead\'s chip, the legend, Letters, then Row progress', () => {
+  it('reads the size in beads then in cm as plain facts, the Bead\'s chip, the legend, Letters and Color counts, then Row progress', () => {
     const wrapper = mountSheet({ project: painted(3) })
     const parts = [...facts(wrapper).element.children].map((part) => part.className.split(' ')[0])
-    expect(parts).toEqual(['margin-facts__size', 'margin-bead', 'margin-facts__legend', 'margin-facts__letters'])
+    expect(parts).toEqual(['margin-facts__size', 'margin-bead', 'margin-facts__legend', 'margin-facts__switch', 'margin-facts__switch'])
     expect(control(wrapper, 'margin-size').text()).toBe('40 × 11')
     expect(control(wrapper, 'margin-estimate').text()).toBe('≈ 6.0 × 1.7 cm')
     expect(facts(wrapper).find('.margin-facts__size button').exists()).toBe(false)
@@ -612,6 +612,8 @@ describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 125
     expect(wrapper.find('[data-testid="margin-bead-popover"]').exists()).toBe(false)
     await control(wrapper, 'margin-letters').trigger('click')
     expect(actionCalls(wrapper, 'setLetters')).toEqual([[true]])
+    await wrapper.get('.margin-facts [data-testid="color-counts"]').trigger('click')
+    expect(actionCalls(wrapper, 'setColorCounts')).toEqual([[false]])
   })
 
   it('closes the Bead\'s pickers on Escape, asking nothing', async () => {
@@ -980,6 +982,22 @@ describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)
     await control(wrapper, 'frame-popover-row-marks').trigger('click')
     expect(actionCalls(wrapper, 'toggleRowHighlight')).toHaveLength(1)
     expect(isOpen(wrapper)).toBe(true)
+  })
+
+  it('has Color counts under Show row marks, off and disabled while the marks are hidden (ticket 1517)', async () => {
+    const counts = (wrapper: VueWrapper) => wrapper.get('.frame-popover__body [data-testid="color-counts"]')
+    const shown = await open(woven())
+    await unfold(shown, 'frame-popover-row-progress')
+    expect(counts(shown).attributes()).toMatchObject({ 'aria-checked': 'true', 'aria-label': 'Color counts' })
+    await counts(shown).trigger('click')
+    expect(actionCalls(shown, 'setColorCounts')).toEqual([[false]])
+
+    const project = woven()
+    const hidden = await open(withRowMarks(project, frameIdIn(project), false))
+    await unfold(hidden, 'frame-popover-row-progress')
+    expect(counts(hidden).attributes()).toMatchObject({ 'aria-checked': 'false', 'aria-disabled': 'true' })
+    await counts(hidden).trigger('click')
+    expect(actionCalls(hidden, 'setColorCounts')).toEqual([])
   })
 
   /** Held, it may grow to the window's edge, so its height limit is not part of its place. */

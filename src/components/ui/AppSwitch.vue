@@ -25,7 +25,9 @@ const tooltipProps = computed(() => {
     const reason = props.action.disabledBody && props.deps ? props.action.disabledBody(t.value, props.deps as never) : undefined
     return reason === undefined ? undefined : { name: name.value, disabled: true as const, disabledBody: reason, announce: false }
   }
-  return { name: name.value, hotkey: actionKey(props.action), body: props.action.body?.(t.value), announce: false }
+  const [hotkey, body] = [actionKey(props.action), props.action.body?.(t.value)]
+  // Its name stands beside it, so a Tooltip of the name alone says nothing.
+  return hotkey || body ? { name: name.value, hotkey, body, announce: false } : undefined
 })
 
 function toggle() {

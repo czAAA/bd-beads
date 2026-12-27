@@ -4,4 +4,4 @@ export type IdentityForm = 'all' | 'noMaker' | 'noSettings' | 'name' | 'alone'
 
 export type IdentityPart = 'name' | 'technique' | 'maker'
 
-export type FactsForm = 'all' | 'noEstimate' | 'noSize' | 'noBead' | 'legend'
+export type FactsForm = 'all' | 'noEstimate' | 'noSize' | 'noBead' | 'noCounts' | 'legend'

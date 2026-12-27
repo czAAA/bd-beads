@@ -36,6 +36,8 @@ export interface LayerFields extends Weave {
   letters?: boolean
   /** The dimming of finished rows and the current-row ring. Absent means on; only a Frame's switch shows. */
   rowMarks?: false
+  /** Absent means on; only a Frame's switch shows. */
+  colorCounts?: false
 }
 
 export interface CanvasLayer extends LayerFields {

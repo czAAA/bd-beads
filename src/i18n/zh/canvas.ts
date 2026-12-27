@@ -70,8 +70,12 @@ export const canvas: CanvasTranslations = {
     rowsPosition: '第 {rows} 行，共 {total} 行',
     startsAt: { left: '从左端开始', top: '从上端开始', right: '从右端开始', bottom: '从下端开始' },
     positionAndStart: '{position}。{start}',
+    positionAndBeads: '{position}。{beads}',
+    emptyBeads: '{count} 个空位',
     showRowMarks: '显示行标记',
     hideRowMarks: '隐藏行标记',
+    colorCounts: '颜色计数',
+    rowMarksHidden: '行标记已隐藏。',
   },
   removeLine: {
     rowTitle: '删除这一行？',

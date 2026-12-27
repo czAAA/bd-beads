@@ -81,8 +81,16 @@ export const canvas = {
     startsAt: { left: 'Starts at the left', top: 'Starts at the top', right: 'Starts at the right', bottom: 'Starts at the bottom' },
     /** {position} is the counter's words, {start} one of `startsAt`. */
     positionAndStart: '{position}. {start}',
+    /** After a move, {beads} is how the row goes on the needle, as "5 A, 2 B": counts and Swatch letters. */
+    positionAndBeads: '{position}. {beads}',
+    /** Among those {beads}: empty positions one after another. */
+    emptyBeads: '{count} empty',
     showRowMarks: 'Show row marks',
     hideRowMarks: 'Hide row marks',
+    /** The switch for how many beads of each color come next, on the current row's beads. */
+    colorCounts: 'Color counts',
+    /** Why that switch is off. */
+    rowMarksHidden: 'Row marks are hidden.',
   },
   removeLine: {
     rowTitle: 'Remove row?',

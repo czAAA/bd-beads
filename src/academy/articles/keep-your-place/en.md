@@ -15,7 +15,7 @@ Put your beading down for a cup of tea, and when you come back every row looks t
 
 ::demo[keep-your-place]
 
-1. Weave the highlighted beads, starting at the bead the little needle points to. The rows you have done are dimmed.
+1. Weave the highlighted beads, starting at the bead the little needle points to. A number on a bead is how many of that color you pick up one after another. The rows you have done are dimmed.
 2. Check the row against the pattern: a wrong bead is easy to take out now, and hard ten rows later.
 3. Press **Row done** under your pattern. The next row lights up.
 

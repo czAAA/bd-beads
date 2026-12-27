@@ -11,13 +11,14 @@ import PanelSection from '../shell/PanelSection.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppSwitch from '../ui/AppSwitch.vue'
 import IconButton from '../ui/IconButton.vue'
+import ColorCountsSwitch from './ColorCountsSwitch.vue'
 import ProgressTrack from './ProgressTrack.vue'
 import type { FrameActions } from './frameActions'
 
 const props = defineProps<{
   project: Project
   frame: FrameId
-  actions: Pick<FrameActions, 'moveRow' | 'toggleRowHighlight' | 'resetProgress'>
+  actions: Pick<FrameActions, 'moveRow' | 'toggleRowHighlight' | 'setColorCounts' | 'resetProgress'>
   rowHighlight?: boolean
   /** The last press of Row done or Back a row, wherever it was made: Row done flares the spark. */
   rowPress?: RowPress
@@ -80,6 +81,10 @@ watch(
       <label class="frame-progress__marks">
         <span>{{ t.rowProgress.showRowMarks }}</span>
         <AppSwitch :model-value="!!rowHighlight" :label="t.rowProgress.showRowMarks" data-testid="frame-popover-row-marks" @update:model-value="actions.toggleRowHighlight()" />
+      </label>
+      <label class="frame-progress__marks">
+        <span>{{ t.rowProgress.colorCounts }}</span>
+        <ColorCountsSwitch :project="project" :frame="frame" :actions="actions" />
       </label>
       <AppButton
         variant="text"
