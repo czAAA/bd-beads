@@ -88,7 +88,7 @@ describe('the needle at the current row (ticket 1512)', () => {
     const [sideways, hidden] = [project, painted('loom', 4, 6, { quarterTurns: 1, rowMarks: false })].map((each) => viewOf(each, { sheetScale: 1 }).layout)
     const current = rowNumbers(sideways!).find((label) => label.text === '1')!
 
-    expect(sideways!.needle).toMatchObject({ along: { x: 0, y: 1 }, scale: 0.6 })
+    expect(sideways!.needle).toMatchObject({ along: { x: 0, y: 1 }, scale: 0.53 })
     expect(covered(sideways!)).toEqual([])
     expect(sideways!.numberLines).toEqual([])
     expect(current.y + current.height / 2).toBeLessThan(needleEnd(sideways!.needle!).y)

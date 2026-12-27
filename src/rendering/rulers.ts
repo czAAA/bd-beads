@@ -46,7 +46,7 @@ const NUMBER_CLEAR_PX = 3
 /** Shorter than this a line from a number is left out. */
 const NUMBER_LINE_LEAST_PX = 3
 /** Of its size, the needle over or under a sheet's Frame lying sideways: the band there is too low for the whole of it. */
-const SIDEWAYS_NEEDLE_SHARE = 0.6
+const SIDEWAYS_NEEDLE_SHARE = 0.53
 
 // A stepped number this close to the last one, in beads, is left out so the two never touch.
 const NEAR_LAST_BEADS = 2
