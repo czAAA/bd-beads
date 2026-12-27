@@ -86,7 +86,7 @@ describe('AcademyPage (ticket 1392)', () => {
   })
 
   it('has a Next and no Back on the first article', () => {
-    const first = 'miyuki-beads'
+    const first = 'bead-shapes'
     history.replaceState(null, '', `/academy/${first}/`)
     const wrapper = page(first)
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
