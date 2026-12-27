@@ -12,9 +12,11 @@ describe('the Drawings of "Zip the ends"', () => {
     expect(marks.filter(({ color }) => color === 'this-one')).toHaveLength(2)
   })
 
-  it('numbers the thread’s way back on from the zip’s 2 to 7, up to 12', () => {
-    const labels = ZIP_FIGURES['hide-thread'].numbers
-    expect(labels.map(({ label }) => label)).toEqual(['2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'])
+  it('numbers the way back on from 7, two numbers to each bead of the join, and the hidden end on from 14', () => {
+    const labels = (name: keyof typeof ZIP_FIGURES) => ZIP_FIGURES[name].numbers.map(({ label }) => Number(label)).sort((a, b) => a - b)
+    expect(labels('zip-back')).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+    expect((ZIP_FIGURES['zip-back'] as ZipFigure).numbers.filter(({ quiet }) => quiet).map(({ label }) => label)).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(labels('hide-thread')).toEqual([14, 15, 16, 17, 18, 19, 20, 21])
   })
 
   it.each(['peyote-zip', 'hide-thread'] as const)('runs the thread of %s down the middle of each numbered bead, where its hole is, clear of its number', (name) => {

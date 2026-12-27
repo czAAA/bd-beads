@@ -23,18 +23,24 @@ When the piece is a closed one: a ring, or a tube round something. Curl it round
 2. Your thread comes out of bead 1. Go through 2, then 3, and on to 7, from one end to the other.
 3. Pull gently every few beads. The gap closes, and the join looks like any other row.
 
-## Hide the thread
+## Go back with a second thread
 
-Wove a flat band for a clasp? It has no join to go back along: go down through the beads as in steps 2 and 3, from wherever your thread comes out.
+One thread holds the ring closed now. If it wears through, the ring opens. So go back the way you came, and two threads hold it.
+
+::drawing[zip-back]
+
+1. Your thread comes out of bead 7. Go through 8, the bead beside it, then 9, 10 and on to 14. From 9 on, these are the beads you have just zipped, backwards.
+2. Pull gently, so the second thread lies as close as the first.
+
+## Hide the thread
 
 ::drawing[hide-thread]
 
-1. From 7, turn at the edge, go through 8 and back along the join: 6, 5, 4, 3, 2. Until now one thread held the ring closed, and if it wore through, the ring would open. Now there are two.
-2. Turn at the edge again, and go through 9, 10, 11 and 12. The turns hold the thread, so it can't slip back out.
-3. Pull gently and cut the thread close to bead 12. The end goes back inside.
-4. Hide the tail from your first row too: along one row, a turn at the edge, back along the next, and cut.
+1. From 14, go on through the beads to the other edge, 19. Turn there, and go through 20 and 21. The turns at the edges hold the thread, so it can't slip out.
+2. Pull gently and cut the thread close to bead 21. The end goes back inside.
+3. Hide the tail from your first row the same way.
 
-The ring is done. Put it on.
+A flat band's thread is hidden the same way: start from the bead it comes out of.
 
 ## Optional: add a knot
 
