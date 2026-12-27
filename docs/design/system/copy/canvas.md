@@ -70,7 +70,7 @@ What a screen reader hears after the counter's words, for the needle: "Row 7 of 
 | Starts at the right | Начало справа | Початок справа | Пачатак справа | 从右端开始 | Empieza por la derecha | Początek z prawej |
 | Starts at the bottom | Начало снизу | Початок знизу | Пачатак знізу | 从下端开始 | Empieza por abajo | Początek u dołu |
 
-## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; the counter's "Rows {first}&{last} of {total}", Color counts and why it is off are in the app, the rest not yet)
+## Current row copy (tickets 1508, 1517, 1518, 1519; approved 2026-12-26; the counter's "Rows {first}&{last} of {total}", Color counts, Bead order and why they are off are in the app, the rest not yet)
 
 The two switches beside Letters (BeadBoard card), a press on the needle and the button in its place with their Tooltips (interaction-and-motion.md, Row progress), and the counter where two rows are woven together (MarginSheet card). A Drop of 3 or more joins the first and last row with a dash, "Rows 7–9 of 12"; a single row keeps `{unit} {current} of {total}`.
 

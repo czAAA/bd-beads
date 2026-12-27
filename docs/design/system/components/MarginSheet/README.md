@@ -57,12 +57,12 @@ Who the Frame is, after Expand, 4px apart (12px on touch): the **name** (600 12,
 
 ## Foot
 
-Bottom-left as seen, at every Canvas turn and for a turned Frame, upright (during a two-finger twist it leans with the Canvas until the next quarter turn), 14px in from the sides and 12px up, straight on the paper: no fill, rules or dividers. 12px apart: the **size** in beads ("40 × 11"), "·", the **estimated size** (`muted`), the **Bead** chip, the **color legend**, **Letters** and **Color counts** with their switches; then **Row progress** filling the rest.
+Bottom-left as seen, at every Canvas turn and for a turned Frame, upright (during a two-finger twist it leans with the Canvas until the next quarter turn), 14px in from the sides and 12px up, straight on the paper: no fill, rules or dividers. 12px apart: the **size** in beads ("40 × 11"), "·", the **estimated size** (`muted`), the **Bead** chip, the **color legend**, **Letters**, **Color counts** and **Bead order** with their switches; then **Row progress** filling the rest.
 
 - **One line or two:** one line where the facts, whole, and the strip with its track fit; else the facts stand over the strip (4px; 8px on touch).
-- **Short of room** the facts give up the cm first, then the size in beads, then the Bead chip, then Color counts, then Letters, the legend last. The Bead's label ends in an ellipsis, down to its first word, before a fact leaves.
+- **Short of room** the facts give up the cm first, then the size in beads, then the Bead chip, then Bead order, then Color counts, then Letters, the legend last. The Bead's label ends in an ellipsis, down to its first word, before a fact leaves.
 - **Color counts** (ticket 1517; BeadBoard card) is the Frame's setting too, on by default; off and disabled while row marks are hidden.
-- **Bead order** (approved 2026-12-26, not yet in the app; ticket 1518; BeadBoard card): one more switch, after Color counts. Short of room it leaves after the Bead chip, before Color counts.
+- **Bead order** (ticket 1518; BeadBoard card) is the Frame's setting too, off by default; off and disabled as Color counts is.
 - **Bead chip:** opens a popover (`--margin-bead-popover`) headed by the Bead's name, with Brand, Type and Size; a pick asks "Replace bead?". Its name and Tooltip keep the label whole.
 - **Legend:** one 14px disc per Palette color in the Frame, in the Palette's order, holding its Swatch letter (white on dark beads, `ink` on light), "?" for a color with none; 8 at most, then "+n". Beads needed holds the counts.
 - **Letters** is the Frame's setting, saved with the Project: the beads carry their letters, as PNG and PDF do, each upright on screen however anything is turned.
@@ -100,7 +100,7 @@ The sheet is drawn at a **scale**, the band's height over 80px, between **0.3 an
    - **Names:** Frame name and Maker's name as open fields, saved on Enter, on leaving or as the popover closes; Escape puts the name back.
    - **Bead and Technique:** Brand, Type and Size, the Technique as a radio list (a Fringe earring's without Peyote, as is the Technique chip's, unless it was saved in peyote, ticket 1511), then its settings. With rows done the settings are off with their lock line and Reset progress; the Technique asks first; the Bead pickers stay on. A Bead pick closes the popover and asks "Replace bead?".
    - **Size:** Width × Height fields in beads and the four edge steppers named **as the Frame lies on screen** (Top, Bottom, Left, Right), then Estimated size with its Info. A Custom frame shows its shape steppers instead, and a Fringe earring under them the edge steppers of its Width's two ends as they lie on screen (Left, Right; ticket 1460). With rows done they are off, "Rows are marked done. Reset progress to change the size." with Reset progress (MarkedDoneLine).
-   - **Row progress:** Reset progress as an icon on the row, folded or open; open: Back a row, Row done, the counter, the track, the Show row marks switch, the Color counts switch, Reset progress. Approved 2026-12-26, not yet in the app (ticket 1518): the Bead order switch under Color counts (BeadBoard card).
+   - **Row progress:** Reset progress as an icon on the row, folded or open; open: Back a row, Row done, the counter, the track, the Show row marks switch, the Color counts switch, the Bead order switch (ticket 1518), Reset progress.
    - **Beads needed** (BeadsNeeded card).
 
 ## Rotate Frame waits under the pointer
@@ -160,7 +160,7 @@ One row: Back to the Canvas fixed in the corner (the icon alone), the facts as o
 
 A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. It is the Frame that is centred, not the group it makes with its numbers, the Tool pill or the table.
 
-**Beads needed** is the shared table with every color, under a heading with Letters and Color counts (BeadsNeeded card, On the expanded sheet). Approved 2026-12-26, not yet in the app (ticket 1518): Bead order beside them there.
+**Beads needed** is the shared table with every color, under a heading with Letters, Color counts and Bead order (BeadsNeeded card, On the expanded sheet).
 
 - **A wide Frame** is centred top to bottom in the room between the top line and Row progress. The Tool pill stands under it and the table 24px under the pill, across the sheet. What doesn't fit scrolls in the table. Where the middle would leave less height than the Frame takes at the reading size, the Frame stands higher, as far as the top line, rather than smaller (ticket 1505).
 - **A long Frame** is centred side to side and is as tall as the room. The Tool pill stands upright on its left, 8px off. The table is one column at the sheet's right edge, under the tools: at least 16rem, growing left as far as the first tool's icon where the Frame leaves the room.

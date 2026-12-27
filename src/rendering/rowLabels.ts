@@ -37,7 +37,7 @@ export interface RowNumbers {
 
 /** On the bead each color group starts with: how many beads it holds, none for one alone, then the color's Letter where
  * `letters` has it. Empty positions have none. */
-export function rowLabelsOf(groups: PickUp['groups'], letters: Readonly<Record<string, string>> | undefined): RowLabels {
+function countLabelsOf(groups: PickUp['groups'], letters: Readonly<Record<string, string>> | undefined): RowLabels {
   const labels = new Map<string, string>()
   for (const { color, positions } of groups) {
     if (color === null) continue
@@ -51,7 +51,7 @@ export function rowLabelsOf(groups: PickUp['groups'], letters: Readonly<Record<s
 
 /** Each bead's number from 1 in the order they are picked up; an empty position has none and takes none. A Star's face
  * bead, picked up for both sides, says the first of its two. */
-export function orderLabelsOf(groups: PickUp['groups']): RowLabels {
+function orderLabelsOf(groups: PickUp['groups']): RowLabels {
   const labels = new Map<string, string>()
   groups.flatMap(({ color, positions }) => (color === null ? [] : positions)).forEach((position, at) => {
     const key = positionKey(position)
@@ -61,10 +61,10 @@ export function orderLabelsOf(groups: PickUp['groups']): RowLabels {
 }
 
 /** None with both switches off, nor on beads too small for them; `zoom` is screen px a layer px. */
-export function rowNumbersOf({ groups }: PickUp, { counts, order, letters, zoom }: { counts?: boolean; order?: boolean; letters?: Readonly<Record<string, string>>; zoom: number }): RowNumbers | undefined {
-  if (!order || CELL_SIZE_PX * zoom < ORDER_FROM_PX) return counts && showsGroups(zoom) ? { labels: rowLabelsOf(groups, letters), size: COUNT } : undefined
+export function rowNumbersOf({ groups }: Pick<PickUp, 'groups'>, { counts, order, letters, zoom }: { counts?: boolean; order?: boolean; letters?: Readonly<Record<string, string>>; zoom: number }): RowNumbers | undefined {
+  if (!order || CELL_SIZE_PX * zoom < ORDER_FROM_PX) return counts && showsGroups(zoom) ? { labels: countLabelsOf(groups, letters), size: COUNT } : undefined
   // A bead alone has no count, so no tab for its Letter either.
-  const tabs = counts ? rowLabelsOf(groups.filter(({ positions }) => positions.length > 1), letters) : undefined
+  const tabs = counts ? countLabelsOf(groups.filter(({ positions }) => positions.length > 1), letters) : undefined
   return { labels: orderLabelsOf(groups), tabs, size: ORDER }
 }
 
@@ -110,12 +110,16 @@ export function drawRowNumbers(context: DrawingContext, cells: readonly PassCell
 
 type Point = { x: number; y: number }
 
+/** A row whose way over it leans up by less than this, of 1, runs up and down: its tabs are at its right. */
+const UPRIGHT = 0.25
+
 /** The way out of the row at a bead, in its layer (`out`) and on the screen (`seen`), and how far the row's raised edge
  * is that way from the bead's middle: over it on the screen (at its right where the row runs up and down), under it for
- * the lower beads of a stack, and outside a round or a loop. */
-function rowEdges(context: DrawingContext, cells: readonly PassCell[], { kind, stitches }: PickUp): (cell: PassCell) => { out: Point; seen: Point; edge: number } {
+ * the lower beads of a stack, and outside a round or a loop, but inside a round for the bead its needle stands at. */
+function rowEdges(context: DrawingContext, cells: readonly PassCell[], { kind, stitches, groups }: PickUp): (cell: PassCell) => { out: Point; seen: Point; edge: number } {
   const { a, b, c, d } = context.getTransform()
   const hung = kind === 'strand' || kind === 'loop'
+  const first = kind === 'round' ? groups.find(({ color }) => color !== null)?.positions[0] : undefined
   const centres = cells.map(centreOf)
   const middle = { x: centres.reduce((sum, { x }) => sum + x, 0) / cells.length, y: centres.reduce((sum, { y }) => sum + y, 0) / cells.length }
   return (cell) => {
@@ -126,9 +130,10 @@ function rowEdges(context: DrawingContext, cells: readonly PassCell[], { kind, s
     const long = Math.hypot(screen.x, screen.y) || 1
     const stack = stitches ? cells.filter(({ position }) => position.column === cell.position.column).map((each) => along(centreOf(each))) : [0]
     const [back, on] = [Math.min(...stack), Math.max(...stack)]
-    const up = Math.abs(screen.y) >= Math.abs(screen.x) - 1e-6 * long ? screen.y < 0 : screen.x > 0
+    const up = Math.abs(screen.y) > UPRIGHT * long ? screen.y < 0 : screen.x > 0
+    const outside = first && positionKey(first) === positionKey(cell.position) ? -1 : 1
     // In a stack's middle neither edge is nearer.
-    const lean = kind === 'round' || kind === 'loop' ? -along(middle) : -(back + on)
+    const lean = kind === 'round' || kind === 'loop' ? -along(middle) * outside : -(back + on)
     const way = (Math.abs(lean) > 0.5 ? lean > 0 : up) ? 1 : -1
     return {
       out: { x: x * way, y: y * way },

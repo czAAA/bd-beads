@@ -10,7 +10,7 @@ import { recordingContext } from '../testUtils/recordingContext'
 import { strokedShapes } from '../testUtils/rowOutlines'
 import { LETTER_ON_DARK, LETTER_ON_LIGHT, PROJECT_THEMES } from './beadLook'
 import { renderOverlay, type OverlayInput } from './overlayRenderer'
-import { orderLabelsOf, rowLabelsOf } from './rowLabels'
+import { drawRowNumbers, rowNumbersOf } from './rowLabels'
 import { spaceOf } from './space'
 
 const theme = PROJECT_THEMES.dark
@@ -25,6 +25,15 @@ function projectOf(technique: Technique, row: string, { rows = 4, current = 1, s
   return withLayers(base, { frame: { ...frameOf(base)!, beads, techniqueSettings: settings, quarterTurns: 0, angle: 0 }, rowProgress: current })
 }
 
+/** A tab is laid from its own middle: its two edges, then the bead's own color. */
+function drawnTabs(calls: ReturnType<typeof recordingContext>['calls']) {
+  return calls.flatMap(({ name, args, fillStyle }, at) => {
+    if (name !== 'roundRect' || args[0] !== -(args[2] as number) / 2 || fillStyle === theme.marker || fillStyle === theme.markerCase) return []
+    const [x, y] = calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args as [number, number]
+    return [{ x, y, height: args[3] as number, color: fillStyle }]
+  })
+}
+
 function drawn(project: Project, more: Partial<OverlayInput> = {}) {
   const { context, calls } = recordingContext()
   const ref = frameIdIn(project)
@@ -34,13 +43,7 @@ function drawn(project: Project, more: Partial<OverlayInput> = {}) {
     const [x, y] = calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args as [number, number]
     return [{ text: args[0], x, y, ink: fillStyle }]
   })
-  // A tab is laid from its own middle: its two edges, then the bead's own color.
-  const tabs = calls.flatMap(({ name, args, fillStyle }, at) => {
-    if (name !== 'roundRect' || args[0] !== -(args[2] as number) / 2 || fillStyle === theme.marker || fillStyle === theme.markerCase) return []
-    const [x, y] = calls.slice(0, at).filter((call) => call.name === 'translate').at(-1)!.args as [number, number]
-    return [{ x, y, width: args[2] as number, height: args[3] as number, color: fillStyle }]
-  })
-  return { texts, tabs, thread: strokedShapes(calls).filter(({ color }) => color === theme.thread).flatMap(({ shapes }) => shapes) }
+  return { texts, tabs: drawnTabs(calls), thread: strokedShapes(calls).filter(({ color }) => color === theme.thread).flatMap(({ shapes }) => shapes) }
 }
 const saidAt = (project: Project, more?: Partial<OverlayInput>) => drawn(project, more).texts.map(({ text, x }) => [text, x])
 
@@ -94,7 +97,7 @@ describe('the numbers on the current row (ticket 1517)', () => {
   it('keeps the run where a Star\'s face bead starts two, the first of them that bead alone', () => {
     const face = { row: 1, column: 8 }
     const beads = [9, 9, 8, 11].map((column) => ({ row: 1, column }))
-    const labels = rowLabelsOf([{ color: COLORS.r!, positions: [face] }, { color: COLORS.b!, positions: beads.slice(0, 2) }, { color: COLORS.r!, positions: beads.slice(2) }], LETTERS)
+    const { labels } = rowNumbersOf({ groups: [{ color: COLORS.r!, positions: [face] }, { color: COLORS.b!, positions: beads.slice(0, 2) }, { color: COLORS.r!, positions: beads.slice(2) }] }, { counts: true, letters: LETTERS, zoom: 1 })!
     expect([...labels]).toEqual([['1,8', '2A'], ['1,9', '2B']])
   })
 })
@@ -164,8 +167,26 @@ describe('the row\'s beads numbered in the order they are picked up (ticket 1518
     expect(tab.y > bottom).toBe(first.y === bottom)
   })
 
+  it('puts a round\'s tabs outside it, but inside for the bead the needle stands at', () => {
+    const [top, bottom] = [{ row: 0, column: 0 }, { row: 4, column: 0 }]
+    const at = (position: typeof top, color: string) => ({ position, color, x: 40, y: position.row * 20, width: 20, height: 20 })
+    const [firstTwo, lastTwo] = [[top, { row: 1, column: 0 }], [bottom, { row: 3, column: 0 }]]
+    const pickUp = { pass: 1, kind: 'round' as const, positions: [...firstTwo, ...lastTwo], groups: [{ color: COLORS.r!, positions: firstTwo }, { color: COLORS.b!, positions: lastTwo }] }
+    const tabsAt = (kind: 'round' | 'row') => {
+      const { context, calls } = recordingContext()
+      const numbers = rowNumbersOf(pickUp, { counts: true, order: true, zoom: 1 })!
+      drawRowNumbers(context, [at(top, COLORS.r!), at(bottom, COLORS.b!)], { ...pickUp, kind }, numbers, { zoom: 1, theme, covered: new Set() })
+      return drawnTabs(calls).map(({ y }) => y)
+    }
+    const [first, last] = tabsAt('round')
+    expect(first).toBeGreaterThan(20)
+    expect(last).toBeGreaterThan(100)
+    expect(tabsAt('row').map((y) => y < 80)).toEqual([true, true])
+    expect(tabsAt('row')[0]).toBeLessThan(0)
+  })
+
   it('says a Star\'s face bead once, by the first of its two numbers', () => {
     const at = (column: number) => ({ row: 1, column })
-    expect([...orderLabelsOf([{ color: COLORS.r!, positions: [at(1), at(2), at(2), at(1)] }, { color: null, positions: [at(4)] }, { color: COLORS.b!, positions: [at(3)] }])]).toEqual([['1,1', '1'], ['1,2', '2'], ['1,3', '5']])
+    expect([...rowNumbersOf({ groups: [{ color: COLORS.r!, positions: [at(1), at(2), at(2), at(1)] }, { color: null, positions: [at(4)] }, { color: COLORS.b!, positions: [at(3)] }] }, { order: true, zoom: 1 })!.labels]).toEqual([['1,1', '1'], ['1,2', '2'], ['1,3', '5']])
   })
 })
