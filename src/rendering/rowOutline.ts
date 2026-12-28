@@ -9,11 +9,9 @@ import type { RowLabels } from './rowLabels'
 
 /** In screen px at 100% zoom. `inset` is from the raised bead's edge in to the line's outer side; the lines overlap a
  * little, so nothing shows between them. */
-const LINES = [
-  { color: 'marker', width: 1.6, inset: -2.2 },
-  { color: 'markerCase', width: 3.3, inset: -0.7 },
-  { color: 'marker', width: 1.5, inset: 2.5 },
-] as const
+const OUTER_LINE = { color: 'marker', width: 1.6, inset: -2.2 } as const
+const CASE_LINE = { color: 'markerCase', width: 3.3, inset: -0.7 } as const
+const INNER_LINE = { color: 'marker', width: 1.5, inset: 2.5 } as const
 /** The radius of a corner that points in, at the raised bead's edge: softer than the bead's own, it reads as a wave. */
 const INNER_CORNER_PX = 4
 /** Past any view, in layer px. */
@@ -33,7 +31,7 @@ type Line = [Point, Point]
 
 /** Screen px a px of the line is drawn at, `zoom` being screen px a layer px: it follows the zoom from 75% to 125%. */
 function lineScale(zoom: number, bead: { width: number; height: number }): number {
-  const { width, inset } = LINES[2]
+  const { width, inset } = INNER_LINE
   return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / (width + inset))
 }
 
@@ -42,7 +40,7 @@ export const showsGroups = (zoom: number): boolean => CELL_SIZE_PX * zoom >= GRO
 
 /** From a bead's box to the outer edge of the current row's outline, in screen px. */
 export function rowEdgePx(weave: Weave, zoom: number): number {
-  return RAISE_PX * zoom - LINES[0].inset * lineScale(zoom, cellSizePx(weave.technique, weave.cell))
+  return RAISE_PX * zoom - OUTER_LINE.inset * lineScale(zoom, cellSizePx(weave.technique, weave.cell))
 }
 
 /** A bead of the row, its box upright in the layer turned back by `angle`. */
@@ -185,7 +183,7 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
   context.lineJoin = 'miter'
   // Two raised beads overlap by more of the line the closer the zoom, so two groups' lines would cross: past 125% they
   // stay as far apart as there, but cover the raise still.
-  const meetingRaise = Math.min(RAISE_PX, Math.max(RAISE_PX * scale, RAISE_PX + LINES[0].inset * scale))
+  const meetingRaise = Math.min(RAISE_PX, Math.max(RAISE_PX * scale, RAISE_PX + OUTER_LINE.inset * scale))
   const meeting = meetingRaise < RAISE_PX ? meetingEdges(outlined) : []
   const raised = drawnCornerOf(weave, RAISE_PX, theme)
   /** Every outline, `out` layer px outward of the raised beads' edge: parallel at each, corners too. */
@@ -195,22 +193,24 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
       traceRounded(context, angle === 0 ? grown : inLayer({ centre: { x: 0, y: 0 }, angle }, grown), raised + out, INNER_CORNER_PX * scale - out)
     })
   }
-  LINES.forEach(({ color, width, inset }, at) => {
+  const middleOf = ({ inset, width }: typeof OUTER_LINE | typeof CASE_LINE | typeof INNER_LINE) => -(inset + width / 2) * scale
+  for (const line of [OUTER_LINE, CASE_LINE, INNER_LINE]) {
     context.save()
-    // Raised beads overlap, so a group's outer lines would run on inside the next group, past that one's inner line.
-    if (at < 2 && outlined.length > 1) {
+    // Raised beads overlap, so a group's outer lines would run on inside the next group. The cut runs along the middle of
+    // that one's inner line, which covers it.
+    if (line !== INNER_LINE && outlined.length > 1) {
       context.beginPath()
       traceRounded(context, boxLoop({ x: -FAR_PX, y: -FAR_PX, width: FAR_PX * 2, height: FAR_PX * 2 }), 0, 0)
-      trace(-LINES[2].inset * scale)
+      trace(middleOf(INNER_LINE))
       context.clip('evenodd')
     }
-    context.strokeStyle = theme[color]
-    context.lineWidth = width * scale
+    context.strokeStyle = theme[line.color]
+    context.lineWidth = line.width * scale
     context.beginPath()
-    trace(-(inset + width / 2) * scale)
+    trace(middleOf(line))
     context.stroke()
     context.restore()
-  })
+  }
 
   if (!pickUp?.stitches) {
     const ties = groups.flatMap(({ positions }) => steps(positions, (from, to) => tieOf(from, to, TIE_PX.into * scale)))

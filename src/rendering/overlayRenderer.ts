@@ -227,7 +227,9 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
     const dimmed = !!state?.stays
     return { bead, state, dimmed, color: state && (lift && !dimmed ? brighten(state.color, lift) : state.color) }
   })
-  const seams = raise && !draft ? rowSeams(shown.flatMap(({ bead, dimmed, color }) => (color ? [{ bead, color, dimmed, theme: dimmed ? dimLook(look) : look }] : [])), weave) : []
+  const themeOf = (dimmed: boolean) => (dimmed ? dimLook(look) : look)
+  const colored = shown.flatMap(({ bead, dimmed, color }) => (color ? [{ bead, color, dimmed, theme: themeOf(dimmed) }] : []))
+  const seams = raise && !draft ? rowSeams(colored, weave) : []
   closeStars(context, seams)
   for (const { bead, state, dimmed, color } of shown) {
     const raised = raisedBy(bead, raise)
@@ -237,7 +239,7 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
         drawRaisedEmpty(context, raised, radius, zoom * pixelRatio, look, tiles)
         return
       }
-      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: dimmed ? dimLook(look) : look, unedged: raise > 0 })
+      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: themeOf(dimmed), unedged: raise > 0 })
       const letter = state?.letter
       if (letter) {
         drawBeadLetter(context, { x: bead.x, y: bead.y, ...sizeOf(bead, CELL_SIZE_PX), color, letter, dimmed, theme: dimmed ? dimLook(theme) : theme })

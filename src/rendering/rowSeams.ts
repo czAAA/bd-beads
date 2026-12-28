@@ -1,5 +1,5 @@
 import type { Weave } from '../domain/weave'
-import { boxLoop } from './areaOutline'
+import { boxLoop, SAME_PX } from './areaOutline'
 import { beadFill, drawsTouching, edgeLineOf, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX } from './cellSize'
 import { cornerOf, drawnCornerOf, inLayer, RAISE_PX, type PassCell } from './passCells'
@@ -7,8 +7,6 @@ import { angleKey, lyingOf, type Lying } from './rowOutline'
 
 // Where two round beads of the current row touch, under and over the raised beads themselves.
 
-/** A box of a turned Frame meets its neighbour with float noise between them. */
-const SAME_PX = 1e-3
 /** In layer px, so it follows the zoom: two touching beads' edges side by side. */
 const EDGE_LINE_PX = 1.5
 
@@ -21,14 +19,13 @@ export interface ShownBead {
   theme: ProjectTheme
 }
 
-/** From `from` to `to`, turned about the layer's origin by `angle`. */
+/** Its ends are upright in the layer turned back by `angle`. */
 interface Seam {
   from: Point
   to: Point
   angle: number
   /** What each bead shows, the left or upper one first. */
   fills: [string, string]
-  /** The raised beads' corner. */
   corner: number
   /** None unless both beads are as light as the ground. */
   line?: string
@@ -55,9 +52,19 @@ export function rowSeams(beads: readonly ShownBead[], weave: Weave): Seam[] {
       if (angleKey(b) !== angleKey(a) || b.box.x > a.box.x + a.box.width + SAME_PX) break
       const side = sharedSide(a, b)
       if (!side) continue
-      const [fill, other] = [a, b].map(({ color, dimmed, theme }) => beadFill(color, dimmed, theme))
-      const [line, beside] = [a, b].map(({ color, dimmed, theme }) => edgeLineOf(color, dimmed, theme))
-      seams.push({ from: side[0], to: side[1], angle: a.angle, corner: drawnCornerOf(weave, RAISE_PX, a.theme), fills: b.box.y < a.box.y && side[0].y === side[1].y ? [other!, fill!] : [fill!, other!], line: beside && line })
+      const [from, to] = side
+      const above = from.y === to.y && b.box.y < a.box.y
+      const [first, second] = above ? [b, a] : [a, b]
+      const line = edgeLineOf(first.color, first.dimmed, first.theme)
+      const bothEdged = line && edgeLineOf(second.color, second.dimmed, second.theme)
+      seams.push({
+        from,
+        to,
+        angle: a.angle,
+        fills: [beadFill(first.color, first.dimmed, first.theme), beadFill(second.color, second.dimmed, second.theme)],
+        corner: drawnCornerOf(weave, RAISE_PX, a.theme),
+        line: bothEdged ? line : undefined,
+      })
     }
     return seams
   })
