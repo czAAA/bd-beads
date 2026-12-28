@@ -164,7 +164,7 @@ No needle and no other bead stands beside it.
 
 ### Every size of a shape
 
-**Awaiting the owner's sign-off** (drawn 2026-12-27). `::drawing[delica-sizes]`, `round-sizes-miyuki`, `round-sizes-toho` and
+Signed off 2026-12-28 (ticket 1528). `::drawing[delica-sizes]`, `round-sizes-miyuki`, `round-sizes-toho` and
 `cube-sizes` (`src/academy/ShapeSizes.vue`, `beadForms.ts`): every size the app has of one maker's shape, in the same pen, at one
 scale in all four (22px to 1 mm). Two makers are never on one picture. Every other Drawing keeps Delica 11/0.
 
@@ -172,7 +172,8 @@ scale in all four (22px to 1 mm). Two makers are never on one picture. Every oth
   the "this one" color with no ring or marks, standing on one line. Each side view has its
   own short thread, 9px past either end; no thread joins two beads.
 - **Sizes:** each a two-headed `muted` arrow as in Bead sizes: the height beside the side view, the length under it, the depth under the
-  end view. The figure is in `type-meta`, `ink`; its word stands once a row, at the left, in `type-meta-small`, `muted`. From the Bead data,
+  end view. The figure is in `type-meta`, `ink`; its word stands once a row, at the left, in `type-meta-small`, `muted`. The words' room is 88px, more where a
+  language's words are longer. From the Bead data,
   never typed in; "~" before a length no maker or shop gives.
 - **Names:** under each column the size in `type-control`, at the left the maker.
 - **Round:** a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.

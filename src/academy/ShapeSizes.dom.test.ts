@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { offeredBeads } from '../domain/beads'
+import { loadLocale, useI18n } from '../i18n/useI18n'
 import { SIZE_FIGURES } from './beadForms'
 import ShapeSizes from './ShapeSizes.vue'
 
@@ -27,5 +28,15 @@ describe('every size of one maker’s shape in one Drawing', () => {
 
   it('marks a length nobody publishes with ~', () => {
     expect(textOf('round-sizes-toho').filter((text) => text.startsWith('~'))).toEqual(['~1.6', '~1.8', '~2.4', '~2.7', '~3.7'])
+  })
+
+  // Polish has the longest words: they ran into the first bead's figures.
+  it('gives longer words more room at the left', async () => {
+    const width = () => Number(drawing('delica-sizes').get('svg').attributes('width'))
+    const english = width()
+    await loadLocale('pl')
+    useI18n().setLocale('pl')
+    await vi.waitFor(() => expect(textOf('delica-sizes')).toContain('głębokość, mm'))
+    expect(width()).toBeGreaterThan(english)
   })
 })

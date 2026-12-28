@@ -6,7 +6,7 @@ stage: draw
 technique: all
 readTime: 2
 order: 19
-status: draft
+status: ready
 ---
 
 Woven side by side, each shape makes a different surface, even from the same pattern. The bigger the size number, the smaller the bead: 15/0 is tiny, 3/0 is chunky. The sizes in the pictures are about, not exact, and "~" marks our own estimate.
