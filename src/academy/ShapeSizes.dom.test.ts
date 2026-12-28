@@ -27,10 +27,6 @@ describe('every size of one maker’s shape in one Drawing', () => {
     ])
   })
 
-  it('marks a length nobody publishes with ~', () => {
-    expect(textOf('round-sizes-toho').filter((text) => text.startsWith('~'))).toEqual(['~1.6', '~1.8', '~2.4', '~2.7', '~3.7'])
-  })
-
   // Polish has the longest words: they ran into the figures.
   it('gives longer words more room', async () => {
     const width = () => Number(drawing('delica-sizes').get('svg').attributes('width'))

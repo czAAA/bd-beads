@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { formFactorName, type Bead } from '../domain/beads'
 import { useI18n } from '../i18n/useI18n'
-import { ESTIMATED_LENGTHS, SHORT_THREAD } from './beadForms'
+import { SHORT_THREAD } from './beadForms'
 import DrawnBead from './DrawnBead.vue'
 import { sizeArrow } from './handDrawn'
 
@@ -71,7 +71,7 @@ const figure = (mm: number) => mm.toLocaleString(locale.value, { minimumFraction
       <DrawnBead :bead="bead" view="side" color="this-one" :x="layout.sideX" :y="y" :scale="SCALE" />
       <DrawnBead :bead="bead" view="end" color="this-one" :x="layout.endX" :y="y" :scale="SCALE" />
       <path v-for="(line, at) in arrows" :key="at" class="shape-sizes__arrow" :d="line" />
-      <text class="shape-sizes__figure" :x="layout.sideX" :y="figureY" text-anchor="middle">{{ ESTIMATED_LENGTHS.has(bead.id) ? '~' : '' }}{{ figure(bead.widthMm) }}</text>
+      <text class="shape-sizes__figure" :x="layout.sideX" :y="figureY" text-anchor="middle">{{ figure(bead.widthMm) }}</text>
       <text class="shape-sizes__figure" :x="layout.figureX" :y="y + 5">{{ figure(bead.heightMm) }}</text>
       <text class="shape-sizes__figure" :x="layout.endX" :y="figureY" text-anchor="middle">{{ figure(bead.heightMm) }}</text>
     </g>

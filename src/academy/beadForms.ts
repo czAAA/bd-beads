@@ -189,6 +189,3 @@ export const SIZE_FIGURES: Readonly<Record<string, Bead[]>> = {
   'round-sizes-toho': sizesOf('toho', 'round'),
   'cube-sizes': sizesOf('toho', 'cube'),
 }
-
-/** Lengths no maker or shop gives: the app's own estimates, shown with "~". */
-export const ESTIMATED_LENGTHS: ReadonlySet<string> = new Set(['toho/round/10-0', 'toho/round/9-0', 'toho/round/7-0', 'toho/round/6-0', 'toho/round/3-0'])

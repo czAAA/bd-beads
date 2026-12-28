@@ -172,7 +172,7 @@ scale in all four (22px to 1 mm). Two makers are never on one picture. Every oth
   `type-control`), the bead from its side, and beside it from its end with its hole, in the "this one" color with no ring or marks. Each
   side view has its own short thread, 9px past either end; no thread joins two beads.
 - **Sizes:** each a two-headed `muted` arrow as in Bead sizes: the length under the side view, the height at its right, the depth under the
-  end view. The figure is in `type-meta`, `ink`, from the Bead data, never typed in; "~" before a length no maker or shop gives.
+  end view. The figure is in `type-meta`, `ink`, from the Bead data, never typed in.
 - **Headings:** the unit, length, height and depth stand once, over their columns, in `type-meta-small`, `muted`. A column is as wide as its
   widest bead or its word, whichever is more. The maker is the Article's heading, not on the picture.
 - **Round:** a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
