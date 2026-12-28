@@ -8,7 +8,7 @@ readTime: 2
 order: 19
 ---
 
-Koraliki każdego kształtu, splecione jeden obok drugiego, tworzą inną powierzchnię, nawet z tego samego wzoru. Im większy numer rozmiaru, tym mniejszy koralik: 15/0 jest malutki, 3/0 duży i gruby. Rozmiary na rysunkach są przybliżone, a znak „~” oznacza nasz własny szacunek.
+Koraliki każdego kształtu, splecione jeden obok drugiego, tworzą inną powierzchnię, nawet z tego samego wzoru. Im większy numer rozmiaru, tym mniejszy koralik: 15/0 jest malutki, 3/0 duży i gruby. Rozmiary na rysunkach są przybliżone.
 
 ## Miyuki
 

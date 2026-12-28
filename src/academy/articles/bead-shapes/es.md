@@ -8,7 +8,7 @@ readTime: 2
 order: 19
 ---
 
-Tejidas una junto a otra, las cuentas de cada forma crean una superficie distinta, incluso con el mismo patrón. Cuanto mayor es el número del tamaño, más pequeña es la cuenta: la 15/0 es diminuta, la 3/0 es gruesa. Los tamaños de los dibujos son aproximados, no exactos, y «~» marca una estimación nuestra.
+Tejidas una junto a otra, las cuentas de cada forma crean una superficie distinta, incluso con el mismo patrón. Cuanto mayor es el número del tamaño, más pequeña es la cuenta: la 15/0 es diminuta, la 3/0 es gruesa. Los tamaños de los dibujos son aproximados, no exactos.
 
 ## Miyuki
 
