@@ -28,6 +28,7 @@ import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, pass
 import { dropShadow, showsShadow } from './raisedShadow'
 import { drawRowNumbers, rowNumbersOf } from './rowLabels'
 import { drawRowOutline } from './rowOutline'
+import { closeStars, drawEdgeLines, rowSeams } from './rowSeams'
 import type { RowThread } from './threadRun'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
@@ -219,25 +220,31 @@ function drawRaisedEmpty(context: DrawingContext, box: PassCell, cornerRadius: n
 // pass is raised `raise` px on every side; its Letter keeps the bead's size.
 function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false, standing?: Standing): void {
   const cornerRadius = cornerOf(weave, raise)
-  const look = drawsDraft(zoom * pixelRatio) ? flatLook(theme) : theme
-  for (const bead of beads) {
-    const raised = raisedBy(bead, raise)
-    const radius = raised.turned?.radius ?? cornerRadius
+  const draft = drawsDraft(zoom * pixelRatio)
+  const look = draft ? flatLook(theme) : theme
+  const shown = beads.map((bead) => {
     const state = bead.color === null ? undefined : shownOn(standing, bead.position, bead.color, letters)
     const dimmed = !!state?.stays
-    const color = state && (lift && !dimmed ? brighten(state.color, lift) : state.color)
+    return { bead, state, dimmed, color: state && (lift && !dimmed ? brighten(state.color, lift) : state.color) }
+  })
+  const seams = raise && !draft ? rowSeams(shown.flatMap(({ bead, dimmed, color }) => (color ? [{ bead, color, dimmed, theme: dimmed ? dimLook(look) : look }] : [])), weave) : []
+  closeStars(context, seams)
+  for (const { bead, state, dimmed, color } of shown) {
+    const raised = raisedBy(bead, raise)
+    const radius = raised.turned?.radius ?? cornerRadius
     inPlace(context, bead, () => {
       if (!color) {
         drawRaisedEmpty(context, raised, radius, zoom * pixelRatio, look, tiles)
         return
       }
-      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: dimmed ? dimLook(look) : look })
+      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: dimmed ? dimLook(look) : look, unedged: raise > 0 })
       const letter = state?.letter
       if (letter) {
         drawBeadLetter(context, { x: bead.x, y: bead.y, ...sizeOf(bead, CELL_SIZE_PX), color, letter, dimmed, theme: dimmed ? dimLook(theme) : theme })
       }
     })
   }
+  drawEdgeLines(context, seams)
 }
 
 // One shape, a row's (or column's) touching beads joined, filled once and moved down (`dropShadow`).

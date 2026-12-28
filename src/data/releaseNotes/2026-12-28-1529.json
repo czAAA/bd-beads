@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-28",
+  "kind": "fixed",
+  "line": {
+    "en": "The outline round the row you are weaving stays neat round every corner, at any zoom",
+    "ru": "Контур ряда, который вы плетёте, ровно огибает каждый угол при любом масштабе",
+    "uk": "Контур ряду, який ви плетете, рівно огинає кожен кут за будь-якого масштабу",
+    "be": "Контур рада, які вы пляцяце, роўна агінае кожны вугал пры любым маштабе",
+    "zh": "正在编的那一行的轮廓线，在任何缩放比例下，每个转角都整齐",
+    "es": "El contorno de la fila que estás tejiendo queda limpio en cada esquina, con cualquier zoom",
+    "pl": "Obrys rzędu, który robisz, jest równy na każdym rogu, przy każdym powiększeniu"
+  }
+}

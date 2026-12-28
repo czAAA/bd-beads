@@ -114,13 +114,15 @@ function stepTo(from: LayoutPoint, to: LayoutPoint): { x: number; y: number; len
   return { x: Math.sign(to.x - from.x), y: Math.sign(to.y - from.y), length }
 }
 
-/** For loops of straight-across and straight-down edges only. */
-export function grownLoop(loop: Loop, by: number): Loop {
+/** For loops of straight-across and straight-down edges only. `by` may differ by edge, each named by where it starts. */
+export function grownLoop(loop: Loop, by: number | ((edge: number) => number)): Loop {
+  const grown = typeof by === 'number' ? () => by : by
   return loop.map((point, at) => {
     const into = stepTo(loop.at(at - 1)!, point)
     const out = stepTo(point, loop[(at + 1) % loop.length]!)
+    const [before, after] = [grown((at || loop.length) - 1), grown(at)]
     // Clockwise on screen, outwards of an edge running (x, y) is (y, -x).
-    return { x: point.x + by * (into.y + out.y), y: point.y - by * (into.x + out.x) }
+    return { x: point.x + before * into.y + after * out.y, y: point.y - before * into.x - after * out.x }
   })
 }
 
