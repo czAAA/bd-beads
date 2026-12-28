@@ -8,6 +8,8 @@ import SaveReminder from './canvas/SaveReminder.vue'
 import PageNotFound from './shell/PageNotFound.vue'
 import PrivacyPolicy from './shell/PrivacyPolicy.vue'
 import AcademyPage from '../academy/AcademyPage.vue'
+import ShapeSizes from '../academy/ShapeSizes.vue'
+import { SIZE_FIGURES } from '../academy/beadForms'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import { BEAD_CATALOG } from '../domain/beads'
 import { createProject } from '../domain/createProject'
@@ -38,6 +40,9 @@ const CASES: [string, Component, Record<string, unknown>][] = [
   ['AcademyPage', AcademyPage, { slug: '', projectCount: 1, feedback: fakeFeedback() }],
   ['AcademyPage with an Article', AcademyPage, { slug: 'draw-a-peyote-bracelet', projectCount: 1, feedback: fakeFeedback() }],
   ['AcademyPage with a hand-drawn Article', AcademyPage, { slug: 'weave-peyote', projectCount: 1, feedback: fakeFeedback() }],
+  // Its size Drawings wider than a phone scroll in their own box, so they are tried on the page (ticket 1528); one that fits, alone.
+  ['AcademyPage with size Drawings', AcademyPage, { slug: 'bead-shapes', projectCount: 1, feedback: fakeFeedback() }],
+  ['ShapeSizes', ShapeSizes, { beads: SIZE_FIGURES['delica-sizes']! }],
 ]
 
 describeFits(CASES)
