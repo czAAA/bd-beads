@@ -215,6 +215,12 @@ onBeforeUnmount(() => {
   scroll-margin-top: var(--scroll-below-strip);
 }
 
+/* Over subheadings, a heading has to look like the one above them. The article's own only: a demo's panels have h3 too. */
+.academy-article__article:has(> h3) > h2 {
+  margin-top: var(--space-32);
+  font: var(--type-control-2xl);
+}
+
 /* Its own only: a demo's editor inside has paragraphs too. */
 .academy-article__article > :is(p, ul, ol) {
   max-width: var(--academy-prose-width);

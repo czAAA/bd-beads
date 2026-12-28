@@ -98,7 +98,7 @@ The index below was signed off on 2026-12-19 as **B · Sticky filter band** (spe
   touch). The bar's words are the Homepage's (**Sections**, **Back**, **Next**, **Go to {section}**).
 - **Head:** the meta line (stage chip, technique chip, `{n} min read`), the title in `type-serif-heading`, the lead
   paragraph in `muted`.
-- **Body:** headings in `type-title`; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
+- **Body:** headings in `type-title`; in an article with subheadings (`###`, `type-title`) its headings are `type-control-2xl`, 32px above; text in `type-body`. Pictures sit on `board` (`radius-sm`, 12px in) with a
   caption in `type-meta`, `muted`, left out where the steps beside the picture say it all.
 - **Where to look:** a control that is hard to find gets a screenshot between its steps, not a demo:
   `::picture[](menu-en-{theme}.webp){circle 2@1,0.4,16,19 3@3,63,96,19}`. Each circle is drawn by the HandDrawn pen in

@@ -79,13 +79,13 @@ export function overshoots(edges: readonly (readonly [Point, Point])[], seed: nu
   })
 }
 
-/** Each leans about 20° from vertical, a little different in place and length. */
-export function hatching(centre: number, top: number, bottom: number, seed: number): string {
+/** Each leans about 20° from vertical, a little different in place and length; a small bead has them closer. */
+export function hatching(centre: number, top: number, bottom: number, seed: number, gap = HATCH_GAP): string {
   const random = seededRandom(seed)
-  const first = centre - ((HATCH_COUNT - 1) * HATCH_GAP) / 2
+  const first = centre - ((HATCH_COUNT - 1) * gap) / 2
   let path = ''
   for (let index = 0; index < HATCH_COUNT; index++) {
-    const x = first + index * HATCH_GAP + signed(random) * 0.8
+    const x = first + index * gap + signed(random) * 0.8
     const from = top + random() * 2
     const to = bottom - random() * 1.5
     path += `M${at({ x: x + (to - from) * HATCH_LEAN, y: from })}L${at({ x, y: to })}`
@@ -97,6 +97,19 @@ export function hatching(centre: number, top: number, bottom: number, seed: numb
 export function wobblyLine(points: readonly Point[], seed: number, amplitude = NUDGE): string {
   const random = seededRandom(seed)
   return smoothPath(points.map(({ x, y }) => ({ x: x + signed(random) * amplitude, y: y + signed(random) * amplitude })))
+}
+
+const ARROW_HEAD = 4
+
+/** Two-headed, level or upright, beside what it measures. */
+export function sizeArrow(from: Point, to: Point, seed: number): string {
+  const flat = from.y === to.y
+  const head = ({ x, y }: Point, way: number) =>
+    flat
+      ? `M${x + way * ARROW_HEAD} ${y - ARROW_HEAD}L${x} ${y}L${x + way * ARROW_HEAD} ${y + ARROW_HEAD}`
+      : `M${x - ARROW_HEAD} ${y + way * ARROW_HEAD}L${x} ${y}L${x + ARROW_HEAD} ${y + way * ARROW_HEAD}`
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  return wobblyLine([from, middle, to], seed, 0.4) + head(from, 1) + head(to, -1)
 }
 
 /** A closed shape, its points in order round it, each nudged by up to `amplitude` either way. */

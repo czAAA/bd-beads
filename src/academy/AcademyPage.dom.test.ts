@@ -33,8 +33,7 @@ describe('AcademyPage (ticket 1392)', () => {
     history.replaceState(null, '', '/academy/?stage=draw')
     const wrapper = page()
     expect(wrapper.get('h1').text()).toBe(en.academy.title)
-    const card = wrapper.get('[data-testid="academy-card"]')
-    expect(card.text()).toContain('Draw a peyote bracelet')
+    const card = wrapper.findAll('[data-testid="academy-card"]').find((one) => one.text().includes('Draw a peyote bracelet'))!
     expect(card.attributes('href')).toBe(`/academy/${SAMPLE}/?stage=draw`)
     expect(document.title).toBe(`${en.academy.title} · ${en.app.title}`)
   })
@@ -82,7 +81,14 @@ describe('AcademyPage (ticket 1392)', () => {
     expect(wrapper.get('[data-testid="academy-back-to-index"]').attributes('href')).toBe('/academy/?stage=weave')
     expect(wrapper.find('nav[aria-label="On this page"]').exists()).toBe(false)
     expect(wrapper.get('h2').attributes('id')).toBe('start-the-project')
-    // It is the first article, so it has a Next and no Back.
+    expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
+  })
+
+  it('has a Next and no Back on the first article', () => {
+    const first = 'bead-shapes'
+    history.replaceState(null, '', `/academy/${first}/`)
+    const wrapper = page(first)
     expect(wrapper.find('[data-testid="academy-tile-back"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="academy-tile-next"]').exists()).toBe(true)
   })
