@@ -28,7 +28,7 @@ export interface BeadForm {
   outlines: string[]
 }
 
-function drawnBead(id: string): Bead {
+function knownBead(id: string): Bead {
   const bead = findBead(id)
   if (!bead) throw new Error(`${id}: no such bead`)
   return bead
@@ -70,10 +70,13 @@ function delicaSide(length: number, height: number): BeadForm {
   }
 }
 
+/** The size in px the cube's inner lines were drawn at; other sizes scale them. */
+const CUBE_DRAWN_AT = 43.5
+
 function cubeSide(size: number): BeadForm {
   const { shape, edges } = box(size, size, 3.2, 0.8)
   const half = size / 2
-  const k = size / 43.5
+  const k = size / CUBE_DRAWN_AT
   const [rim, short] = [half - 4.5 * k, half - 8 * k]
   // Flat faces: the bevel runs round all four sides.
   const bevel: Point[][] = [
@@ -95,7 +98,7 @@ function cubeSide(size: number): BeadForm {
 function cubeEnd(size: number, reach: number): BeadForm {
   const { shape, edges } = box(size, size, 3.2, 0.8)
   const half = size / 2
-  const k = size / 43.5
+  const k = size / CUBE_DRAWN_AT
   const corners = [{ x: 0, y: -reach }, { x: reach, y: 0 }, { x: 0, y: reach }, { x: -reach, y: 0 }]
   const between = (from: Point, to: Point, part: number): Point => ({ x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part })
   // Points close to each corner keep the sides between them straight.
@@ -171,13 +174,11 @@ export function shortThread(bead: Bead, scale: number): string[] {
   return [-1, 1].map((way) => wobblyLine([{ x: way * (half + SHORT_THREAD), y: 1 }, { x: way * half, y: 0 }, { x: way * inside, y: 0 }], SEED + 20 + way, 0.4))
 }
 
-/** A `::drawing[name]` of one maker's shapes side by side. */
 export const SHAPE_FIGURES: Readonly<Record<string, { beads: Bead[]; width: number; height: number }>> = {
-  'miyuki-shapes': { beads: ['miyuki/delica/11-0', 'miyuki/round/11-0'].map(drawnBead), width: 150, height: 100 },
-  'toho-shapes': { beads: ['toho/cube/1.5mm', 'toho/round/11-0'].map(drawnBead), width: 150, height: 100 },
+  'miyuki-shapes': { beads: ['miyuki/delica/11-0', 'miyuki/round/11-0'].map(knownBead), width: 150, height: 100 },
+  'toho-shapes': { beads: ['toho/cube/1.5mm', 'toho/round/11-0'].map(knownBead), width: 150, height: 100 },
 }
 
-/** Every size the app has of one maker's shape, the smallest first. */
 const sizesOf = (brand: string, shape: string): Bead[] =>
   offeredBeads().filter((bead) => bead.brand.id === brand && bead.formFactor.id === shape).sort((a, b) => a.heightMm - b.heightMm)
 

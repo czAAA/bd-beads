@@ -19,7 +19,6 @@ const APART = 78
 
 const first = (props.width - APART * (props.beads.length - 1)) / 2
 const placed = props.beads.map((bead, at) => ({ bead, name: formFactorName(bead.formFactor), x: first + at * APART }))
-/** Without the names the beads stand in the middle of the height. */
 const unnamedTop = MIDDLE - props.height / 2
 </script>
 
