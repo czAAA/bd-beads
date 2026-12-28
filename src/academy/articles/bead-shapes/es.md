@@ -12,7 +12,7 @@ Tejidas una junto a otra, las cuentas de cada forma crean una superficie distint
 
 ## Miyuki
 
-Una empresa familiar de Fukuyama, en la prefectura japonesa de Hiroshima, que hace cuentas de vidrio desde 1949. Hace 18 formas, entre ellas Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop y Magatama. En la aplicación están Delica y Round.
+Una empresa familiar de Fukuyama, en la prefectura japonesa de Hiroshima, que hace cuentas de vidrio desde 1949. Hace 18 formas, entre ellas Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop y Magatama. En la aplicación están [Delica](/academy/bead-shapes/#delica) y [Round](/academy/bead-shapes/#round).
 
 ::drawing[miyuki-shapes]
 

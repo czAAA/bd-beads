@@ -12,7 +12,7 @@ order: 19
 
 ## Miyuki
 
-Родинна компанія з Фукуями, у японській префектурі Хіросіма, робить скляний бісер із 1949 року. Вона має 18 форм, серед них Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop і Magatama. У застосунку є Delica та Round.
+Родинна компанія з Фукуями, у японській префектурі Хіросіма, робить скляний бісер із 1949 року. Вона має 18 форм, серед них Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop і Magatama. У застосунку є [Delica](/academy/bead-shapes/#delica) та [Round](/academy/bead-shapes/#round).
 
 ::drawing[miyuki-shapes]
 

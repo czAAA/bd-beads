@@ -13,7 +13,7 @@ Woven side by side, each shape makes a different surface, even from the same pat
 
 ## Miyuki
 
-A family company from Fukuyama, in Japan's Hiroshima prefecture, making glass beads since 1949. It makes 18 shapes, among them Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop and Magatama. The app has Delica and Round.
+A family company from Fukuyama, in Japan's Hiroshima prefecture, making glass beads since 1949. It makes 18 shapes, among them Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop and Magatama. The app has [Delica](/academy/bead-shapes/#delica) and [Round](/academy/bead-shapes/#round).
 
 ::drawing[miyuki-shapes]
 
