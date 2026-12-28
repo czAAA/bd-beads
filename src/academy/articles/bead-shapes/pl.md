@@ -12,7 +12,7 @@ Koraliki każdego kształtu, splecione jeden obok drugiego, tworzą inną powier
 
 ## Miyuki
 
-Rodzinna firma z Fukuyamy, w japońskiej prefekturze Hiroszima, robi szklane koraliki od 1949 roku. Delica to jej własny koralik, stworzony do wyplatania.
+Rodzinna firma z Fukuyamy, w japońskiej prefekturze Hiroszima, robi szklane koraliki od 1949 roku. Ma 18 kształtów, wśród nich Delica, Round, Tila, Square, Triangle, Hexagon, Bugle, Drop i Magatama. W aplikacji są Delica i Round.
 
 ::drawing[miyuki-shapes]
 

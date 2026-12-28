@@ -12,7 +12,7 @@ order: 19
 
 ## Miyuki
 
-来自日本广岛县福山市的家族企业，从 1949 年开始制作玻璃珠。Delica 是它自创的珠子，专为编织而做。
+来自日本广岛县福山市的家族企业，从 1949 年开始制作玻璃珠。它有 18 种形状，其中有 Delica、Round、Tila、Square、Triangle、Hexagon、Bugle、Drop 和 Magatama。应用里有 Delica 和 Round。
 
 ::drawing[miyuki-shapes]
 
