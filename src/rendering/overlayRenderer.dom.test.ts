@@ -22,7 +22,7 @@ import { AREA_SHEET_OUTSET } from './frameHandles'
 import { tileColorOf } from './tonalTiles'
 import { spaceOf } from './space'
 import { CELL_SIZE_PX } from './cellSize'
-import { BEAD_GAP_PX, brighten, CURRENT_ROW_BRIGHTNESS } from './beadLook'
+import { BEAD_GAP_PX, ownRim, brighten, CURRENT_ROW_BRIGHTNESS } from './beadLook'
 import { displayedExtentPx, surfaceView } from './surfaceView'
 import { rulerLayout } from './rulers'
 import { canvasOf, frameOf, quarterTurnOf, withCanvas } from '../domain/layerRecord'
@@ -285,6 +285,19 @@ describe('renderOverlay', () => {
       const shadow = calls.findIndex(({ name, fillStyle }) => name === 'fill' && fillStyle === 'rgba(0, 0, 0, 0.24)')
       const moved = calls.slice(0, shadow).filter(({ name }) => name === 'setTransform').at(-1)!
       expect(moved.args).toEqual([0, 2, -2, 0, 80, 10])
+    })
+
+    it('draws pale round beads without their own edges, one line on each seam, but not in the draft look (ticket 1529)', () => {
+      const white = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 2, unit: 'beads' } })
+      const project = withLayers(white, { rowProgress: 0, frame: { ...frameOf(white)!, beads: { 0: { 0: '#ffffff', 1: '#ffffff', 2: '#ffffff' } } } })
+      const drawn = (zoom: number) => {
+        const { context, named } = recordingContext()
+        renderOverlay(context, { project, region: whole(project), zoom, pixelRatio: 1, theme: PROJECT_THEMES.light })
+        return { edges: named('fill').filter((call) => call.fillStyle === ownRim('#ffffff')).length, lines: named('stroke').filter((call) => call.strokeStyle === 'rgb(209, 209, 209)').length }
+      }
+
+      expect(drawn(1)).toEqual({ edges: 0, lines: 2 })
+      expect(drawn(0.1).lines).toBe(0)
     })
 
     it('casts no shadow in high contrast, in the draft look or with Row highlight off, and keeps the growth and the ring in the draft look', () => {

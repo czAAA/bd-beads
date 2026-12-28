@@ -20,8 +20,8 @@ const { marker, markerCase, thread } = theme
 const COLORS: Record<string, string> = { r: '#e63746', b: '#2f6fed', w: '#ffffff' }
 
 /** `current` is the pass drawn, `row` every row's beads by their letters, a dot an empty position. */
-function drawn(technique: Technique, row: string, { rows = 6, current = 1, zoom = 1, letters, settings }: { rows?: number; current?: number; zoom?: number; letters?: Record<string, string>; settings?: Weave['techniqueSettings'] } = {}) {
-  const base = createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: row.length, height: rows, unit: 'beads' } })
+function drawn(technique: Technique, row: string, { rows = 6, current = 1, zoom = 1, letters, settings, beadId = 'toho-cube-1.5mm' }: { beadId?: string; rows?: number; current?: number; zoom?: number; letters?: Record<string, string>; settings?: Weave['techniqueSettings'] } = {}) {
+  const base = createProject({ technique, beadId, size: { width: row.length, height: rows, unit: 'beads' } })
   const line = Object.fromEntries([...row].flatMap((letter, column) => (COLORS[letter] ? [[column, COLORS[letter]]] : [])))
   const beads = Object.fromEntries(Array.from({ length: rows }, (_, at) => [at, line]))
   const project: Project = withLayers(base, { frame: { ...frameOf(base)!, beads, techniqueSettings: settings, quarterTurns: 0, angle: 0 }, rowProgress: current })
@@ -29,7 +29,7 @@ function drawn(technique: Technique, row: string, { rows = 6, current = 1, zoom 
   const cells = passCells(project, spaceOf(project, false, ref), geometryDrawnAlone(project, ref), [rowProgressOf(project, ref)], ref)
   const { context, calls } = recordingContext()
   drawRowOutline(context, cells, pickUpOf(project, ref), { weave: frameWeave(project, ref), zoom, theme, letters })
-  return { strokes: strokedShapes(calls), boxes: outlinedBoxes(calls) }
+  return { calls, strokes: strokedShapes(calls), boxes: outlinedBoxes(calls) }
 }
 
 const colors = (strokes: ReturnType<typeof strokedShapes>) => strokes.map(({ color }) => color)
@@ -102,5 +102,57 @@ describe('the current row outlined by color (ticket 1516)', () => {
     expect(past(4)).toBeCloseTo(2.75)
     // A tiny bead's line thins with it, so its color still shows.
     expect(past(0.3)).toBeLessThan(1)
+  })
+})
+
+describe('the outline\'s corners (ticket 1529)', () => {
+  const round = { beadId: 'toho-round-11-0' }
+  /** Each stroke's corner radii, the least first. */
+  const radii = ({ calls }: Pick<ReturnType<typeof drawn>, 'calls'>) => {
+    let own: number[] = []
+    return calls.flatMap(({ name, args }) => {
+      if (name === 'beginPath') own = []
+      if (name === 'arcTo') own.push(Math.round((args[4] as number) * 100) / 100)
+      return name === 'stroke' ? [[...new Set(own)].sort((a, b) => a - b)] : []
+    })
+  }
+
+  it('are as far apart as the lines: one that points out grows outward, one that points in shrinks', () => {
+    // A raised round bead's corner is 0.3 of its 22px, 6.6; the lines' middles lie 1.4 outside its edge, 0.95 and 3.25 inside.
+    expect(radii(drawn('peyote', 'rrrr', { ...round, current: 0 }))).toEqual([
+      [4 - 1.4, 6.6 + 1.4],
+      [4 + 0.95, 6.6 - 0.95],
+      [6.6 - 3.25, 4 + 3.25],
+    ].map((pair) => pair.map((radius) => Math.round(radius * 100) / 100)))
+  })
+
+  it('are never under 0 on a square bead', () => {
+    expect(radii(drawn('loom', 'rrrr'))).toEqual([[2.4], [0.05], [0]])
+  })
+
+  it('shrink by the same share where an edge is too short for two of them', () => {
+    const { context, calls } = recordingContext()
+    const at = (x: number, y: number) => ({ x, y, width: 20, height: 20, color: COLORS.r!, position: { row: 0, column: x / 20 } })
+    drawRowOutline(context, [at(0, 0), at(20, 3)], undefined, { weave: { technique: 'loom', cell: { aspect: 1, roundness: 0.5 } }, zoom: 1, theme })
+    const [outer] = radii({ calls })
+
+    // A step of 3px between a corner of 8 that points out and one of 2.6 that points in.
+    expect(outer).toEqual([2.6, 8].map((radius) => Math.round(((radius * 3) / 10.6) * 100) / 100).concat(8))
+  })
+
+  it('keeps a group\'s outer lines out of the next group, and needs no cut for one group', () => {
+    const cuts = (row: string) => drawn('loom', row, round).calls.filter(({ name }) => name === 'clip')
+    expect(cuts('rrbb')).not.toEqual([])
+    expect(cuts('rrrr')).toEqual([])
+  })
+
+  it('keeps two groups\' inner lines as far apart on the screen past 125% as there', () => {
+    const apart = (zoom: number) => {
+      const [red, blue] = drawn('loom', 'rrbb', { ...round, zoom }).strokes[2]!.shapes.map((points) => points.map(([x]) => x))
+      return (Math.min(...blue!) - Math.max(...red!)) * zoom
+    }
+    expect(apart(1.25)).toBeCloseTo(2 * (3.25 - 1) * 1.25)
+    expect(apart(2.5)).toBeCloseTo(apart(1.25))
+    expect(apart(4)).toBeCloseTo(apart(1.25))
   })
 })

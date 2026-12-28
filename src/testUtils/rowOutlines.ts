@@ -3,7 +3,7 @@ import type { recordingContext } from './recordingContext'
 type Calls = ReturnType<typeof recordingContext>['calls']
 
 /** At 100% zoom, from the bead's box out to the middle of the outline's outermost line: the raise, 2.2px, less half a line. */
-const OUT_PX = 1 + 2.2 - 0.75
+const OUT_PX = 1 + 2.2 - 0.8
 
 /** Each stroke's shapes, a list of points apiece. */
 export function strokedShapes(calls: Calls): { color: unknown; shapes: [number, number][][] }[] {
