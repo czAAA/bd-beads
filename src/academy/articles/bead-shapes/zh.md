@@ -30,7 +30,7 @@ order: 19
 
 ## TOHO
 
-来自广岛市的玻璃珠制造商，从 20 世纪 50 年代经营至今。它的 Round 在应用里有更多尺寸，另外还有 Cube。
+来自广岛市的玻璃珠制造商，从 20 世纪 50 年代经营至今。它有大约 17 种形状，其中有 Round、Cube、Triangle、Hexagon、Treasure、Aiko、Bugle、Drop 和 Magatama。应用里有 [Cube](/academy/bead-shapes/#cube) 和 [Round](/academy/bead-shapes/#round-2)。
 
 ::drawing[toho-shapes]
 

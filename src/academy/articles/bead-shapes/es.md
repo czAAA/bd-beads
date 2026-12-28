@@ -30,7 +30,7 @@ Una rosquilla diminuta, suave y con relieve. Los bordes son redondeados, así qu
 
 ## TOHO
 
-Un fabricante de cuentas de vidrio de la ciudad de Hiroshima, en activo desde los años cincuenta. Su Round tiene más tamaños en la aplicación, y además tiene Cube.
+Un fabricante de cuentas de vidrio de la ciudad de Hiroshima, en activo desde los años cincuenta. Hace unas 17 formas, entre ellas Round, Cube, Triangle, Hexagon, Treasure, Aiko, Bugle, Drop y Magatama. En la aplicación están [Cube](/academy/bead-shapes/#cube) y [Round](/academy/bead-shapes/#round-2).
 
 ::drawing[toho-shapes]
 

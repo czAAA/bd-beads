@@ -30,7 +30,7 @@ Malutki obwarzanek, miękki i wypukły. Brzegi są zaokrąglone, więc między k
 
 ## TOHO
 
-Producent szklanych koralików z miasta Hiroszima, działa od lat 50. XX wieku. Jego Round ma w aplikacji więcej rozmiarów, a do tego jest Cube.
+Producent szklanych koralików z miasta Hiroszima, działa od lat 50. XX wieku. Ma około 17 kształtów, wśród nich Round, Cube, Triangle, Hexagon, Treasure, Aiko, Bugle, Drop i Magatama. W aplikacji są [Cube](/academy/bead-shapes/#cube) i [Round](/academy/bead-shapes/#round-2).
 
 ::drawing[toho-shapes]
 

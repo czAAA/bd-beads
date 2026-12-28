@@ -31,7 +31,7 @@ A tiny doughnut, soft and bumpy. The edges are rounded, so small gaps stay betwe
 
 ## TOHO
 
-A glass bead maker from the city of Hiroshima, at work since the 1950s. Its Round comes in more sizes in the app, and it has a Cube.
+A glass bead maker from the city of Hiroshima, at work since the 1950s. It makes about 17 shapes, among them Round, Cube, Triangle, Hexagon, Treasure, Aiko, Bugle, Drop and Magatama. The app has [Cube](/academy/bead-shapes/#cube) and [Round](/academy/bead-shapes/#round-2).
 
 ::drawing[toho-shapes]
 

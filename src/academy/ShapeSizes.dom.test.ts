@@ -19,10 +19,11 @@ describe('every size of one maker’s shape in one Drawing', () => {
     expect(drawing(name).findAll('.drawn-bead')).toHaveLength(SIZE_FIGURES[name]!.length * 2)
   })
 
-  it('says each size’s height, length and depth from the Bead data, the smallest first', () => {
+  it('says each size’s length, height and depth from the Bead data, the smallest first', () => {
     expect(textOf('delica-sizes')).toEqual([
-      'height, mm', 'length, mm', 'depth, mm', 'Miyuki',
-      '1.3', '1.1', '1.3', '15/0', '1.6', '1.3', '1.6', '11/0', '2.2', '1.7', '2.2', '10/0', '3.0', '2.7', '3.0', '8/0',
+      'mm', 'length', 'height', 'depth',
+      'Delica', '15/0', '1.1', '1.3', '1.3', 'Delica', '11/0', '1.3', '1.6', '1.6',
+      'Delica', '10/0', '1.7', '2.2', '2.2', 'Delica', '8/0', '2.7', '3.0', '3.0',
     ])
   })
 
@@ -30,13 +31,13 @@ describe('every size of one maker’s shape in one Drawing', () => {
     expect(textOf('round-sizes-toho').filter((text) => text.startsWith('~'))).toEqual(['~1.6', '~1.8', '~2.4', '~2.7', '~3.7'])
   })
 
-  // Polish has the longest words: they ran into the first bead's figures.
-  it('gives longer words more room at the left', async () => {
+  // Polish has the longest words: they ran into the figures.
+  it('gives longer words more room', async () => {
     const width = () => Number(drawing('delica-sizes').get('svg').attributes('width'))
     const english = width()
     await loadLocale('pl')
     useI18n().setLocale('pl')
-    await vi.waitFor(() => expect(textOf('delica-sizes')).toContain('głębokość, mm'))
+    await vi.waitFor(() => expect(textOf('delica-sizes')).toContain('głębokość'))
     expect(width()).toBeGreaterThan(english)
   })
 })

@@ -168,14 +168,13 @@ Signed off 2026-12-28 (ticket 1528). `::drawing[delica-sizes]`, `round-sizes-miy
 `cube-sizes` (`src/academy/ShapeSizes.vue`, `beadForms.ts`): every size the app has of one maker's shape, in the same pen, at one
 scale in all four (22px to 1 mm). Two makers are never on one picture. Every other Drawing keeps Delica 11/0.
 
-- **Columns:** one a size, smallest first, four in a row at most: the bead from its side and, under it, from its end with its hole, in
-  the "this one" color with no ring or marks, standing on one line. Each side view has its
-  own short thread, 9px past either end; no thread joins two beads.
-- **Sizes:** each a two-headed `muted` arrow as in Bead sizes: the height beside the side view, the length under it, the depth under the
-  end view. The figure is in `type-meta`, `ink`; its word stands once a row, at the left, in `type-meta-small`, `muted`. The words' room is 88px, more where a
-  language's words are longer. From the Bead data,
-  never typed in; "~" before a length no maker or shop gives.
-- **Names:** under each column the size in `type-control`, at the left the maker.
+- **Rows:** one a size, smallest first, under each other: its name at the left (the shape in `type-meta-small`, `muted`, over the size in
+  `type-control`), the bead from its side, and beside it from its end with its hole, in the "this one" color with no ring or marks. Each
+  side view has its own short thread, 9px past either end; no thread joins two beads.
+- **Sizes:** each a two-headed `muted` arrow as in Bead sizes: the length under the side view, the height at its right, the depth under the
+  end view. The figure is in `type-meta`, `ink`, from the Bead data, never typed in; "~" before a length no maker or shop gives.
+- **Headings:** the unit, length, height and depth stand once, over their columns, in `type-meta-small`, `muted`. A column is as wide as its
+  widest bead or its word, whichever is more. The maker is the Article's heading, not on the picture.
 - **Round:** a pill, flat where the hole is, rounded at the top and bottom, with two short rims; from its end a circle.
 - **Cube:** a square with near-sharp corners and a bevel line along all four sides; from its end its hole is a smaller square
   standing on its corner.

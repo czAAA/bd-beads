@@ -30,7 +30,7 @@ order: 19
 
 ## TOHO
 
-Производитель стеклянного бисера из города Хиросима, работает с 1950-х годов. Его Round есть в приложении в большем числе размеров, и ещё у него есть Cube.
+Производитель стеклянного бисера из города Хиросима, работает с 1950-х годов. У него около 17 форм, среди них Round, Cube, Triangle, Hexagon, Treasure, Aiko, Bugle, Drop и Magatama. В приложении есть [Cube](/academy/bead-shapes/#cube) и [Round](/academy/bead-shapes/#round-2).
 
 ::drawing[toho-shapes]
 
