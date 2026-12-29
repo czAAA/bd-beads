@@ -42,3 +42,17 @@ describe("the browser's text size (ticket 0941)", () => {
     }
   })
 })
+
+describe('the type tokens', () => {
+  it('names no font token that no style defines (ticket 1543)', () => {
+    const styles = styleFiles(src).map((path) => ({ name: path.slice(src.length + 1), css: stylesOf(path) }))
+    const defined = new Set(styles.flatMap(({ css }) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map(([, token]) => token)))
+    const missing = styles.flatMap(({ name, css }) =>
+      [...css.matchAll(/(?:^|[;{\s])font(?:-[a-z]+)?\s*:([^;}]*)/g)]
+        .flatMap(([, value]) => [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map(([, token]) => token))
+        .filter((token) => !defined.has(token))
+        .map((token) => `${name}: ${token}`),
+    )
+    expect(missing).toEqual([])
+  })
+})

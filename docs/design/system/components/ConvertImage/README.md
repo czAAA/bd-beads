@@ -51,7 +51,7 @@ On `box`. The picture or the beads are fitted with room round them (`--convert-f
 
 Centred over the stage's bottom edge (`--convert-tools-lift`), `elevated`, `radius-lg`, `elevation-3`. It wraps rather than cut a tool.
 
-1. **Turn 90°** and **Flip left to right,** icons only, on every step. They turn the picture, and its crop, marks and placed bead with it, never the grid. Before Grid was seen, a turned picture gets its own opening size; after, the grid width set stays.
+1. **Turn 90°** and **Flip left to right,** icons only, on every step. They turn the picture, and its crop, marks and placed bead with it, never the grid. With no picture yet both are off, and their Tooltip says to add one first. Before Grid was seen, a turned picture gets its own opening size; after, the grid width set stays.
 2. **The step's tool:** Background on Background, Leave a color out on Color by color. Off on arriving, and off again on leaving the step or by Escape. The bead under the pointer has an `ink` ring with a `canvas` halo.
 3. **Compare,** off on the first three steps, with the reason.
 
