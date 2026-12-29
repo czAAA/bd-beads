@@ -230,7 +230,7 @@ From 19 November to 13 January by the device's date, small bead pieces and three
 
 ## Accessibility
 
-- **Reduced motion:** sections swap without sliding, the marks and charms stand still, no nudge. The cuff doesn't weave by itself: it shows a few passes done and its buttons still step it. The tour has no ghost, no loop and no Pause: it shows
+- **Reduced motion** ([the rule](../../interaction-and-motion.md#motion)): sections swap without sliding, the marks and charms stand still, no nudge. The cuff doesn't weave by itself: it shows a few passes done and its buttons still step it. The tour has no ghost, no loop and no Pause: it shows
   the end of a row, and a press on the lit chapter shows the end of its next one, so every row can be seen. The coffee cup's steam stands still.
 - **The slogan** has one stable label, "openbeads"; its rolling words are hidden.
 - **The cuff** is an image named with its counter's words; a pass is announced after a press, never while it weaves by itself.

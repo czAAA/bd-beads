@@ -13,7 +13,7 @@ The body of the Project dropdown, in the MenuPanel card's shell and shared parts
 3. **Name:** one line, the whole name in a Tooltip, with a pencil that edits it in place.
 4. **Huge-Project warning,** only with a layer over 250,000 beads: one quiet row with an Info button that says how to move a part out through the Shelf.
 
-The floppy (`save`) is the action of saving a file, never the state.
+The floppy (`save`) is never the state ([Icons](../../assets/Icons/README.md#notes-on-single-icons)).
 
 ## Sections
 

@@ -12,7 +12,7 @@ On the Project panel's title line, in words beside a mark:
 
 Beside the Save Project file button (ProjectPanel card): a check once a saved file holds every bead, a cross once something was drawn since. It is a status, never a button, and its Tooltip has the rest.
 
-- **The floppy disk is only ever the action** of saving a Project file. What is saved shows a check.
+- What is saved shows a check, never the floppy disk ([Icons](../../assets/Icons/README.md#notes-on-single-icons)).
 - A saved file is named in a toast (Message card).
 
 ## Accessibility

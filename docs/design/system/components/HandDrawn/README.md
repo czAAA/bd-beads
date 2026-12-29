@@ -9,7 +9,7 @@ widths are in `src/academy/handDrawn.ts` and the `--hand-drawn-*` and `--drawing
   Homepage or a panel.
 - **For what the app doesn't draw:** a bead from its side, thread, a needle, a clasp, hands, a woven piece. A demo is not an illustration: it
   shows the editor's own parts exactly as they are, never sketched ([Academy card](../Academy/README.md), Demo).
-- **Decoration, never the only carrier of meaning.** Every drawing is `aria-hidden`; the words beside it say the same.
+- **Every drawing is decoration** ([accessibility.md](../../accessibility.md#screen-readers)): the words beside it say the same.
 
 ## The recipe
 

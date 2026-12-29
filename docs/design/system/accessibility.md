@@ -62,7 +62,7 @@ The keyboard doesn't place, erase or select beads (ADR 0099): the Pattern is for
 - **A control with words on it is called by those words, first** (WCAG 2.5.3). Anything more goes after them, as visually hidden text or a description. A shortcut is `aria-keyshortcuts`, not part of the name. A picker or Stepper is named with its label, then its value.
 - **An icon-only button** has a name in the app's own words, and one that acts on a thing names it ("Rename Moth").
 - **Toggles** use `aria-pressed`, a Switch `role="switch"`, a list with one choice `radiogroup` or `menu`, folding sections `aria-expanded`.
-- **What a sighted person gets from decoration,** a screen reader doesn't need: a decorative picture or a canvas hint is `aria-hidden`, and is never the only place that says something.
+- **Decoration,** a picture or a canvas hint, is `aria-hidden` and never the only place that says something.
 - **Announcements:** results are `role="status"`, errors `role="alert"`, one per action, none for painting single beads. A move of the row says the counter's words, then the end the row starts at and, with Color counts on, its beads.
 
 ## Stacking order

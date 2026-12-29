@@ -63,9 +63,9 @@ function rowBeads(words: Translations['rowProgress'], project: Layered & { palet
   return groups.map(({ color, positions: { length: count } }) => (color === null ? fillBlanks(words.emptyBeads, { count }) : `${count} ${project.paletteLetters?.[color] ?? '?'}`)).join(', ')
 }
 
-/** What the announcer says after a move of the row pointer (ticket 0934; accessibility.md, Screen readers): the counter's words, of
- * the Frame given, else the first, then the end the row starts at and its beads (ticket 1517); without those two where
- * no needle is drawn (the Homepage's cuff). */
+/** What the announcer says after a move of the row pointer (accessibility.md, Screen readers): the counter's
+ * words, of the Frame given, else the first, then the end the row starts at and its beads; without those two where no
+ * needle is drawn (the Homepage's cuff). */
 export function rowProgressAnnouncement(words: Translations['rowProgress'], project: Layered & { paletteLetters?: SwatchLetters }, frame: FrameRef, start = true): string {
   const { step, spoken } = rowProgressCount(words, project, frame)
   if (!start) return step

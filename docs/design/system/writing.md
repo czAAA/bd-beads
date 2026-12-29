@@ -26,7 +26,7 @@ How the app talks: the voice, sentence patterns, one glossary, and how numbers, 
 | Empty | What is missing. What to do next. | No Projects yet | Проектов пока нет |
 | Result | Label: number, or a few words. | Projects added: 3. | Проектов добавлено: 3. |
 | Loading | Doing what · to what. No full stop. | Converting the picture · 62% | Конвертируем изображение · 62 % |
-| Tooltip | What it does, ending in a full stop; a name alone takes none. | Start an empty Canvas. | |
+| Tooltip | What it does, ending in a full stop; a name alone takes none. | Tap or drag to place beads in the chosen color. | Нажмите или проведите, чтобы ставить бисеринки выбранного цвета. |
 | Confirm | Title as the question; what changes; can it be undone; button repeats the title. | Reset progress? … [Cancel] [Reset progress] | Сбросить прогресс? … [Отмена] [Сбросить прогресс] |
 
 ## Plurals and length
