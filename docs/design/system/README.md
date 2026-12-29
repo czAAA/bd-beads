@@ -81,7 +81,7 @@ One line per card, checked by `src/styles/designCards.test.ts`.
 - [Frame](components/Frame/README.md): a sheet of its own beads over the open canvas, which holds the Pattern
 - [Handle](components/Handle/README.md): the one resize handle
 - [MarginSheet](components/MarginSheet/README.md): the Frame's margin as drafting paper, its tools and Row progress, Expand the Frame
-- [ProgressBar](components/ProgressBar/README.md): the Homepage's bar of sections
+- [ProgressBar](components/ProgressBar/README.md): the bar of steps on the Homepage and an Academy article, and the Row progress track
 - [Rulers](components/Rulers/README.md): the row and column numbers around the Pattern
 
 ### Tools and color

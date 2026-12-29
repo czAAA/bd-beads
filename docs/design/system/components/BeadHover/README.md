@@ -1,13 +1,19 @@
-# BeadHover
+# BeadHover: how the Pattern answers the pointer, and the cursors (`src/rendering/overlayRenderer.ts`, `src/components/canvas/surface/useSurfacePointer.ts`)
 
-How the Pattern answers the pointer: outline or colour preview on hover, and the cursors.
+The preview shows what a press would do, before the press. A finger has no hover: the bead changes on contact. Painting is instant, with no animation on a bead taking its color.
 
-- No colour chosen: hovering a bead draws the 2px `bead-outline` inside it. With Paint and a colour: the bead previews that colour at 60%. Touch has no hover: the bead changes on contact.
-- Fill (ticket 1153): hovering a bead previews the whole region a press there would fill, every bead of it in the chosen colour at 60%, exactly what the press lands (Fill reach, rows marked done and the Frame's margin left out). A press that would change nothing (the region already that colour, or one Fill reach refuses) shows nothing; with no colour chosen, the hovered bead's outline as above. A Fill is not mirrored (ticket 1025), so the preview shows no counterpart; a Canvas Area's edge bounds it as it bounds the Fill, and the region's beads inside the Mirror's Area keep the `mirror` outline. Zoomed out (a bead under 10 device px) a region outside the Area is drawn as one draft image at 60%, as a big Paste preview is.
-- Eraser (ticket 1014): hovering a bead shows it fading, the look of its empty position at 60% over it (its tonal tile; where a theme draws no tiles, the Canvas itself and in the Frame `bead-empty`), whatever colour is chosen and with no outline: Paint's preview in reverse, the result before the press. An empty position shows nothing, as there is nothing to erase. Under Mirror every counterpart that holds a bead fades too.
-- Bead pointer (ticket 353): over the board's beads the OS pointer is hidden and a bead-shaped marker stands in for it, for a mouse. It is 90% of a bead as drawn less 1px, so it follows zoom, centred on the pointer (it does not snap to the bead under it), rounded in peyote and square otherwise, and looks like the hover preview: the chosen colour at 60%, else the 2px `bead-outline`. The preview fills only its bead, in the bead's own shape, and on peyote leaves out the part the next row's beads lie over. A finger has none, and a hovering pen has the Tool pointer below.
-- Tool pointer (ticket 0542): over the canvas the pointer is the active tool's drawing from `assets/Cursors/` (Paint, Erase, Hand, Select, Fill, Select a piece), with the current colour in the Paint and Fill bead; Hand shows `hand-grabbing` while it pans; Select a piece shows the OS `grab` to a mouse over the beads of the Piece it selected, which a drag moves. It takes the place of the bead pointer above: the OS pointer stays and the bead marker is not drawn, since the colour bead of Paint and Fill is the marker (its hot spot is the bead's centre); the hover preview on the bead underneath is unchanged. A hovering Apple Pencil gets no CSS cursor from Safari, so the app draws the tool's pointer itself at the Pencil (ticket 546): hot spot on the tip, hover only (hidden while the Pencil touches, when it lifts away or is cancelled, and when it leaves the board), only for a pointer that draws with the tool (in Mouse mode the Pencil shows the Hand's open hand), the eyedropper's pointer too, and nothing over the Frame's margin or in Set Frame.
-- Other cursors: not-allowed over the Frame's margin, and for 1s in place of the Fill pointer after a Fill press Fill reach refused (ticket 0715; with the Fill refused toast, the cue on touch); the system's grab while Space is held; grabbing while Space + drag, the middle mouse button or a right-button drag pans (the right button only once it has moved 8px, ticket 1074), and while moving a picture in Convert image.
-- Painting is instant: no animation on a bead taking its colour.
+## States
 
-Hand-written from the Phase B sign-off.
+- **Paint:** the bead under the pointer shows faintly in the chosen color. With no color chosen, a `bead-outline` line inside the bead.
+- **Fill:** the whole region the press would fill shows so, exactly what it lands: Fill reach, rows marked done and the Frame's margin left out, and a Canvas Area bounding it as it bounds the Fill. A press that would change nothing, or that Fill reach refuses, shows nothing. A Fill is not mirrored, so the preview shows no counterpart.
+- **Eraser:** the bead fades to its empty position, with no outline, whatever color is chosen. An empty position shows nothing: there is nothing to erase.
+- **Mirror:** each counterpart shows its own preview with a `mirror` outline, so a fade too where it holds a bead.
+- A preview takes the bead's own shape, and on peyote leaves out what the next row's beads lie over.
+
+## Cursors
+
+- **The pointer is the active tool's drawing** from `assets/Cursors/`, with the current color in the bead of Paint and Fill; its hot spot is that bead's centre. Hand closes while it pans.
+- **Select a piece** shows the system's grab to a mouse over the Piece it selected, which a drag moves.
+- **Refused:** `not-allowed` over the Frame's margin, and for a moment in place of the Fill pointer after a press Fill reach refused. On touch the toast is the cue.
+- **Moving the canvas:** grab while Space is held; grabbing while Space, the middle button or the right button pans. The right button pans only once it has moved, as a still right click opens the Radial toolbox.
+- **A hovering Apple Pencil** gets no CSS cursor from Safari, so the app draws the tool's pointer, or the eyedropper's, at its tip. A Pencil that moves the canvas (Mouse mode) shows the open hand. It is hidden on contact, when the Pencil lifts away or leaves the drawing area, over the Frame's margin and while a Frame is being set.
