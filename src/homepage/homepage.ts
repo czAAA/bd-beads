@@ -17,6 +17,7 @@ import { browserOpeningNote } from '../services/openingNote'
 import { browserShelfStore } from '../services/shelfStore'
 import { browserDeletedStore } from '../services/deletedStore'
 import { browserActivityLogStore } from '../services/activityLogStore'
+import { browserSinceFileStore } from '../services/sinceFileStore'
 import type { Shelf } from '../domain/shelf'
 import { downloadFile } from '../services/fileDownload'
 import { packLibraryFile } from '../services/projectFileCodec'
@@ -104,6 +105,9 @@ void Promise.all([loadLocale(browserDevicePreferences.get('locale').value), brow
         shelfStore: browserShelfStore,
         deletedStore: browserDeletedStore,
         activityLogStore: browserActivityLogStore,
+        downloadFile,
+        pictureStore: browserPictureStore,
+        sinceFiles: browserSinceFileStore,
         notes: notesFromBase(base),
         atWhatsNew: location.hash === WHATS_NEW_HASH,
         updates: browserAppUpdates,

@@ -7,6 +7,11 @@ import { useImportClashFlow } from '../composables/import/useImportClashFlow'
 import { useImportFileFlow } from '../composables/import/useImportFileFlow'
 import ShelfImportModal from '../components/project/ShelfImportModal.vue'
 import { useShelfFlow } from '../composables/project/useShelfFlow'
+import { useExportFlow } from '../composables/export/useExportFlow'
+import { withFilesSaved } from '../domain/beadsSinceFile'
+import type { DownloadFile } from '../services/fileDownload'
+import type { PictureStore } from '../services/pictureStore'
+import type { SinceFileStore } from '../services/sinceFileStore'
 import { useProjectManageFlow } from '../composables/project/useProjectManageFlow'
 import type { Shelf } from '../domain/shelf'
 import { memoryShelfStore, type ShelfStore } from '../services/shelfStore'
@@ -86,6 +91,12 @@ const props = defineProps<{
   deletedStore?: DeletedStore
   /** None given, the log an imported library file carries is dropped. */
   activityLogStore?: ActivityLogStore
+  /** The browser's download if none is given. */
+  downloadFile?: DownloadFile
+  /** Reference images' pictures, which go into a Project file. */
+  pictureStore?: Pick<PictureStore, 'get'>
+  /** Each Project's Beads since last file, which saving its file resets. */
+  sinceFiles?: SinceFileStore
   notes?: NotesSource
   /** Opened by "Update ready"'s What's new: at the coffee screen, What's new unfolded and in view. */
   atWhatsNew?: boolean
@@ -365,6 +376,25 @@ const deleteProject = useDeleteProjectFlow({
   locale: () => locale.value,
 })
 
+async function picturesOf(projectIds: readonly string[]) {
+  const found = await Promise.all(projectIds.map(async (id) => [id, await props.pictureStore?.get(id)] as const))
+  return new Map(found.filter((entry): entry is [string, Blob] => entry[1] !== undefined))
+}
+
+/** The library's file buttons save through the editor's own flow. */
+const exportFlow = useExportFlow({
+  currentProject: () => undefined,
+  projects: () => library.value?.projects.value ?? [],
+  sealed: () => library.value?.sealed.value ?? [],
+  replaceProject: (project) => library.value?.replaceProject(project),
+  downloadFile: props.downloadFile,
+  picturesOf,
+  onFileSaved: (ids, fileName) => props.sinceFiles?.write(withFilesSaved(props.sinceFiles.read(), ids, fileName, Date.now())),
+  showToast,
+  messages: () => t.value,
+  locale: () => locale.value,
+})
+
 /** Everything but Paste, which opens the editor. */
 const shelfFlow = useShelfFlow({
   store: props.shelfStore ?? memoryShelfStore(),
@@ -374,7 +404,11 @@ const shelfFlow = useShelfFlow({
   messages: () => t.value,
   locale: () => locale.value,
   deleted: { keep: (motif) => void recentlyDeleted.keepMotif(motif), undo: (id) => void recentlyDeleted.drop(id) },
-  addProject: (project) => library.value?.addProjects([withDefaultMakerName(project, preferences.get('makerName').value)]),
+  addProject: (project) => {
+    const [added] = library.value?.addProjects([withDefaultMakerName(project, preferences.get('makerName').value)]) ?? []
+    if (added) emit('openProject', added.id)
+  },
+  saveMotifs: exportFlow.onSaveMotifFile,
   dialogs,
 })
 
@@ -563,6 +597,10 @@ const savedProjects = controlAction('saved-projects')
               @rename-motif="shelfFlow.rename"
               @move-motif="shelfFlow.move"
               @remove-motif="shelfFlow.remove"
+              @save-project-file="exportFlow.onDownloadFileOf"
+              @save-motif-file="shelfFlow.saveMotif"
+              @save-shelf="shelfFlow.saveShelf"
+              @make-project="shelfFlow.makeProject"
               @export-all="exportLibrary"
             />
           </template>
