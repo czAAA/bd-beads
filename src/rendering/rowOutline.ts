@@ -1,12 +1,9 @@
 import { BLACK, WHITE, contrastRatio, mix, type Rgb } from '../domain/color'
-import type { GridPosition } from '../domain/grid'
-import type { PickUp } from '../domain/pickUp'
 import type { Weave } from '../domain/weave'
 import { grownLoop, outlineOf, type Loop } from './areaOutline'
 import { parseColor, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { boxPath, drawnCornerOf, folded, inLayer, positionKey, RAISE_PX, turnedPoint, type PassCell } from './passCells'
-import type { RowLabels } from './rowLabels'
 
 // The current row (BeadBoard card, Current row marks; ticket 1546): one double rim round it, every bead in it standing
 // apart in a bed of `markerCase`.
@@ -33,11 +30,7 @@ const INNER_CORNER = 6
 const LINE_CONTRAST = 1.5
 /** The width of that line, in screen px at 100% zoom. */
 const EDGE_LINE = 1
-/** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the rim does. */
-const STITCH_PX = { width: 2.25, case: 1 } as const
-/** Of the bead's short side, from its middle to where a stitch line stops short of its Letter or label. */
-const LETTER_ROOM = 0.36
-/** Under this a bead's row has only its rim: no gaps, no stitch lines and no labels. */
+/** Under this a bead's row has only its rim: no gaps and no labels. */
 const GROUPS_FROM_PX = 14
 /** The screen px the thinning below goes by: the rim, less the hair past them. */
 const THINNING_PX = 4
@@ -45,7 +38,6 @@ const THINNING_PX = 4
 const MOST_OF_BEAD = 0.3
 
 type Point = { x: number; y: number }
-type Line = [Point, Point]
 
 /** Screen px a px of the rim is drawn at, `zoom` being screen px a layer px: it follows the zoom from 75% to 125%. */
 function lineScale(zoom: number, bead: { width: number; height: number }): number {
@@ -67,7 +59,7 @@ interface Lying {
   centre: Point
 }
 
-type Shown = Lying & { written: boolean; color: string | null }
+type Shown = Lying & { color: string | null }
 
 /** Boxes at one angle, or a quarter turn from it, lie on one lattice, so touching beads of a slanted panel join too. */
 function lyingOf(cell: PassCell): Lying {
@@ -116,26 +108,6 @@ function traceRounded(context: DrawingContext, loop: Loop, corner: number, inner
   context.closePath()
 }
 
-function between(a: Point, b: Point): { long: number; at: (along: number) => Point } {
-  const long = Math.hypot(b.x - a.x, b.y - a.y)
-  const way = { x: (b.x - a.x) / long, y: (b.y - a.y) / long }
-  return { long, at: (along) => ({ x: a.x + way.x * along, y: a.y + way.y * along }) }
-}
-
-function strokeCased(context: DrawingContext, lines: readonly Line[], { width, edge, color }: { width: number; edge: number; color: string }, theme: ProjectTheme): void {
-  if (lines.length === 0) return
-  for (const [tone, wide] of [[theme.markerCase, width + edge * 2], [color, width]] as const) {
-    context.strokeStyle = tone
-    context.lineWidth = wide
-    context.beginPath()
-    for (const [from, to] of lines) {
-      context.moveTo(from.x, from.y)
-      context.lineTo(to.x, to.y)
-    }
-    context.stroke()
-  }
-}
-
 const rgbOf = (color: string): Rgb => parseColor(color) ?? BLACK
 
 /** `color` mixed toward black until it stands `LINE_CONTRAST` off itself, toward white where black can't get there. */
@@ -158,17 +130,13 @@ function shownPath(context: DrawingContext, { angle, box, centre }: Lying, by: n
   boxPath(context, { ...place, width, height }, Math.max(0, radius))
 }
 
-/** `cells` are the current pass's on screen, `pickUp` what goes on the needle (none for a join); `zoom` is screen px a
- * layer px. A bead with one of `labels`, or of `letters` where there are none, has it in the middle. `threaded`, the thread goes through the row: no stitch lines. */
-export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters, labels, threaded }: { weave: Weave; zoom: number; theme: ProjectTheme; letters?: Readonly<Record<string, string>>; labels?: RowLabels; threaded?: boolean }): void {
+/** `cells` are the current pass's on screen; `zoom` is screen px a layer px. */
+export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], { weave, zoom, theme }: { weave: Weave; zoom: number; theme: ProjectTheme }): void {
   if (cells.length === 0) return
-  const px = 1 / zoom
   const size = cellSizePx(weave.technique, weave.cell)
-  const scale = lineScale(zoom, size) * px
+  const scale = lineScale(zoom, size) / zoom
   const lift = INSET * scale
-  const written = ({ position, color }: PassCell) => (labels ? labels.has(positionKey(position)) : color !== null && !!letters?.[color])
-  const beads = new Map(cells.map((cell): [string, Shown] => [positionKey(cell.position), { ...lyingOf(cell), written: written(cell), color: cell.color }]))
-  const shown = (positions: readonly GridPosition[]) => positions.map((position) => beads.get(positionKey(position)))
+  const beads = new Map(cells.map((cell): [string, Shown] => [positionKey(cell.position), { ...lyingOf(cell), color: cell.color }]))
   const large = showsGroups(zoom)
   const outlined = loopsRound([...beads.values()])
 
@@ -216,22 +184,5 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
     context.stroke()
   }
 
-  if (large && !threaded && pickUp?.stitches) {
-    /** From each bead to the one picked up next. A Star's face bead follows itself, picked up for both sides. */
-    const steps = (positions: readonly GridPosition[], of: (from: Shown, to: Shown) => Line): Line[] => {
-      const on = shown(positions)
-      return on.slice(1).flatMap((to, at) => {
-        const from = on[at]
-        return from && to && from !== to ? [of(from, to)] : []
-      })
-    }
-    const room = ({ written, box }: Shown) => (written ? LETTER_ROOM * Math.min(box.width, box.height) : 0)
-    const lines = pickUp.stitches.flatMap((stitch) => steps(stitch, (from, to): Line => {
-      const { long, at } = between(from.centre, to.centre)
-      return [at(room(from)), at(long - room(to))]
-    }))
-    context.lineCap = 'round'
-    strokeCased(context, lines, { width: STITCH_PX.width * px, edge: STITCH_PX.case * scale, color: theme.thread }, theme)
-  }
   context.restore()
 }

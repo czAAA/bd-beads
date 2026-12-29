@@ -147,7 +147,7 @@ One row: Back to the Canvas in the corner, the facts as one sentence, the tools 
 
 ### Wide and long Frames
 
-A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. The Frame is centred, not the group it makes with its numbers, the Tool pill or the table. Beads needed is the shared table with every color (BeadsNeeded card, On the expanded sheet).
+A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. The Frame is centred, not the group it makes with its numbers, the Tool pill or the table. Beads needed is the shared table with every color (BeadsNeeded card, On the expanded sheet). A press on its heading folds it to the heading (name, total, switches), open on a first visit and kept per device; a wide Frame's fit takes the room freed.
 
 - **Wide:** centred between the top line and Row progress, the Tool pill under it and the table under the pill, scrolling what doesn't fit. Where the middle would make the beads smaller than the reading size, the Frame stands higher rather than smaller.
 - **Long:** as tall as the room, the Tool pill upright on its left and the table a column (`--legend-column` at least) at the sheet's right edge. In a narrower sheet the table goes under it, 40% of the height at most.

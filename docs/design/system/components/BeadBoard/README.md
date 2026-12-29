@@ -52,12 +52,12 @@ Lines are `marker` with a case color (`markerCase` in the renderer's theme: near
 
 - **Color group:** beads of one color picked up one after another (Row order). Color counts and Bead order go by it. Empty positions picked up in a row form their own group. A join has none.
 - **The outline** is one double rim round touching beads of the row, of any color; a lone bead has its own. Px at 100% zoom, following the zoom only near it, thinner on small beads.
-- **Rim lines,** outward from the raised bead's edge: `marker` 4.1 to 2.8, case 2.9 to 1.2, `marker` 1.3 to 0. They overlap. At every zoom they count from 1px of the outline outside the cell (at 100% the raised edge), so the gap to the rim stays the gap between beads. Where beads stand apart, they are drawn at their own size: the raise is under the rim.
+- **Rim lines,** outward from the raised bead's edge: `marker` 4.1 to 2.8, case 2.9 to 1.2, `marker` 1.3 to 0. They overlap, counted from 1px (at 100%) outside the cell. Beads standing apart are drawn unraised.
 - **Gaps:** inside the rim, all but beads is the case color. Each shows 1px inside its unmoved cell: 2px to the next bead and the rim. A color change has no mark.
 - **Corners follow the bead's shape.** The shown bead keeps its own, at least 1.2px. A rim line's outward corner is that plus its distance from the shown bead times a share: the bead's corner over 30% of its short side, at most 1 (0 on a cube, 1 on a round bead, about a third on a Delica). An inward corner is 6px less the line's distance from the raised edge, at least 0 and at most that line's outward one.
 - **A bead under 1.5:1 against the case color** (black in dark, white in light) has a 1px line just inside its edge: its own color darkened, or lightened where black can't get there, to 1.5:1.
-- **Brick stitch with a Drop of 2 or more** has the same rim and gaps, no color groups, and **stitch lines** on top joining the beads one stitch picks up. A line stops short of a number or a Letter.
-- **Small beads:** only the rim: no gaps, counts or stitch lines. The needle stays.
+- **Brick stitch with a Drop of 2 or more** has the same rim and gaps and no color groups. Nothing is drawn on the beads to group a stitch.
+- **Small beads:** only the rim: no gaps or counts. The needle stays.
 - **Color counts** (a switch, on by default): the first bead of each group carries how many of that color follow in pick-up order, across stitches and across what the Word chart brackets. A single bead and an empty position never have one. With Letters on, count and Letter are one label ("3A") and the group's other beads show none.
 - **Bead order** (a switch, off by default): every bead of the row has its number in pick-up order; empty positions have none and take none. Letters give way on that row. With Color counts on too, each count moves to a **tab** on the row's outer edge, a swatch in the bead's color, inside a round where the needle takes the place. Under the size a number needs, the row is as with Bead order off.
 - Both are the Frame's settings, saved with the Project, and are off and disabled while row marks are hidden.

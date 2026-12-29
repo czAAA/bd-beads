@@ -991,7 +991,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       else {
         // Replace color's row shows what each bead would become: its edge lines go by that color.
         const rowCells = replaceLook?.dims ? inPass.map((cell) => (cell.color === null ? cell : { ...cell, color: shownOn(standingIn(ref), cell.position, cell.color, letters).color })) : inPass
-        drawRowOutline(context, rowCells, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels, threaded: !!thread })
+        drawRowOutline(context, rowCells, { weave: sheetWeave, zoom: zoom * scale, theme })
         // Under the pointer the bead shows what it would become, as it does without its Letter.
         const previewed = new Set([...sheetCells, ...sheetStamp].map(positionKey))
         if (numbers) drawRowNumbers(context, inPass, pickUp!, numbers, { zoom: zoom * scale, theme, covered: previewed })

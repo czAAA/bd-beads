@@ -74,4 +74,4 @@ How every control answers the pointer, the finger and the keyboard, and how thin
   - **A Star** shows only what is on its face: the thread goes behind at the end of an arm and comes up again.
 - **When it is through it stays.** From the moment the needle leaves, a round button stands in its place: **Clear the thread**. That, Escape (before it leaves an expanded Frame) or any change of the row puts the row back, mid-run too. Focus stays on the button in that place.
 - **The view** goes with the needle on a row longer than it, until the person moves or zooms it.
-- One Frame shows a thread at a time. The stitch lines and the resting needle are not drawn meanwhile.
+- One Frame shows a thread at a time. The resting needle is not drawn meanwhile.

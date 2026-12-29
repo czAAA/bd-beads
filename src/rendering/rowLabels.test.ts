@@ -88,13 +88,6 @@ describe('the numbers on the current row (ticket 1517)', () => {
     expect(saidAt(project, { letters: LETTERS, replaceLook: { beads: new Map(), dims: true } }).map(([text]) => text)).toEqual(['A', 'A', 'A', 'B', 'B'])
   })
 
-  it('stops a Drop\'s stitch lines short of a number, and leaves them whole without', () => {
-    const project = projectOf('brick', 'rrbb', { settings: { brickDrop: 2 } })
-    const longest = (counts: boolean) => drawn(project, { counts }).thread.map(([from, to]) => Math.hypot(to![0] - from![0], to![1] - from![1])).map((px) => Math.round(px * 10) / 10)
-    expect(new Set(longest(false))).toEqual(new Set([20]))
-    expect(longest(true).filter((px) => px < 20)).toEqual([12.8, 12.8])
-  })
-
   it('keeps the run where a Star\'s face bead starts two, the first of them that bead alone', () => {
     const face = { row: 1, column: 8 }
     const beads = [9, 9, 8, 11].map((column) => ({ row: 1, column }))
