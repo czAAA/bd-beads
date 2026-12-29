@@ -15,5 +15,4 @@ Each board is a chart as the PrintChartPage card has it, with its own rim, ruler
 ## Both
 
 - **The label** over each board names the part and its own columns and rows by the ruler's numbers, without the overlap.
-- **One ruler number size** for all the boards on the sheet.
-- **One key** a sheet: Beads needed on page 1, "Colors on this page" on a chart page.
+- **One key** a sheet: Beads needed on page 1, the page's own colors on a chart page.

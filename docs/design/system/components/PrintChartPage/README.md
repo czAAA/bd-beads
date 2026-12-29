@@ -42,6 +42,6 @@ For working from at the craft table, so it must read in black-and-white print an
 ## Round the chart
 
 - **Header:** the technique word in `accent` and the title; under them, `muted`, the part's label (its own columns and rows, without the overlap) and the maker's name. At the right a mini map of the parts, the current one filled `accent`, and the page number, large. On a sheet of several parts each board has its label and the header leaves it out.
-- **"Colors on this page"** under the chart: this page's colors, the overlap's too, in Swatch letter order across `print-key-columns` columns, each a swatch drawn as this chart's bead with its letter, one size whatever the chart's, and its name. No counts: those are Beads needed's. A page of very many colors ends the key with an ellipsis.
+- **The key** under the chart: this page's colors, the overlap's too, in Swatch letter order across `print-key-columns` columns, each a swatch drawn as this chart's bead with its letter, one size whatever the chart's, and its name. No counts: those are Beads needed's. A page of very many colors ends the key with an ellipsis.
 - **Footer:** the mark in `ink`, the date and time, and where the chart goes on: right, below, both, or the next page; or that this is the last part.
 - **Nothing else:** no line on how to read the numbers, no chart style and no date in the header.

@@ -25,7 +25,7 @@ An empty name leaves out the title, an empty maker the "by" line.
 
 The Cover page alone says where it was made, so anyone who holds the file or a printout can find the app. No other page carries the address, and nothing of it is on the board, the piece or the title block.
 
-- **Left, a lockup:** the mark in `accent`, as tall as the three lines beside it: "Made with" and the address, a one-line tag, the date and time. The address is never translated, and each line stays one line in every language.
+- **Left, a lockup:** the mark in `accent`, as tall as the three lines beside it: where it was made with the address, a one-line tag, the date and time. The address is never translated, and each line stays one line in every language.
 - **Right:** the page number, then a QR code that ends on the margin. The code rises above the footer's top, clear of the board.
 - **What the code holds:** the site's bare address, with no path, no language and no tracking. In the PDF the address and the whole code are links to it too, and both are drawing, not a picture.
 - **Its look:** dark modules that touch in a row join into one round-ended strand, like strung beads, in `ink`; nothing joins downward. The corner squares are rounded, in `accent-strong`. It stands on white, with its full quiet zone.

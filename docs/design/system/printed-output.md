@@ -21,7 +21,7 @@ Sizes are the `print-*` tokens. The rest of a page's measures are constants besi
 - **Order:** the Cover page, page 1, list pages for the colors page 1 has no room for, chart pages, Word chart pages. For most pieces the PDF ends at page 1.
 - **Nothing is printed twice.** The Cover page holds no chart and no Beads needed, and no page repeats the facts or the bead list of page 1.
 - **Every page counts,** the Cover page too, in the page number, in every page another page points at, and in the count and File size estimate the Export panel shows before the export.
-- **Pictures and drawing:** a chart is PDF drawing, sharp at any zoom, over one picture of the page's translated words (ADR 0043). Every other page is a picture. Pictures are lossless at `print-dpi`, or half of it where the device cannot hold such a page. Export quality sets the PNG alone (ADR 0076).
+- **Pictures and drawing:** a chart is PDF drawing, sharp at any zoom, over one picture of the page's translated words (ADR 0043). Every other page is a picture, but for the Cover page's QR code, which is drawing too. Pictures are lossless at `print-dpi`, or half of it where the device cannot hold such a page. Export quality sets the PNG alone (ADR 0076).
 
 ## Trimmed to the beads
 

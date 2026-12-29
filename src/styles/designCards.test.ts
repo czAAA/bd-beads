@@ -69,6 +69,7 @@ const NOT_REWRITTEN = [
 
   // 1535
   // 1536
+
   // 1537
   // 1538
   'Academy',
