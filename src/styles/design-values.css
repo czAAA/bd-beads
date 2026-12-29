@@ -120,8 +120,8 @@
   --feedback-message-height: 7.5rem; /* FeedbackSheet card: the Message field's starting height, about five lines. */
   --feedback-note-height: 4.5rem; /* FeedbackSheet card: the Note field's starting height, about three lines. */
   --feedback-screenshot-preview: 3.5rem; /* FeedbackSheet card: the attached screenshot's thumbnail, square. */
-  --panel-item-secondary-height: 22px; /* MenuPanel card: a secondary link under a row (Report a translation problem). */
-  --library-thumbnail-size: 44px; /* MenuPanel card: a Projects library row's thumbnail. */
+  --panel-item-secondary-height: 22px; /* MenuPanel card: a picker's foot link (Report a translation problem). */
+  --library-thumbnail-size: 44px; /* MenuPanel card: a Frame row's thumbnail in the Project panel. */
   --paper-tag-cut: 20px; /* Shelf card: a paper tag's cut top-right corner. */
   --paper-tag-hole: 8px; /* Shelf card: a paper tag's hole. */
   --paper-tag-hole-inset: 18px; /* Shelf card: the hole's centre, in from the tag's top and right. */

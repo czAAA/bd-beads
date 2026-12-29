@@ -1,25 +1,51 @@
-# ConfirmDialogs
+# ConfirmDialogs: the questions asked before something is lost, or where one press can't know the answer (`src/components/ui/ConfirmModal.vue`, `ChoiceButton.vue`, `src/components/shell/AppDialogs.vue`)
 
-The Delete all? and Replace bead? confirmations.
+The shell is the Modal card's, how a question is worded is `writing.md`'s.
 
-- The Modal template with the app's own copy: a destructive confirm is danger-filled (Delete all), any other is primary (Replace bead). Cancel is always on the left and has focus first.
-- **Cancel is the one way out, in every question with several answers**, named "Cancel" (ticket 1283).
-- **Several answers, one split button** (ticket 1283): a question with two or more answers besides Cancel has two buttons, Cancel and a split button. Its left part names the answer picked and runs it at a press; past a 1px hairline in the fill's label color, an arrow (`chevron-down`, name "More options") opens a Menu of all the answers, the picked one checked. Picking one only puts it on the button; the next press runs it. The button is danger-filled while it holds a destructive answer, else primary; a long answer wraps inside it. An answer that can't be picked stays listed, disabled, with an Info button beside it that opens, on a press, why and how to enable it. Cancel has focus first.
+## Look
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+- Two buttons: the way out at the left (`in-box`), the answer at the right. A destructive answer is `danger`-filled, a harmless one `primary`.
+- **Several answers, one split button:** its left part names the answer picked and runs it; past a hairline in the label's color an arrow opens a Menu of them all, the picked one checked. A long answer wraps inside the button.
 
-- **Already in your library** (ticket 1308, ADR 0105): an imported Project whose id the library holds, both sides side by side, with **Replace**, **Keep current** and **Save as copy**. With one Project a press answers at once: there is no second button, none is marked picked, and focus starts on the safe one (Replace only where the file's is newer). With several, each row holds its pick, **Apply to all** sets them together, and **Import** (primary) answers. Escape keeps what the library holds.
-- **This file has a Shelf too** (ticket 1286): asked when an opened Project file carries a Shelf and this one holds Motifs. Keep mine (focus first, also Escape), Take imported, Merge (primary). Copy in the Shelf card.
-- **Where should this Motif go?** (ticket 1465, ADR 0106): asked when a file of one Motif is dropped or imported with a Project open. Its message says how the Shelf took it ("daisy is on the Shelf."). One split button, not danger: **Place beads** (Paste mode), **Add Motif as Frame**, **Open as Project**; the first that can be picked is the default. Place beads is disabled, with an info button saying why, when the open layer has another Technique, settings or Bead, or the Motif has over 40,000 beads; Add Motif as Frame at the most Frames. Cancel leaves the Motif on the Shelf.
-- **Deleting one Project or Motif asks nothing** (ticket 1318, ProjectsLibrary card): it goes to Recently deleted with an Undo toast. Delete all Projects still asks, then moves them to Recently deleted.
-- **Delete your account?** (ticket 0082): asked by the Menu's Delete account. A destructive confirm (danger-filled "Delete account", Cancel on the left with focus first) whose message says what goes and what stays: "Your email address and your settings are deleted from openbeads, and every device is signed out. Your Projects stay on this device." No side action: nothing on the device is touched.
-- **Delete all {count} Projects?** (tickets 443, 0984, 1283): asked by the Projects library's Delete all Projects. Its title names how many go, sealed Projects too ("Delete all 7 Projects?"; "Delete 1 Project?"), its message says they move to Recently deleted and go for good after 7 days, and to save them to keep copies, and it answers **Delete all Projects** (default) or **Delete and export all to a Project file**, which saves the library's one file and deletes only once it is handed over.
-- **Replace bead?** (tickets 0665, 0687; ADR 0079): each layer has its own Bead, picked in its own Layer settings (LayerSettings card): Project's canvas section the Canvas's, a Frame's title block the Frame's. The dialog asks no layer. Its message names the layer and both Beads' sizes in mm, then says it looks different in proportion but the design and its bead count stay, and that it can be undone: "The Canvas's Bead changes from 1.5 × 1.5 mm to 1.7 × 2.2 mm. The Canvas will look different in proportion, but your design and its bead count stay exactly the same. You can undo this." The Frame's adds its Estimated size with the new Bead and the old, always in mm: "…, so the Frame will be about 16.5 × 44 mm instead of 15 × 30 mm. It will look different in proportion, …".
-- **Open “{name}”?** (ticket 0716): picking a Project over the size gate asks first, a plain (not danger) confirm: "31 million beads. Opening may be slow or fail." (the count in whole millions from ten million, one decimal under it, cut down), **Open anyway** and Cancel.
-- **Leave the converter?** (ticket 0756, ADR 0086): asked over the Convert image page by Close, Escape or a Menu action that leaves, once a picture is set. A destructive confirm: the message "Everything you set up here will be lost.", danger-filled **Leave**, and **Back to converter** on the left with focus first, so Escape and a stray Enter keep the work. Not undoable, as nothing has been added to a Project.
-- **Remove Frame?** (tickets 0489, 1215, 1283, 1475, ADR 0066): always asked, destructive, three answers in this order: **Merge into Canvas**, **Remove Frame**, **Remove and copy**. The button starts on Merge into Canvas where the picture stays as it was: it can be picked, and the Frame has the Canvas's Bead and exact angle. Otherwise it starts on Remove Frame. The message says the Frame goes with all its beads, those out of sight too, and names the marked rows once a pass is done. Merge into Canvas puts the beads the Frame shows on the Canvas where it lay, in place of what it hid; it can be picked only while the Frame has no Frame shape and is woven in the Canvas's Technique, with the same settings, and turned the same way, and otherwise its Info button says so. Remove and copy puts the beads on the clipboard with Paste mode started. One Undo brings back the Frame, its beads and the marked rows, and the Canvas as it was.
-- **Open “{name}”?** after Open Project file with a Project open (tickets 154, 0860): what came in is already in the Projects library, so the question is only where to be. A plain confirm, **Open** and **Cancel** (left, focus first; Escape cancels); the name is in the title, as a 40-character one doesn't fit a button. Its message: "“Fox” is now in the Projects library. Your progress on “Moth” is saved."; a file whose name the library holds came in under the next free number, and the message says so in one sentence: "“Summer bracelet” is already in the Projects library, so the file came in as “Summer bracelet 2”.". While the last save failed it says the open Project is not saved and answers **Save and open imported** (default; it opens once the save gets through) or **Open imported**. A Project in the file whose name is only spaces comes in under the name a Project left unnamed takes, "Project 1" or the next free number (ticket 0988), so no row and no question shows a blank name.
-- **Switch Project?** (tickets 232, 0860, 1283): a pick in the Projects library opens at once, as nothing can be lost; the question comes only while the last save failed: "“Moth” is not saved in this browser yet. If you go on without saving it, you risk losing your latest change.", answered **Save and switch** (default; the switch goes ahead once the save gets through) or **Switch without saving**.
-- **Change to {Technique}?** (ticket 1292; ProgressBar card): a change of a Frame's Technique, a Custom frame's too, once a row is marked done: "Row progress will be reset: no row will be marked done." One destructive answer, **Change and reset progress**, and Cancel, which leaves the Frame as it was. It leaves out the Confirm pattern's "can it be undone", though one Undo step brings back the Technique and the progress. Rotate Frame asks nothing. **Remove column?** says the same line where the narrower peyote Frame is woven from its other end (ticket 1488), its answer Remove.
-- **Reset progress?** (tickets 0455, 0979; ProgressBar card): a destructive confirm (danger-filled "Reset progress", Cancel on the left with focus first). Reset is not an Undo step, so its message says so: "Every row marked done is cleared and you start again from the first row. The beads stay. Undo does not bring the marks back."
-- **Clear all beads?** (ticket 0979; the Project panel's Clear all beads): a destructive confirm (danger-filled "Clear all beads", Cancel on the left with focus first) that says beads, never cells: "Every bead of this Project is removed and Row progress is turned off. Undo brings them back." One Undo brings back the beads and the rows marked done.
+## Behavior
+
+- **The way out has focus first,** and Escape is the same as pressing it. It reads Cancel, except where it says what it keeps (Back to converter, Keep writing, Keep mine) or where it leads.
+- A press on the scrim does nothing: a question wants an answer (ADR 0061).
+- **Picking an answer only puts it on the button;** the next press runs it. The button is `danger` while it holds a destructive answer.
+- An answer that can't be picked stays listed, disabled, with an Info button that says why and how to enable it.
+
+## What asks, and what doesn't
+
+**Nothing asks** where Undo or Recently deleted brings it back: deleting one Project or Motif, Rotate Frame, or opening a Project while everything is saved.
+
+| Question | Its rule |
+|---|---|
+| **Remove Frame?** | Always asked. Merge into Canvas, Remove Frame, or Remove and copy. It starts on Merge only where the picture stays as it was: the Frame has the Canvas's Bead and exact angle. Merge can be picked only with no Frame shape, the Canvas's Technique and settings, and the same turn; it puts the beads the Frame shows on the Canvas, in place of what it hid. Remove and copy starts Paste mode. The message names what is out of sight and the rows marked done. One Undo brings all of it back. |
+| **Change to {Technique}?** | Only once a row is marked done, as the change resets Row progress. It leaves out that Undo brings both back. |
+| **Remove row?** or **column?** | Says what happens to the rows marked done. |
+| **Reset progress?** | Says that Undo does not bring the marks back, as Reset is no Undo step. |
+| **Clear all beads?** | Says beads, never cells, and that Undo brings them and the marks back. |
+| **Replace bead?** | Asks no layer: the Bead was picked in one layer's settings. The message names that layer and both Beads' sizes, and a Frame's Estimated size before and after, always in mm so they compare. |
+| **Remove color?** and **Remove all custom colors?** | Says how many beads go with the color. |
+| **Remove image?** | The reference image leaves this Project. It is no Undo step. |
+| **Delete all Projects?** | Its title counts them, sealed ones too. Delete, or export them all first; that deletes only once the file is handed over. Both go to Recently deleted. |
+| **Delete your account?** | Says what goes and that Projects stay. No other answer: nothing on the device is touched. |
+| **Leave the converter?** | Only once a picture is set. Not undoable, as nothing is in a Project yet. |
+| **Discard this report?** | FeedbackSheet card. |
+| **Open “{name}”?,** a huge Project | Harmless, with the bead count in millions: opening may be slow or fail. |
+| **Open “{name}”?,** after an import | What came in is already in the library, so the question is only where to be. The name is in the title, as a long one doesn't fit a button. It says when a taken name was changed. |
+| **Switch Project?** | Only while the last save failed. |
+| **Already in your library** | Below. |
+| **This file has a Shelf too** | Only when this Shelf holds Motifs. Three buttons: Keep mine, Take imported, Merge (`primary`). |
+| **Where should this Motif go?** | For a file of one Motif with a Project open: place its beads, add it as a Frame, or open it as a Project. The first that can be picked is the default. Cancel leaves it on the Shelf. |
+| **This Project is open in another tab** | Asked at once, before any edit, because this tab saves nothing meanwhile. Work here instead takes the Project over, and the other tab asks in its turn; the way out opens another Project. Until answered the tools are off and a press on the Canvas asks again. It never offers to close the tab: a page may close only a tab it opened. |
+
+- **After a failed save,** opening an import and switching Project offer to save first (the default), which goes ahead only once the save gets through, or to go on without saving.
+- **Already in your library** (ADR 0105): the two versions side by side, the newer one marked, with Replace, Keep current and Save as copy.
+  - With one Project a press answers at once, and focus starts on the safe answer: Replace only where the file's is newer.
+  - With several, each row holds its pick, a line on top sets them all, and Import answers.
+  - Escape keeps what the library holds.
+
+## Accessibility
+
+A question is an `alertdialog` described by its message; Already in your library, which is compared before it is answered, is a `dialog`.
