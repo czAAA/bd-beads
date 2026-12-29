@@ -45,6 +45,12 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   SignIn: { words: 600, why: 'the panel, the Google button and the policy page' },
   StarterGallery: { words: 1000, why: 'three levels and the rules of the designs' },
   // Print and export
+  ExportPanel: { words: 1100, why: 'four doors, five switches, and what it offers with no Frame' },
+  PrintBlackAndWhite: { words: 600, why: 'how a color gets its tone, and what was measured' },
+  PrintChartPage: { words: 950, why: 'the plan of the parts, and every mark of a chart' },
+  PrintCover: { words: 650, why: 'the page, the piece, and the QR code with its limits' },
+  PrintPage1: { words: 650, why: 'the chart or the overview, and the Beads needed table' },
+  PrintWordChart: { words: 1100, why: 'how the rows of every Technique and Custom frame are written' },
   // Homepage and Academy
   Academy: SCREEN,
   Homepage: SCREEN,
@@ -65,15 +71,6 @@ const NOT_REWRITTEN = [
   'ValueSlider',
   // 1536
   // 1537
-  'ExportPanel',
-  'PngExport',
-  'PrintBlackAndWhite',
-  'PrintChartPage',
-  'PrintCover',
-  'PrintPage1',
-  'PrintStrips',
-  'PrintWide',
-  'PrintWordChart',
   // 1538
   'Academy',
   'HandDrawn',

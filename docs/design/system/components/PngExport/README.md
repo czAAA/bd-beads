@@ -1,21 +1,10 @@
-# PngExport
+# PngExport: the PNG, which is the Cover page as a picture (`src/rendering/projectExport.ts`, drawn by `coverPage.ts`)
 
-The PNG export: **the Cover page as a picture** (ticket 1096; PrintCover card), one A4 portrait page drawn by the same code as the PDF's Cover page: the technique word, the title, the maker, the piece's colors and the tech line at the top (ticket 1141), then the finished piece in color on the pale board. The piece is drawn by the screen's own bead code in the own-color look, so round beads touch their neighbours, corners 30% of their short side, as on screen (ticket 1344; BeadBoard card, Open weave).
+One A4 page drawn by the same code as the PDF's Cover page (PrintCover card), so the two never differ. What it shares with the PDF is in [`printed-output.md`](../../printed-output.md).
 
-**Trimmed to the beads** (ticket 1128): the picture shows only the rows and columns from the first bead to the last, across and down, empty positions between beads kept, and its tech line gives that trimmed size. A Schema with no beads shows whole.
-
-- **One file, whatever the piece**: however big it is and however many colors it has, there are no list pages and no further files. Its footer reads "1 / 1".
-- **Whatever the switches say**: it is saved whether or not the Cover page switch is on (that switch is the PDF's). Large beads, Word chart and Empty grid change only the PDF (the Cover page has no chart and shows no empty positions, ticket 1127); the picture is always in color.
-- The footer is the Cover page's, with "Made with openbeads.com", the tag, the date and time, the page number and the QR code (PrintCover card, "The address").
-- Drawn at 150, 300 or 450 dpi by the Export quality (QualitySlider card): 1240 × 1754, 2480 × 3508 or 3720 × 5262 px. A device that cannot hold a 450 dpi page draws High at 300. The PDF is not affected.
-- Set in the print fonts (Inter, DM Mono, Instrument Serif), in the app's language. No wide layout, no watermark.
-- File name `{project}-{frame}-{maker}.png` (ticket 0720, printed-output.md), with no switch's word in it (ExportPanel card).
-- Once handed over, the one saved-file toast names it, "Saved to Downloads: {file}" or where else it went (Message card, tickets 0859, 1139), as for the PDF and the Project file. "Export" names the PNG and PDF only; the Project file is saved, never exported.
-
-## Acceptance
-
-- [x] Picture saves the Cover page as one PNG at the Export quality's dpi, with the Cover page switch on or off.
-- [x] No list-page files follow it, and its size line says "1 file".
-- [x] Its footer reads "1 / 1".
-
-Rewritten in ticket 1096: from ticket 0915 until then the PNG was page 1 of the PDF as a picture (its chart painted from the PDF's drawing, the overview without the parts' lines and pills, list pages as further files `_2.png`, `_3.png`); before that it was the old Cover page (ticket 0583's tall picture, then the whole Schema on the board at up to 6 mm a bead). Those cards are in git history.
+- **One file, whatever the piece:** no size and no number of colors adds a page, and its footer says it is the only one.
+- **Whatever the switches say:** it is saved with the Cover page switch off too, and always in color. The print switches are the PDF's; the cover has no chart, no letters and no empty positions for them to act on.
+- **Its resolution** is the Export quality (QualitySlider card). A device that cannot hold a page of the quality asked for draws the next one down.
+- **No links:** a picture can't carry them, so the QR code is the way to the app (PrintCover card, [The address](../PrintCover/README.md#the-address)).
+- **No wide layout:** the page stays portrait for a wide piece.
+- Once handed over, the saved-file toast names it, as for every file (Message card).

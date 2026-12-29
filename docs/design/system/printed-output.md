@@ -1,94 +1,66 @@
 # Printed output
 
-The PDF and PNG exports of a framed Schema: the chart is the main thing on every page, every bead countable, with the facts and the beads to buy set clearly around it. Signed off in the design session of 2026-10-26 (ticket 0575, "Gallery").
+The rules every export of a Frame or a Selection shares: the PDF and the PNG. The cards say what each page looks like: [Cover page](components/PrintCover/README.md), [page 1](components/PrintPage1/README.md), [chart pages](components/PrintChartPage/README.md), [strips](components/PrintStrips/README.md), [wide pieces](components/PrintWide/README.md), [Word chart](components/PrintWordChart/README.md), [Black and white](components/PrintBlackAndWhite/README.md), [PNG](components/PngExport/README.md). The buttons and switches are the [ExportPanel card](components/ExportPanel/README.md).
+
+Sizes are the `print-*` tokens. The rest of a page's measures are constants beside the code that draws it.
 
 ## Look and feel
 
-- **The chart comes first.** Page 1 shows the whole piece across the full width of the sheet, as the working chart when it fits there and as the overview of its parts when it does not; every chart page shows one part with every row and column numbered. Everything else is small and sits around the board, so the page works at the craft table.
-- **The canvas, on paper.** On the overview the Schema sits on a pale rounded board (`print-board`) like the app's canvas. A chart, on page 1 or a chart page, has no board fill, only a thin rounded rim 1 mm clear of its beads (`print-pad-line`, `print-pad-radius`, `print-rim-gap`; ticket 1126), so only beads take toner. The technique word is set in Instrument Serif italic in `accent` next to the title (the Frame's name, else the Project's).
-- **Open, with no watermarks.** Nothing is drawn behind or over the chart or the text: no background maker's name, no X1 marks, no accent line, no signature on the beads. The PDF and PNG are meant to be shared. The maker's name is still printed as information (Made by, the header, "by {maker}").
-- **Accent marks structure only**: the technique word, the lines where the chart parts meet, the part labels and the current part on the mini map. Text is `ink` or `muted`. A black-and-white printer turns the accent gray and loses no information: every bead on a chart page carries its letter.
-- **On every page**: the X1 mark and "openbeads" (small, in the header or footer, never as a background), technique and name, the maker's name, the export date and time, "page 2 / 9".
-- Inter for text, DM Mono for numbers and meta, Instrument Serif italic for the technique word and the maker's name, loaded before drawing. A4 portrait, 10 mm margins (`print-margin`); nothing under 6.5 pt but a chart bead's Swatch letter, which scales with the bead, and a ruler number where the page's widest needs it (ticket 1129); Row progress fades never print.
+- **The chart comes first.** Page 1 shows the whole piece, as the working chart where it fits and as the overview of its parts where it does not. Everything else is small and sits round it, so the page works at the craft table.
+- **The canvas, on paper.** The Cover page and the overview lay the piece on a pale rounded board (`print-board`), like the app's Canvas. A chart has no board fill, only a thin rim, so only beads take toner.
+- **Open, with no watermarks.** Nothing is drawn behind or over the chart, the piece or the text: no maker's name in the background, no repeated mark, no signature on the beads. The files are meant to be shared.
+- **Accent marks structure only:** the technique word, where chart parts meet, the part labels, the current part on the mini map, and the brand's mark off the chart pages. Text is `ink` or `muted`. A gray-only printer loses no information, as every charted bead carries its letter.
+- **On every page:** the mark, "openbeads", the export's date and time, and the page number. The mark is small, in the footer, but on the Cover page.
+- **Fonts:** Inter for text, DM Mono for numbers and meta, Instrument Serif italic for the technique word and the maker's name, loaded before anything is drawn. A chart's letters and numbers are Helvetica, which a PDF has built in.
+- **Smallest type:** `print-letter`. Two things may go under it: a chart bead's Swatch letter, which scales with the bead, and a ruler number where the page's widest needs it.
+- **Always the light theme,** in the app's language. Row progress and the marks of the current row never print.
 
-## The order of the pages
+## Pages
 
-1. **The Cover page** (ticket 1096; PrintCover card), while the Export panel's **Cover page** switch is on (it is on at first): the technique word, the title, the maker, the piece's colors and the tech line at the top, then the finished piece in color on the board under them (ticket 1141). It counts as a page, so the chart's first page is "2 / 2". This brings back a first page that shows the piece, which ticket 0914 had removed; unlike that Cover it holds no chart parts and no Beads needed, so nothing is printed twice. Switched off, the PDF opens on page 1 as before.
-2. **Page 1** (ticket 0914): the title block, the whole piece and Beads needed, the table at the foot of the page and the piece centred in the room over it (ticket 1141). When the chart fits there at a working bead it is the chart itself, and for most pieces (up to about 100 × 100, a bracelet in strips) **the PDF ends here**: a 20 × 20 is the Cover page and 1 page, not 3. Beads needed that does not fit continues on **list pages** straight after it.
-3. **Chart pages**, only when the chart does not fit page 1: the parts, in reading order (across, then down), after the overview on page 1.
-4. **Word chart** pages, only when their switch is on in the Export panel (tickets 0574, 0916). Letters adds or removes no page: every printed chart is lettered.
+- **A4 portrait, always,** `print-margin` on all four sides, whatever the shape of the piece.
+- **Order:** the Cover page, page 1, list pages for the colors page 1 has no room for, chart pages, Word chart pages. For most pieces the PDF ends at page 1.
+- **Nothing is printed twice.** The Cover page holds no chart and no Beads needed, and no page repeats the facts or the bead list of page 1.
+- **Every page counts,** the Cover page too, in the page number, in every page another page points at, and in the count and File size estimate the Export panel shows before the export.
+- **Pictures and drawing:** a chart is PDF drawing, sharp at any zoom, over one picture of the page's translated words (ADR 0043). Every other page is a picture. Pictures are lossless at `print-dpi`, or half of it where the device cannot hold such a page. Export quality sets the PNG alone (ADR 0076).
 
-**Black and white** (Export panel, ticket 1096; PrintBlackAndWhite card), off at first, draws every page after the cover in one ink for a black-and-white printer: each bead on paper, a 10%, 20% or 30% tint or solid black, every letter and line black, so they print sharp on an office printer. The cover and the picture stay in color, and it adds no page.
+## Trimmed to the beads
 
-**Large beads** (Export panel, ticket 0916) raises the smallest bead from `print-bead-min` to `print-bead-large` (3 mm, the chart size before ticket 0913), on page 1's whole chart, its strips and every chart page, at the cost of more pages: a 100 × 100 becomes the overview and parts. It acts, and is offered, only where the plan without it prints a bead under 3 mm (ticket 1125). The Export panel's Printable chart row counts the pages before the export ("PDF ≈ 1.2 MB · 5 pages").
-
-The PDF's file name says which print switches are on, `{project}-{frame}-{maker}_large-beads_word-chart.pdf`, and the Export panel shows it, renamable for one export, before the export (ExportPanel card, ticket 1096).
-
-There is no cover that repeats the chart and no Specification that repeats the bead list (ticket 0914): Beads needed is one table, printed once, and the Schema's facts are page 1's tech line.
-
-## Trimmed to the beads (ticket 1128)
-
-The chart, the overview, the PNG picture and the Cover page show only the rows and columns from the first bead to the last; empty positions inside the drawing stay. The tech line, the Word chart, the page count and the File size estimate give the trimmed size ("13 × 30", not "30 × 39"), and the plan sizes the bead from it. A Custom frame's chart, overview and Cover page are trimmed to the rectangle round its colored beads, while its tech line keeps its shape's size and the Word chart its whole rounds and rows; a Schema with no beads prints whole.
-
-## Approved 2026-11-19 (tickets 1126, 1127; in the app)
-
-Signed off by the owner on 2026-11-19 (ticket 1123; the claude.ai page "PDF chart, beads only", linked on the ticket). The PrintChartPage card has the detail; the rest of this file describes the chart with Empty grid on, and where it says otherwise this section wins.
-
-- **Lines** (1126, in the app): no lines inside the chart and no bold edge. The lines every 5 and 10 and the chart's 0.3 mm outer edge are gone (`print-line-five` stays for a Custom frame's Seams); each colored bead keeps its own slim border, `print-line-cell` in `line-strong`, so neighbours share one hairline and a staggered row is outlined bead by bead.
-- **One rounded rim** (approved 2026-11-20; 1126): the pad's rounded outline (`print-pad-line`, `print-pad-radius`) moves in to `print-rim-gap` (1 mm) clear of the outermost beads, and the ruler numbers stand outside it. It is the only line round the chart, a Custom frame's too; no bead touches it. It is always on. It is a rim where the owner first wanted no edge; the bold edge stays gone.
-- **Empty grid** (1127), a switch in the Export panel, off at first: off, an empty position on a chart or the overview is bare paper or bare board; on, it gets today's outline and small `faint` cross. Colored beads look the same either way.
-- **Letters always** is unchanged: every bead carries its Swatch letter. An empty position has no letter and no fill, and with Empty grid off no cross either: bare paper. A White bead keeps its border and its `ink` letter, which tell it from an empty position.
-
-## Page 1
-
-One A4 portrait page inside a 10 mm margin on all four sides (`print-margin`), the PrintPage1 card.
-
-- **Title block**: the Frame's name as the title, else the Project's (Inter 700 22, `ink`), "by {Maker's name}" under it (Instrument Serif italic 13, `muted`), then one tech line (DM Mono `muted`: technique, grid, Bead, Estimated size). An empty name leaves out the title, an empty maker the "by" line; the Bead's name is never the title.
-- **The chart, whole** (it fits page 1): drawn as a chart page draws a part (Chart pages below), PDF drawing with a letter on every bead, rulers on all four sides and the lines every 5 and 10, at the bead the plan gives (ticket 0913): as big as page 1 allows up to `print-bead-max` (9 mm), down to `print-bead-stretch` (1.6 mm) only to keep it there. A small piece fills the page width, so a page is never mostly empty: a 20 × 20 at 9 mm; a 5 × 5 is centred at 9 mm. A long narrow piece is folded into strips side by side, each under its label (PrintStrips). Page 1 leaves the chart the room under the title block and over Beads needed: all of Beads needed when it takes no more than 40% of the page under the title block, else its heading and first row, the rest of the colors going under the chart as they fit and on list pages.
-- **The overview** (it does not fit): the whole piece on the board, scaled to the room it has with no minimum bead, without letters, rulers with a number every 5 (10 when the beads are small) and a hairline every 10, an empty position bare board (under a small `faint` cross with Empty grid on, ticket 1127). The chart parts are marked on it: solid 2 px `accent` lines with a white keyline, run through the rulers, with "101 →" and "101 ↓" in `accent-strong` where each cut is, and a white pill with an `accent` border on each part: "part A · page 2", "B · p 3". Beads needed takes at most 40% of the room under the title block.
-- **Beads needed**, one table (ticket 1096): the heading, "Beads needed · Miyuki Delica 11/0" (an unknown Bead leaves the name out), over a 1.5 px `ink` rule, then the heads (DM Mono 6.5 `muted`: color, code, beads, grams) and the rows on `line` hairlines: a letter swatch (the color with its Swatch letter, as every chart prints it), color name with its hex in brackets ("Opaque Red (#E63746)"; the hex alone for a color with no name, ticket 1494), brand code, beads, grams. One color to a row across the page when all the colors fit under the chart that way, else two columns that read down; the chart's room is worked out from the two columns, so it is never smaller for it. Under a 1.5 px rule the Total ("Total · 8 colors" on the left; "10 000 beads · ≈ 50 g" on the right) and the grams note. No to buy column and no tubes on paper. An unknown Bead shows no grams and no note.
-- **List pages**: colors that do not fit go on pages straight after page 1 (so chart pages start later), each with the title, small, and the same table in two columns; the Total and the grams note end the last.
-- **Footer**: the X1 mark, "openbeads" and the date and time on the left, the page number on the right ("1 / 1", "1 / 3"), on the Cover page, page 1 and the list pages, every one counted. **Cover page only** (ticket 1233): the footer is a lockup: a large mark beside "Made with openbeads.com", a one-line tag and the date, and an 18.2 mm QR code to `https://openbeads.com` with the mark in its middle; the address is a link in the PDF (PrintCover card, "The address"). No other page carries the address.
+- **What prints** is the rows and columns from the first bead to the last. Empty positions inside the drawing stay. A piece with no beads prints whole.
+- **Everything follows the trimmed size:** the tech line, the plan of bead and pages, the rulers, the Word chart and the File size estimate. So a small piece on a large Frame prints larger.
+- **A Custom frame** is trimmed to the rectangle round its beads. Its tech line keeps the shape's own size, and its Word chart writes whole rounds and rows.
+- **The piece lies as its Frame is turned,** never as the Canvas is.
 
 ## Chart pages
 
-- **The bead is as big as the sheet allows** (ticket 0913), the same on every chart page of a PDF. The whole Schema is the chart on page 1 when it fits there at `print-bead-stretch` (1.6 mm) or more (ticket 0914); 1.6 to 1.8 mm is used only for that. Up to about 100 × 100 fits page 1. A small Schema fills the width up to `print-bead-max` (9 mm), and one too narrow to fill it at 9 mm is centred.
-- **Otherwise equal parts**: the fewest sheets that keep the bead at `print-bead-min` (1.8 mm) or more, then the largest bead those sheets allow, at most 3 mm. A 150 × 100 is two parts of 75 columns at about 2.3 mm, not 100 + 50; a 150 × 150 is four parts. Cuts fall on a multiple of 10, as the rulers count (a part starts at 11, 21… 61), where the parts still fit at that bead on as many sheets. With more than 26 colors (two-letter Swatch letters) the floor is 2.2 mm and there is no stretch. Every part fits the chart area with its rulers and overlap, under a color key whose height is set once per PDF from the page with the most colors. Exact layout: the PrintChartPage card.
-- **Parts share a sheet** when they fit at that bead, each on its own pad, inside its own rim, with its label above it ("part B · columns 101–130 · rows 1–100"), 6 mm apart; a long narrow Schema under 3 mm a bead whole (a bracelet) is folded into strips side by side on page 1 when that gives a bigger bead: a 35 × 120 is two strips at about 2.2 mm (PrintStrips card). Sheets are filled in reading order.
-- **Vector**: chart pages, and the chart on page 1, are PDF drawing (ADR 0043): fills, lines, Swatch letters and ruler numbers in the PDF's built-in Helvetica, sharp at any zoom. The translated text (header, part label, key names, footer; page 1's title block and Beads needed) is one 300 dpi picture under the drawing.
-- **Rulers number every row and column** (ticket 1129), on all four sides: columns 1, 2, 3… from the left or top as seen, starting at the trimmed chart's first column, a part from column 61 counting on 61, 62… (its overlap's 59, 60 `faint`); a Frame's rows in the order woven, 1 the first row woven (ticket 1508, Rulers card). Upright, in a `print-ruler` band, every number Helvetica regular in `muted`, the 10ths too: nothing is bold or set apart. A peyote chart has two columns of row numbers, one number a row, `1&2` across both, the band 3.5 mm wider beside the rows (2 mm taller where the rows run across), with no pill. The part labels, the continuation line, the overview's cut pills and the Word chart use these numbers, as the editor's rulers do. The overview keeps a number every 5 (10 when the beads are small), peyote's by line, and its hairline every 10, counted the same way. None of the current row's marks print (BeadBoard card, Current row marks).
-- **The 6.5 pt rule** (ticket 1129): every ruler number on a page is one size (approved 2026-11-20), the largest, at most `print-letter` (6.5 pt), at which the page's widest number fits (`print-ruler-fit`, 80% of its column's width, or of its row's height and its band): 6.5 pt on most pages, 3.1 pt on part B of a 150 × 100 at 2.3 mm, 2.4 pt on a 100 × 100 at 1.8 mm. A sheet of several parts or strips sets them all in one size. The overview's numbers follow the same one-size rule. Every number is printed. It is the one exception to the 6.5 pt floor besides a chart bead's Swatch letter.
-- **Lines** (ticket 1126): each square bead's own border round its cell, `print-line-cell` in `line-strong`, one hairline between neighbours, an empty position's too while Empty grid is on; no line every 5th or 10th and no edge. **The rim**: one rounded outline (`print-pad-line` in `faint`, `print-pad-radius`) `print-rim-gap` (1 mm) clear of the outermost beads, the ruler numbers outside it, the only line round the chart, a Custom frame's too.
-- **Overlap**: a part repeats `print-part-overlap` (2) columns or rows of the part before it, tinted (`print-overlap-tint`, 60% toward white; letters `muted`, numbers `faint`), with a `print-overlap-line` (0.5 mm) `accent` line where the part itself begins, through the rim and the rulers. The overlap counts in the size of a part, so a part always fits its sheet.
-- **Letters always**: every bead carries its Swatch letter, whatever the Letters toggle says and in every Technique: Helvetica-Bold, 6.5 pt on a 3 mm bead and scaled with it (about 4.3 pt at 1.8 mm), never wider than its cell; `ink` on a bead lighter than luminance 0.1791 and white on a darker one. An empty position is plain paper under a small `faint` cross (ticket 0818), no fill and no letter; a White bead is filled and lettered, which tells it from empty.
-- **Header**: the technique word and name; the part label ("part A · columns 1–60 · rows 1–75 · by {maker}"); on the right a mini map of the parts (the current one in `accent`) and the page number, large. No chart-style or date line. **Under the board**: "Colors on this page", each a swatch drawn as a bead with its letter and the color name, no counts, in `print-key-columns` (6) columns. **Footer**: the mark, the brand and the date and time, and "Continues right on page 3, below on page 4 →" or "Last part" (writing.md).
+These hold for every chart: whole on page 1, in strips there, or in parts on pages of their own.
 
-## Word chart
-
-- With the Word chart switch on (ticket 0916; named Row by row until ticket 1513), one or more pages of written rows follow the chart (format: ticket 0574 and the glossary's Word chart; PDF only, no PNG). Each page is titled with its own rows ("Word chart 56–79"). An outlined strip with the color key sits at the top; each row is one line at `print-word-row` (10 pt), `print-word-pitch` apart: a tick box, the row number in DM Mono 500 and its runs, each its count and its bead's swatch with its letter, an empty position the empty swatch (ticket 1096), a hairline under it (stronger every 5th). When the longest row fits half the width the page runs in two columns of 91 mm with a `print-word-gap` gutter and no rule. A long row wraps with a hanging indent and never splits across columns or pages. Exact layout: the PrintWordChart card.
+- **One bead size per PDF,** the largest the plan allows, so any two pages can be read together. The plan is the PrintChartPage card's.
+- **Letters always:** every bead carries its Swatch letter, in every Technique, whatever the Letters switch says. That switch adds and removes no page.
+- **An empty position** has no letter and no fill, so it is never taken for a White bead, which has its border and letter. With Empty grid off, as at first, it is bare paper, or bare board on the overview. With it on, it has the chart's outline and a small `faint` cross. Beads look the same either way.
+- **The ruler's numbers are the only ones.** Rows count in the order they are woven and columns from the left as seen (Rulers card), from the first of the trimmed chart; a part counts on from the part before it. The part labels, the "continues" line, the overview's cuts and the Word chart all use them, so a maker reads one number for a row on screen and on paper.
+- **One size for every ruler number on a page:** the largest, up to `print-letter`, at which the page's widest number still fits. So numbers don't shrink at 10 or 100, and rows are never larger than columns. Every number is regular and `muted`; none is bold or left out of a chart.
+- **Large beads** raises the smallest bead from `print-bead-min` to `print-bead-large`, at the cost of more pages.
 
 ## Beads and grams
 
-- **Beads and grams, side by side**: every color and the Total show the count and the weight, because beads are bought by the gram. The Total and the PNG say it both ways ("16 900 beads · ≈ 84.5 g").
-- **How grams are worked out**: count ÷ the Bead's beads per gram, rounded **up** to 0.1 g, trailing ".0" dropped ("24 g", "3.9 g"); the Total is rounded up from the total count, not added up from the rounded rows.
-- **Beads per gram is a catalog field** on each Bead: Miyuki Delica 11/0 about 200, TOHO Round 11/0 about 105 (TOHO's Beads Per Kg Chart, 105,300 a kg); TOHO Cube 1.5 mm needs a weighed figure before it ships.
-- A note under the Total says where the number comes from and suggests a spare: "≈ 200 Delica 11/0 a gram, rounded up. Buy about 10% more for spares." An unknown Bead shows no grams and no note.
-- The Beads needed box in the app has the same grams column, so the screen and the paper agree.
+- **Side by side:** every color and the Total show a count and a weight, because beads are bought by the gram. There is no "to buy" column and no count of tubes.
+- **Rounded up** to one decimal, always shown, so a color never reads lighter than it weighs. The Total is worked out from the total count, not from the rounded rows. The app's own table shows the same figures (BeadsNeeded card).
+- **The grams note** says the beads per gram it used and suggests a spare. The spare is advice for paper alone.
+- **A Bead with no known weight** shows no grams and no note.
 
 ## The maker's name
 
-- **Where the name comes from**: the Project's own optional field, **Your name** (ADR 0060; "Printed on this Project's PDF and PNG exports.").
-- Set on a Project, it is printed on every export of that Project as information: in the chart page header, and "by {maker}" under the title of page 1 and of the Cover page (and so of the PNG). It is never a watermark.
-- Empty: the exports leave it out. Names longer than 32 characters are cut with an ellipsis in the header.
+- It is the Project's own optional name (NameOnExports card, ADR 0060), printed as information: under the title of the Cover page and of page 1, and in the header of chart and Word chart pages.
+- Left empty, every export leaves it out, with the word before it.
+- A header cuts a long name with an ellipsis; a title block gives it a line of its own.
 
-## Wide and long Schemas
+The title is the Frame's name, else the Project's. The Bead's name is never the title.
 
-- The PDF's charts are vector; its other pages (the overview, list pages, Word chart) and the text under a chart are lossless pictures at 300 dpi (`print-dpi`), or 150 where a device cannot allocate a 300 dpi page. Export quality sets the PNG only (QualitySlider card, ADR 0076). The PDF is always A4 portrait. A Schema wider than tall gets a shorter chart on page 1, which leaves more room for Beads needed; the chart pages are the same full-page parts.
-- Long thin Schemas (bracelets) stack their parts on shared sheets (Chart pages above). See the PrintWide and PrintStrips cards.
+## File names
 
-## PNG image
-
-- **The Cover page, as a picture** (ticket 1096; PngExport card): the same page drawn by the same code, in color, drawn at 150, 300 or 450 DPI by the Export quality (QualitySlider card); a device that cannot hold a 450 DPI page draws High at 300. It is saved whatever the Cover page switch says, and no switch changes it. One file, whatever the piece: no list pages follow it, and its footer reads "1 / 1". Until ticket 1096 the PNG was page 1 of the PDF as a picture, its list pages further files (ticket 0915).
-- Drawn in the app's language. No watermark. The PNG and PDF are named `{project}-{frame}-{maker}.png|pdf` and the project file `{project}-{maker}.openbeads`, each part made filename-safe and left out when it leaves nothing to write (ticket 0720).
-
-The sizes are the `print-*` tokens; the board color is `print-board`. The PrintPage1, PrintChartPage, PrintStrips, PrintWordChart and PngExport cards show the pages. The signed-off canvas is in the claude.ai design project "Export sheets — PDF & PNG".
+- **The made name:** the Frame's name, else the Project's; then the maker's; then the Technique with only the settings that differ from its usual ones. The PDF adds a word for each print switch that is on, in the panel's order. The words are in the app's language.
+- **A Selection's export** has the word for "part" in the Frame's place.
+- **The PNG** takes no switch's word, as no switch changes it.
+- **The Project file** has the Project's name and the maker's, no Frame's: it holds every Frame.
+- Each part is made safe for a file system, and left out when that leaves nothing.
+- A name typed in the Export panel stands in its place, with nothing added.

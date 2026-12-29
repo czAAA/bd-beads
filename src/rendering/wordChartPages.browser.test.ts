@@ -116,7 +116,7 @@ describe('Word chart pages', () => {
     }
   })
 
-  // PrintWordChart card, Acceptance: a bracelet runs in two columns of 41 rows, a wide Schema in one.
+  // PrintWordChart card, Columns and wrapping: a bracelet runs in two columns of 41 rows, a wide Schema in one.
   it('runs a 35 × 120 loom in two columns and titles each page with its own rows', async () => {
     await loadPrintFonts()
     // Three colors keep the key to one strip row, so the card's 41 rows a column fit.

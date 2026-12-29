@@ -1,16 +1,19 @@
-# PrintStrips
+# PrintStrips: several boards of one chart on a sheet, for long thin pieces and small parts (`src/rendering/printPlan.ts`, drawn by `chartVector.ts`)
 
-Long thin framed Schemas (bracelets) and leftover parts stack several boards on one sheet. The PNG is the Cover page (PngExport card), so it has no strips.
+Each board is a chart as the PrintChartPage card has it, with its own rim, rulers and overlap.
 
-- **Strips**: a long narrow Schema whose whole chart is under 3 mm a bead is folded into strips, equal parts placed side by side (or stacked, for a wide flat one) on page 1 (ticket 0914), when that gives a bigger bead than the whole Schema by more than 0.05 mm (ticket 0913). A 35 × 120 bracelet is two strips of 60 rows at about 2.2 mm, the whole PDF; a 15 × 200 three strips at about 3.3 mm. Each strip after the first repeats `print-part-overlap` rows of the one before.
-- Parts of a Schema printed on several sheets share one when they fit at the PDF's bead, placed in reading order. Each sits on its own pad (outline only, PrintChartPage) with its rulers and a label 2 mm above it, "part B · columns 101–130 · rows 1–100", and the pads are 6 mm apart. The bead is the same on every sheet.
-- Every bead carries its Swatch letter and the rulers number every row and column, as on PrintChartPage; a chart page has one "Colors on this page" key, page 1 its Beads needed.
+## Strips on page 1
 
-**Approved 2026-11-19 (tickets 1126, 1127; signed off in ticket 1123; in the app):** strips and shared parts are drawn as the new chart (PrintChartPage card): no lines between beads and no bold edge, one rounded rim round the beads with the numbers outside it, empty positions as Empty grid says. The Schema is trimmed to its beads before it is folded (ticket 1128, in the app), and every row and column is numbered (ticket 1129, in the app): a strip counts on from the one before it: the second strip of a 35 × 120 bracelet numbers its rows 59, 60 (the overlap, `faint`), 61, 62… to 120. Every ruler number on the sheet, all strips together, is one size (PrintChartPage card), smaller than 6.5 pt only where the sheet's widest number needs it. Its label uses the same numbers.
+- **When:** the whole chart would print under `print-bead-large`, and folding it gives a clearly bigger bead. A bracelet is the usual case; two layouts that come out almost alike take the one with fewer cuts.
+- **How:** equal parts, side by side for a tall piece and stacked for a wide one, so the whole chart stays on page 1.
+- Strips are lettered and numbered like parts. Each repeats `print-part-overlap` rows or columns of the one before it.
 
-## Acceptance
+## Parts that share a sheet
 
-- [ ] A 35 × 120 bracelet gives 1 × 2 parts side by side on page 1 at about 2.2 mm, each on its own outlined pad, 6 mm apart.
-- [ ] Each shared part has its label above its pad, and the sheet has a single key (on page 1, Beads needed).
+- Parts of a chart that prints on several sheets share one where they fit at the PDF's bead, in reading order. The bead is the same on every sheet.
 
-Rewritten for the export sheets signed off on 2026-10-26 (ticket 0575) and the chart look of 2026-10-27 (ticket 0585); the earlier card (parts at the 4.6 mm base size) is in git history.
+## Both
+
+- **The label** over each board names the part and its own columns and rows by the ruler's numbers, without the overlap.
+- **One ruler number size** for all the boards on the sheet.
+- **One key** a sheet: Beads needed on page 1, "Colors on this page" on a chart page.

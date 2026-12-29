@@ -121,13 +121,13 @@ One line per card, checked by `src/styles/designCards.test.ts`.
 
 ### Print and export
 
-- [ExportPanel](components/ExportPanel/README.md): the panel under the Canvas strip's Export button
+- [ExportPanel](components/ExportPanel/README.md): the panel that exports a Frame, a Selection or the Project
 - [PngExport](components/PngExport/README.md): the Cover page as a picture
 - [PrintBlackAndWhite](components/PrintBlackAndWhite/README.md): the PDF for a black-and-white printer
 - [PrintChartPage](components/PrintChartPage/README.md): a chart page of the PDF
 - [PrintCover](components/PrintCover/README.md): the Cover page
 - [PrintPage1](components/PrintPage1/README.md): the title block, the whole piece and Beads needed
-- [PrintStrips](components/PrintStrips/README.md): long thin pieces, several boards on a sheet
+- [PrintStrips](components/PrintStrips/README.md): several boards on a sheet, for long thin pieces
 - [PrintWide](components/PrintWide/README.md): pieces wider than tall
 - [PrintWordChart](components/PrintWordChart/README.md): the written rows after the chart
 

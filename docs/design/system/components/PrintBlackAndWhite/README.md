@@ -1,50 +1,35 @@
-# PrintBlackAndWhite
+# PrintBlackAndWhite: every PDF page after the cover, for a printer with black toner alone (`src/rendering/printInk.ts`, `src/domain/printTones.ts`)
 
-**In the app since ticket 1096.**
+What the Export panel's **Black and white** switch does to page 1, the list pages, the chart pages and the Word chart. The Cover page and the PNG stay in color, and it adds no page.
 
-The PDF's chart and list pages drawn for a black-and-white printer, with the Export panel's **Black and white** switch on (off at first). It changes every page after the Cover page: Page 1, the list pages, the chart pages and the Word chart. The Cover page and the Picture stay in color.
-
-It is a one-ink design, not the color pages turned grey. A 600 dpi office printer has only black toner: it prints solid black and bare paper sharply, and makes every grey out of dots. Drawn at a chart bead's size, a letter stays sharp on paper, on a light tint and on solid black, and breaks up on the greys between; a grey hairline comes out as a row of dots. Plain grey puts most colors exactly there. So this look uses paper, three light tints and solid black, and nothing between.
+It is a one-ink design, not the color pages turned gray. An office printer prints solid black and bare paper sharply and makes every gray out of dots. At a chart bead's size a letter breaks up on the grays in between, where most colors would land, and a gray hairline comes out as a row of dots. So it uses paper, light tints and solid black, and nothing between.
 
 ## One ink
 
-- **All text and all lines are pure black** (`#000000`). What the color pages set in `muted` or `faint` is black here; weight and size carry the order instead (the rulers' tens bold, the fives regular).
-- **Lines** keep their widths (`print-line-cell`, `print-pad-line`, and `print-line-five` for a Custom frame's Seams) and are all black: each bead's own `print-line-cell` border, the chart's rounded rim, and the Seams. A solid black bead keeps 0.2 mm of paper round it in place of its border. The chart has no line every 5 or 10 and no bold edge (ticket 1126). Every ruler number is regular, the tens no longer bold (ticket 1129).
-- **Nothing is accent**: the technique word, the lines where chart parts meet, the part labels, the mini map's current part (filled black) and the X1 mark (`bd-beads-mark-ink.svg`) are black.
+- **All text and lines are pure black:** what is `muted`, `faint` or `accent` on the color pages, the mark and the mini map's current part too. Size and weight alone carry the order.
+- **Line widths** are the color pages' own.
 
 ## A bead's tone
 
-Every bead on a chart keeps its Swatch letter (Helvetica-Bold, scaled with the bead as on the color pages) on one of five tones:
+Every bead keeps its Swatch letter, on one of these tones:
 
-- **paper**, **10%**, **20%** or **30%** black (`print-tone-step`, up to `print-tone-max`), under a **black** letter;
-- **solid black**, under a **white** letter.
+- **Paper or a tint,** `print-tone-step` apart and up to `print-tone-max`, under a black letter.
+- **Solid black,** under a white one.
 
-The tones are given to the piece's own colors by how dark they are, so the picture stays readable in the chart:
+How the piece's colors get them:
 
-- The colors are put in order of their grey (the app's grey of a color, its `luma`). **The order is kept**: a lighter color never prints darker than a darker one.
-- The lightest tone is paper. With as many colors as tones or fewer, each color has its own tone, spread evenly from paper to the darkest. With more, the colors are cut into as many groups as there are tones, at the widest gaps in their grey; the colors of a group share its tone and are told apart by their letters, as always.
-- **Solid black is for accents.** The darkest group prints solid black only when its colors are dark (their letter is white on the color pages) and together cover no more than `print-black-share` (25%) of the beads. Otherwise there is no black tone, and the darkest group takes the 30% tint. A piece with a large dark ground therefore prints as light tints, not as a sheet of toner.
-- **A black bead stands apart**: the hairlines round it are left out and 0.2 mm of paper shows instead, so two black beads never run together.
-
-An empty position is paper under the chart's small cross, drawn in black hairline. A bead on paper tone has its letter and its cell lines, which tells it from an empty position.
+- **Order is kept:** colors go by how dark they are, and a lighter one never prints darker than a darker one, so the picture stays readable. The lightest is paper.
+- **With enough tones** each color has its own, spread evenly. With more colors than tones they are grouped at the widest gaps between them; a group's colors are told apart by their letters.
+- **Solid black is for accents:** the darkest group gets it only when its colors are dark and cover no more than `print-black-share` of the beads. Otherwise it takes the darkest tint, so a piece on a large dark ground is not a sheet of toner.
+- **A black bead stands apart:** it has no border, and a thin gap of paper round it, so two never run together. A round one the same.
 
 ## The rest of the page
 
-- **Overlap** columns and rows (PrintChartPage): their beads are paper with the letter in Helvetica (not bold), and the line where the part begins is black, `print-overlap-line` wide.
-- **The overview** on Page 1 has no letters, so nothing can break up: each bead is its color's own grey, the board has no fill and a black hairline outline, and the lines where the parts meet are black with their white keyline.
-- **Swatches** (Beads needed, "Colors on this page", the Word chart's key and its runs): the bead's tone with its letter, inside a black hairline, so a paper swatch still shows.
-- Beads needed, the title block and the footer are as on the color pages, in black.
+- **Overlap** beads are paper with a regular letter, not a bold one.
+- **The overview** has no letters to break up, so each bead is its color's own gray. The board has no fill and a hairline outline; the lines between parts keep their white keyline.
+- **Swatches** (Beads needed, the key, the Word chart) are the bead's tone and letter inside a hairline, so a paper one still shows.
+- **An empty position,** with Empty grid on, has its outline and cross in black hairline. A bead on paper tone has its letter, which tells the two apart.
 
-## Why these numbers
+## Why these tones
 
-Measured on a simulated 600 dpi printer with a 106 lines-an-inch screen, at the smallest chart bead (1.8 mm, a 4.3 pt letter): a black letter is clean on paper, 10% and 20%, readable with a rough edge on 30%, and breaking up from 40%; a white letter is broken on 58% and 76% grey and clean on solid black. At 3 mm a bead the same holds one step later. The method: draw the beads with their letters at 600 dpi, turn every grey into round dots on a 106 lines-an-inch screen at 45°, leave solid black and paper as they are, and read the result enlarged. The canvas "PDF export: cover page" shows the look on a real piece.
-
-## Acceptance
-
-- [x] With Black and white on, no page after the cover holds any color or any grey text or line.
-- [x] Every chart bead is paper, a 10%, 20% or 30% tint with a black letter, or solid black with a white letter.
-- [x] A lighter color never prints darker than a darker one.
-- [x] A piece whose darkest colors cover more than a quarter of the beads has no solid black beads.
-- [x] The Cover page and the Picture are in color.
-
-Hand-written from the signed-off canvas; static rendition.
+Measured on a simulated 600 dpi printer with a 106 lines-an-inch screen, at the smallest chart bead: a black letter is clean on paper and the two lighter tints, readable with a rough edge on the darkest, and breaks up a step beyond it. A white letter is clean on solid black alone. To test another tone: draw lettered beads at 600 dpi, turn each gray into round dots on that screen at 45°, leave black and paper as they are, and read the result enlarged.
