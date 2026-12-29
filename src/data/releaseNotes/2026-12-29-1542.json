@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "kind": "fixed",
+  "line": {
+    "en": "On the home page, the Projects library saves Project, Motif and Shelf files and opens a Project made from a Motif",
+    "ru": "На главной странице библиотека проектов сохраняет файлы проекта, мотива и полки и открывает проект, сделанный из мотива",
+    "uk": "На головній сторінці бібліотека проєктів зберігає файли проєкту, мотиву й полиці та відкриває проєкт, зроблений з мотиву",
+    "be": "На галоўнай старонцы бібліятэка праектаў захоўвае файлы праекта, матыву і паліцы і адкрывае праект, зроблены з матыву",
+    "zh": "首页的项目库现在能导出项目、纹样和收藏架文件，并打开用纹样做成的项目",
+    "es": "En la página de inicio, la biblioteca de proyectos guarda archivos de proyecto, motivo y estante y abre un proyecto hecho de un motivo",
+    "pl": "Na stronie głównej biblioteka projektów zapisuje pliki projektu, motywu i półki oraz otwiera projekt zrobiony z motywu"
+  }
+}
