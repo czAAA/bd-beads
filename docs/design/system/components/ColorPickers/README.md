@@ -1,13 +1,25 @@
-# ColorPickers
+# ColorPickers: the Custom color button and the picker it opens (`src/components/palette/CustomColorPicker.vue`, `CustomColorPanel.vue`)
 
-The Custom colour button. It sits at the foot of the colour popover (ToolPill card).
+The app draws the picker itself, so it is the same on every device.
 
-- **Ticket 1224** (approved 2026-11-24, in the app since 1226): in the colour popover the Custom button is retired; the picker is the Custom color tab of the Add another color popover (PaletteSwatches card). The Background, margin and Convert image pickers keep the button.
-- Custom expands a picker the app draws, inside the colour popover under the buttons (no separate popover or sheet), the same on every device. It holds a round colour wheel (`--color-wheel-size`, 200px: hue is the angle, saturation the distance from the centre, always drawn at full brightness, as brightness lives in the slider and the preview; a pick or an arrow on the wheel while the brightness is under 20% lifts it to 100%, so with Black chosen a tap gives the colour tapped, ticket 0959), a brightness slider (`--color-slider-height`), a preview swatch and a hex field (a TextField, `#rgb` or `#rrggbb` with or without `#`; an invalid entry shows the `danger` border and a short Note, and snaps back to the current colour on blur). The thumbs are `--color-thumb-size` (18px) with a `panel` edge and the `ring`. Wheel and slider are `role="slider"`, the wheel reading "hue 210°, saturation 60%"; arrows move them (Shift for ten times the step), Tab goes wheel, slider, hex.
-- The picker previews only: the paint colour, the pill and the Palette change when it is left. A press outside it (ADR 0061) takes the colour once and closes it with the colour popover; Enter does the same, except on a mistyped hex, which keeps the picker open with its Note and takes nothing (ticket 0959); Escape leaves without taking it and returns focus to the button. Opened and left untouched, it takes nothing. It opens on the slot's Custom colour, else the paint colour, else a mid red. The button always shows the hatched square (the chosen colour is the paint colour, shown in the Palette). Selected: the `ring`, like a Palette swatch.
-- In the Palette's picker the preview swatch is a button with a + (`plus`, 22px, white on a dark colour and `ink` on a light one, like a bead's Swatch letter), named "Add #rrggbb to the Palette". Pressing it adds the colour to the Palette and selects it at once, and the picker stays open on that colour so the next can be set and added; leaving it untouched afterwards adds nothing more, and leaving it after a change takes the colour as above. Hover: the `ink` edge. The background and Convert image pickers keep the plain preview, as they choose one colour, not Palette entries (ticket 0690).
+- **The button** is a swatch-sized tile, `elevated`, hatched in `muted` with a plus: any color, never a fill of the chosen one. It takes the `ring` like a swatch when its color is the one in use.
+- **With the button:** the Canvas's Background, the margin color (CanvasBackground, MarginSheet cards) and Convert image's Change picker. The picker opens inside the same popover, under it.
+- **Without it,** always open: the Custom color tab of Add another color (PaletteSwatches card) and of the Replace color strip.
 
-- **Elsewhere (tickets 0537, 0653).** The same button and picker serve the Convert image wizard's Remap (FoundColorRow card) and the Canvas color's background color picker (CanvasBackground card), where a press on that picker's swatches picks the swatch and takes nothing, as a Palette swatch does here. The selected ring's gap is the surface the button sits on (`--swatch-gap`, as for AppSwatch).
-- **The margin (ticket 0655).** The Frame's margin color uses the same Custom color tile and picker, inside the BackgroundColorPicker of the Frame panel's margin section and of the margin's Margin color popover (MarginSheet card).
+## The picker
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+- **Wheel** (`--color-wheel-size`): hue round it, saturation from the centre, always at full brightness, as brightness is the slider's. A pick on it while the color is nearly black lifts the brightness to full, so a tap gives the color tapped.
+- **Brightness slider** (`--color-slider-height`). The thumbs (`--color-thumb-size`) have a `panel` edge inside a `ring`.
+- **Preview** of the color. Where colors are collected it is a button with a +, in the swatch mark color that reads on it: it adds the color to the Palette and the picker stays for the next. The Background and margin pickers choose one color, so theirs is plain.
+- **Hex field:** three or six digits, with or without the #. A wrong one has the `danger` edge and a `Note`, and goes back to the current color when left.
+
+## Behavior
+
+- **Behind its button** it previews only. A press outside, Enter or Escape takes the color once it was touched and closes; left untouched, it takes nothing. Enter on a wrong hex takes nothing and keeps the picker open. A press on a swatch beside it picks the swatch.
+- **Always open,** it takes nothing by being left: + or Enter adds the color. In the Replace color strip each release or step of a thumb applies.
+- **It opens on** the custom color in use, else the paint color, else a red.
+
+## Accessibility
+
+- The wheel and the slider are `slider`s that read out their values; arrows move them, Shift ten times as far. Tab goes wheel, slider, preview's +, hex.
+- Escape on an untouched picker gives focus back to the button.

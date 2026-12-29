@@ -10,7 +10,7 @@ Every clickable action in openbeads: primary, primary select, secondary, seconda
 - **Text**: Import a file. No fill or border, padding 0 6, hover `surface`.
 - **Link** (`AppButton variant="link"`, ticket 331, which replaces `AppLink`): Remove line (`ink`), Delete all (`danger`). 14/20 500, 16px icon, gap 6.
 - **Icon** (34 × 34, radius-md) and **round icon** (radius-full): Keyboard shortcuts.
-- **Tool tab** (`IconButton` `variant="tool"`, ticket 330): a 34px icon in a 56 × 72 cell, no fill or border, `muted`; selected is `accent-strong` with a 2px `accent-strong` underline (3px in High contrast), and an optional key badge (DM Mono 11px, `muted`, accent when selected) against the icon's top-right corner. It is a tab of the Tools group (ToolTabs card).
+- **Tool tab** (`IconButton` `variant="tool"`, ticket 330): a 34px icon in a 56 × 72 cell, no fill or border, `muted`; selected is `accent-strong` with a 2px `accent-strong` underline (3px in High contrast), and an optional key badge (DM Mono 11px, `muted`, accent when selected) against the icon's top-right corner.
 - **Expand**: 28 × 28, 1px `line-strong`, radius-full, 14px arrow. Opens an expandable panel (`IconButton`, round, with a Tooltip).
 - **Danger fill**: the confirm button of a destructive modal only.
 
