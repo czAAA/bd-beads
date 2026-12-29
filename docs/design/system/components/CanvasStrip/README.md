@@ -29,5 +29,3 @@ The header strip at the top of the canvas box, one component on every App page (
 - **Reference image (ticket 0790, ReferenceImage card):** the `reference-image` icon, plain look, the first of the scrolling tools, before Shelf. With no picture in the Project it opens the file picker (Tooltip "Add a reference image", no `aria-pressed`); with one it shows and hides it, `aria-pressed`, the Rulers look when shown, Tooltip "Hide reference image" or "Show reference image" with the key chip `I`. Shown with a Project open.
 - **No Canvas color button (ticket 0443, spec 0440).** The background color is set in Project (ProjectPanel card, Canvas section); in high contrast that section holds one line saying the canvas stays white. Every button left on the strip is a control-registry icon button, so its Tooltip carries the key chip (`R`, `G`, `I`, `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl/Cmd+−`, `Ctrl/Cmd++`, `Ctrl/Cmd+0`) and says why it is disabled.
 - The Zoom pill (a draggable pill with the same buttons, ticket 79) is gone; its buttons moved here.
-
-Hand-written from DESIGN.md §4.3, the v16 sign-off and ADR 0046.

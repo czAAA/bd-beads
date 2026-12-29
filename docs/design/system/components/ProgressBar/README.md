@@ -49,8 +49,6 @@ Row done and Back a row show text, always "row" (ticket 1292), and Row done's ar
 
 **In the margin too (ticket 0655; MarginSheet card):** the Frame's margin sheet carries the same Row progress component on a strip under its title block (ticket 1176; in its top band until then): the settings button (its list holding Show row marks), Reset progress, the counter (text, as here) and a track filling the strip, Back a row (icon only) and Row done, in a box: the bar's Row done is the one filled one on screen (ticket 0981), and the strip's only while the Frame is expanded and the bar steps aside. It is one component in two places tracking the same progress: a press in either moves the one pointer, and both show it.
 
-Hand-written from DESIGN.md §5.11 and the v16 sign-off; static rendition.
-
 ## As built (ticket 0730)
 
 - **Track:** a groove inside the track's box holds the fill and the spark's tail, clipped to its rounded ends; the spark's dot sits in a copy outside it, so its halo and flare are not cut. The fill is the track's width moved left by the share still to weave (`translateX`), so it grows by `transform`; the spark moves the same way.

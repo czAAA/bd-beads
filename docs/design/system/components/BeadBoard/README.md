@@ -22,8 +22,6 @@ How a Pattern is drawn: beads on an open canvas you can draw on anywhere, in pie
 - Empty positions use `bead-empty`; the hover outline with no color `bead-outline`.
 - **PNG and PDF exports always use the light values**, and still draw the Frame's beads on a board (`print-board`).
 
-Hand-written from DESIGN.md §4.4 and §7 and the v16 sign-off (open canvas mockups); static rendition (the app draws this on a canvas renderer).
-
 ## Current row marks (approved 2026-12-26; tickets 1512, 1516, 1517, 1518, 1519 and 1529)
 
 These take the place of the ring on every bead, which only the draft look keeps; the raise, the hard shadow and the beads' own colors stay. Sizes are at 100% zoom (a bead 20px across). Hidden with Hide row marks, on no export, and the draft look is as before. Thread is always `drawing-thread`, so `marker` never means thread. The **case color** below is `markerCase` in the renderer's theme: #141414 in dark, white in light and high contrast, so there the outline is light with dark edges.

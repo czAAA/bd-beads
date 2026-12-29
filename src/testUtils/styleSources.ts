@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-export function styleFiles(dir: string): string[] {
+export function filesUnder(dir: string, wanted: RegExp): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = resolve(dir, entry.name)
-    return entry.isDirectory() ? styleFiles(path) : /\.(vue|css)$/.test(entry.name) ? [path] : []
+    return entry.isDirectory() ? filesUnder(path, wanted) : wanted.test(entry.name) ? [path] : []
   })
 }
+
+export const styleFiles = (dir: string): string[] => filesUnder(dir, /\.(vue|css)$/)
 
 /** `left` says what stays in a comment's place, nothing by default. A `/*` right after a word character or a `*` starts
  * none: it is a file pattern, as in `accept="image/*"`. */

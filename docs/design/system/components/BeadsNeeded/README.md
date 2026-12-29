@@ -15,8 +15,6 @@ How many beads of each color one Frame needs, in the one table every list of col
 **In the Frame settings popover (tickets 0555, 0852, 0932, 1222):** Beads needed is the popover's last part, after the size. Every color shows; the popover scrolls.
 - **The weight's Info button (ticket 0852):** at the end of the Total row, shown while there is a weight, named "How the weight is worked out". Its Tooltip says the facts only, no advice: "An estimate, not an exact weight. It is bead count × about 0.0108 g per bead. The average is from the maker's beads per kilogram, or from seller listings where the maker gives none. Real beads vary by color and finish." The average is written with the language's decimal sign ("около 0,0108 г"). The beads per kg are TOHO's and Miyuki's published figures (TOHO's Beads Per Kg Chart, Miyuki's Size and Bead Count Data); TOHO Cube 1.5mm, which TOHO doesn't list, keeps seller listings' figure. It counts the Frame only, so it is absent with no Frame.
 
-Hand-written from DESIGN.md §5.8; static rendition.
-
 **On the expanded sheet (tickets 1497, 1505).** The same table on the sheet's own fill, under a heading in `control` `ink` with **Letters**, **Color counts** (ticket 1517) and **Bead order** (ticket 1518; BeadBoard card) at its end, 16px apart. Where they don't fit beside the heading they take a line of their own under it, at its right end, and wrap there if they must. There is no Bead line, since the sheet's top line names the Bead.
 
 - **Under a wide Frame** it runs across the sheet, side by side in as many blocks as fit, and scrolls where there are more rows than its room: a heading, two rows and the Total at least.

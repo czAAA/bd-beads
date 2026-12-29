@@ -4,11 +4,11 @@ How every control answers the pointer, the finger and the keyboard, and how thin
 
 ## Interaction states
 
-- **Hover** exists only with a mouse or trackpad (`@media (hover: hover)`). It is one step of fill: `--hover-fill` (`surface` in light, `elevated` in dark). Primary buttons go to `accent-hover` (lighter orange in light, keeping the dark label); fields and in-box buttons darken their border instead; tool tabs and segments brighten their text to `ink`; links underline; Saved Pattern thumbnails show their Remove ×.
-- **Pressed** is one more step (`--press-fill`: `line` in light, `line-strong` in dark) plus a slight shrink (98% for buttons, 92–94% for swatches and Dock buttons) for `--duration-instant`. On touch it is the only feedback there is, so it is never skipped.
+- **Hover** exists only with a mouse or trackpad (`@media (hover: hover)`). It is one step of fill: `--hover-fill` (`surface` in light, `elevated` in dark). Primary buttons go to `accent-hover` (lighter orange in light, keeping the dark label); fields and in-box buttons darken their border instead; tool tabs and segments brighten their text to `ink`; links underline.
+- **Pressed** is one more step (`--press-fill`: `line` in light, `line-strong` in dark) plus a slight shrink (98% for buttons, 92–94% for swatches) for `--duration-instant`. On touch it is the only feedback there is, so it is never skipped.
 - **Focus** (`:focus-visible`, keyboard only) is the 2px `focus-ring` (neutral: `ink`, black in light and white in dark), just inside the control's edge (3px black in high contrast), so it never reads as the yellow or orange of "selected" (ADR 0075), on every interactive element; fields also take an `ink` border. It is never removed and never replaced by a colour change alone.
 - **Disabled** is `faint` text and icons, no hover, no press, `cursor: not-allowed`; primary uses `accent-disabled-bg` / `accent-disabled-fg`. The reason is written nearby.
-- **Selected** uses the colour of its kind: `accent-strong` for the active tool and the open Saved Pattern, the `ring` for swatches, an `ink` fill for segments and the theme toggle, `panel` for the Dock button whose sheet is open.
+- **Selected** uses the colour of its kind: `accent-strong` for the active tool and the open Project, the `ring` for swatches, an `ink` fill for segments.
 - **On the Pattern**: a hovered bead shows the 2px `bead-outline` (no colour chosen) or the chosen colour at 60% (Paint); under the Eraser the bead fades, its empty position at 60% over it, and an empty position shows nothing (BeadHover). The pointer is a bead-shaped marker over the board (90% of a bead less 1px, see BeadHover), grab while Space is held, grabbing while panning. Painting has no animation.
 
 ## Motion
@@ -17,7 +17,7 @@ How every control answers the pointer, the finger and the keyboard, and how thin
 | --- | --- | --- |
 | `--duration-instant` | 80ms | Press feedback, bead hover |
 | `--duration-fast` | 120ms | Hover and colour changes, tooltips |
-| `--duration-base` | 200ms | Menus, popovers, toasts, modals, disclosure rows, the row marker (leaving: 150ms) |
+| `--duration-base` | 200ms | Menus, popovers, toasts, modals, folding sections, the row marker (leaving: 150ms) |
 | `--duration-slow` | 280ms | Sheets arriving (leaving: 200ms) |
 | `--ease-out` | cubic-bezier(.2,.8,.2,1) | Arriving |
 | `--ease-in` | cubic-bezier(.4,0,1,1) | Leaving |
@@ -25,7 +25,7 @@ How every control answers the pointer, the finger and the keyboard, and how thin
 
 The motion tokens are CSS custom properties in `src/styles/design-values.css`: the design-system format has no motion family.
 
-- Only `transform` and `opacity` animate over the canvas: sheets, menus, toasts and modals move over it, and the drawing surface never resizes during an animation (ADR 0018). Height animates only inside the left column.
+- Only `transform` and `opacity` animate over the canvas: sheets, menus, toasts and modals move over it, and the drawing surface never resizes during an animation (ADR 0018).
 - Things arrive with `--ease-out` and leave with `--ease-in`, a little faster than they came. Nothing bounces or overshoots.
 - Row done is the one motion on the Pattern that comes with a step, because it confirms the most repeated action: the finished pass's beads glint one after another, the current row's outline moves to the next pass and its ruler pill glides there, and the track grows with a spark riding its edge. The press that marks the last pass also plays Pattern done, once. Row progress, below, has every value. Show the thread (ticket 1519) is the second motion on the Pattern, started only by a press on the current row's needle.
 - No motion for painting, the theme switch (colours change at once so the canvas redraws once) or zoom steps; pinch follows the fingers directly.

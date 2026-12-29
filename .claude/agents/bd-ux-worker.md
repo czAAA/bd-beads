@@ -73,7 +73,7 @@ Return one line per item (`#4: tile label shortened to «Зеркало»; popov
 ### design-system
 
 Your prompt names the worktree, the chosen option and the ticket. The chosen `<section>` in `$D/canvas.html` and its option file are the source of every value. In the worktree, as `DESIGN.md` §6 says:
-- the component's card `docs/design/system/components/<Name>/README.md` (a new component gets a new folder);
+- the component's card `docs/design/system/components/<Name>/README.md` by the template in `DESIGN.md` §5 (a new component gets a new folder and its line in the index of `docs/design/system/README.md`);
 - tokens in `docs/design/system/tokens.json` and `src/styles/tokens.css` together;
 - values that can't be tokens in `src/styles/design-values.css`;
 - the guideline file whose rule changed, and `copy/<area>.md` for the strings in every app language.

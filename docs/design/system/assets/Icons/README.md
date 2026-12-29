@@ -1,11 +1,28 @@
 # Icons
 
-Icons v2: 103 single-ink SVGs on a 24-unit grid, stroke 1.75, round caps and joins, no fill, drawn in `ink` #1f1f1f because `<img>` cannot inherit colour; inline them in UI with `stroke: currentColor`. The bead (a zero-length stroke at 2.6) is the signature. Which icon goes where is in the brand book's Iconography section. Phase E added `device` (Match device) and `contrast` (High contrast) for the theme control; ticket 188 added `bead` (the app's own compact-header mark), `library` (Saved Patterns) and `paste` (the phone Edit sheet's Paste, no longer reusing import).
+Single-ink SVGs, drawn in `ink` because an `<img>` cannot inherit a color. The app inlines them through `AppIcon` with `stroke: currentColor`: take the file, never redraw it.
 
-v15 added `menu` (three lines, the same 1.75 stroke, round caps and 4–20 span as `row-progress`): the HeaderMenu button next to the logo.
-v15 also added `pattern` (a 12×17 board, radius 3.5, with two columns of three beads at stroke 2.6): the Dock's Pattern button, so it no longer reads as Save.
-v16 added three for the open canvas: `frame` (four crossing lines, two upright and two level, like crop marks: the Frame row, every Set Frame button and the Dock's Frame button), `ruler` (a rounded bar with three ticks, the middle one longer: the Rulers toggle) and `hand` (an open hand, one stroke: the Hand tool). `size` no longer marks a Toolbox row; it stays for the phone header's bead and technique selector.
-v16 also redrew `paint` as a pencil (a body, a rounded eraser end and a wood cone, one 1.75 stroke, no bead) so the Paint tool looks the way a drawing tool is expected to, and added `palette` (a round palette with a thumb notch and four bead dabs at stroke 2.6): the Colors button's own icon, so Colors and Paint no longer share one glyph.
+## How they are drawn
+
+- 24-unit grid, keyline 3.5 to 20.5, stroke 1.75, round caps and joins, no fill. Containers have 2.5 corners, 1.75 for small modules. As few strokes as the meaning needs.
+- **The signature is the bead:** where an icon has a point, a ray, a dot or a module, it is a round bead, a zero-length stroke (`M x y h.01`) at stroke 2.6. Use it where it carries meaning, not on every icon. Paint (a pencil) and Fill (a bucket with a teardrop drop) have none, so they read as the tools people know.
+- Dotted lines are strings of beads (stroke 2.4, `0 4` to `0 4.5`): Select, Piece, the Mirror's axis.
+- What the app makes from what you draw, or what lies under, is the same ink at `stroke-opacity` .35, never a second color.
+
+## Size and color
+
+- 15 in buttons, 16 in links, rows and messages, 18 in the Canvas strip, 22 for the brand mark, 28 for the Tool pill's color tile.
+- An icon takes its text's color: `ink`, `muted` for chevrons, `accent-strong` when active, `on-accent` in a primary button, `danger` on what deletes, a message's tone, `faint` when disabled.
+
+## Which icon means what
+
+- An action takes its icon from the control registry (`src/composables/shell/controlRegistry.ts`), so it has the same one wherever it is offered.
+- `menu` (three lines) is the Menu, `pattern` (a tall board of six beads) the Project panel, `library` (a cabinet of two drawers) the Projects library, `shelf` (books on a board) the Shelf.
+- `palette` is Colors, so Colors and Paint never share a glyph. `frame` (four crossing lines) is every way to set a Frame; `ruler` toggles the Rulers; `hand` is the Hand tool.
+- `device`, `sun`, `moon` and `contrast` are the theme choices, `globe` the language, `more` a "…" menu of what didn't fit.
+- `share`, `sidebar`, `size` and `unlink` are in the set but nothing draws them.
+
+## Notes on single icons
 
 Ticket 324 added `pen-mode` (a tablet, a stylus and three square bead pixels under the nib: Pen mode) and `pen-mode-off` (the same with a slash through it: Mouse mode), the faces of the input mode toggle. The pixels are stroke-only squares (2.4, square caps), so the no-fill rule holds.
 
@@ -13,9 +30,7 @@ Ticket 455 added `reset` (a circular arrow, one 1.75 stroke plus its head): Rese
 
 Ticket 0457 added `move-frame` (four arrowheads on short arms round a bead at 2.6): the Frame's Move handle.
 
-`more` (three dots) is reserved: no card places it yet, so the app does not draw it. `pattern` is the Dock's Project button; `delete` is Clear.
-
-Ticket 413 added five for the Selection work. `piece` (the Piece tool) is a polygon of five bead corners, drawn at 3.2 so they read as the points you tap, joined by dashed bead edges (2.4, `0 4.09`), like Select's. `select-all` is Select's dashed bead square with the word "all" inside, drawn in strokes at 1.5 (a circle for the a and two stems), so it needs no font; the letters are small, so check them at 14 to 16px. `cut` is scissors: two ring handles and two crossing blades. `fill-selection` is Select's dashed bead square with a drop inside, the Selection bar's Fill, distinct from `fill`, the tool's bucket. `share` is an arrow leaving a rounded square; no card places it yet. Frame (from Selection) reuses `frame` and Save keeps `save`.
+Ticket 413 added five for the Selection work. `piece` (the Piece tool) is a polygon of five bead corners, drawn at 3.2 so they read as the points you tap, joined by dashed bead edges (2.4, `0 4.09`), like Select's. `select-all` is Select's dashed bead square with the word "all" inside, drawn in strokes at 1.5 (a circle for the a and two stems), so it needs no font; the letters are small, so check them at 14 to 16px. `cut` is scissors: two ring handles and two crossing blades. `fill-selection` is Select's dashed bead square with a drop inside, the Selection bar's Fill, distinct from `fill`, the tool's bucket. `share` is an arrow leaving a rounded square. Frame (from Selection) reuses `frame` and Save keeps `save`.
 
 Ticket 0474 added `row-highlight` (a rounded bar between two rules, one row picked out): the Progress bar's Row highlight toggle. Ticket 1299 slashed it (the row's bar broken by a stroke from bottom left to top right): the button is the same drawing in both states.
 
@@ -36,8 +51,6 @@ Ticket 0829 made `palette` the Tool pill's colour swatch: there it is drawn at 2
 Ticket 0862 added two for Convert image. `flip` is the picture turned over left to right: the set's dotted axis (2.4, `0 4.5`, as `mirror` draws it) between two right triangles, their upright sides along it and their slopes facing out, one 1.75 stroke each: the floating bar's Flip, icon only. `camera` is a rounded body (17 × 12.5, radius 2.5) with the viewfinder's hump on top, a round lens and the bead as its flash: the No picture row's Take photo, which had no icon.
 
 Ticket 0883 added `convert-to-beads`: a small picture (a 9 × 9 frame, radius 2, with the `image` hill) at the top left, a curved arrow turning down from it, and four beads in a square at the bottom right (stroke 3.2, as `grid` draws them). The reference image's picture bar and its Convert popover's primary button: "this picture becomes beads". Chosen from seven drawn options on the ticket 0883 design canvas, because the bead grid alone read as Grid or Pattern, not as an action.
-
-Ticket 1356 removed `clean-up` with the converter's Clean up.
 
 Ticket 0948 added `eye-off`: an eye (one closed 1.75 stroke, pointed at both ends, 17 wide), a ring for its pupil and the set's slash from corner to corner, as `cloud-off` and `pen-mode-off` draw theirs. The coffee screen's **No ads or tracking**: nothing watches what you do. It replaces `close` there, which read as Close.
 

@@ -6,7 +6,7 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 
 - Text 4.5:1, meaningful marks 3:1 (the focus ring, control borders, the active underline, the selected ring), in light, dark and high contrast. The ContrastAudit card lists every pair.
 - **Orange buttons carry dark labels.** `on-accent` is #1f1f1f in light (4.9:1 on #fa520f), the same move the dark theme makes with dark text on yellow. Hover lightens to `accent-hover` #ff6a2b (5.8:1). The brand orange itself is unchanged.
-- **Accent as text or a thin mark** on light surfaces is `accent-strong` (#c23604, 4.9:1 on panel): the active tool label and underline, the open Saved Pattern ring and name, message edges, accent icons, links. `accent` stays for fills, the current row and the logo.
+- **Accent as text or a thin mark** on light surfaces is `accent-strong` (#c23604, 4.9:1 on panel): the active tool, the open Project's name, message edges, accent icons, links. `accent` stays for fills, the current row and the logo.
 - The focus ring is `focus-ring`, the same as `ink`, never the accent (ADR 0075). Fields and Steppers, whose border is their only edge, use `field-line`; the off Switch uses `switch-off`; danger-filled buttons label in `on-danger`.
 - Changed values: `danger` light #c23604 (#b91c1c since ticket 0855, below); `ruler` #6a6a6a / #8c8c8c; `subtle` light #767676; `muted` and `box-muted` dark #949494.
 - **Reds and secondary borders (ticket 0855).** `danger` is a red of its own in light, #b91c1c (5.7:1 on panel), never `accent-strong`'s orange, so a destructive row and an accent no longer look alike; in dark it is #f87171 (5.9:1 on panel, 5.2:1 on elevated; #ef4444 was 4.3:1). A secondary button's border is its only edge in dark, so `button-line` there is #7a7a7a (3.8:1 on box and panel). An error Message is one tone, edge and icon alike: red in light and high contrast, gold (`accent-strong`) in dark.
@@ -29,8 +29,8 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 
 ## Text and zoom
 
-- Sizes in `rem` and the root size in percent (112.5%, 18px at the browser's default 16px; never px), so the browser's text size scales the chrome: its text grows with a 125% or 200% setting, and at 200% on a phone and an iPad nothing scrolls sideways and panels and dialogs fit, rows wrapping under their label where they have no room beside it (ticket 0941). The app's styles never set type in px (`src/styles/textSize.test.ts`); the canvas, rulers and printed pages are drawn in px and keep their size. Page zoom stays locked (ADR 0034); the layout holds at 200% zoom (the left column scrolls, the header drops labels as on smaller tiers).
-- Nothing below 11px (rulers, Saved Pattern sizes and the hotkey in a tool tile's corner: 10px in the Toolbox, 11px on the iPad toolbar, 12px in the phone Dock); on a phone nothing below 12px. Phone rulers are therefore 12px.
+- Sizes in `rem` and the root size in percent (112.5%, 18px at the browser's default 16px; never px), so the browser's text size scales the chrome: its text grows with a 125% or 200% setting, and at 200% on a phone and an iPad nothing scrolls sideways and panels and dialogs fit, rows wrapping under their label where they have no room beside it (ticket 0941). The app's styles never set type in px (`src/styles/textSize.test.ts`); the canvas, rulers and printed pages are drawn in px and keep their size. Page zoom stays locked (ADR 0034); the layout holds at 200% zoom.
+- Nothing below 11px (rulers, key hints, counts on small rows); on a phone nothing below 12px. Phone rulers are therefore 12px.
 - `lang="en"` / `lang="ru"` on `<html>` follows the language.
 
 ## Keyboard
@@ -38,8 +38,7 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 - Tab order (ADR 0075): the Canvas strip (one stop per section: Menu/Project, the Wordmark, the right-hand tools), the Tool pill (its colour control and recents included), each Frame's sheet (Expand the Frame, the Move bar, the tools, the title block's controls, then Row progress, one stop; expanded, Back to the Canvas, the facts, the tools, Beads needed and then Row progress; MarginSheet card), the Selection bar (only with a Selection). Shift+Tab walks it backwards. The Pattern takes no focus and there is no skip link (ADR 0099).
 - One stop per group; arrow keys inside it (roving tabindex), stopping at the ends. In the strip and the Progress and Selection bars ←/→ step; the Tool pill follows its axis (↑/↓ when it stands left or right, ←/→ when top or bottom, the other axis does nothing), with Home and End.
 - Enter or ↓ on Menu, Project or Export opens the panel with focus on its first item. In every open panel Tab and Shift+Tab wrap, so focus never leaves it for the controls under it (ticket 0939). In the Menu ←/→ closes or opens a row's dropdown, Enter or Space opens it, ↓/↑ step past it to the next row, Escape closes the panel and returns focus to its button.
-- Modals and the modal Pattern and Menu panels trap focus and return it to the opener. Escape closes the top-most thing: modal → sheet → menu → Selection → open disclosure row.
-- Focus is never hidden behind the header or the Dock (`scroll-margin`).
+- Modals and the modal Pattern and Menu panels trap focus and return it to the opener. Escape closes the top-most thing: modal → sheet → menu → Selection.
 
 - **Show the thread** (ticket 1519): the current row's needle is a button named "Show the thread", and the button in its place while the thread shows is "Clear the thread", each with a 44px target and a Tooltip. Focus stays on the button in that place as one turns into the other. Escape clears the thread first, before it leaves an expanded Frame.
 
@@ -52,7 +51,7 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 
 - Landmarks: one `banner` (the Canvas strip) and one `main` (the rest of the canvas box) per page, nothing outside a landmark; panels are `dialog`s named by their title, the Menu a plain `region` (ScreenReaders card).
 - The Pattern is `role="img"` named "Logo panel, 40 by 30 beads, 2 colors, row 12 of 30 done"; Beads needed is its text equivalent.
-- Every icon-only button has a name in the app's own words (the ScreenReaders card lists them). Toggles use `aria-pressed`, the Switch `role="switch"`, disclosure rows `aria-expanded`.
+- Every icon-only button has a name in the app's own words (the ScreenReaders card lists them). Toggles use `aria-pressed`, the Switch `role="switch"`, folding sections `aria-expanded`.
 - A control with words on it is called by those words, first (WCAG 2.5.3, ticket 0940): a Palette row is "1, Crystal, Transparent, add to the Palette". Anything more goes after them, as visually hidden text or a description, never in an `aria-label` that drops what is shown.
 - Results are `role="status"` (polite), errors `role="alert"`; one announcement per action, none for painting single beads.
 
@@ -61,10 +60,10 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 | Token | Value | Layer |
 | --- | --- | --- |
 | `z-canvas-overlay` | 10 | Rulers, current-row marker, Selection, paste preview: inside the canvas box. |
-| `z-chrome` | 20 | Header, Dock and the Save reminder when they overlap scrolling content. |
+| `z-chrome` | 20 | The Save reminder and an article's step bar, over scrolling content. |
 | `z-context-bar` | 30 | The Selection ContextBar (anchored to the Selection since ticket 415). |
 | `z-sheet` | 50 | ToolSheets; the modal Pattern sheet and its scrim. |
-| `z-popover` | 60 | Menus, the HeaderMenu. |
+| `z-popover` | 60 | Menus and popovers, the Radial toolbox. |
 | `z-toast` | 70 | Toast messages: above sheets so a result is never hidden, below modals. |
 | `z-modal` | 80 | Modals and their scrim (scrim one below): confirmations, the Feedback sheet, New Pattern on phone. |
 | `z-tooltip` | 90 | Tooltips: always on top, never interactive. |

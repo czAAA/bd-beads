@@ -36,12 +36,9 @@ Checked on the real layouts in Russian. The rules apply to both languages: see t
 
 | Where | In Russian | Fix (for both languages) |
 | --- | --- | --- |
-| Header at 1440px (MacBook Air) | Needs 1 690px: "Импортировать файл", "Заменить бисер", "Новая схема" are a third longer. English already fits with 0px to spare. | **The header fits by priority, not by breakpoint.** When it does not fit: 1) Import a file becomes an icon button (name as tooltip and `aria-label`); 2) the Pattern name is cut with an ellipsis; 3) the import moves into More. In Russian at 1440px step 1 applies. 
 | New Pattern → Technique | "Мозаичное плетение", "Кирпичное плетение" do not fit three segments in 262px (need 436px). | **SegmentedControl labels may wrap to two lines**; the control grows to 48px and every segment keeps the same height. Never cut or shrink the text. 
 | Selection ContextBar (phone) | "Удалить выделенный ряд/столбец" (the app's string) breaks the bar; on the paste bar "Отмена" is cut. | **The ContextBar drops labels right to left** when it does not fit: Remove line, then Rotate, then Copy become icon buttons with their names as `aria-label`. Cancel keeps its label. 
-| Saved Patterns names | Names such as "Панно с логотипом" wrap and run into their neighbours. | **Thumbnail names are one line**, cut with an ellipsis at 58px, the full name in the tooltip (as the writing rules say for Pattern names). 
-| Mirror summary | "l–r 1 · t–b 0" has no good Russian short form. | Use arrows in both languages: **"↔ 1 · ↕ 0"**. 
-| Toolbox tabs, menus, modals, forms, messages | "Заливка", "Выделение", "Отражение", "Инструменты" fit with 2–4px to spare; long hints and errors wrap as designed. | Dock and BottomToolbar buttons share the width equally (no fixed 56–60px), so the label may use all of it. 
+| Menus, modals, forms, messages | "Заливка", "Выделение", "Отражение", "Инструменты" fit with 2–4px to spare. | Long hints and errors wrap. 
 | PDF and PNG | "Ткачество" is longer than "Loom"; Cyrillic falls back to Source Serif 4 italic for the word and name; color names and grams fit the 48 mm column; the grams note wraps to three lines. | The Beads needed note may wrap; nothing else changes. 
 | Copy found on the way | Cards used British "Colour", "Colours", "Custom colour" in UI labels. | US English in the app: **Color, Colors, Custom color** (cards corrected). 
 
@@ -151,7 +148,7 @@ The Canvas color control (Russian "Цвет холста") offers five backgroun
 
 | What | English | Russian | Rule |
 | --- | --- | --- | --- |
-| Counts | 1 424 | 1 424 | Group thousands from four digits (`Intl.NumberFormat`, ticket 368). English, Russian, Ukrainian, Belarusian and Polish use a no-break space (the rule DESIGN.md set); Spanish writes 1.424 and Chinese 1,424. |
+| Counts | 1 424 | 1 424 | Group thousands from four digits (`Intl.NumberFormat`, ticket 368). English, Russian, Ukrainian, Belarusian and Polish use a no-break space; Spanish writes 1.424 and Chinese 1,424. |
 | Decimals | 9.6 | 9,6 | The language's own decimal sign (a comma in Russian, Ukrainian, Belarusian, Spanish and Polish; a period in English and Chinese); at most one decimal for sizes. |
 | Grid size | 60×80 | 60×80 | Beads across × down with ×, no spaces. |
 | Measured size | 9.6 × 10.4 cm | 9,6 × 10,4 см | × with spaces, one unit for both sides, cm from 10 mm up (as the app does). The same size reads in the same unit in a panel and on the Canvas: the Frame popover's Estimated size too (ticket 0992). Only Replace bead? stays in mm, as it sets two Beads' sizes side by side (ticket 0687). The "64×48 mm" in older mockups follows this rule from now on. |
@@ -171,7 +168,7 @@ The Canvas color control (Russian "Цвет холста") offers five backgroun
 | en convertImage.errors.tooLarge, tooManyPixels | That file is too big, then a dash: at most {maxSizeMb} MB. | That file is too big: at most {maxSizeMb} MB. (tooManyPixels the same way) | No em dashes |
 | ru convertImage.errors.tooLarge, tooManyPixels | Файл слишком большой, затем тире: не больше {maxSizeMb} МБ. | Файл слишком большой: не больше {maxSizeMb} МБ. (tooManyPixels так же) | No em dashes |
 | ru size.estimateWarning | Эти размеры, затем тире: оценка. | Эти размеры приблизительные. | No em dashes |
-| en rowProgress.previousButton | Previous row | Row not done, then Back a row (ticket 0972) | DESIGN.md: never "Previous row" |
+| en rowProgress.previousButton | Previous row | Row not done, then Back a row (ticket 0972) | Never "Previous row" |
 | ru rowProgress.previousButton | Предыдущий ряд | Ряд не готов, then Назад на ряд (ticket 0972) | The same rule, pairs with «Ряд готов» |
 | ru transfer.pdfCountHeading | Бисер | Бисеринок | Matches the Beads needed box |
 | Beads needed counts, PDF | 1424 | 1 424 | Group thousands |
@@ -218,7 +215,7 @@ The Canvas color control (Russian "Цвет холста") offers five backgroun
 
 This file holds the rules. The copy approved for a ticket, in every language, goes at the end of its area's file in [`copy/`](copy), never here: the area its strings are in (`src/i18n/en/<area>.ts`, ticket 1135), so tickets on different screens edit different files. The areas, each named after its screen:
 
-- [`shell`](copy/shell.md): the app around the Canvas, New Project's form and fields, the header, theme and language, storage, opening a Project, "Update ready"
+- [`shell`](copy/shell.md): the app around the Canvas, New Project's form and fields, the Canvas strip, theme and language, storage, opening a Project, "Update ready"
 - [`homepage`](copy/homepage.md): the Homepage and What's new
 - [`account`](copy/account.md): signing in, the privacy policy, the Feedback sheet
 - [`tools`](copy/tools.md): the Tool pill, Mirror, the tools, the Toolbox and Radial toolbox, the ContextBar, Keyboard shortcuts, Tooltips

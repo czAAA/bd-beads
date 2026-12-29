@@ -5,7 +5,7 @@ Every clickable action in openbeads: primary, primary select, secondary, seconda
 ## When to use
 - **Primary**: the single most likely next action in a region: New Pattern, Replace bead (as a select), Save Pattern, Row done, and the Project file (the Project panel's Save Project file, the Export panel's File button, and its Export Project file with no Frame, tickets 1343, 1363, 1373). `accent` fill and border, `on-accent` text; hover and pressed use `accent-hover`; disabled uses `accent-disabled-bg` / `accent-disabled-fg`. **Two primary buttons never sit next to each other.**
 - **Secondary**: on the page (header). `button` fill, `button-line` border (in dark the button's only edge, so 3:1 on the box, ticket 0855), `ink` text; hover `surface` in light, `elevated` in dark.
-- **Secondary in a box**: inside the save box and Saved Patterns: `elevated` fill, `line-strong` border (light) / `elevated` (dark). The Toolbox's own buttons use `panel-line` as border.
+- **Secondary in a box**: inside a panel: `box-button` fill, 1px `box-button-line` border.
 - **Accent 2** (`AppButton variant="accent-2"`, ticket 1121): the export buttons, PNG, PDF and File, side by side in the export rows (ExportPanel card). `accent-2-soft` fill, 1px `accent-2` border and `accent-2` label and icon; hover and press double the edge (`--accent-2-ring`) and keep the fill, so the label keeps its contrast. Never the one accent's yellow or orange: a panel's buttons that are not its single next action.
 - **Text**: Import a file. No fill or border, padding 0 6, hover `surface`.
 - **Link** (`AppButton variant="link"`, ticket 331, which replaces `AppLink`): Remove line (`ink`), Delete all (`danger`). 14/20 500, 16px icon, gap 6.
@@ -36,5 +36,3 @@ The Info tooltip button (`InfoTooltipButton`, ticket 0651): the plain `info` ico
 
 ## What the consumer provides
 The label (sentence case), an optional leading icon from the Icons group, and an accessible name for icon-only buttons.
-
-Hand-written from DESIGN.md §5.1; static rendition.

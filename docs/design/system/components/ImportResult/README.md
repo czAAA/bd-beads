@@ -4,7 +4,7 @@
 
 The result or error of Import file (ticket 0859, 1313).
 
-- Results and errors show under the control that caused them, on a line of their own that wraps, as DESIGN.md says: no shadow, no close; they go when the next action happens.
+- Results and errors show under the control that caused them, on a line of their own that wraps: no shadow, no close; they go when the next action happens.
 - In the Menu panel the line shows under the Import file row, its text from the rows' label column, and the panel stays open after an import (ticket 523); there is no import toast. Under the empty Canvas's buttons it takes a row of its own.
 - **Result:** "Projects added: {count}".
 - **Errors** (`danger`, the `warning` icon), each saying what the file is and what to do (ticket 0859):
