@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { defineComponent, effectScope, h, ref, shallowRef } from 'vue'
 import ConvertImageWizard from './ConvertImageWizard.vue'
+import IconButton from '../ui/IconButton.vue'
 import InfoTooltipButton from '../ui/InfoTooltipButton.vue'
 import { useConvertImageWizard, type ConvertImageWizard as Wizard } from '../../composables/import/useConvertImageWizard'
 import { useConvertStepInfo, type ConvertStepInfo } from '../../composables/import/useConvertStepInfo'
@@ -142,6 +143,11 @@ describe('ConvertImageWizard before a picture is set', () => {
     expect(isOff(wrapper, 'convert-back')).toBe(true)
     expect(wrapper.get('[data-testid="convert-step-note"]').text()).toBe(words.addPictureFirst)
     expect(isOff(wrapper, 'convert-compare')).toBe(true)
+    for (const testid of ['convert-turn', 'convert-flip']) {
+      expect(isOff(wrapper, testid), testid).toBe(true)
+      const button = wrapper.findAllComponents(IconButton).find((each) => each.vm.$attrs['data-testid'] === testid)
+      expect(button?.props('disabledBody'), testid).toBe(words.addPictureFirst)
+    }
 
     await go(wrapper, 'colorByColor')
     expect(wrapper.get('[data-testid="convert-panel-title"]').text()).toBe('1 · Picture')
@@ -155,6 +161,8 @@ describe('ConvertImageWizard before a picture is set', () => {
     await chooseFile(wrapper, picture())
 
     expect(wrapper.find('[data-testid="convert-drop-zone"]').exists()).toBe(false)
+    expect(isOff(wrapper, 'convert-turn')).toBe(false)
+    expect(isOff(wrapper, 'convert-flip')).toBe(false)
     expect(wrapper.get('[data-testid="convert-panel-title"]').text()).toBe('2 · Crop')
     expect(wrapper.get('[data-testid="convert-picture-size"]').text()).toBe('4×2 px')
     vi.restoreAllMocks()

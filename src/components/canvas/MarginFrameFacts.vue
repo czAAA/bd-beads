@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useFittingForm } from '../../composables/canvas/useFittingForm'
 import { computeColorQuantities } from '../../domain/beadQuantities'
 import { beadLabel } from '../../domain/beads'
+import { seenSize } from '../../domain/frameOrientation'
 import type { FrameId } from '../../domain/grid'
 import { beadOfLayer, frameById, lettersOn } from '../../domain/layerRecord'
 import { projectPalette } from '../../domain/palette'
@@ -32,7 +33,12 @@ const { t, locale } = useI18n()
 const layer = computed(() => frameById(props.project, props.frame))
 /** None for a Bead no longer known. */
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
-const size = computed(() => (layer.value ? `${layer.value.columns} × ${layer.value.rows}` : ''))
+/** Always beads, a Custom frame's too, where `frameSizeWords` gives its shape setting. */
+const size = computed(() => {
+  if (!layer.value) return ''
+  const { columns, rows } = seenSize(layer.value)
+  return `${columns} × ${rows}`
+})
 const estimate = computed(() => {
   if (!layer.value || !bead.value) return ''
   const units = { mm: t.value.form.unitMm, cm: t.value.form.unitCm }
