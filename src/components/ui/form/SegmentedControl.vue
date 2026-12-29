@@ -218,7 +218,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 :root[data-theme='contrast'] .segmented {
-  border-width: 2px;
+  border-width: var(--border-emphasis);
 }
 
 :root[data-theme='contrast'] .segmented__option[aria-checked='true'] {

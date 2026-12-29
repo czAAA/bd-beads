@@ -1,81 +1,83 @@
 # Accessibility and stacking
 
-Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every control; beads themselves are placed by pointer or touch, see Beads and the keyboard), a screen reader, 200% zoom and system high contrast; layers stack in one fixed order.
+Every screen meets WCAG 2.2 AA in all three themes and works with a keyboard, a screen reader, 200% zoom and system high contrast. The one exception is placing beads, which needs a pointer or touch ([below](#beads-and-the-keyboard)). Layers stack in one fixed order.
 
 ## Contrast
 
-- Text 4.5:1, meaningful marks 3:1 (the focus ring, control borders, the active underline, the selected ring), in light, dark and high contrast. The ContrastAudit card lists every pair.
-- **Orange buttons carry dark labels.** `on-accent` is #1f1f1f in light (4.9:1 on #fa520f), the same move the dark theme makes with dark text on yellow. Hover lightens to `accent-hover` #ff6a2b (5.8:1). The brand orange itself is unchanged.
-- **Accent as text or a thin mark** on light surfaces is `accent-strong` (#c23604, 4.9:1 on panel): the active tool, the open Project's name, message edges, accent icons, links. `accent` stays for fills, the current row and the logo.
-- The focus ring is `focus-ring`, the same as `ink`, never the accent (ADR 0075). Fields and Steppers, whose border is their only edge, use `field-line`; the off Switch uses `switch-off`; danger-filled buttons label in `on-danger`.
-- Changed values: `danger` light #c23604 (#b91c1c since ticket 0855, below); `ruler` #6a6a6a / #8c8c8c; `subtle` light #767676; `muted` and `box-muted` dark #949494.
-- **Reds and secondary borders (ticket 0855).** `danger` is a red of its own in light, #b91c1c (5.7:1 on panel), never `accent-strong`'s orange, so a destructive row and an accent no longer look alike; in dark it is #f87171 (5.9:1 on panel, 5.2:1 on elevated; #ef4444 was 4.3:1). A secondary button's border is its only edge in dark, so `button-line` there is #7a7a7a (3.8:1 on box and panel). An error Message is one tone, edge and icon alike: red in light and high contrast, gold (`accent-strong`) in dark.
-- **Rulers** are measured on all six canvas backgrounds, three per theme: regular numbers in `ruler` at 4.8:1 or more (Slate uses a lifted `#b4b4b4`), every 5th in `body` at 7.9:1 or more, the current pass's `marker` pill at 13:1 or more in dark (in light it is royal blue, 6.0:1 or more on the canvas backgrounds, ticket 369), and 10.9:1, 16.5:1 and 21:1 in high contrast. The Rulers card has the table. Column numbers from 100 are turned a quarter turn; none is ever thinned.
-- The logo on an accent tile (app icon, apple-touch icon, the cover) stays white in light: a graphic needs 3:1 and has 3.3:1.
+- **Text 4.5:1, meaningful marks 3:1** (the focus ring, control borders, the selected ring), in light, dark and high contrast. `src/styles/tokenContrast.test.ts`, `contrast.test.ts` and `tooltip-contrast.test.ts` hold the pairs that are easy to break: a new pair goes there.
+- **Accent buttons carry dark labels** (`on-accent`), in both themes, and hover lightens to `accent-hover`. White on the brand orange would not pass.
+- **Accent as text or a thin mark** is `accent-strong`. `accent` is for fills, the current row and the logo.
+- **Red is only for what fails or deletes.** `danger` is a red of its own in light, not the accent's orange, so a destructive row and an accent never look alike.
+- **Where a border is a control's only edge** it has the contrast of a mark: `field-line` on fields and Steppers, `button-line` in dark, `switch-off` on an off Switch.
+- **Rulers** read on every Canvas background, and more strongly where it counts: every 5th number in `body`, the current pass in a `marker` pill.
+- **The logo on an accent tile** (the app icons, the Cover page) stays white in light: a graphic needs only 3:1.
 
 ## High contrast
 
-- Pressed states use `--press-fill` #d4d4d4 and hover `--hover-fill` #f0f0f0, so black text stays at 15:1 or more; a pressed link keeps full strength and gains a 2px underline instead of fading.
+- **The third theme,** `contrast`, follows `prefers-contrast: more` until the person picks a theme ([MenuPanel](components/MenuPanel/README.md)).
+- It is light-based: text at 7:1 or more, every surface white, every line dark and 2px (`--border-emphasis`), no shadow, a thicker focus ring (`--focus-width`). Bead colors never change.
+- Pressed and hover fills stay light enough for black text. A pressed link keeps its strength and thickens its underline instead of fading.
+- **`forced-colors: active`** (Windows): system colors win, outlines and borders stay, and what is focused, active or on uses `Highlight`. A control that would vanish keeps its shape in system colors, as the [Switch](components/SwitchAndFileButton/README.md) does.
 
-- A third theme, `contrast` (`data-theme="contrast"`), light-based. It follows `prefers-contrast: more` while the theme control is on Match device, and is its fourth option, "High contrast".
-- Text at least 7:1 (`ink` #000, `body` #1f1f1f, `muted` #3d3d3d), `accent` and `danger` #a82c00 with white labels, every line #595959 and drawn 2px, every surface white, every elevation `none`, a 3px black focus ring. Bead colours never change.
-- `forced-colors: active` (Windows): system colours win; outlines and borders stay; focus, the active tab and the open Pattern use `Highlight`.
+## Never color alone
 
-## Never colour alone
-
-- Every state with a colour also has a shape or a word: the active tool its inset outline and `aria-pressed` (no underline since v18), the selected swatch its ring, errors their icon and sentence, the current row its outline and "Row 12".
-- Bead colours carry names in Beads needed and in swatch labels ("Color 1, red").
-- Warnings are an icon on a neutral edge, never warning-coloured text.
+- Every state with a color also has a shape or a word: the active tool its inset outline, a selected swatch its ring, an error its icon and sentence, the current row its outline and "Row 12", the Frame a line plus its rulers.
+- Bead colors carry names in Beads needed and in swatch labels ("Color 1, red").
 
 ## Text and zoom
 
-- Sizes in `rem` and the root size in percent (112.5%, 18px at the browser's default 16px; never px), so the browser's text size scales the chrome: its text grows with a 125% or 200% setting, and at 200% on a phone and an iPad nothing scrolls sideways and panels and dialogs fit, rows wrapping under their label where they have no room beside it (ticket 0941). The app's styles never set type in px (`src/styles/textSize.test.ts`); the canvas, rulers and printed pages are drawn in px and keep their size. Page zoom stays locked (ADR 0034); the layout holds at 200% zoom.
-- Nothing below 11px (rulers, key hints, counts on small rows); on a phone nothing below 12px. Phone rulers are therefore 12px.
-- `lang="en"` / `lang="ru"` on `<html>` follows the language.
+- Type is in `rem` and the root size in percent, so the browser's text size scales the chrome (`src/styles/textSize.test.ts` fails on px type). At 200%, on a phone and an iPad too, nothing scrolls sideways, and panels and dialogs fit, a row wrapping under its label where it has no room beside it.
+- The canvas, the rulers and printed pages are drawn in px and keep their size.
+- Page zoom is locked, so the pill and the panels never leave the screen (ADR 0034).
+- `meta-tiny` and `ruler` are the smallest text; a phone's rulers are a step larger.
+- `lang` on `<html>` follows the app language, and a text in another language carries its own.
 
 ## Keyboard
 
-- Tab order (ADR 0075): the Canvas strip (one stop per section: Menu/Project, the Wordmark, the right-hand tools), the Tool pill (its colour control and recents included), each Frame's sheet (Expand the Frame, the Move bar, the tools, the title block's controls, then Row progress, one stop; expanded, Back to the Canvas, the facts, the tools, Beads needed and then Row progress; MarginSheet card), the Selection bar (only with a Selection). Shift+Tab walks it backwards. The Pattern takes no focus and there is no skip link (ADR 0099).
-- One stop per group; arrow keys inside it (roving tabindex), stopping at the ends. In the strip and the Progress and Selection bars ←/→ step; the Tool pill follows its axis (↑/↓ when it stands left or right, ←/→ when top or bottom, the other axis does nothing), with Home and End.
-- Enter or ↓ on Menu, Project or Export opens the panel with focus on its first item. In every open panel Tab and Shift+Tab wrap, so focus never leaves it for the controls under it (ticket 0939). In the Menu ←/→ closes or opens a row's dropdown, Enter or Space opens it, ↓/↑ step past it to the next row, Escape closes the panel and returns focus to its button.
-- Modals and the modal Pattern and Menu panels trap focus and return it to the opener. Escape closes the top-most thing: modal → sheet → menu → Selection.
+- **Tab order** (ADR 0075): the Canvas strip (Menu and Project, the Wordmark, the right-hand tools), the Tool pill, each Frame's sheet ([MarginSheet](components/MarginSheet/README.md)), and the Selection and Mirror bars while they show. There is no skip link: the Pattern takes no focus (ADR 0099).
+- **One stop per group,** arrow keys inside it, stopping at the ends. A bar steps with ←/→; the Tool pill follows the side it is docked to, with Home and End.
+- **Enter or ↓** on a button that opens a menu or panel opens it with focus on its first item. In an open panel Tab and Shift+Tab wrap, so focus never goes to the controls under it.
+- **Escape closes the top-most thing,** and focus returns to what opened it. Modals trap focus.
+- **From the keyboard** the Colors popover opens on the chosen swatch, and choosing or Escape gives focus back to the Colors tile, whose Tooltip stays hidden meanwhile.
+- **A disabled control that has a reason** stays focusable (`aria-disabled`), so the reason can be read.
 
-- **Show the thread** (ticket 1519): the current row's needle is a button named "Show the thread", and the button in its place while the thread shows is "Clear the thread", each with a 44px target and a Tooltip. Focus stays on the button in that place as one turns into the other. Escape clears the thread first, before it leaves an expanded Frame.
+### The focus ring
+
+`--focus-width` of `focus-ring`, just inside the control's edge (`--focus-offset`). It is neutral, never the accent, so it never reads as "selected" (ADR 0075). Where it would vanish into the control's fill:
+
+- **on `ink`** (a chosen segment, a lit toggle) it is `--focus-ring-lit`, inside the control's own edge (`--focus-offset-lit`);
+- **on an accent or danger fill** it takes the fill's label color, `--focus-ring-on-accent` or `--focus-ring-on-danger`; a disabled primary keeps the usual ring;
+- **on a swatch,** whose fill can be any color, it is two-tone: `focus-ring` with a band of `--focus-ring-band` inside it, so one of the two always shows.
 
 ## Beads and the keyboard
 
-- The keyboard does not place, erase or select beads (ADR 0099, as ADR 0074 before it): the Pattern is pointer and touch only, takes no focus, and has no cursor ring. A person who cannot point or touch cannot place a bead; the Tool keys, Select all, Remove selected beads, Undo and Redo, Space held to pan, and the Frame handle's keys still work from the keyboard.
-- Screen readers meet the Pattern as one image named for what it shows (see Screen readers below), and hear a polite announcement after a Frame move or a rotation.
+The keyboard doesn't place, erase or select beads (ADR 0099): the Pattern is for a pointer or touch, takes no focus and has no cursor ring. The tool keys, Select all, removing a Selection, Undo and Redo, Space to pan, the resize and move handles' keys and Show the thread still work.
 
 ## Screen readers
 
-- Landmarks: one `banner` (the Canvas strip) and one `main` (the rest of the canvas box) per page, nothing outside a landmark; panels are `dialog`s named by their title, the Menu a plain `region` (ScreenReaders card).
-- The Pattern is `role="img"` named "Logo panel, 40 by 30 beads, 2 colors, row 12 of 30 done"; Beads needed is its text equivalent.
-- Every icon-only button has a name in the app's own words (the ScreenReaders card lists them). Toggles use `aria-pressed`, the Switch `role="switch"`, folding sections `aria-expanded`.
-- A control with words on it is called by those words, first (WCAG 2.5.3, ticket 0940): a Palette row is "1, Crystal, Transparent, add to the Palette". Anything more goes after them, as visually hidden text or a description, never in an `aria-label` that drops what is shown.
-- Results are `role="status"` (polite), errors `role="alert"`; one announcement per action, none for painting single beads.
+- **Landmarks:** one `banner` and one `main` per page, and nothing outside a landmark but live regions and dialogs. In the editor the Canvas strip is the banner and the rest of the canvas box is the `main`. A panel's own header and footer are plain boxes: in a dialog, `header` would be a second banner. The Homepage's demo editor is a named region with no `main` of its own.
+- **Panels** are `dialog`s named by their title, except the Menu, a plain `region` of buttons whose Subpanels are dialogs.
+- **Headings:** one `h1` per page, sections `h2`, what sits under one `h3`. The look of a heading never follows its level.
+- **The Pattern** is `role="img"`, named with its size, colors and progress. Beads needed is its text equivalent.
+- **A control with words on it is called by those words, first** (WCAG 2.5.3). Anything more goes after them, as visually hidden text or a description. A shortcut is `aria-keyshortcuts`, not part of the name. A picker or Stepper is named with its label, then its value.
+- **An icon-only button** has a name in the app's own words, and one that acts on a thing names it ("Rename Moth").
+- **Toggles** use `aria-pressed`, a Switch `role="switch"`, a list with one choice `radiogroup` or `menu`, folding sections `aria-expanded`.
+- **Decoration,** a picture or a canvas hint, is `aria-hidden` and never the only place that says something.
+- **Announcements:** results are `role="status"`, errors `role="alert"`, one per action, none for painting single beads. A move of the row says the counter's words, then the end the row starts at and, with Color counts on, its beads.
 
 ## Stacking order
 
-| Token | Value | Layer |
-| --- | --- | --- |
-| `z-canvas-overlay` | 10 | Rulers, current-row marker, Selection, paste preview: inside the canvas box. |
-| `z-chrome` | 20 | The Save reminder and an article's step bar, over scrolling content. |
-| `z-context-bar` | 30 | The Selection ContextBar (anchored to the Selection since ticket 415). |
-| `z-sheet` | 50 | A modal sheet and its scrim. |
-| `z-popover` | 60 | Menus and popovers, the Radial toolbox. |
-| `z-toast` | 70 | Toast messages: above sheets so a result is never hidden, below modals. |
-| `z-modal` | 80 | Modals and their scrim (scrim one below): confirmations, the Feedback sheet, New Pattern on phone. |
-| `z-tooltip` | 90 | Tooltips: always on top, never interactive. |
+| Token | Layer |
+| --- | --- |
+| `z-canvas-overlay` | What floats inside the canvas box: the Tool pill, the canvas hints |
+| `z-chrome` | The Save reminder, an article's step bar |
+| `z-context-bar` | The Selection and Mirror bars |
+| `z-popover` | Menus, panels, popovers, the Radial toolbox, the phone's Frame tools sheet |
+| `z-toast` | Toasts: over panels, so a result is never hidden |
+| `z-modal` | Modals |
+| `z-tooltip` | Tooltips: always on top |
 
-- A scrim sits one below its layer (39, 49, 79). One modal at a time. Nothing inside the canvas box goes above `z-canvas-overlay`; the Save-failed notice row is in the page flow, not a layer.
-
-## Open canvas and Frame (v16)
-
-- **Keys:** `R` toggles the rulers, `5` picks the Hand tool; no key starts Set Frame (ticket 0846). Space held while dragging moves the canvas. The wheel moves the canvas and ⌘ or Ctrl + wheel zooms. The CanvasHint that names these is aria-hidden; the same list is in Keyboard shortcuts.
-- **Frame keys:** on the Frame's focused Move handle, arrows move the Frame by one bead and Shift + arrows resize it.
-- **Names:** the Rulers toggle is "Rulers" with `aria-pressed`. The Project panel's icon buttons on a Frame's row are named with the Frame: "Show this Frame: Frame 1", and the same for Export and Remove. Rotate without a Frame is disabled and named "Rotate, Set Frame first". The export prompt is a dialog named "Set Frame to export"; focus moves into it and returns to Export.
-- **Announced:** "Frame set, width 21, height 19", "Frame removed", and the rotate notice in full: "Pattern rotated. 1 piece was in the way and moved outside the Frame."
-- **Never colour alone:** the Frame is a line plus its rulers; a piece is a rectangle plus its rulers. The Frame line is `ink`, the strongest mark on every canvas background. The piece rectangle (`line-strong`) is decoration: the rulers carry the information.
-- **Touch targets:** every resize handle (the Frame's, a Selection's, the Mirror's Area's, the crop's and the reference image's) is the Handle card's: drawn small, with a 44px touch area round where it is drawn.
-- The keyboard rules for the Frame and the announcements are proposed with v16 and were not part of the signed-off mockups.
+- A modal's scrim sits one below it. One modal at a time, and focus returns to what it was opened from.
+- **A page's modal, a Tooltip and a popup anchored to its button** open in the browser's top layer, which no z-index reaches, the last one opened on top. A popover whose own button asks a question closes first. A modal in the Homepage's demo stays inside its box.
+- **Popovers anchored to the Tool pill and the Radial toolbox** are drawn in the app shell, not the canvas box, so nothing clips them.
+- **An App page is not a layer** (ADR 0085): it takes the Canvas's place, below everything in this table, and its Escape comes last.

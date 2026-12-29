@@ -1,3 +1,7 @@
 # Logos
 
-The X1 Cross-weave mark: two linked beads, the b and d stems crossing through a shared bead. Single-ink SVGs (`<img>` cannot inherit colour): `bd-beads-mark.svg` in light accent `#fa520f`, `bd-beads-mark-dark.svg` in dark accent `#faff69`, `bd-beads-mark-ink.svg` in `#1f1f1f`, `bd-beads-mark-white.svg` in `#ffffff`, `bd-beads-mark-small.svg` (stroke 4.2, for 16–20px) in `#fa520f`. App icons: `bd-beads-app-icon.svg` (white mark on `#fa520f`), `bd-beads-app-icon-dark.svg` (`#0a0a0a` mark on `#faff69`). Favicon: `favicon.svg` (the mark at stroke 4.2 in `#fa520f`, for light browser themes), `favicon-dark.svg` (the same in `#faff69`, for dark), `favicon-32.png` (PNG fallback, light) and `apple-touch-icon.png` (180×180, white mark on `#fa520f`). The single theme-aware `favicon.svg` for the app is `../../favicon/favicon.svg`.
+The X1 Cross-weave mark; its shape, stroke and use are in the [README](../../README.md#logo). Single-ink files, as an `<img>` can't inherit a color:
+
+- **Mark:** `bd-beads-mark.svg` in the light `accent`, `-dark` in the dark one, `-ink`, `-white`, and `-small`, whose stroke is heavier, for 16 to 20px.
+- **App icons:** `bd-beads-app-icon.svg`, a white mark on the light `accent`, and `-dark`, an `on-accent` mark on the dark one.
+- **Favicons** by theme: `favicon.svg`, `favicon-dark.svg`, and `favicon-32.png` and `apple-touch-icon.png` as fallbacks. The app uses the one that follows the browser's theme, [`favicon/favicon.svg`](../../favicon/favicon.svg).

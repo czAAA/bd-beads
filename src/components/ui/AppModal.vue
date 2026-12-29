@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
 }
 
 :root[data-theme='contrast'] .app-modal {
-  border: 2px solid var(--line-strong);
+  border: var(--border-emphasis) solid var(--line-strong);
   box-shadow: none;
 }
 

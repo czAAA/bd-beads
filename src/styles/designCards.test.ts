@@ -62,57 +62,6 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   // Controls, states and rules
 }
 
-/** Cards not rewritten yet: they skip the history and word checks only. The ticket over a group rewrites its cards and takes their
- * lines out, never its comment line. The last one, 1539, deletes the list. */
-const NOT_REWRITTEN = [
-  // 1533
-  // 1534
-
-  // 1535
-  // 1536
-
-  // 1537
-  // 1538
-  // 1539
-  'BeadPicker',
-  'BetaChip',
-  'Button',
-  'CanvasHint',
-  'Checkbox',
-  'ContrastAudit',
-  'EmptyCanvas',
-  'EmptyPanels',
-  'FilterChip',
-  'FirstRunHints',
-  'Glossary',
-  'HighContrastTheme',
-  'ImportResult',
-  'InteractionStates',
-  'KeyboardFocus',
-  'KindLabel',
-  'LayerSettings',
-  'Loading',
-  'LongerText',
-  'Menu',
-  'Modal',
-  'Motion',
-  'NameOnExports',
-  'NewPatternForm',
-  'Note',
-  'NumbersAndUnits',
-  'PhoneForms',
-  'SaveStates',
-  'ScreenReaders',
-  'ScreenSizes',
-  'SegmentedControl',
-  'StackingOrder',
-  'Stepper',
-  'SwitchAndFileButton',
-  'TextField',
-  'ThemeToggle',
-  'WritingPatterns',
-]
-
 const HISTORY = [
   /\b(?:tickets?|specs?) #?\d{3,4}\b/i,
   /\b20\d\d-\d\d-\d\d\b/,
@@ -171,7 +120,6 @@ const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length
 const read = (path: string) => readFileSync(path, 'utf8')
 const cardPath = (name: string) => resolve(cards, name, 'README.md')
 const names = readdirSync(cards).filter((name) => existsSync(cardPath(name)))
-const rewritten = names.filter((name) => !NOT_REWRITTEN.includes(name))
 const guidelines = [resolve(repo, 'DESIGN.md'), ...filesUnder(system, /\.md$/).filter((path) => !path.startsWith(cards))]
 const every = [...guidelines, ...names.map(cardPath)]
 const at = (path: string) => relative(repo, path)
@@ -221,11 +169,11 @@ describe('the design system cards', () => {
   })
 
   it('say what the app does now, not its history', () => {
-    expect(rewritten.flatMap((name) => historyIn(read(cardPath(name))).map((phrase) => `${name}: ${phrase}`))).toEqual([])
+    expect(names.flatMap((name) => historyIn(read(cardPath(name))).map((phrase) => `${name}: ${phrase}`))).toEqual([])
   })
 
   it('keep to their word limit', () => {
-    const over = rewritten.flatMap((name) => {
+    const over = names.flatMap((name) => {
       const words = wordsIn(read(cardPath(name)))
       const limit = LIMITS[name]?.words ?? CARD_WORDS
       return words > limit ? [`${name}: ${words} of ${limit}`] : []
@@ -234,6 +182,6 @@ describe('the design system cards', () => {
   })
 
   it('are all there where a list here names one', () => {
-    expect([...NOT_REWRITTEN, ...Object.keys(LIMITS)].filter((name) => !names.includes(name))).toEqual([])
+    expect(Object.keys(LIMITS).filter((name) => !names.includes(name))).toEqual([])
   })
 })

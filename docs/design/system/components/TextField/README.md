@@ -1,22 +1,32 @@
-# TextField
+# TextField: a text input with its label, hint and error (`FormField`, `TextField` and `FieldCounter` in `src/components/ui/form/`)
 
-A single-line text input with its label, hint and error.
+## Look
 
-- Label above (`control`, 14/20 500), 6px to a 40px field: `elevated` fill, 1px `field-line`, radius-md, 14px text, 12px padding.
-- Placeholder in `muted`. Focus: `ink` border plus the 2px `focus-ring`. Error: `danger` border, even under focus and on a compact field (ticket 0980), and a 13px `danger` message with the warning icon under it. Disabled: `surface`, `faint` text.
-- Hint text 13/18 `muted`. "optional" sits right of the label in `meta-small`. Fields are 40px (not 34) because people type in them; 44px hit area on touch.
-- **Screen readers (ticket 0995):** the field is `aria-describedby` its hint and, while shown, its error, so both are read with it. The error is `role="alert"`; sent again while it still shows (a second refused send), it is put in afresh, so it is read again.
+- The label in `control` above a `field-height` field, `elevated` with a `field-line` edge and `radius-md`. It is taller than a button, as people type and read in it. The hint is `muted`, under it.
+- **Multiline** is the same frame, its starting height set by the form.
+- **Compact** is lower, on `surface`, for a number in a tight row.
 
-## Placeholder, value and limit (ticket 0854)
+## States
 
-- **The placeholder says what goes in the field**, in a few words and no full stop: "Your name", "Project name", "Frame name", "Find a code or color", "Your email". It never reads like a value already set: no example name, no in-joke ("Bead Master" was one), no number that could be the field's own. It doesn't replace the label: the field keeps its label or accessible name.
-- **A field whose emptiness falls back to a name** shows that name as its placeholder, since it is what will be used: New Project's Name (NewPatternForm card), a starter's Name, Convert image's Name (the picture's file name).
-- **A field that holds a value shows it as its value**, in `ink`, never as a placeholder: the Frame's Width and Height hold the Frame's size, the colour's hex holds the colour. A field like that selects its text on focus (`selectOnFocus`), so typing replaces it, and a press's release keeps the selection. Emptied while typing, it shows what it keeps as its placeholder (the Frame's side).
-- **A name has one limit, 40 characters**: a Project's (New Project, a starter, Convert image, Rename), the maker's and a Frame's. Its counter "n/40" in `meta` / `muted` (`FieldCounter`) shows under the field only from 30 characters on, and in `danger` past the limit, which only a name that came in longer (an older Project or a file) can be.
-- **A name edited in place** (ProjectPanel and Frame cards, MarginSheet card) is saved by Enter, the check or a press outside, and cancelled by Escape or ×. Left as it was, it is kept whole even past the limit; changed and still too long, it is refused with "Use 40 characters or fewer." and nothing is cut without a word.
+- **Focus:** an `ink` edge and the focus ring.
+- **Error:** a `danger` edge, even under focus, and a `danger` line with the warning icon under the field.
+- **Disabled:** `surface` and `faint`.
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+## Placeholder and value
 
-Multiline variant (ticket 0700): a textarea for free text (the FeedbackSheet's Message and Note), the same frame grown to its content with 8 12 padding, its starting height set by the form that holds it, pulled taller by its corner.
+- **A placeholder says what goes in the field,** in a few words with no full stop ("Your name"). It never reads like a value already set: no example, no joke, no number that could be the field's own. It never replaces the label.
+- **Where an empty field falls back to a name,** that name is the placeholder, since it is what will be used.
+- **What the field holds is its value,** in `ink`, never a placeholder. A field for a number or a hex selects its text on focus, so typing replaces it.
 
-Compact variant (ticket 517, the app only): the Frame panel's width and height boxes are 2rem high (not 40px), `surface` fill, 1px `line-strong`, 6px padding and 15px `title` text, because they sit in a toolbar. Off, they ignore presses so the group's Tooltip answers.
+## Names
+
+- **One limit for every name,** a Project's, the maker's and a Frame's (`MAX_PROJECT_NAME`, `MAX_MAKER_NAME`). Its counter shows only near the limit, and in `danger` past it, which only a name that came in with a file can be.
+- **A name edited in place** (`EditableLine`) is saved by Enter, the check or a press outside, and cancelled by Escape or ×. Left as it was, it is kept whole even past the limit. Changed and still too long, it is refused in words, never cut.
+
+## Sizes and input
+
+On a touch device the keyboard rises only when the person asked for the field, by a tap on it or on what opened it.
+
+## Accessibility
+
+The field is described by its hint and its error. The error is a `role="alert"`, and a second refused send puts it in afresh, so it is read again.

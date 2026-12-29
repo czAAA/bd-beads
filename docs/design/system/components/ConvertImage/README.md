@@ -163,7 +163,7 @@ How many colors there are and how many are left out, then the table with a row f
 
 Every step explains itself behind one Info button.
 
-- **The Step info button** stands after the step's name and opens an Info dialog (Modal card): what the step is for, then an entry for each section of the panel. Each section's own Info button gives that same entry, one string in both places, in the wide Tooltip. On Color by color, which has no section label, it follows the count.
+- **The Step info button** stands after the step's name and opens an Info dialog (Modal card): what the step is for, then an entry for each section of the panel. Each section's own Info button gives that same entry ([forms-and-states.md](../../forms-and-states.md#form-rules)) in the wide Tooltip. On Color by color, which has no section label, it follows the count.
 - **Settings with an Info of their own:** Free grid height, the Technique's settings, How much to take, Beads from and Colors. The rest is in the section's.
 - **Grid's opens by itself,** together with the step and not after it, once per run and until **Don't show again** is ticked (remembered on the device). Never when the picture comes from the reference image, where Grid has its own text and no demo.
 - **Grid's demo** plays once each time the dialog opens, one thing moving at a time (`--step-info-*`): the cell settles on a bead with the loupe on it, the loupe goes, the whole grid fades in. The picture is a sample, not the person's. **Play again** repeats it. Reduced motion shows two stills, the first and the last, and no Play again.

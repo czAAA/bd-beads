@@ -101,7 +101,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 :root[data-theme='contrast'] .app-message {
   background: var(--canvas);
-  border-width: 2px;
+  border-width: var(--border-emphasis);
   border-color: var(--line-strong);
   border-left: var(--tone-edge) solid var(--message-tone);
 }

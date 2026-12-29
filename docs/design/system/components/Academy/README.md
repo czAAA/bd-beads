@@ -109,7 +109,7 @@ The file beside the Article's language files decides what it plays, shared by ev
 How each behaves:
 
 - **Only to watch:** its body is inert, and nothing in it reaches the library, Palette, settings or Undo.
-- **Plays only while on screen.** With reduced motion, or written `::demo[name]{still}`, it shows its end state.
+- **Plays only while on screen.** Written `::demo[name]{still}` it shows its end state, as under [reduced motion](../../interaction-and-motion.md#motion).
 - **No card round it:** the figure shrinks to its Frame, centred, as a card spent most of its space on nothing.
 - **One bar under it**, as wide as the figure: **Pause** (**Play** once paused or finished) and **Open editor from here**, quiet text buttons. A still demo has no Pause.
 - **Open editor from here** keeps a copy of the demo's Project, a run's as it is at the press, and opens the editor on it, as on the Homepage.
@@ -137,4 +137,4 @@ colors per Article.
 - The search field is labelled, and the number of results is announced while searching.
 - The bar's roles, names and keys are the ProgressBar card's.
 - An Article shown in English on another language's page has `lang="en"`.
-- Every Drawing is decoration: the words beside it carry the meaning.
+- Every Drawing is [decoration](../../accessibility.md#screen-readers).

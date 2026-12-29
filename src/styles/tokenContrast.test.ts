@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { channelsOf, contrastRatio, mix } from '../domain/color'
 
-// Pairs the ContrastAudit card lists for `danger` and `button-line` (ticket 0855): `danger` is text at 4.5:1 on every
+// The pairs of `danger` and `button-line` (accessibility.md, Contrast; ticket 0855): `danger` is text at 4.5:1 on every
 // surface it is drawn on and a red of its own in light; a secondary button's border is its only edge in dark, so 3:1.
 type Theme = 'light' | 'dark' | 'contrast'
 interface ColorToken {

@@ -5,8 +5,8 @@ import { mountAt } from '../../testUtils/browserFit'
 import { settleForMeasuring } from '../../testUtils/textFitInPage'
 import ToolPill from './ToolPill.vue'
 
-// Opened from the keyboard, the Colors popover puts focus on the chosen swatch (ticket 0961, UX-049; KeyboardFocus
-// card). In a real browser, as a popover hidden until it is placed cannot take focus, which jsdom does not know; the
+// Opened from the keyboard, the Colors popover puts focus on the chosen swatch (ticket 0961, UX-049; accessibility.md,
+// Keyboard). In a real browser, as a popover hidden until it is placed cannot take focus, which jsdom does not know; the
 // arrows, Escape and a choice are ColorPopover.test.ts's.
 
 /** The Tool pill in an app shell (where its popover is teleported), opening its popover as the app does. */

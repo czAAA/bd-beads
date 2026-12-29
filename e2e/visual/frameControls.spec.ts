@@ -209,7 +209,7 @@ async function landsOn(page: Page, area: Box, inset: number): Promise<string[]> 
   }, { area, inset })
 }
 
-// The Tool pill and its color popover float over the drawing, the margin sheet included (StackingOrder card): the
+// The Tool pill and its color popover float over the drawing, the margin sheet included (accessibility.md, Stacking order): the
 // sheet's foot, wider at its scale (ticket 0698), used to be drawn over them and take none of their presses.
 test('the Tool pill and its color popover are drawn over the margin sheet, whose other controls still take a press', async ({ browser }) => {
   const context = await browser.newContext({ colorScheme: 'light', viewport: { width: 1400, height: 900 }, reducedMotion: 'reduce' })

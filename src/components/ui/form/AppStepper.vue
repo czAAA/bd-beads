@@ -282,7 +282,7 @@ watch(
 }
 
 :root[data-theme='contrast'] .stepper {
-  border-width: 2px;
+  border-width: var(--border-emphasis);
 }
 
 /* − and + are `touch-target` wide, so their pads end at their own edges, and the number's button fills its cell: no

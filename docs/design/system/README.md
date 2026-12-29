@@ -48,7 +48,7 @@ Contrast and never color alone: [`accessibility.md`](accessibility.md).
 
 ## States
 
-Hover, pressed, focus, disabled, selected and motion: [`interaction-and-motion.md`](interaction-and-motion.md). Empty, loading, errors and results: [`forms-and-states.md`](forms-and-states.md).
+Hover, pressed, disabled, selected and motion: [`interaction-and-motion.md`](interaction-and-motion.md). The focus ring: [`accessibility.md`](accessibility.md#the-focus-ring). Empty, loading, errors and results: [`forms-and-states.md`](forms-and-states.md).
 
 ## Logo
 
@@ -144,35 +144,20 @@ One line per card, checked by `src/styles/designCards.test.ts`.
 - [Button](components/Button/README.md): every clickable action and its variants
 - [CanvasHint](components/CanvasHint/README.md): the line that says how to move the open canvas
 - [Checkbox](components/Checkbox/README.md): a tick that is read later
-- [ContrastAudit](components/ContrastAudit/README.md): every color pair against WCAG 2.2 AA
 - [EmptyCanvas](components/EmptyCanvas/README.md): the canvas box while no Project is open
-- [EmptyPanels](components/EmptyPanels/README.md): panels with nothing in them
 - [FilterChip](components/FilterChip/README.md): a pill that narrows a list while pressed
 - [FirstRunHints](components/FirstRunHints/README.md): what an empty Project says
-- [Glossary](components/Glossary/README.md): the app's nouns and color names in two languages
-- [HighContrastTheme](components/HighContrastTheme/README.md): the third theme
 - [ImportResult](components/ImportResult/README.md): what Import file answers
-- [InteractionStates](components/InteractionStates/README.md): every state of every interactive component
-- [KeyboardFocus](components/KeyboardFocus/README.md): Tab order and the keyboard rules
 - [KindLabel](components/KindLabel/README.md): a Release note's kind
 - [LayerSettings](components/LayerSettings/README.md): the one section that sets a layer
 - [Loading](components/Loading/README.md): the waiting indicators
-- [LongerText](components/LongerText/README.md): how controls make room for longer strings
 - [Menu](components/Menu/README.md): a popup list under its button, and the Tooltip
 - [Modal](components/Modal/README.md): a centered dialog
-- [Motion](components/Motion/README.md): durations, easings and what may move
 - [NameOnExports](components/NameOnExports/README.md): where the maker's name is set
 - [NewPatternForm](components/NewPatternForm/README.md): the form that makes a new Project
 - [Note](components/Note/README.md): helper text under a control
-- [NumbersAndUnits](components/NumbersAndUnits/README.md): how counts, sizes, weights and dates are written
-- [PhoneForms](components/PhoneForms/README.md): New Project and the Starter gallery on a phone
 - [SaveStates](components/SaveStates/README.md): save failed, not saved and saved
-- [ScreenReaders](components/ScreenReaders/README.md): landmarks, names and announcements
-- [ScreenSizes](components/ScreenSizes/README.md): the screen tiers side by side
 - [SegmentedControl](components/SegmentedControl/README.md): two or three always-visible choices
-- [StackingOrder](components/StackingOrder/README.md): which layer sits above which
 - [Stepper](components/Stepper/README.md): the − value + control
 - [SwitchAndFileButton](components/SwitchAndFileButton/README.md): on or off, and picking a file
 - [TextField](components/TextField/README.md): a text input with its label, hint and error
-- [ThemeToggle](components/ThemeToggle/README.md): the theme choices and the language button
-- [WritingPatterns](components/WritingPatterns/README.md): one sentence pattern per kind of message
