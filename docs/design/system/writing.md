@@ -11,7 +11,7 @@ How the app talks in English and Russian: the voice, sentence patterns, one glos
 - Labels and meta are lowercased by style, never in the string (as today).
 - **A label says the result, not the mechanism**: "How much to take", not "Tolerance". The crafter's own shop words stay ("Delica 11/0 · Peyote").
 - **Where work is kept is said calmly**: a line about it (the welcome, the save reminder) says where it is and what keeps it, never "lost", "deleted" or "without warning".
-- **What the app knows is a blank**, never typed into a string: counts, Menu labels, brands, Technique names, picture formats. Lists are joined with `formatList`, which takes the serial comma in English.
+- **A count or a list the app holds is a blank**, never typed into a string: Techniques, brands, picture formats. Lists are joined with `formatList`, which takes the serial comma in English.
 - The Homepage's slogan and handwritten note are the one place with a lighter, drawn voice.
 - **No em dashes**, in either language: use a colon, a comma, brackets or two sentences. Russian rewrites the sentence instead of the dash between subject and predicate ("Эти размеры приблизительные.", not a dash before "оценка").
 - **One colon rule for labels** (ticket 0853): a key before its value takes a colon ("name: Moth", "maker:", "codes: {count}"); a section header never does ("project", "frame", "export"), in every language, the Chinese full-width colon too.
@@ -68,7 +68,7 @@ The one glossary of the words the app shows, in every language: CONTEXT.md and t
 | in this browser | в этом браузере | Where Projects are kept, said one way everywhere (ticket 0992): Saved in this browser, Kept by this browser, removed from this browser, Couldn't save in this browser. Never "local browser" or "this device" for where the work lives |
 | Delete all | Очистить всё | Empties the cells; the Schema stays |
 | Mirror | Отражение | Estimated size / Примерный размер |
-| Frame | рамка | The action is always Set Frame / Задать рамку; Frame alone names the thing; no Frame / без рамки (v16, in Size's place). Defined where the Project panel's Frames section meets an empty Project: A Frame sets the size, the exports and Beads needed. (ticket 0989, 1222) |
+| Frame | рамка | Set Frame / Задать рамку; no Frame / без рамки (v16, in Size's place). Defined where the Project panel's Frames section meets an empty Project: A Frame sets the size, the exports and Beads needed. (ticket 0989, 1222) |
 | Piece | кусочек | Beads that touch; 1 кусочек, 2 кусочка, 5 кусочков |
 | Folded beads | свёрнутые бисеринки | The Frame's own beads beyond its edge, out of sight (ADR 0066); proposed, ticket 0641 |
 | Canvas · Hand · Rulers | Холст · Рука · Линейки | The drawing area, the tool that moves it, the row and column numbers; the Canvas is холст everywhere, never полотно (ticket 0864). Never "open canvas" (ADR 0050), except the Homepage's "An open Canvas". |
