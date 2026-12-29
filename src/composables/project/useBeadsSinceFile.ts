@@ -1,5 +1,5 @@
 import { computed, shallowRef, watch } from 'vue'
-import { changedBeadCount, countedBeads, type SinceFile } from '../../domain/beadsSinceFile'
+import { changedBeadCount, countedBeads, withFilesSaved, type SinceFile } from '../../domain/beadsSinceFile'
 import type { Layered } from '../../domain/layerRecord'
 import type { SinceFileStore, SinceFiles } from '../../services/sinceFileStore'
 import type { FlowDeps } from '../shell/flowDeps'
@@ -44,8 +44,7 @@ export function useBeadsSinceFile(deps: BeadsSinceFileDeps) {
   }
 
   function fileSaved(projectIds: readonly string[], fileName: string) {
-    const at = now()
-    write({ ...records.value, ...Object.fromEntries(projectIds.map((id) => [id, { beads: 0, lastFileAt: at, fileName }])) })
+    write(withFilesSaved(records.value, projectIds, fileName, now()))
   }
 
   /** An imported Project came from a file: it starts at 0, with no file saved on this device yet. */

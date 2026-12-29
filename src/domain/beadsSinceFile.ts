@@ -51,6 +51,11 @@ export function changedBeadCount(before: Layered, after: Layered): number {
   )
 }
 
+/** A Project file of these Projects reached the device: their counts start again. */
+export function withFilesSaved(records: Readonly<Record<string, SinceFile>>, projectIds: readonly string[], fileName: string, at: number): Record<string, SinceFile> {
+  return { ...records, ...Object.fromEntries(projectIds.map((id) => [id, { beads: 0, lastFileAt: at, fileName }])) }
+}
+
 /** Never below 0. */
 export function countedBeads(since: SinceFile, delta: number): SinceFile {
   return { ...since, beads: Math.max(0, since.beads + delta) }
