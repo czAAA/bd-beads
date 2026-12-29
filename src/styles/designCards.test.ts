@@ -56,8 +56,9 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   PrintPage1: { words: 650, why: 'the chart or the overview, and the Beads needed table' },
   PrintWordChart: { words: 1100, why: 'how the rows of every Technique and Custom frame are written' },
   // Homepage and Academy
-  Academy: SCREEN,
-  Homepage: SCREEN,
+  Academy: { words: 2050, why: 'the index, an Article and all it can hold, and the bead colors' },
+  HandDrawn: { words: 2450, why: 'the pen, and what each kind of Drawing shows and leaves out' },
+  Homepage: { words: 4100, why: 'four sections and a tour of 14 rows, on every size, and the way into the editor' },
   // Controls, states and rules
 }
 
@@ -72,9 +73,6 @@ const NOT_REWRITTEN = [
 
   // 1537
   // 1538
-  'Academy',
-  'HandDrawn',
-  'Homepage',
   // 1539
   'BeadPicker',
   'BetaChip',
