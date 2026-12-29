@@ -2552,7 +2552,7 @@ describe('ProjectSurface with a Frame', () => {
   })
 
   describe('the thread through the current row (ticket 1519)', () => {
-    /** A brick stitch row of two by six beads, whose resting needle has a curl of thread and its stacks stitch lines. */
+    /** A brick stitch row of two by six beads, whose resting needle has a curl of thread. */
     function threaded(columns = 6) {
       const project = projectOf(columns, 4, { frame: { ...frameOf(projectOf(columns, 4, {}, 'brick'))!, techniqueSettings: { brickDrop: 2 } } }, 'brick')
       const painted = withFrameGrid(project, frameGrid(project).map((cells) => cells.map(() => ({ color: '#e63746' }))))
@@ -2577,7 +2577,7 @@ describe('ProjectSurface with a Frame', () => {
       context.calls.length = 0
       await at(1500)
       await at(1500)
-      // The resting needle and the stitch lines are gone: one thread is all there is of that color.
+      // The resting needle is gone: one thread is all there is of that color.
       expect(curls()).toBe(0)
       expect(thread()).toBe(1)
       const line = context.calls.filter(({ name, strokeStyle }) => ['moveTo', 'lineTo'].includes(name) && strokeStyle === DEFAULT_THEME.thread).map(({ args }) => args as [number, number])

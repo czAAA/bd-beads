@@ -43,21 +43,22 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
       <span v-if="keepSummary && (summary || $slots.summary)" class="panel-section__summary panel-section__summary--kept"><slot name="summary">{{ summary }}</slot></span>
       <span v-if="$slots.end" class="panel-section__end"><slot name="end" /></span>
     </h3>
-    <h3 v-else-if="!$slots.info" class="panel-section__heading">
+    <h3 v-else-if="!$slots.info && !$slots.end" class="panel-section__heading">
       <button :id="labelId" class="ui-control panel-section__header" :class="{ 'panel-section__header--kept': keepSummary, 'panel-section__header--closed': !open }" type="button" :aria-expanded="open" :aria-controls="bodyId" @click="toggle">
         <span class="panel-section__label">{{ label }}</span>
         <span v-if="(summary || $slots.summary) && summaryShown" class="panel-section__summary" :class="{ 'panel-section__summary--kept': keepSummary }"><slot name="summary">{{ summary }}</slot></span>
         <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open }" />
       </button>
     </h3>
-    <!-- The header button lies under the row, so the Info button can stand after the label. -->
+    <!-- The header button lies under the row, so the Info button and the end's controls can stand on it. -->
     <h3 v-else class="panel-section__heading panel-section__heading--info">
       <button :id="labelId" class="ui-control panel-section__header panel-section__header--under" type="button" :aria-label="summary && summaryShown ? `${label}, ${summary}` : label" :aria-expanded="open" :aria-controls="bodyId" @click="toggle" />
-      <span class="panel-section__row" :class="{ 'panel-section__row--kept': keepSummary, 'panel-section__header--closed': !open }">
+      <span class="panel-section__row" :class="{ 'panel-section__row--kept': keepSummary, 'panel-section__row--end': $slots.end, 'panel-section__header--closed': !open }">
         <span class="panel-section__label panel-section__label--short" aria-hidden="true">{{ label }}</span>
-        <span class="panel-section__info"><slot name="info" /></span>
-        <span v-if="(summary || $slots.summary) && summaryShown" class="panel-section__summary panel-section__summary--end" :class="{ 'panel-section__summary--kept': keepSummary }" aria-hidden="true"><slot name="summary">{{ summary }}</slot></span>
-        <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open, 'panel-section__chevron--end': !summaryShown || !summary }" aria-hidden="true" />
+        <span v-if="$slots.info" class="panel-section__info"><slot name="info" /></span>
+        <span v-if="(summary || $slots.summary) && summaryShown" class="panel-section__summary" :class="{ 'panel-section__summary--kept': keepSummary, 'panel-section__summary--end': !$slots.end }" aria-hidden="true"><slot name="summary">{{ summary }}</slot></span>
+        <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open, 'panel-section__chevron--end': !$slots.end && (!summaryShown || !summary) }" aria-hidden="true" />
+        <span v-if="$slots.end" class="panel-section__end panel-section__end--live"><slot name="end" /></span>
       </span>
     </h3>
     <div v-if="open" :id="bodyId">
@@ -91,6 +92,14 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
 
 .panel-section__end {
   margin-left: auto;
+}
+
+.panel-section__row--end {
+  flex-wrap: wrap;
+}
+
+.panel-section__end--live {
+  pointer-events: auto;
 }
 
 .panel-section__header--closed .panel-section__label,

@@ -26,7 +26,7 @@ const DIGIT_WIDTH = 0.62
 const TAB = { share: 0.42, least: 9, most: 12, pad: 0.7, height: 1.25, off: 0.2, corner: 4, edge: 1.5, case: 1 } as const
 
 /** By `positionKey` of its bead. */
-export type RowLabels = ReadonlyMap<string, string>
+type RowLabels = ReadonlyMap<string, string>
 
 /** What the current row's beads say in place of their Letters: `labels` on them, `tabs` on the row's edge. */
 export interface RowNumbers {

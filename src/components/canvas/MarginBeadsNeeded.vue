@@ -13,6 +13,7 @@ const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'setLetters' | 'setColorCounts' | 'setBeadOrder'>
+  foldable?: boolean
 }>()
 
 const { t } = useI18n()
@@ -21,7 +22,7 @@ const solo = computed(() => soloFrame(props.project, props.frame))
 
 <template>
   <div class="margin-beads" data-testid="margin-beads">
-    <BeadQuantities :project="solo" sheet>
+    <BeadQuantities :project="solo" sheet :foldable="foldable">
       <template #end>
         <span class="margin-beads__switches">
           <span class="margin-beads__switch">
