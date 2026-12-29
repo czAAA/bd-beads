@@ -35,7 +35,7 @@ export interface RowProgressCount {
 }
 
 /** The one place the counter's words are put together, for the bar's counter and for every move the announcer says
- * (tickets 0934, 0972; ScreenReaders card): of the Frame given (ticket 1218). */
+ * (tickets 0934, 0972; accessibility.md, Screen readers): of the Frame given (ticket 1218). */
 export function rowProgressCount(words: Translations['rowProgress'], project: Layered, frame: FrameRef): RowProgressCount {
   const { current, total } = rowProgressPosition(project, frame)
   if (current >= total) return { step: words.patternDone, short: words.patternDone, spoken: words.patternDone }
@@ -63,7 +63,7 @@ function rowBeads(words: Translations['rowProgress'], project: Layered & { palet
   return groups.map(({ color, positions: { length: count } }) => (color === null ? fillBlanks(words.emptyBeads, { count }) : `${count} ${project.paletteLetters?.[color] ?? '?'}`)).join(', ')
 }
 
-/** What the announcer says after a move of the row pointer (ticket 0934; ScreenReaders card): the counter's words, of
+/** What the announcer says after a move of the row pointer (ticket 0934; accessibility.md, Screen readers): the counter's words, of
  * the Frame given, else the first, then the end the row starts at and its beads (ticket 1517); without those two where
  * no needle is drawn (the Homepage's cuff). */
 export function rowProgressAnnouncement(words: Translations['rowProgress'], project: Layered & { paletteLetters?: SwatchLetters }, frame: FrameRef, start = true): string {

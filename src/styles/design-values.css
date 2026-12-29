@@ -161,11 +161,11 @@
   --convert-layer-dropping: 5; /* A picture dragged over the page: the drop look over all of it. */
   --picture-drop-width: 400px; /* ConvertImage card: the card a picture dragged over the app shows. */
   --picture-drop-height: 220px; /* ConvertImage card: its height. */
-  --focus-ring-lit: var(--surface); /* KeyboardFocus card: the ring on a lit (ink-filled) control, the surface color, so it shows against the fill. */
-  --focus-offset-lit: calc(var(--focus-offset) - var(--focus-width)); /* KeyboardFocus card: that ring inside the control's ink edge, which stays. */
-  --focus-ring-on-accent: var(--on-accent); /* KeyboardFocus card: the ring on an accent fill (a primary button, an on switch), the fill's own label color. */
-  --focus-ring-on-danger: var(--on-danger); /* KeyboardFocus card: the ring on the danger button, its label color. */
-  --focus-ring-band: var(--surface); /* KeyboardFocus card: on a swatch, whose fill is any color, the band inside the ring, so one of the two shows. */
+  --focus-ring-lit: var(--surface); /* accessibility.md, The focus ring: the ring on a lit (ink-filled) control, the surface color, so it shows against the fill. */
+  --focus-offset-lit: calc(var(--focus-offset) - var(--focus-width)); /* accessibility.md, The focus ring: that ring inside the control's ink edge, which stays. */
+  --focus-ring-on-accent: var(--on-accent); /* accessibility.md, The focus ring: the ring on an accent fill (a primary button, an on switch), the fill's own label color. */
+  --focus-ring-on-danger: var(--on-danger); /* accessibility.md, The focus ring: the ring on the danger button, its label color. */
+  --focus-ring-band: var(--surface); /* accessibility.md, The focus ring: on a swatch, whose fill is any color, the band inside the ring, so one of the two shows. */
   --google-mark-size: 1.125rem; /* SignIn card: Google's "G" on the Google button, 18px. */
 }
 

@@ -6,7 +6,7 @@ import AppButton from './AppButton.vue'
 import AppSwatch from './AppSwatch.vue'
 import AppSwitch from './AppSwitch.vue'
 
-// The focus ring shows on accent and danger fills and on swatches (ticket 0938, UX-021; KeyboardFocus card): on a primary
+// The focus ring shows on accent and danger fills and on swatches (ticket 0938, UX-021; accessibility.md, The focus ring): on a primary
 // button, an on switch and the danger button it takes the fill's label color, 3:1 off the fill; a swatch's ring is
 // two-tone, `focus-ring` round a `surface` band, one of the two 3:1 off any fill and 3:1 off each other. WCAG 1.4.11.
 const THEMES = ['light', 'dark', 'contrast'] as const
