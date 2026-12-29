@@ -169,7 +169,7 @@ describe('the design system cards', () => {
   })
 
   it('say what the app does now, not its history', () => {
-    expect(every.flatMap((path) => historyIn(read(path)).map((phrase) => `${at(path)}: ${phrase}`))).toEqual([])
+    expect(names.flatMap((name) => historyIn(read(cardPath(name))).map((phrase) => `${name}: ${phrase}`))).toEqual([])
   })
 
   it('keep to their word limit', () => {

@@ -93,8 +93,8 @@ _Avoid_: Frame kind, Rectangular (as a kind), frame type, template
 The line between two panels of a Custom frame: no bead position, cannot be drawn on, and drawn as a thin line so the panels read apart.
 _Avoid_: gap, border, margin (the keep-out margin is outside the Frame)
 
-**Off-shape** (ticket 0592; any Frame, 2026-11-21 grilling):
-The part of a Frame's rectangle that holds no bead position: on a Custom frame, its bounding rectangle outside its shape (between a Star's points, round a Triangle); on a peyote or brick stitch Frame, the half bead at the short end of each staggered row or column. It cannot be drawn on. A Custom frame's is drawn darker than the Frame's background (blackish in dark, a few steps darker in light), with no position marks, so it reads as a place no bead can go, and the Seams match it; a peyote or brick stitch Frame's half beads take the keep-out margin's color instead, as if part of the margin, so they never pass for a bead (ticket 1420). It is inside the Frame, so it hides the Canvas under it, unlike the keep-out margin round the Frame. Screen only: exports leave it white.
+**Off-shape** (ticket 0592):
+The part of a Custom frame's bounding rectangle outside its shape (between a Star's points, round a Triangle), which holds no bead position. It cannot be drawn on. It is drawn darker than the Frame's background (blackish in dark, a few steps darker in light), with no position marks, so it reads as a place no bead can go, and the Seams match it. The empty half bead at the end of a peyote or brick stitch Frame's staggered row is not Off-shape: it takes the margin's color, as if part of it, so it never passes for a bead (ticket 1420). It is inside the Frame, so it hides the Canvas under it, unlike the keep-out margin round the Frame. Screen only: exports leave it white.
 _Avoid_: margin, keep-out, empty area, stagger gap
 
 **Edit Frame**:
@@ -111,7 +111,7 @@ _Avoid_: Frame list, Frames panel
 The small panel the Canvas strip's **Export** button opens (the `export` icon, the strip's last button; tickets 0652, 0847), in the same shell as the Menu and Project panels and one of the three at a time. With a Frame it holds the Export section (Picture, then Printable chart with its page count, then Export quality and the Large beads and Word chart switches, Large beads only where it makes the chart's beads bigger; tickets 0916, 0957, 1095, 1125), the same component; with no Frame it says to set a frame and offers Select a frame and Fit a frame to the drawing; a Frame selected from it brings it back once set (ticket 0847). Letters is in the bottom edge of the Frame's margin sheet. With more than one Frame it has a **Frame** dropdown over its rows (ticket 1222), starting on the Last edited Frame or the Frame whose sheet's Export opened it, and exports that one Frame. Opened from the Canvas strip alone, its buttons are PNG, PDF and Motif of that Frame, then **Project** in accent: Export Project file, the whole Project with every Frame, the same action as everywhere, never under the typed Saves as name (decided 2026-12-10). Opened from a Frame's sheet or the Selection bar it is about that Frame or Selection only, so it has no Project button. Each name in it, the title's Project name, **Saves as** and Name on exports, stays on one line, cut with "…" and whole in its Tooltip; Saves as and Name on exports are written alike, in the small meta type.
 _Avoid_: Share panel (it only exports files), Export menu
 
-**Export settings** (ticket 1210): the Export panel's fold, under Name on exports and closed at first, holding Export quality and every print switch (Cover page, Black and white, Empty grid, Chart border, Large beads, Word chart). Whether it is open is remembered on the device. The Export panel is one component wherever it opens (the Canvas strip, a Frame's sheet, the Selection bar), so the fold and Name on exports are in all three. The Project panel has an **Export settings** row too (decided 2026-12-10, replacing its Export row): Name on exports and this fold, with no export buttons, no Saves as and no Frame dropdown; a Frame is exported from the Frames section's Export this Frame….
+**Export settings** (ticket 1210): the Export panel's fold, under Name on exports and closed at first, holding Export quality and every print switch (Cover page, Black and white, Empty grid, Large beads, Word chart). Whether it is open is remembered on the device. The Export panel is one component wherever it opens (the Canvas strip, a Frame's sheet, the Selection bar), so the fold and Name on exports are in all three. The Project panel has an **Export settings** row too (decided 2026-12-10, replacing its Export row): Name on exports and this fold, with no export buttons, no Saves as and no Frame dropdown; a Frame is exported from the Frames section's Export this Frame….
 _Avoid_: advanced options, more settings
 
 **Rotate Frame**:
@@ -174,7 +174,7 @@ One picture a Project may hold, laid on the Canvas over every layer's Background
 _Avoid_: background image (Background is a layer's color), underlay, tracing image, template
 
 **Picture bar** (ticket 0883):
-The small pill over a shown Reference image's top edge: the Move grip, Crop (ticket 1340), Set Frame around the picture, Convert to beads and ··· (Opacity, Replace, Remove). It moves the picture without Adjust. ReferenceImage card.
+The small pill over a shown Reference image's top edge: the Move grip, Crop (ticket 1340) and the picture's other actions, all always shown. It moves the picture without Adjust. ReferenceImage card.
 _Avoid_: image toolbar, picture menu
 
 **Set Frame around the picture** (ticket 0883):

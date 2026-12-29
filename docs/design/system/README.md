@@ -48,7 +48,7 @@ Contrast and never color alone: [`accessibility.md`](accessibility.md).
 
 ## States
 
-Hover, pressed, focus, disabled, selected and motion: [`interaction-and-motion.md`](interaction-and-motion.md). Empty, loading, errors and results: [`forms-and-states.md`](forms-and-states.md).
+Hover, pressed, disabled, selected and motion: [`interaction-and-motion.md`](interaction-and-motion.md). The focus ring: [`accessibility.md`](accessibility.md#the-focus-ring). Empty, loading, errors and results: [`forms-and-states.md`](forms-and-states.md).
 
 ## Logo
 

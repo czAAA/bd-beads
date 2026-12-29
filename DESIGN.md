@@ -41,9 +41,9 @@ Paths are under [`docs/design/system/`](docs/design/system/README.md).
 | Principles, color, type, spacing, corners and elevation, logo, favicon, and the index of the cards | [`README.md`](docs/design/system/README.md) |
 | What each token is for | [`tokens.json`](docs/design/system/tokens.json), its `usage` lines |
 | Screen sizes, touch, screen edges, longer text | [`responsive.md`](docs/design/system/responsive.md) |
-| Form controls; empty, loading, errors and results | [`forms-and-states.md`](docs/design/system/forms-and-states.md) |
-| Hover, pressed, focus, disabled; motion | [`interaction-and-motion.md`](docs/design/system/interaction-and-motion.md) |
-| Contrast, never color alone, text size, keyboard, screen readers, stacking order | [`accessibility.md`](docs/design/system/accessibility.md) |
+| Which form control; empty, loading, errors and results | [`forms-and-states.md`](docs/design/system/forms-and-states.md) |
+| Hover, pressed, disabled, selected; motion; Row progress and Show the thread | [`interaction-and-motion.md`](docs/design/system/interaction-and-motion.md) |
+| Contrast, high contrast, never color alone, text size, keyboard and the focus ring, screen readers, stacking order | [`accessibility.md`](docs/design/system/accessibility.md) |
 | PDF and PNG exports | [`printed-output.md`](docs/design/system/printed-output.md) |
 | Voice, sentence patterns, glossary, numbers and units | [`writing.md`](docs/design/system/writing.md) |
 | Wording decisions, by area of `src/i18n/en/` | [`copy/`](docs/design/system/copy) |

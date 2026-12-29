@@ -21,7 +21,7 @@
 
 Toasts whose wording or silence is a choice:
 
-- **Saved file:** one toast for every file that reaches the device, from one shared maker, so no save words its own. A web page never learns the folder, so it names the file and says where by the way it left: a download, the share sheet, or the linked file. Where a share needs a fresh tap, it offers **Save**. The next save replaces it, but a PNG's further list pages each stack one of their own.
+- **Saved file:** one toast for every file that reaches the device, from one shared maker, so no save words its own. A web page never learns the folder, so it names the file and says where by the way it left: a download, the share sheet, or the linked file. Where a share needs a fresh tap, it offers **Save**. The next save replaces it.
 - **Moved to Recently deleted:** Undo brings the Project back whole, with its Row progress, count and reference image, and opens it if it was open.
 - **Frame stays:** after a change of the Canvas's Technique or Bead that leaves a Frame on another. It offers to change the Frame too, unless the Frame can't take it, and to open the Frame. A Frame that matches, or a change that changed nothing, says nothing.
 - **Fill refused:** nothing encloses the spot, or the area is over the Fill cap; it says to select an area.

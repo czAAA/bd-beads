@@ -23,7 +23,7 @@ A press on a number selects its row or column, so a ruler is a control too. Size
 ### Which way they count
 
 - **Columns, and a piece's rows,** count as a page is read, left to right and top to bottom as seen. They never follow a turn.
-- **A Frame's rows** are numbered in the order they are woven, 1 the first, whichever side that puts it on. The counter, the printed chart and Row by row give the same number. An empty edge row has none.
+- **A Frame's rows** are numbered in the order they are woven, 1 the first, whichever side that puts it on. The counter, the printed chart and the Word chart give the same number. An empty edge row has none.
 
 ### How many are drawn
 
