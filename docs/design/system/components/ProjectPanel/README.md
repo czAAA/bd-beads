@@ -1,55 +1,43 @@
-# ProjectPanel
+# ProjectPanel: everything about the open Project (`src/components/project/ProjectPanel.vue`)
 
-The body of Project: everything about the open Project, and nothing the Selection bar, the Progress bar, the tool pill or a Frame's sheet already does. A dropdown on every screen size. Hidden, not disabled, while no Project is open. Menu is the MenuPanel card. (Spec 0440, tickets 0441 to 0443; redesigned in tickets 0553 and 0554, design canvas link on ticket 0553 in the private docs repo.)
+The body of the Project dropdown, in the MenuPanel card's shell and shared parts. It holds nothing the Selection bar, the Progress bar, the Tool pill or a Frame's sheet already does. Hidden, not disabled, while no Project is open.
 
-The panel shell (width, edge, radius, motion, closing, focus), the density and the four shared parts (PanelSection, PanelItem, PanelPicker, PanelListRow) are the MenuPanel card's. The Project button sits on `ink` while the panel is open.
+## Head (always shown)
 
-## Head (always shown, not collapsible)
+1. **Title line:** `project` in the `label` style, and at the right the save state in words with its icon, wrapping rather than pushing the icon out.
+   - Saved: `check` and words in `accent-strong`.
+   - Not saved: an accent dot and words in `muted`, which also say when the reference image could not be kept or the Project is open in another tab.
+   - Failed: `danger`; a press on the icon tries again.
+   - **Approved, not yet in the app (ticket 0323):** the cloud state, `cloud` in `accent-strong` when saved there and `cloud-off` in `faint` when not signed in. Its words wait in [`copy/panels.md`](../../copy/panels.md). Until cloud sync there is no cloud icon.
+2. **Project file line:** the panel's one `primary` button, **Save Project file**, and, only where the browser can link a file, **Save Project file as…** (ADR 0090). At the right the file's own state, a check or a cross, with the rest in its Tooltip (SaveStates card). It is the action the save ring and Ctrl/Cmd+S run; only this panel words it Save, since its head is about saving.
+3. **Name:** one line, the whole name in a Tooltip, with a pencil that edits it in place.
+4. **Huge-Project warning,** only with a layer over 250,000 beads: one quiet row with an Info button that says how to move a part out through the Shelf.
 
-1. **Title line:** `project` in the `label` style at the left, as a section header (no colon: a key before its value takes one, a section header never does, `writing.md`); at the right the save state written out in `small` (12/15 500, right-aligned, wrapping rather than pushing the icon out) with a 24px icon after it, 4px apart, the words a polite live region (ticket 0858: the state was an icon alone, its words only on hover or a long press):
-   - **Local:** Saved: `check` and the words in `accent-strong`, "Saved in this browser". Unsaved changes: a 5.5px `accent-strong` dot in the icon's place and the words in `muted`, "Not saved yet" (or, while the device won't keep the reference image's picture, "Reference image not saved in this browser"; while the Project is open in another tab, "Open in another tab: not saved here", ticket 0937). Failed: `danger` `warning` and the words "Not saved. {reason}", and a press on the icon tries again. The floppy (`save`) is never the state: it is the Export Project file action (SaveStates card).
-   - **Cloud:** `cloud` in `accent-strong`, "Saved in openbeads cloud"; not signed in, `cloud-off` in `faint`, "Not in openbeads cloud: sign in to sync". The cloud icon is shown only once the app has cloud sync; until then the title line holds the local icon alone.
-2. **`project name:`** (`label` style) and the Project's name (Inter 600 16/24, one line, ellipsis, the whole name in a Tooltip on hover and on focus; ticket 1343) with a 24px **pencil**. The pencil turns the name into a TextField in place, placeholder "Project name", with Save (check) and Cancel (×) beside it and a counter "n/40" in `meta` under it from 30 characters on (TextField card, ticket 0854). Enter or a press outside saves (the press is swallowed, so the panel stays open on the new name), Escape and × cancel; Save is disabled and the field gets the `danger` edge with "A Project needs a name." while empty. A name left as it was is kept whole, even one longer than 40 that came in with a file; changed and still too long, it is refused with "Use 40 characters or fewer." Rename is saved at once and is not part of Undo.
-2a. **Huge-Project warning** (approved 2026-12-06, in the app with ticket 1317; ticket 1312, ProjectsLibrary card): on a Project with a layer over 250,000 beads, one quiet row under the name: `warning` + "Over 250,000 beads in a layer" (`small`, `muted`) and an Info button whose Tooltip says "A layer has over 250,000 beads, so Fill and piece counts don't work there. Select a part of up to 40,000 beads, add it to the Shelf and use Make Project there to move it out."
-3. **No maker line any more** (ticket 1210): the Project's Name on exports is a row of the Export panel, under "Saves as" (ExportPanel and NameOnExports cards); the margin's pencil still edits the same name. The head holds the title line and the Project's name.
-4. No Technique here any more (ticket 0670): each layer's Technique is in its own Layer settings, the Canvas's in the canvas section below, the Frame's in its title block. The one Technique control that changed the Frame's when there was one, else the Canvas's, is gone. The name is the section New Project shares (NewPatternForm card), which still asks for the maker's name too.
+The floppy (`save`) is the action of saving a file, never the state.
 
-## Frames (approved 2026-11-24, ticket 1221 option 1A; built by ticket 1222)
+## Sections
 
-With the Frame panel retired (spec 1214), the Frames come into the Project panel, right after the name and before the sections below. Nothing else of a Frame is here: its size, Beads needed and tools are on its sheet's ··· popover (MarginSheet card).
+1. **add a frame:** Frame from starter (›, StarterGallery card), Fit a Frame to the drawing, Drag a Frame. Open with no Frame, folded once there is one. At the Frame limit all three are disabled and a line says why. A Frame never lands on another or in its margin.
+2. **frames,** only with a Frame: open with one, folded from two, so the panel stays short. A still row for each, in the order made: picture, name, its Technique and size, or a Custom frame's shape and first setting. The row does not press. At its end, always shown, are **Show this Frame** (the panel stays), **Export this Frame…** and **Remove Frame…** (`danger`; both close the panel first). The rest of a Frame is on its sheet (MarginSheet card).
+3. **canvas:** the Canvas's Layer settings (LayerSettings card), Background included. They change at any time, with a Frame and once Row progress has started. With a Frame the header says it sets what is outside the Frame.
+4. **reference image:** the one picture to bead over (ReferenceImage card). Show and hide is the strip's button, not repeated here.
+5. **The Project's own rows,** with no title and no fold:
+   - **Colors used,** shown as "Beads needed": the colors of the Canvas and every Frame together, sketches and copies too, where a Frame's Beads needed counts that Frame's beads to buy. Folded, it shows the total; with no bead there is no row. Each layer is weighed at its own Bead; one color with no weight leaves the total without grams. Unfolded, it is the shared table with Replace color (BeadsTable and ReplaceColor cards).
+   - **Export settings** unfolds Name on exports and the export's settings, and no export button: a Frame is exported from its row above. Folded each time the panel opens, kept nowhere.
+   - **Clear all beads** (`danger`) empties every bead and turns Row progress off, after a question, in one Undo step. The Project stays.
+   - **Delete Project** (`danger`) asks nothing: it goes to Recently deleted with an Undo toast, and the most recently updated other Project opens, or the empty Canvas.
 
-1. **add a frame** (PanelSection): Frame from starter (`frame`, ›, the Starter gallery as a Subpanel), Fit a Frame to the drawing, Drag a Frame (`select`), the same actions and disabled reasons as today. **Open with no Frame,** with the line "A Frame sets the size, the exports and Beads needed." over the three; **folded once there is one.** At 4 Frames the three are disabled and the line "A Project holds up to 4 Frames." says why. A Frame drawn, fitted or moved never lands in or over another Frame or its Keep-out margin (spec 1214, Frames never meet).
-2. **frames** (PanelSection, ticket 1250), only with a Frame. **Open while there is one Frame; folded once there are two or more** (`>` opens it). In it one PanelListRow per Frame, in the order they were made, with no fold of its own: the Frame's picture (its beads on the board color, as a Project's in the Projects library, 44px), its name, and under it the Technique and size ("Peyote · 11 × 100"). The row itself does not press. At its end, **always shown**, three plain icon buttons, each with a Tooltip of its name: **Show this Frame** (`fit`, brings it into view, the panel staying), **Export this Frame…** (`export`, opens Export with this Frame picked) and **Remove Frame…** (`delete`, `danger`; the Remove Frame dialog: Remove, Remove and copy, Cancel). A screen reader hears the Frame's name after each. On touch each button is `touch-target` square. Each is a second trigger of an action the sheet already has, with no code path of its own.
+## Behavior
 
-## Sections (PanelSection, in this order)
+- **Editing a line in place** (the name; the maker's name elsewhere): the pencil swaps the words for a TextField with Save and Cancel, and a counter near the limit. Enter or a press outside saves, and that press does nothing else; Escape or × cancels. Empty is refused. A name left as it was is kept whole, even one over the limit that came in with a file; changed and still too long, it is refused.
+- A rename is saved at once and is not an Undo step.
 
-1. **canvas** the Canvas's Layer settings (LayerSettings card, ticket 0670): its Technique and settings, its Bead (heading, Brand, Type and Size) and its Background, saved with the Project (CanvasBackground card). They change any time, with a Frame and once Row progress has started. A Bead picked here asks Replace bead? for the Canvas (ConfirmDialogs card). Collapsed summary: "Loom · Miyuki Delica 11/0". The old bead section is folded into it. With a Frame on the Canvas its header reads "Canvas, outside the Frame" (ticket 0935, UX-018), so it is plain which layer it sets; with none, "Canvas". Its Technique row carries nothing of the Frame. A change of its Technique or Bead that leaves the Frame on another says so in the Frame stays toast (Message card).
-2. **reference image** (ticket 0790, ReferenceImage card): the Project's one picture to bead over: Add reference image with none; with one its row (thumbnail, file name, stored size), Opacity in four steps (25, 50, 75, 100%), Replace image and Remove image (`danger`). Formats and limits behind an Info button. Show and hide is the Canvas strip's Reference image button, not repeated here. Folded summary: "50% · shown" or "50% · hidden".
-3. **The Project file line** (ticket 1343), in the head under the title line, in place of the file-state row and its save-reminder icon: at the left the accent **Save Project file** Button (`primary`, `save`, key `Ctrl/Cmd+S`) and, where the browser can link a file, a **Save Project file as…** icon button (`export`, key `Ctrl/Cmd+Shift+S`); at the right "Saved on this device" with its tick or cross. The button's Tooltip says the last file's name (the Linked file's, else the last Project file of this Project saved on this device by any route, else `.openbeads`) and the Beads since last file. It is the Export Project file action the save ring and Ctrl/Cmd+S also run; only this panel words it Save, as its head is about saving (ticket 1373). Its first press asks where to save and links that file, later presses write into it; Save as always asks and links the new file. Elsewhere Save is a download and Save as is hidden (ADR 0090, ticket 0796). Every export names its file in the one saved-file toast, and where it went (Message card), and sets the Project's Beads since last file to 0 and hides the ring (SaveReminder card).
-4. **The Project's own rows** sit under the sections with no title and no fold: always showing, never collapsible. First **Colors used** (ticket 1470; below), then **Export settings** (`settings`, with a section header's fold mark, which turns down when unfolded; `aria-expanded`; ticket 1058). A press unfolds, right under it, **Name on exports** and the **Export settings** fold (quality and switches; ExportPanel card) and nothing else: no PNG, PDF, Motif or Project button, no "Saves as", no Frame dropdown. Exporting a Frame from here is the Frames section's "Export this Frame…". The row is folded every time the panel opens and kept nowhere (ticket 0932). Last **Clear all beads** (`erase`, `danger`) and **Delete Project** (`delete`, `danger`), as PanelItems. Clear all beads is the app's existing Clear: every bead of this canvas emptied and Row progress off, behind its usual confirmation, one Undo step; the Project stays.
+## Sizes and input
 
-Not here any more: an export section of its own heading the panel (ticket 0956: its Picture and Printable chart rows only opened the Export panel, while the rows of the same names elsewhere save; since ticket 1058 the rows under Export save, and the Project file still stands under no export heading), the size estimate and Beads needed (in a Frame's ··· popover), the Save Project button (saving is automatic; the head shows its state), the Project's one Technique control and the bead section (the Canvas's Layer settings, ticket 0670).
+The Frame rows' buttons are `touch-target` square on a coarse pointer.
 
-## Colors used (ticket 1470)
+## Accessibility
 
-The colors the Project's beads have, on the Canvas and in every Frame together, each with its count and grams, and Replace color on each (ReplaceColor card). It is not a Frame's Beads needed, which counts one Frame's beads to buy: it counts sketches and copies too.
-
-- **The row:** right above Export settings, a PanelItem: `palette` icon, "Beads needed" (the list is called Colors used in these docs), the total at the end ("978 · ≈ 10.6 g"; `label`, `muted`), then the fold mark, turning down when open (`aria-expanded`). Folded at first; with no bead painted there is no row.
-- **Open:** under it, the shared table (BeadsTable card), most used first. The panel scrolls.
-- **Total (ticket 1492):** the table's own. Each layer's beads are weighed at that layer's own Bead. A color with a bead of a Bead with no weight has no grams, and then the total has none and no Info.
-- The panel stays open while the strip is, ending above it, and the pressed row shows old, arrow, new (BeadsTable card).
-
-## Delete
-
-- Delete Project asks nothing (ticket 1318): the Project goes to Recently deleted with the toast "“{name}” moved to Recently deleted." and Undo (its tooltip: "Move this Project to Recently deleted."). The most recently updated other Project opens, or the empty Canvas.
-
-## Keyboard and screen readers
-
-- Arrows move through the items and buttons; Tab and Shift+Tab wrap inside the panel, as in the Menu (ticket 0939); focus returns to the Project button, which shows the open Project's name (CanvasStrip card, ticket 0858). Escape first closes an open picker, then ends a rename or a maker's name edit (focus back on its pencil), and only then closes the panel. A question asked from a row (Clear all beads, Delete) starts on Cancel and gives focus back to the Project button.
-- The pencils are named for what they edit ("Rename Moth", "Change the maker's name"); each section is a named group; the save state is a polite live region, so "Not saved" is announced.
-
-## Copy
-
-English: Project, name:, maker:, reference image (its copy is the ReferenceImage card's), Saved in this browser, Not saved yet, Saved in openbeads cloud, Not in openbeads cloud: sign in to sync, Add your name for exports, Technique, Drop, Bead, Save Project file, Save Project file as…, Export (the Canvas strip's Export button's word), Clear all beads, Delete Project. Russian: `src/i18n/ru`; the cloud words, not yet in the app, in `copy/panels.md`.
-
-Hand-written from spec 0440, the Menu and Project mockups and the ticket 0553 canvas; static rendition.
+- The save state is a polite live region, so a failed save is announced.
+- A pencil and a Frame's buttons are named for what they act on.
+- Escape closes an open picker first, then ends an edit (focus back on its pencil), then closes the panel. Focus returns to the Project button, also after a question asked from a row.
