@@ -15,10 +15,13 @@ describe('one heavy run at a time (ticket 1524)', () => {
     spawnSync('git', ['init', '-q', join(folder, name)])
     return join(folder, name)
   }
+  // What a run is given is Node, never `bash -c`: a path built into a shell's text is a code-scanning alert.
+  const node = process.execPath
+  const holding = "const fs = require('node:fs'); const mark = process.argv[1]; fs.writeFileSync(mark, ''); setInterval(() => fs.existsSync(mark + '.end') && process.exit(0), 50)"
   /** A run in `cwd` that says it began by making `name`, and ends when `name`.end exists. */
   const hold = (cwd: string, name: string) => {
     const mark = join(folder, name)
-    const child = spawn('bash', [script, 'bash', '-c', `touch "${mark}"; until [ -e "${mark}.end" ]; do sleep 0.05; done`], { cwd, env: env(), stdio: ['ignore', 'ignore', 'pipe'] })
+    const child = spawn('bash', [script, node, '-e', holding, mark], { cwd, env: env(), stdio: ['ignore', 'ignore', 'pipe'] })
     started.push(child)
     let said = ''
     child.stderr!.on('data', (data: Buffer) => (said += data.toString()))
@@ -39,11 +42,11 @@ describe('one heavy run at a time (ticket 1524)', () => {
     const first = hold(worktree('one'), 'first')
     await until(() => expect(first.began()).toBe(true))
     const second = hold(worktree('two'), 'second')
-    await until(() => expect(second.said()).toMatch(/waiting for its turn: .*one runs bash/))
+    await until(() => expect(second.said()).toContain(`one runs ${node} -e`))
     expect(second.began()).toBe(false)
     first.end()
     await until(() => expect(second.began()).toBe(true))
-    expect(readFileSync(join(folder, 'lock'), 'utf8')).toMatch(/two runs bash/)
+    expect(readFileSync(join(folder, 'lock'), 'utf8')).toContain(`two runs ${node} -e`)
     second.end()
   })
 
@@ -67,7 +70,7 @@ describe('one heavy run at a time (ticket 1524)', () => {
   })
 
   it("passes on the command's exit code, and tells what it starts that the lock is held", () => {
-    const run = spawnSync('bash', [script, 'bash', '-c', 'echo "$BD_HEAVY_RUN"; exit 7'], { cwd: worktree('one'), env: env(), encoding: 'utf8' })
+    const run = spawnSync('bash', [script, node, '-e', 'console.log(process.env.BD_HEAVY_RUN); process.exit(7)'], { cwd: worktree('one'), env: env(), encoding: 'utf8' })
     expect(run.stdout.trim()).toBe('1')
     expect(run.status).toBe(7)
   })
