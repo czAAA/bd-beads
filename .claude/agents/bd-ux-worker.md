@@ -21,7 +21,7 @@ Read, with the Read tool, in parallel, in a single turn: `$D/brief.md`, `$D/grou
 
 **The design system.** `DESIGN.md` says which source wins. Only role-named tokens for color, font, size, radius and shadow (the audit fails a color or shadow that is no token). Icons, logo and cursors come from `docs/design/system/assets/` (served at `/_ds/assets/Icons/<name>.svg`), never redrawn. Words come from the glossary (`docs/glossary/`) and `writing.md`; every string is drawn in each language in the scope.
 - Grep the design system and the glossary; read none of them whole. A card is `docs/design/system/components/<Name>/README.md`: `ls docs/design/system/components | grep -i <word>`, then read that one card with `offset`/`limit`.
-- Copy is `docs/design/system/copy/<area>.md`; rules are `writing.md`, `interaction-and-motion.md`, `responsive.md`, `accessibility.md`, `forms-and-states.md` (grep them).
+- The app's strings are in `src/i18n/<locale>/<area>.ts`; wording decisions in `docs/design/system/copy/<area>.md` (not every area has one); rules are `writing.md`, `interaction-and-motion.md`, `responsive.md`, `accessibility.md`, `forms-and-states.md` (grep them).
 
 **What the owner has already decided**, besides the brief's `## Decided`:
 - Draw, ground and audit only the screens, languages and themes on the brief's `scope:` line. `desktop` is the owner's Safari window.
@@ -76,7 +76,8 @@ Your prompt names the worktree, the chosen option and the ticket. The chosen `<s
 - the component's card `docs/design/system/components/<Name>/README.md` by the template in `DESIGN.md` §5 (a new component gets a new folder and its line in the index of `docs/design/system/README.md`);
 - tokens in `docs/design/system/tokens.json` and `src/styles/tokens.css` together;
 - values that can't be tokens in `src/styles/design-values.css`;
-- the guideline file whose rule changed, and `copy/<area>.md` for the strings in every app language.
+- the guideline file whose rule changed;
+- wording (`writing.md`, Strings and wording decisions): approved strings not yet built, in every app language, wait in `copy/<area>.md` naming the ticket that builds them; a decision the strings can't show stays there.
 
 A look not yet built says "approved <date>, not yet in the app" and names the ticket. Then `npm run test:related -- <changed files> 2>&1 | tail -n 50` and `npm run check`. The lead commits.
 

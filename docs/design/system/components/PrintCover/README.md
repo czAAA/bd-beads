@@ -47,7 +47,7 @@ Measures are on the A4 page. The bottom line is the page's height less `print-ma
 - **The code's look, "strung rows"**: dark modules side by side in a row join into one strand, 0.88 of a module tall with round ends, in `ink`; nothing joins downward. The corner squares are 7 × 7 modules with radius 2, `paper` 5 × 5 with radius 1.2, a bead 3 × 3 with radius 1, the squares and the bead in `accent-strong`. No "scan to open".
 - **The logo in the middle**: the X1 mark in `accent`, 8 modules (5 mm) wide, centred, stroke 4.2 of 48. The cleared cells are the middle 9 × 9 modules less the first and last of the bottom row (79 cells). Strands end at the cleared cells.
 - **PDF and PNG**: in the PDF the code and the logo are vector, and link annotations lie over "openbeads.com" and the whole code, both to `https://openbeads.com`. The PNG has no links. Picture saves the same footer (PngExport card), its page number "1 / 1". Both stay in color in Black and white.
-- **Strings** (copy/print.md): "Made with" / "Сделано в"; the tag / "Бесплатный редактор схем для бисера.". The address is never translated. The language is the app's, as the date's is.
+- **Strings** (`src/i18n/<locale>/print.ts`): "Made with" / "Сделано в"; the tag / "Бесплатный редактор схем для бисера.". The address is never translated. The language is the app's, as the date's is.
 - **Longest**: "Nov 24, 2026 · 14:35", "12 / 12", and the tag and "Made with" in every language each fit on one line.
 - **Turned down**: square beads, round beads, a smaller logo, a ruled line under the name, the words beside the code.
 - No watermark: the address is never on the board, the piece or the title block.

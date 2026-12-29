@@ -7,7 +7,7 @@ piece), and one page per article.
 Approved 2026-12-17 (option D, Academy site, with the stage bead 3A; design ticket 1391). In the app (ticket 1392) are
 its addresses, the strip, the index (1394), search (1395), the article page (1396) and the demo (1397, 1417), on dev
 only until it launches (1402). Drawn at iPad landscape (1366 × 1024), dark, English; other sizes follow
-`responsive.md`, the other themes follow the tokens. Strings: [`copy/academy.md`](../../copy/academy.md).
+`responsive.md`, the other themes follow the tokens. Strings: `src/i18n/<locale>/academy.ts`.
 
 ## Where it lives
 

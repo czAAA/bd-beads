@@ -2,7 +2,7 @@
 
 The Frame's keep-out margin drawn as a sheet of drafting paper: its own color and inner border, who the Frame is and its tools in the top band, what weaving reads and Row progress along the foot, and the Frame's rulers. Every Frame carries its own sheet, all of it, and each control on it acts on its own Frame. It replaces the flat margin and the gutter controls of the Frame card: nothing of the Frame is drawn outside its sheet except the size Tooltip.
 
-This card says what the sheet is now. Code comments name earlier rounds (drafting sheet, Calmer sheet, ticket numbers); their history is in git. Design canvases: `../bd-beads-ux/keep-out-margin/` and those linked on tickets 0655, 1168, 1276, 1289 and 1497 in the private docs repo. Copy: `copy/frame.md`.
+This card says what the sheet is now. Code comments name earlier rounds (drafting sheet, Calmer sheet, ticket numbers); their history is in git. Design canvases: `../bd-beads-ux/keep-out-margin/` and those linked on tickets 0655, 1168, 1276, 1289 and 1497 in the private docs repo. Copy: `src/i18n/<locale>/frame.ts`.
 
 Every control here is a second trigger or the only trigger of a registry action, with its name, Tooltip, key and disabled reason, and no code path of its own.
 

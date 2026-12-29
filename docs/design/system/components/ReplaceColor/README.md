@@ -85,7 +85,7 @@ The values are in `design-values.css`; the renderer holds its own copy (`src/ren
 
 ## Copy
 
-`copy/colors.md` (the menu), `copy/panels.md` (Colors used and the column headings), `copy/tools.md` (the ring and the Selection bar). Never "recolor", "swap color" or "change color"; Replace Bead is another action.
+`src/i18n/<locale>/colors.ts` (the menu), `src/i18n/<locale>/panels.ts` (Colors used and the column headings), `src/i18n/<locale>/tools.ts` (the ring and the Selection bar). Never "recolor", "swap color" or "change color"; Replace Bead is another action.
 
 On a phone it is not designed; it only has to keep working there: under 640px the color row takes a line of its own under the heading. Light and high contrast follow the same rules by their tokens.
 

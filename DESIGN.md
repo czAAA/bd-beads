@@ -46,7 +46,7 @@ Paths are under [`docs/design/system/`](docs/design/system/README.md).
 | Contrast, never color alone, text size, keyboard, screen readers, stacking order | [`accessibility.md`](docs/design/system/accessibility.md) |
 | PDF and PNG exports | [`printed-output.md`](docs/design/system/printed-output.md) |
 | Voice, sentence patterns, glossary, numbers and units | [`writing.md`](docs/design/system/writing.md) |
-| Wording decisions, one file per area of `src/i18n/en/` | [`copy/`](docs/design/system/copy) |
+| Wording decisions, by area of `src/i18n/en/` | [`copy/`](docs/design/system/copy) |
 | How icons are drawn, and their sizes | [`assets/Icons/`](docs/design/system/assets/Icons/README.md) |
 | Logo and app icons | [`assets/Logos/`](docs/design/system/assets/Logos/README.md) |
 | The canvas pointer of each tool | [`assets/Cursors/`](docs/design/system/assets/Cursors/README.md) |

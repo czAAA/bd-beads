@@ -34,7 +34,7 @@ The export section, one component wherever it shows, under the title line. With 
 - While an export runs the buttons and the slider are disabled and the LoadingState line shows, as elsewhere.
 - Once the file is handed over, the saved-file toast names it ("Saved to Downloads: sunflower.png", Message card) and starts 8px under this panel, never over its rows (ticket 0859), on a phone too.
 - Letters is the title block's switch only.
-- **The file name says which switches are on** (ticket 1096). After `{project}-{frame}-{maker}` the PDF's name takes, for each print switch that is on and in the panel's order, an underscore and the switch's file word (`copy/frame.md`, in the app's language): `peacock-cuff-ada-lind_large-beads_word-chart.pdf`. With every switch off it is the name it had before. The picture's name takes no word. Cover page's word comes first, `_cover`, so the name at first is `peacock-cuff-ada-lind_cover.pdf`. Black and white's, `_black-and-white`, comes after it.
+- **The file name says which switches are on** (ticket 1096). After `{project}-{frame}-{maker}` the PDF's name takes, for each print switch that is on and in the panel's order, an underscore and the switch's file word (`src/i18n/<locale>/frame.ts`, in the app's language): `peacock-cuff-ada-lind_large-beads_word-chart.pdf`. With every switch off it is the name it had before. The picture's name takes no word. Cover page's word comes first, `_cover`, so the name at first is `peacock-cuff-ada-lind_cover.pdf`. Black and white's, `_black-and-white`, comes after it.
 - **A "Saves as" line** right under the buttons (ticket 1121; ticket 1096 had it under the last switch): "Saves as" in `meta-small` `muted`, then the PDF's file name as it will be, in DM Mono (`meta`) `ink`, breaking anywhere so a long name wraps inside the panel. It changes at once with each switch. The saved-file toast names the same file.
   - **Its pencil renames the file** (`pencil`, Tooltip "Name this export yourself. …", name "Rename the file"), the ProjectPanel card's line edited in place: a TextField with Save and Cancel, Enter or a press outside saves, Escape cancels. A typed name is saved exactly as typed, ending in `.pdf` once and with the signs a file name cannot hold (`\ / : * ? " < > |`) turned into dashes; no switch adds its word to it while it stands. An emptied name brings the made name back. It is kept nowhere: it lives while the panel's rows are shown and is forgotten once the panel closes. It names the PDF only; the picture keeps its made name.
 
@@ -45,7 +45,7 @@ The Canvas strip's Export button, a Frame's sheet's Export button and the Select
 - **The Selection bar's Export** (`export` icon, Tooltip "Export", ContextBar card): the panel hangs 4px under that button (under the bar's "…" where the bar folded the button away). Its first line says what it exports, in the title line's style: "Exporting the Selection · 24×18" (columns × rows, in beads) instead of "export · {name}".
 - **What it exports:** any Selection, a Select rectangle, a Piece shape or Select all, on the Canvas or in the Frame, with or without a Frame. A Piece exports only its own beads in its bounding rectangle. A Selection over the Frame's edge exports only its own layer, as Copy and Fill act on it. The Picture, the Printable chart, Beads needed, the Word chart and the Cover page cover the Selection only. A Selection on a Custom frame is held back (the button is disabled with its reason).
 - **Rows and numbers:** in the Frame the chart keeps the Frame's weaving order and the Frame's row and ruler numbers (a Selection over rows 12-20 prints 12…20, as the full chart does); finished rows are not marked. On the Canvas the chart takes the way the Technique is woven and counts from 1 at its top-left as seen. Peyote and brick stitch snap the rectangle outward as Frame from Selection does, silently, the added rows empty, so `Rows 1&2` holds.
-- **File name:** `{project}-{frame}-{maker}` with `part` (`copy/frame.md`), in the `{frame}` place; the switch words follow.
+- **File name:** `{project}-{frame}-{maker}` with `part` (`src/i18n/<locale>/frame.ts`), in the `{frame}` place; the switch words follow.
 - **Life:** it closes when the Selection is dropped or the tool changes, and stays open, its page count and "Saves as" following, while the Selection is moved or resized (a press on the canvas or the bar leaves it open).
 - Left out on purpose: Row progress on a part chart.
 
@@ -55,7 +55,7 @@ Signed off by the owner on 2026-11-19 (ticket 1123). The Chart border switch of 
 
 - **One more switch, Empty grid**, right after Cover page and Black and white (ticket 1096), so the order is Cover page, Black and white, Empty grid, Large beads (where it shows), Word chart.
   - **Empty grid** ("What Empty grid does"). A PanelSwitchRow like the others, with its Info button; off at first and remembered on the device like them. Off, an empty position on the PDF's charts and overview is bare paper or bare board; on, it gets its outline and small cross (PrintChartPage card). It adds or removes no page.
-- **Its file word**, `empty-grid` in English (`copy/frame.md`), comes after Cover page's (and Black and white's) in the name, while its switch is on: `peacock-cuff-ada-lind_cover_black-and-white_empty-grid.pdf`.
+- **Its file word**, `empty-grid` in English (`src/i18n/<locale>/frame.ts`), comes after Cover page's (and Black and white's) in the name, while its switch is on: `peacock-cuff-ada-lind_cover_black-and-white_empty-grid.pdf`.
 - While Picture is still page 1 (until ticket 1096's Picture saves the Cover page), the picture is that page, so its chart and overview follow both switches too; their Info bodies don't say so yet, as the Cover page shows no empty positions and that sentence goes once Picture saves it.
 
 The owner agreed to Empty grid's file word and its place after Black and white on 2026-11-19 (ticket 1123).
@@ -74,7 +74,7 @@ The rows are one shared component, ExportRows, which the Project panel's Export 
 
 ## Copy
 
-Every string is the Frame's: Export, Picture, Printable chart, Export quality, Set a Frame around the drawing you want to export., Drag a Frame, Fit a Frame to the drawing. The two switches' names, Info button names and bodies are in `copy/frame.md` (Print choices copy, ticket 0916), in both panels.
+Every string is the Frame's: Export, Picture, Printable chart, Export quality, Set a Frame around the drawing you want to export., Drag a Frame, Fit a Frame to the drawing. The two switches' names, Info button names and bodies are in `src/i18n/<locale>/frame.ts`, in both panels.
 
 ## Acceptance
 
