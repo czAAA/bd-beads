@@ -33,7 +33,7 @@ const { t, locale } = useI18n()
 const layer = computed(() => frameById(props.project, props.frame))
 /** None for a Bead no longer known. */
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
-/** As seen, width first; a Custom frame's too is its beads across and down. */
+/** Always beads, a Custom frame's too, where `frameSizeWords` gives its shape setting. */
 const size = computed(() => {
   if (!layer.value) return ''
   const { columns, rows } = seenSize(layer.value)

@@ -35,6 +35,15 @@ describe("the browser's text size (ticket 0941)", () => {
     expect(inPx).toEqual([])
   })
 
+  it('lists as artwork only rules that still exist', () => {
+    for (const entry of ARTWORK) {
+      const [file, ...selector] = entry.split(' ')
+      expect(stylesOf(resolve(src, file)), entry).toContain(`${selector.join(' ')} {`)
+    }
+  })
+})
+
+describe('the type tokens', () => {
   it('names no font token that no style defines (ticket 1543)', () => {
     const styles = styleFiles(src).map((path) => ({ name: path.slice(src.length + 1), css: stylesOf(path) }))
     const defined = new Set(styles.flatMap(({ css }) => [...css.matchAll(/(--[\w-]+)\s*:/g)].map(([, token]) => token)))
@@ -45,12 +54,5 @@ describe("the browser's text size (ticket 0941)", () => {
         .map((token) => `${name}: ${token}`),
     )
     expect(missing).toEqual([])
-  })
-
-  it('lists as artwork only rules that still exist', () => {
-    for (const entry of ARTWORK) {
-      const [file, ...selector] = entry.split(' ')
-      expect(stylesOf(resolve(src, file)), entry).toContain(`${selector.join(' ')} {`)
-    }
   })
 })
