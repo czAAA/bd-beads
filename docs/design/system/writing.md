@@ -118,7 +118,7 @@ Each noun has one word in each language, in every string: a bead is бісери
 | Measured size | 9.6 × 10.4 cm | 9,6 × 10,4 см | × with spaces, one unit for both sides, cm from 10 mm up (as the app does). The same size reads in the same unit in a panel and on the Canvas: the Frame popover's Estimated size too. Only Replace bead? stays in mm, as it sets two Beads' sizes side by side. |
 | Units | 12 mm · 10 MB | 12 мм · 10 МБ | A no-break space between number and unit. |
 | Weight | ≈ 24 g · 3.9 g | ≈ 24 г · 3,9 г | Grams rounded up to 0.1, trailing .0 dropped, with ≈ where it is an estimate. |
-| Percent | 62% | 62 % | Russian puts a no-break space before %. |
+| Percent | 62% | 62 % | Russian, Ukrainian and Belarusian put a no-break space before %. |
 | Ranges | 2–14 colors | 2–14 цветов | En dash, no spaces. |
 | Dates | Sep 26, 2026 | 26 сент. 2026 г. | `Intl.DateTimeFormat` with the app's language, month short. |
 | Versions | 2.2.0 | 2.2.0 | The bare number, never "v2.2.0", and no word "version" beside it in a toast or a heading. A row labelled Version (the Menu's, the Feedback sheet's) shows it with the build mark, and a Production release's line reads "Release 2.2.0". |

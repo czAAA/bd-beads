@@ -48,6 +48,7 @@ export const colors: ColorsTranslations = {
     wheelLabel: '色相和饱和度',
     wheelValue: '色相 {hue}°，饱和度 {saturation}%',
     brightnessLabel: '亮度',
+    brightnessValue: '{brightness}%',
     hexLabel: '十六进制颜色',
     hexInvalid: '请输入类似 #1a2b3c 的颜色。',
     previewLabel: '新颜色',

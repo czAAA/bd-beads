@@ -137,4 +137,5 @@ colors per Article.
 - The search field is labelled, and the number of results is announced while searching.
 - The bar's roles, names and keys are the ProgressBar card's.
 - An Article shown in English on another language's page has `lang="en"`.
+- A demo's figure is named for what it shows, in the page's language (`academy.demos` in `src/i18n`), no two alike; a new demo adds its name in every language.
 - Every Drawing is [decoration](../../accessibility.md#screen-readers).

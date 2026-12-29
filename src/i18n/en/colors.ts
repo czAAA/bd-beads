@@ -54,6 +54,7 @@ export const colors = {
     /** {hue} is in degrees. */
     wheelValue: 'hue {hue}°, saturation {saturation}%',
     brightnessLabel: 'Brightness',
+    brightnessValue: '{brightness}%',
     hexLabel: 'Hex color',
     hexInvalid: 'Enter a color like #1a2b3c.',
     previewLabel: 'New color',

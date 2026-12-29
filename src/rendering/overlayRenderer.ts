@@ -1,8 +1,7 @@
 import { isFrameLayer, type FrameRef, type GridPosition, type PreviewCell } from '../domain/grid'
-import { describeWeave, type Technique, type Weave } from '../domain/weave'
+import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import { MARGIN } from '../domain/margin'
 import { inPart } from '../domain/customSelection'
-import { beadRoundness, type BeadCell } from '../domain/weave'
 import type { LayerGeometry } from '../domain/layerGeometry'
 import type { Layer } from '../domain/layers'
 import { frameContains, type Rect, type FrameSheet } from '../domain/canvas'
@@ -50,7 +49,7 @@ const MARKER_CASE_PX = 1
 /** Over whatever the bead holds. */
 const PREVIEW_OPACITY = 0.6
 
-/** Where there is no color to show; the pointer's marker shares it. */
+/** Where there is no color to show. */
 const PREVIEW_OUTLINE_PX = 2
 
 /** Round every counterpart inside the Mirror's Area, over its color or alone. */
@@ -69,23 +68,6 @@ interface HoverPreview {
   color: string | null
 }
 
-/** A share of the bead as drawn. */
-const POINTER_SCALE = 0.9
-
-/** In px on the screen at any zoom, off POINTER_SCALE's size, so the marker reads as the bead's own size inside the
- * hover preview. */
-const POINTER_TRIM_PX = 1
-
-/** `x` and `y` are in the surface's own px. */
-interface BeadPointer {
-  x: number
-  y: number
-  /** The marker is shaped like this layer's beads. The Canvas's when none. */
-  layer?: Layer
-  /** None for the dark outline. */
-  color: string | null
-}
-
 export interface OverlayInput {
   /** Defaults to `rowProgressOn(project, ref)`. */
   rowMarks?: boolean
@@ -98,8 +80,6 @@ export interface OverlayInput {
   /** Without one, the Canvas's `theme`. */
   frameTheme?: ProjectTheme
   preview?: HoverPreview
-  /** Stands for the pointer, with the OS pointer hidden. */
-  pointer?: BeadPointer
   selection?: Selection
   /** Mirror mode's rubber band: drawn in `mirror`, as the Area it makes, not `marker`. */
   marksArea?: boolean
@@ -519,21 +499,6 @@ function outlineBead(context: DrawingContext, bead: BeadRect, color: string, ins
   context.fill('evenodd')
 }
 
-// In the surface's px, so it follows zoom but not rotation; a pen has no CSS cursor, so one marker serves both.
-function drawPointer(context: DrawingContext, technique: Technique, cell: BeadCell | undefined, zoom: number, pixelRatio: number, pointer: BeadPointer, theme: ProjectTheme): void {
-  const size = Math.max(0, CELL_SIZE_PX * zoom * POINTER_SCALE - POINTER_TRIM_PX)
-  const x = pointer.x - size / 2
-  const y = pointer.y - size / 2
-  const radius = bodyCorner(Math.max(0, beadRoundness(technique, cell) * size), size, size, theme)
-
-  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-  if (pointer.color) {
-    fillFaintly(context, { x, y, width: size, height: size, radius }, pointer.color)
-  } else {
-    outlineBead(context, { x, y, width: size, height: size, radius }, theme.outline, PREVIEW_OUTLINE_PX)
-  }
-}
-
 /** In the Frame's own rows and columns, turned with a turned grid as its beads are. */
 function drawFrameSelection(context: DrawingContext, frame: Pick<FrameSheet, 'rows' | 'columns'>, geometry: LayerGeometry, weave: Weave, space: Space, selection: Selection, color: string, view: () => VisiblePositions, origin: GridPosition, theme: ProjectTheme): void {
   context.save()
@@ -932,14 +897,14 @@ function onFrame(frame: FrameSheet | undefined, geometry: LayerGeometry | undefi
 export function renderOverlay(context: DrawingContext, input: OverlayInput): void {
   // The one this surface is, else the first.
   const ref: FrameRef = isFrameLayer(input.layer) ? input.layer : firstFrameId(input.project)
-  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, pointer, rowMarks, letters, counts, order, mirror, mirrorArea, areaSheet, rowMotion, thread, replaceLook, covered = [], layer } = input
+  const { project, region, zoom, pixelRatio = 1, theme = DEFAULT_THEME, frameTheme = theme, space = spaceOf(input.project, false, ref), preview, selection, marksArea = false, rulers, frameEditing, selectionHandles, marginOutline = 0, margin = MARGIN, rowMarks, letters, counts, order, mirror, mirrorArea, areaSheet, rowMotion, thread, replaceLook, covered = [], layer } = input
 
   context.setTransform(1, 0, 0, 1, 0, 0)
   if (!input.over) context.clearRect(0, 0, region.width * pixelRatio, region.height * pixelRatio)
 
   const showRows = rowMarks ?? rowProgressOn(project, ref)
   const ruled = space.open && rulers !== undefined && (frameById(project, ref) !== undefined || Object.keys(beadsOfLayer(project, 'canvas')).length > 0)
-  if (!showRows && !preview && !selection && !ruled && !frameEditing && !pointer && !(marginOutline > 0) && !mirror && !replaceLook) {
+  if (!showRows && !preview && !selection && !ruled && !frameEditing && !(marginOutline > 0) && !mirror && !replaceLook) {
     return
   }
 
@@ -1109,12 +1074,5 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
   }
   if (selection && selectionHandles && space.open && ownsLayer(ownLayer) && selectionHasHandles(selection)) {
     drawAreaCorners(context, { ...selectionHandles, box: selectionHandles.surface.areaBox(selectionFrame(selection), ownLayer), outset, pixelRatio, theme, color: selectionColor, tooltip: sized(selectionHandles) })
-  }
-  // The marker is in the Canvas's drawing's px: one Frame's surface draws it for every Frame, in that Frame's Bead.
-  if (pointer && (isFrameLayer(pointer.layer) ? ofFrame : ofCanvas || !space.open)) {
-    const on: FrameRef = isFrameLayer(pointer.layer) && frameById(project, pointer.layer) ? pointer.layer : ref
-    const pointerWeave = isFrameLayer(pointer.layer) ? frameWeave(project, on) : canvasWeaveOf
-    const scaled = isFrameLayer(pointer.layer) && space.open ? frameScale(project, on) : 1
-    drawPointer(context, pointerWeave.technique, pointerWeave.cell, zoom * scaled, pixelRatio, pointer, shapesOf(theme, zoom * scaled * pixelRatio))
   }
 }

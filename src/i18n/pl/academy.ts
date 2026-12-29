@@ -16,7 +16,12 @@ export const academy: AcademyTranslations = {
     minRead: '{count} min czytania',
     allTechniques: 'Wszystkie',
     stageLabel: '{stage}, {count}',
-    demo: 'Demo',
+    demos: {
+      'peyote-bracelet': 'Demo: bransoletka peyote',
+      'draw-frame-export': 'Demo: rysunek, ramka, eksport',
+      'row-done': 'Demo: „Rząd gotowy”, rząd po rzędzie',
+      'keep-your-place': 'Demo: do następnego rzędu i z powrotem',
+    },
     pause: 'Pauza',
     play: 'Odtwórz',
     openFromHere: 'Otwórz edytor stąd',

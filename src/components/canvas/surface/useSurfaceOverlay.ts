@@ -108,9 +108,6 @@ export interface SurfaceOverlayDeps {
   /** What a bead the Eraser hovers fades toward on the Frame. */
   frameTheme: Ref<ProjectTheme>
   marksShown: Ref<boolean>
-  markerAt: Ref<{ x: number; y: number; layer: ViewLayer; screen: { x: number; y: number } } | undefined>
-  /** In a Frame's own drawing, where that is not the Canvas's. */
-  markerIn: (frame: FrameId, marker: { screen: { x: number; y: number } }) => { x: number; y: number } | undefined
   framing: Ref<boolean>
   /** A finger's handles are the larger ones. */
   touchInput: Ref<boolean>
@@ -129,7 +126,7 @@ export interface SurfaceOverlayDeps {
 }
 
 export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
-  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, markerAt, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, threadOf, markerIn, others, held } = deps
+  const { layer, props, canvas: canvasEl, size, space, surface, rulers, theme, frameTheme, marksShown, framing, touchInput, hotHandle, hotFrame, hotAreaHandle, marginOpacity, rowMotion, rowMotionOf, threadOf, others, held } = deps
 
   /** A stepper or a key has just changed the Frame's size: the size tooltip shows then too. */
   const sizeFlash = ref(false)
@@ -159,18 +156,6 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
     return { touch: touchInput.value, tooltip: sizeShown.value ? (props.frameTooltips?.[frame] ?? '') : '', hot: hotFrame.value === frame ? hotHandle.value : undefined }
   }
 
-  /** On the Frame the pointer is over, at its point in that Frame's own drawing, so a turned Frame's is where the
-   * pointer is. */
-  function pointerOn(frame?: FrameId) {
-    const { tools } = props
-    const marker = markerAt.value
-    if (!marker || tools.tool || tools.moves || tools.markerHidden || tools.picking || tools.selects) return undefined
-    const wanted = frame ?? toValue(layer)
-    if (marker.layer !== wanted) return undefined
-    const at = wanted === 'canvas' ? marker : markerIn(wanted as FrameId, marker)
-    return at && { ...at, layer: marker.layer, color: props.previewColor ?? null }
-  }
-
   function drawOverlay(): void {
     const canvas = canvasEl.value
     if (!canvas || size.value.width === 0 || size.value.height === 0) {
@@ -197,7 +182,6 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
         letters: shownLetters(props.project, ofFrame),
         counts: colorCountsOn(props.project, ofFrame),
         order: beadOrderOn(props.project, ofFrame),
-        pointer: pointerOn(),
         // The bead the open Radial toolbox was pressed on keeps the outline, in place of any hover preview.
         preview: props.outlinedCell ? { cells: [props.outlinedCell], color: null } : !tools.picking && (props.previewStamp || (props.previewCells?.length ?? 0) > 0) ? { cells: props.previewCells ?? [], stamp: props.previewStamp, color: props.previewColor ?? null } : undefined,
         selection: props.selection,
@@ -232,7 +216,6 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
           letters: shownLetters(frame.project, frame.ref),
           counts: colorCountsOn(frame.project, frame.ref),
           order: beadOrderOn(frame.project, frame.ref),
-          pointer: pointerOn(frame.ref as FrameId),
           marginOutline: marginOpacity.value,
           frameEditing: editingOf(frame.ref),
           selectionHandles: drawing.selectionHandles && { ...drawing.selectionHandles, surface: frame.surface },
@@ -260,14 +243,11 @@ export function useSurfaceOverlay(deps: SurfaceOverlayDeps): void {
       () => props.previewStamp,
       () => props.previewColor,
       () => props.outlinedCell,
-      markerAt,
       () => props.selection,
       () => props.showRulers,
       marksShown,
       () => props.tools.settingFrame,
       sizeShown,
-      () => props.tools.moves,
-      () => props.tools.markerHidden,
       () => props.tools.selects,
       () => props.tools.marksArea,
       () => props.tools.picking,

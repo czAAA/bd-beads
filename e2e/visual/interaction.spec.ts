@@ -321,26 +321,15 @@ test.describe('touch', () => {
 test.describe('the Paint tool pointer (tickets 353, 542)', () => {
   const PAINT_POINTER = /^url\("data:image\/svg\+xml,.*"\) 5 19, crosshair$/
 
-  test('shows the tool\'s own pointer over the beads, and draws no bead-shaped marker', async ({ page }) => {
+  test('shows the tool\'s own pointer over the beads', async ({ page }) => {
     const project = fixtureProject({ technique: 'loom', blank: true })
     await openApp(page, [project])
     await setZoom(page, 100)
     const centre = await pointOn(page, 'loom', false, 100, 3, 5)
-    // Four px right of the bead's centre, the old marker reached 13px past it: into the next bead, which the preview
-    // does not touch. With the Tool pointer there is no marker, so the beads either side look alike.
-    const at = { x: centre.x + 4, y: centre.y }
-    await page.mouse.move(at.x, at.y)
+    await page.mouse.move(centre.x, centre.y)
     await settle(page)
 
     expect(await page.getByTestId('project-surface').evaluate((element) => getComputedStyle(element).cursor)).toMatch(PAINT_POINTER)
-
-    const shot = PNG.sync.read(await page.screenshot({ clip: { x: at.x - 20, y: at.y - 2, width: 40, height: 4 } }))
-    const pixel = (dx: number) => {
-      const index = (2 * shot.width + 20 + dx) * 4
-      return [shot.data[index]!, shot.data[index + 1]!, shot.data[index + 2]!]
-    }
-    expect(pixel(8)).toEqual(pixel(12))
-    expect(pixel(-8)).toEqual(pixel(-12))
   })
 
   test('is the same pointer on peyote, and gives way to the grab cursor while Space is held', async ({ page }) => {

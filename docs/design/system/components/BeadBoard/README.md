@@ -32,7 +32,7 @@ Light and dark on screen draw what follows. **High contrast, the draft look and 
 - **Why:** a rim fills the whole cell, which on a round bead is the whole star, and it was far louder than the grid beside it.
 - **Accepted price:** the stars make a faint dotted grid, and two touching beads of one color are parted only by corners and light.
 - **The exception:** in the light look a round bead as light as the ground keeps a thin edge in its rim color, else a run of white beads is one white slab.
-- The Cover page and the PNG draw beads the same way. Whatever is laid round or over a bead (outline, shadow, glint, preview, pointer) follows the body drawn.
+- The Cover page and the PNG draw beads the same way. Whatever is laid round or over a bead (outline, shadow, glint, preview) follows the body drawn.
 
 ### Pieces
 

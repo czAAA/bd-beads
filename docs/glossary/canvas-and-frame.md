@@ -151,7 +151,7 @@ _Avoid_: UI scale, browser scale
 
 **Zoom floor**:
 The smallest zoom, 10%, the same on every screen: zoom out, pinch, wheel and Fit all stop there, so a Schema wider or taller than the screen can be seen whole. Fit shows the Frame with its Margin sheet whole, clear of the Tool pill (ticket 0850); a small Frame's sheet it zooms in on until it fills that room one way, up to the largest bead size, 48px a bead (ticket 0964). With no Frame, Fit never goes above 100%. Fit (the button and ⌘0) also puts the Table turn back to 0° first (ticket 1227, spec 1234; a view setting, no Undo step), then it zooms to fit; each layer's own quarter turn stays as it is. An expanded Frame is only refitted, its turns being its own.
-_Avoid_: min zoom, bead-min floor
+_Avoid_: min zoom
 
 **Ruler step**:
 How many beads apart the rulers show a number, chosen from 5, 10, 50, 100 and so on as the smallest that leaves every number clear at the current zoom; the beads between are drawn as Ruler dots. The Ruler step applies from 50% zoom up; below 50% a ruler shows only its first and last numbers, and the beads without a number keep their dots. At every step the first and the last number in view are drawn (ticket 1278), and a stepped number within 2 of the last is left out.

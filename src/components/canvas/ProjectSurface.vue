@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTempla
 import { isFrameLayer, type FrameId, type FrameRef, type GridPosition, type PreviewCell } from '../../domain/grid'
 import { cellUnder } from '../../domain/sheets'
 import { layerAt } from '../../domain/layers'
-import type { Handedness, InputMode } from '../../domain/inputMode'
+import type { InputMode } from '../../domain/inputMode'
 import { frameById, framesOf, layerOf, orientationOf, quarterTurnOf, rowMarksOn, withCanvas, firstFrameId, frameIdOf } from '../../domain/layerRecord'
 import { withFrameCentre, withTableTurned } from '../../domain/framePlacement'
 import { tiltOf } from '../../domain/canvasOrientation'
@@ -74,7 +74,7 @@ const props = withDefaults(defineProps<{
   /** While two fingers twist the Canvas, or it eases onto a quarter turn after them, the drawing is held as it is
    * and turned whole. */
   twist?: TwistPhase
-  /** Absent, no tool is in hand and the bead-shaped marker shows over the beads. */
+  /** Absent, no tool is in hand. */
   tools?: ToolCapabilities
   /** The hovered bead, or a whole copied block under the cursor. */
   previewCells?: PreviewCell[]
@@ -94,8 +94,6 @@ const props = withDefaults(defineProps<{
   label?: string
   /** Absent, every pointer draws. */
   inputMode?: InputMode
-  /** Which hand holds the pen: its marker stands off the tip away from that hand. Right when not given. */
-  handedness?: Handedness
   /** The Pieces' lines go with the rulers; the Frame's line is drawn either way. */
   showRulers?: boolean
   /** While a Paint or Eraser stroke goes on the rulers keep their Pieces. */
@@ -639,10 +637,8 @@ useCarryLayer({ props: canvasLayer.props, canvas: carryEl, size: layerSize, spac
 watch(layerSurface, (view) => emit('surface-view', view), { immediate: true, flush: 'post' })
 const overlayDeps = {
   space, theme, frameTheme, marksShown, oncePerFrame,
-  markerAt: pointer.markerAt, framing: pointer.framing, touchInput: pointer.touchInput, hotHandle: pointer.hotHandle, hotFrame: pointer.hotFrame, hotAreaHandle: pointer.hotAreaHandle, marginOpacity: marginCue.opacity,
+  framing: pointer.framing, touchInput: pointer.touchInput, hotHandle: pointer.hotHandle, hotFrame: pointer.hotFrame, hotAreaHandle: pointer.hotAreaHandle, marginOpacity: marginCue.opacity,
   rowMotion: rowMotion.rowMotion, rowMotionOf: rowMotion.rowMotionOf, threadOf,
-  /** Every layer shares the Table turn. */
-  markerIn: (frame: FrameId, marker: { screen: { x: number; y: number } }) => frameLooks.value.some((look) => look.ref === frame) ? tableView.value.toDrawn(marker.screen) : undefined,
 }
 useSurfaceOverlay({ ...overlayDeps, layer: 'canvas', props: canvasLayer.props, canvas: overlayEl, size: layerSize, surface: layerSurface, rulers: canvasLayer.rulers, others: canvasLayer.others, held: heldLook })
 
@@ -773,12 +769,6 @@ onBeforeUnmount(() => {
   -webkit-user-select: none;
 }
 
-/* The OS pointer is hidden: the overlay draws a bead-shaped marker in its place. */
-.project-surface--over-bead {
-  cursor: none;
-}
-
-/* Wins over the bead marker. */
 .project-surface--refused {
   cursor: not-allowed;
 }

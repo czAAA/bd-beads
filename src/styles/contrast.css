@@ -55,10 +55,6 @@
     background: Highlight;
   }
 
-  html:root .icon-btn-wrap--tool .icon-btn[aria-pressed='true']:not(.icon-btn--accent) {
-    border: 2px solid Highlight;
-  }
-
   html:root .palette-picker__swatch[aria-pressed='true'],
   html:root .replace-strip__swatch[aria-pressed='true'],
   html:root .custom-color-picker--selected {

@@ -20,7 +20,6 @@ Single-ink SVGs, drawn in `ink` because an `<img>` cannot inherit a color. The a
 - `menu` (three lines) is the Menu, `pattern` (a tall board of six beads) the Project panel, `library` (a cabinet of two drawers) the Projects library, `shelf` (books on a board) the Shelf.
 - `palette` is Colors, so Colors and Paint never share a glyph. `frame` (four crossing lines) is every way to set a Frame; `ruler` toggles the Rulers; `hand` is the Hand tool.
 - `device`, `sun`, `moon` and `contrast` are the theme choices, `globe` the language, `more` a "…" menu of what didn't fit.
-- `share`, `sidebar`, `size` and `unlink` are in the set but nothing draws them.
 
 ## Notes on single icons
 

@@ -37,6 +37,8 @@ const { t } = useI18n()
 const rootEl = ref<HTMLElement>()
 const canvasEl = ref<HTMLCanvasElement>()
 
+/** One without a name is left unnamed, which its test fails. */
+const demoName = computed(() => (t.value.academy.demos as Record<string, string | undefined>)[props.name])
 /** A demo with no file shows an empty figure, which its test fails. */
 const kind = computed(() => (demoKind(props.slug, props.name) === 'run' ? 'run' : 'canvas'))
 
@@ -156,7 +158,7 @@ const canOpen = computed(() => (kind.value === 'run' ? !!editor.value : !!source
 </script>
 
 <template>
-  <figure ref="rootEl" class="article-demo" :aria-label="t.academy.demo" data-testid="academy-demo">
+  <figure ref="rootEl" class="article-demo" :aria-label="demoName" data-testid="academy-demo">
     <div class="article-demo__box" :class="{ 'article-demo__box--editor': kind === 'run' }" data-testid="academy-demo-box">
       <div v-if="kind === 'run'" class="article-demo__body article-demo__body--editor" inert data-testid="academy-demo-body">
         <component :is="editorView" v-if="editorView" ref="editor" form :project="ownProject" :prepare="withSeaGlass" />

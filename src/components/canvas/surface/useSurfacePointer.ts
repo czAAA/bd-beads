@@ -8,7 +8,7 @@ import type { TablePoint } from '../../../domain/table'
 import { frameAllows } from '../../../domain/frameShape'
 import { inMargin, mayPlace } from '../../../domain/margin'
 import { isFrameLayer, type FrameId, type GridPosition, type Layer, type PreviewCell, type Rotation } from '../../../domain/grid'
-import { pointerDraws, type Handedness, type InputMode } from '../../../domain/inputMode'
+import { pointerDraws, type InputMode } from '../../../domain/inputMode'
 import { beadColorAt } from '../../../domain/layerBeads'
 import { finishedRowsOfFrames } from '../../../domain/rowProgress'
 import type { Project } from '../../../domain/project'
@@ -88,7 +88,6 @@ export interface SurfacePointerDeps {
     previewColor?: string | null
     selection?: Selection
     inputMode?: InputMode
-    handedness?: Handedness
     /** Counts the Fill presses Fill reach has refused: each shows the not-allowed pointer for a moment. */
     fillRefusals?: number
     mirror?: MirrorSetting
@@ -122,9 +121,6 @@ export interface SurfacePointerDeps {
 const WHEEL_IDLE_MS = 150
 /** Up and left of the hovering Pencil's tip, in px, so the tip does not cover the hot spot. */
 const PEN_POINTER_NUDGE = 2
-/** Up, and to the side away from the writing hand, of a hovering Pencil's tip, in px, clear of the hand resting
- * below and beside it. */
-const PEN_MARKER_OFFSET_PX = 18
 /** In px right of and below the tip: the chip's width with a full hex, until it is measured, and its height, plus
  * the offset. */
 const PICK_CHIP_ROOM = { x: 110, y: 40 }
@@ -148,11 +144,10 @@ type HeldPointer = Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & {
 
 export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size, surface, tableView, frameViewOf, marksShown, refuse: refusePress, underSheet }: SurfacePointerDeps) {
   const handMoves = computed(() => props.tools.moves)
-  const eyedropperShown = computed(() => props.tools.picking && !props.tools.markerHidden && !handMoves.value)
+  const eyedropperShown = computed(() => props.tools.picking && !props.tools.toolPointerHidden && !handMoves.value)
 
   // The surface is one element, so the bead is worked out from the position, and only a change of bead is news.
   // Touch/pen keep implicit capture on the surface.
-  const overBead = ref(false)
   const overRefusedMargin = ref(false)
   const dragging = ref(false)
   const adjusting = ref(false)
@@ -179,22 +174,18 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   /** Not while the eyedropper, Space, a canvas move by another button or the Frame's margin has the pointer. Hand
    * closes its hand while it pans. */
   const toolCursor = computed(() => {
-    const { tool, picking, markerHidden } = props.tools
-    if (!tool || picking || markerHidden || overRefusedMargin.value || fillRefused.value) return undefined
+    const { tool, picking, toolPointerHidden } = props.tools
+    if (!tool || picking || toolPointerHidden || overRefusedMargin.value || fillRefused.value) return undefined
     if (dragging.value && !handMoves.value) return undefined
     return toolPointer(tool, { color: props.previewColor, dragging: dragging.value })
   })
 
-  const surfaceClass = computed(() => {
-    const { tool, picking, selects } = props.tools
-    return {
-      'project-surface--over-bead': overBead.value && !tool && !handMoves.value && !picking && !selects,
-      'project-surface--picking': eyedropperShown.value,
-      'project-surface--refused': (overRefusedMargin.value || fillRefused.value) && !handMoves.value,
-      'project-surface--moving': handMoves.value,
-      'project-surface--dragging': dragging.value,
-    }
-  })
+  const surfaceClass = computed(() => ({
+    'project-surface--picking': eyedropperShown.value,
+    'project-surface--refused': (overRefusedMargin.value || fillRefused.value) && !handMoves.value,
+    'project-surface--moving': handMoves.value,
+    'project-surface--dragging': dragging.value,
+  }))
 
   /** Wins over the cursor classes. */
   const cursorStyle = computed(() =>
@@ -209,8 +200,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
    * tool's (Set Frame, a handle, Space) or the tool is refused (the Frame's margin, also when the canvas moves under
    * a still Pencil). */
   const penPointer = computed(() => {
-    const { tool, picking, markerHidden, settingFrame } = props.tools
-    if (!penAt.value || settingFrame || markerHidden || handleCursor.value || refusesMargin(beadUnder(penAt.value)) || onRefusingSheet(pointInDrawing(penAt.value))) return undefined
+    const { tool, picking, toolPointerHidden, settingFrame } = props.tools
+    if (!penAt.value || settingFrame || toolPointerHidden || handleCursor.value || refusesMargin(beadUnder(penAt.value)) || onRefusingSheet(pointInDrawing(penAt.value))) return undefined
     // The pointer that moves the canvas in the input mode shows the Hand, whatever the tool; the others their own.
     const image = penAt.value.moves ? toolPointerImage('hand')
       : eyedropperShown.value ? EYEDROPPER_IMAGE
@@ -284,43 +275,10 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     return bead !== undefined && finishedRowsOfFrames(props.project)(bead)
   }
 
-  // In px from the surface's top-left, over beads, for a mouse or hovering pen. None with a canvas-moving tool, while
-  // the Frame is set, or for a finger (no hover).
-  const markerAt = ref<{ x: number; y: number; layer: ViewLayer; screen: { x: number; y: number } }>()
-  /** The pointer last seen over the surface draws and hovers: not a finger, not the one the input mode keeps for
-   * moving the canvas. */
-  let hoverDraws = false
-  /** A hovering Pencil's marker stands off the tip so the hand does not cover it. */
-  let hoverPen = false
-
-  /** Asked again when the canvas moves under a still pointer. */
-  function placeMarker(): void {
-    const bead = hoverPoint && hoverDraws && !dragging.value && !framing.value ? beadUnder(hoverPoint) : undefined
-    if (!hoverPoint || !bead || refusesMargin(bead)) {
-      markerAt.value = undefined
-      return
-    }
-    const { x, y } = pointInDrawing(hoverPoint)
-    const offset = hoverPen ? PEN_MARKER_OFFSET_PX : 0
-    const side = props.handedness === 'left' ? 1 : -1
-    const on = pointOnScreen(hoverPoint)
-    // `screen` is where it stands on screen, for a Frame drawn on a drawing of its own to lay it there.
-    markerAt.value = { x: x + side * offset, y: y - offset, layer: layerAt(props.project, bead), screen: { x: on.x + side * offset, y: on.y - offset } }
-  }
-
-  /** Keeps it away until the pointer moves again. */
-  function hideMarker(): void {
-    hoverDraws = false
-    markerAt.value = undefined
-  }
-
   // What is under a still pointer changes when the canvas moves or zooms, or the weaver's row does (Undo, Row
   // progress).
   watch([() => props.project, () => props.zoom, () => props.scroll], () => {
-    placeMarker()
-    if (hoverPoint) {
-      hovered.value = hoversFinishedRow(beadUnder(hoverPoint))
-    }
+    if (hoverPoint) hovered.value = hoversFinishedRow(beadUnder(hoverPoint))
   })
 
   function beadUnder(event: Pick<PointerEvent, 'clientX' | 'clientY'>): GridPosition | undefined {
@@ -499,9 +457,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     dragging.value = true
     lastPoint = { x: from.x, y: from.y }
     lastBead = undefined
-    overBead.value = false
     overRefusedMargin.value = false
-    hideMarker()
   }
 
   /** In the surface's own px from its top-left corner: the Homepage draws its demo larger with CSS zoom. */
@@ -687,7 +643,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       carryGrip = undefined
       gestureLayer = left.layer
     }
-    hideMarker()
     rootEl.value?.setPointerCapture?.(event.pointerId)
     emit('selection-resume', left.kind)
     dragTo(event)
@@ -728,7 +683,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     touchInput.value = event.pointerType === 'touch'
     onPress(event)
     framing.value = true
-    hideMarker()
     rootEl.value?.setPointerCapture?.(event.pointerId)
     gestureLayer = frame
     carryGrip = undefined
@@ -748,7 +702,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     adjusting.value = true
     resizing = false
     selectionAtPress = props.selection
-    hideMarker()
     rootEl.value?.setPointerCapture?.(event.pointerId)
     gestureLayer = layer
     emit('selection-press', { kind: 'inside' }, beginCarry(event, area === 'selection' && !!props.selection?.cells), area)
@@ -802,7 +755,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         framing.value = true
         hotHandle.value = frameHandleUnder(event, touchInput.value, frame)
         hotFrame.value = frame
-        hideMarker()
         rootEl.value?.setPointerCapture?.(event.pointerId)
         gestureLayer = frame
         carryGrip = undefined
@@ -832,7 +784,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         adjusting.value = true
         resizing = target.kind === 'handle'
         hotAreaHandle.value = resizing ? handleIdAt(box, point, touchInput.value, AREA_SHEET_OUTSET) : undefined
-        hideMarker()
         rootEl.value?.setPointerCapture?.(event.pointerId)
         gestureLayer = selectionViewLayer()
         carryGrip = undefined
@@ -861,7 +812,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
     // A ruler number is display-only: the press goes to the active tool at that spot.
     const bead = beadUnder(event)
-    overBead.value = bead !== undefined
     const offShape = !bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event)))
     overRefusedMargin.value = refusesMargin(bead) || offShape
     // A Custom frame's Seams and Off-shape hold no bead: a press there is refused, as on the margin, and so is one on
@@ -972,19 +922,13 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     const bead = beadUnder(event)
     hoverPoint = event.pointerType === 'touch' ? undefined : { clientX: event.clientX, clientY: event.clientY }
     hovered.value = hoverPoint !== undefined && hoversFinishedRow(bead)
-    hoverDraws = hoversFor(event) && !movesCanvas(event)
-    hoverPen = event.pointerType === 'pen'
     // Neither the Hand tool nor the pointer that only moves the canvas changes a bead, so there is nothing to preview.
     if (handMoves.value || movesCanvas(event)) {
-      overBead.value = false
       overRefusedMargin.value = false
-      hideMarker()
       return
     }
 
-    overBead.value = bead !== undefined
     overRefusedMargin.value = refusesMargin(bead) || (!bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event))))
-    placeMarker()
     placePickChip(event, bead)
     if (selectDrag && event.buttons & 1) {
       dragTo(event)
@@ -1067,7 +1011,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     penAt.value = undefined
     hotAreaHandle.value = undefined
     onPointerEnd()
-    hideMarker()
   }
 
   function onPointerLeave(): void {
@@ -1077,10 +1020,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     hovered.value = false
     hoverPoint = undefined
     lastBead = undefined
-    overBead.value = false
     overRefusedMargin.value = false
     pickChip.value = undefined
-    hideMarker()
     emit('hover-end')
   }
 
@@ -1127,7 +1068,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     cursorStyle,
     penPointer,
     pickChip,
-    markerAt,
     framing,
     touchInput,
     hotHandle,

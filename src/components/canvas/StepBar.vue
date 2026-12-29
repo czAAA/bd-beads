@@ -11,21 +11,14 @@ const props = defineProps<{
   /** The page's scroll, in steps (1.4 is four tenths from the second to the third): the fill and the spark follow it
    * between the dots. The step itself when not given. */
   position?: number
-  /** Down for a page whose steps turn vertically (the Homepage), across for one whose steps run along the bar. */
-  arrows?: 'down' | 'across'
-  /** In order; a `disabled` one cannot be jumped to yet. */
-  steps: readonly { id: string; label: string; disabled?: boolean; testid?: string }[]
+  steps: readonly { id: string; label: string }[]
   trackLabel: string
   goTo: (label: string) => string
   backLabel: string
   nextLabel: string
-  /** Why Back is off on the first step, and Next on the last when the page has no `finish`. */
+  /** Why Back is off on the first step, and Next on the last. */
   firstBody: string
   lastBody?: string
-  /** What Next on the last step does, when the page ends in an act (Create Project). */
-  finish?: { label: string; disabled?: boolean; disabledBody?: string; testid: string }
-  /** Why Next is off while the next step is not open yet. */
-  nextDisabledBody?: string
   /** Secondary on a page whose one primary button is another (the Homepage). */
   nextVariant?: 'primary' | 'secondary'
   /** For a page with no canvas box (the Academy's article). */
@@ -33,9 +26,7 @@ const props = defineProps<{
   /** Prefix of the test ids: `<testid>-bar`, `-counter`, `-track`, `-step`, `-back`, `-next`. */
   testid: string
 }>()
-const emit = defineEmits<{ go: [step: number]; finish: [] }>()
-
-const icons = computed(() => (props.arrows === 'across' ? { back: 'arrow-left', next: 'arrow-right' } as const : { back: 'arrow-up', next: 'arrow-down' } as const))
+const emit = defineEmits<{ go: [step: number] }>()
 
 const last = computed(() => props.steps.length - 1)
 /** From 0 to 1; the fill reaches the shown step's dot, so it starts empty. */
@@ -47,25 +38,6 @@ const shown = computed(() => Math.min(last.value, Math.max(0, props.position ?? 
 const share = computed(() => at(shown.value))
 /** On a dot the current ring is the spark's place. */
 const onDot = computed(() => Math.abs(shown.value - Math.round(shown.value)) < ON_DOT)
-const nextStep = computed(() => props.steps[props.step + 1])
-const finishing = computed(() => !!props.finish && props.step === last.value)
-const forward = computed(() => {
-  const finish = props.finish
-  if (finishing.value && finish) return { label: finish.label, disabled: finish.disabled, disabledBody: finish.disabledBody, testid: finish.testid }
-  return {
-    label: props.nextLabel,
-    variant: props.nextVariant,
-    trailingIcon: icons.value.next,
-    disabled: props.step === last.value || !!nextStep.value?.disabled,
-    disabledBody: nextStep.value?.disabled ? props.nextDisabledBody : props.lastBody,
-    testid: `${props.testid}-next`,
-  }
-})
-
-function onForward() {
-  if (finishing.value) emit('finish')
-  else emit('go', props.step + 1)
-}
 
 const flares = ref(0)
 /** Swapped on each step forward so the next one restarts the flare. */
@@ -86,14 +58,9 @@ function stepClass(index: number) {
     'step-dot--last': index > 0 && index === last.value,
     'step-dot--passed': index < props.step,
     'step-dot--current': index === props.step,
-    'step-dot--disabled': props.steps[index]?.disabled,
     'is-lit': index === props.step && props.step > 0,
     [ringFlare.value]: index === props.step && ringFlare.value !== '',
   }
-}
-
-function go(index: number) {
-  if (!props.steps[index]?.disabled) emit('go', index)
 }
 
 const dotsEl = ref<HTMLElement>()
@@ -147,19 +114,18 @@ onMounted(() => {
         :style="{ left: `${at(index) * 100}%` }"
         :aria-label="goTo(entry.label)"
         :aria-current="index === step ? 'step' : undefined"
-        :aria-disabled="entry.disabled || undefined"
         :data-step="entry.id"
-        :data-testid="entry.testid ?? `${testid}-step`"
-        @click="go(index)"
+        :data-testid="`${testid}-step`"
+        @click="emit('go', index)"
       >
         <span>{{ entry.label }}</span>
       </button>
     </span>
     <ProgressMoves
-      :back="{ label: backLabel, icon: icons.back, disabled: step === 0, disabledBody: firstBody, testid: `${testid}-back` }"
-      :forward="forward"
+      :back="{ label: backLabel, icon: 'arrow-up', disabled: step === 0, disabledBody: firstBody, testid: `${testid}-back` }"
+      :forward="{ label: nextLabel, variant: nextVariant, trailingIcon: 'arrow-down', disabled: step === last, disabledBody: lastBody, testid: `${testid}-next` }"
       @back="emit('go', step - 1)"
-      @forward="onForward"
+      @forward="emit('go', step + 1)"
     />
   </ProgressBar>
 </template>
@@ -260,11 +226,6 @@ onMounted(() => {
 
 .step-dot--current.is-flaring-alt::before {
   animation: step-dot-flare-alt var(--spark-flare-duration) var(--ease-out) both;
-}
-
-.step-dot--disabled {
-  color: var(--faint);
-  cursor: default;
 }
 
 /* A step answers across `touch-target`, its dot and name where they were. */
