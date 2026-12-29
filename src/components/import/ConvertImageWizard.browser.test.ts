@@ -175,7 +175,7 @@ describe('the preview’s overlays on the canvas', () => {
   })
 })
 
-// The stepped page (ticket 1353, ConvertImage card D1): from 600 px wide the panel stands at the right with the step
+// The stepped page (ticket 1353, ConvertImage card): from 600 px wide the panel stands at the right with the step
 // footer across under both, every step's panel fitting in the longest wording too.
 describe('Convert image, the stepped page', () => {
   const find = (root: HTMLElement, testid: string) => root.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!
@@ -228,7 +228,7 @@ describe('Convert image, the stepped page', () => {
     expect(find(mounted.root, 'convert-step-colorByColor').getAttribute('aria-label')).toMatch(/^6 · /)
   })
 
-  // Compare on (ticket 0909, DS-3): two equal halves split by a 1px line, the picture and the beads at one scale and in
+  // Compare on (ticket 0909): two equal halves split by a 1px line, the picture and the beads at one scale and in
   // the same place, the chips whole over them and the bar's buttons inside it, zoom and pan moving both.
   for (const [width, height] of [
     [1440, 900],
