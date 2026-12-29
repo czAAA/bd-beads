@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "kind": "changed",
+  "line": {
+    "en": "The Menu no longer offers Writing hand, which changed nothing",
+    "be": "У меню больш няма налады «Працоўная рука», якая нічога не мяняла",
+    "es": "El menú ya no ofrece «Mano de escritura», que no cambiaba nada",
+    "pl": "Menu nie ma już ustawienia „Ręka pisząca”, które niczego nie zmieniało",
+    "ru": "В меню больше нет настройки «Рабочая рука», которая ничего не меняла",
+    "uk": "У меню більше немає налаштування «Робоча рука», яке нічого не змінювало",
+    "zh": "菜单中移除了不起任何作用的“持笔手”设置"
+  }
+}
