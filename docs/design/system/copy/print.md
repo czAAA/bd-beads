@@ -1,13 +1,5 @@
-# Print copy
+# Print wording
 
-The copy approved for the Print area's strings (`quantities`, `print`: `src/i18n/en/print.ts` and the same file of each language), ticket by ticket in the order it was approved. The rules it follows are in [`writing.md`](../writing.md). A new ticket's approved copy goes at the end of this file.
+Decisions the strings can't show. Strings: `src/i18n/<locale>/print.ts`. Rules for every area: [`writing.md`](../writing.md).
 
-## Ticket 1232: the Cover page's address (approved 2026-11-24, built in ticket 1233)
-
-| Where | English | Russian |
-| --- | --- | --- |
-| Cover footer, before the address | Made with | Сделано в |
-| Cover footer, the address | openbeads.com | openbeads.com (never translated) |
-| Cover footer, tag | Free bead pattern maker. | Бесплатный редактор схем для бисера. |
-
-Every other language the app ships in gets the same three lines by the build ticket, by `writing.md`. The tag follows the Homepage's own word ("Free").
+- The Cover page's tag calls the app "Free", the Homepage's own word.

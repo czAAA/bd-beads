@@ -34,6 +34,6 @@ Every kind then has **Screenshot** (optional): a small secondary file button, "A
 
 ## Copy
 
-English above; every language in `copy/account.md` (Feedback sheet copy).
+English above; every language in `src/i18n/<locale>/account.ts`.
 
 Hand-written from spec 0698 and ticket 0700; the Vue component `FeedbackSheet.vue` is the real thing.

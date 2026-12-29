@@ -2,7 +2,7 @@
 
 The Convert image page: an App page (ADR 0085, ADR 0086) in the canvas box where a picture becomes a new Project, or beads on the open one, in six steps (spec 0645, ADR 0010; tickets 1350 to 1356). This card says what the page is now. Code comments name earlier rounds (DS-1 to DS-4, D1 to D3, ticket numbers); their history is in git.
 
-Signed off in local design canvases: `../bd-beads-ux/converter-stepped-shell/` (the panel 1A, the footer 2C, the phone sheet 3C), `converter-grid-step/` (step 3) and `converter-colors-background/` (steps 4 to 6). Drawn on an iPad in landscape and a phone, dark, English: the other sizes, themes and languages follow the rules here. Copy: `copy/convert.md`. Related cards: StepFooter, FoundColorRow, BeadColors, Handle, Loading, ValueSlider, CanvasStrip, ReferenceImage.
+Signed off in local design canvases: `../bd-beads-ux/converter-stepped-shell/` (the panel 1A, the footer 2C, the phone sheet 3C), `converter-grid-step/` (step 3) and `converter-colors-background/` (steps 4 to 6). Drawn on an iPad in landscape and a phone, dark, English: the other sizes, themes and languages follow the rules here. Copy: `src/i18n/<locale>/convert.ts`. Related cards: StepFooter, FoundColorRow, BeadColors, Handle, Loading, ValueSlider, CanvasStrip, ReferenceImage.
 
 ## The page
 
@@ -194,7 +194,7 @@ All four values move together with the Grid width, the corners, the loupe and Tu
 
 **States drawn:** the loupe at the starting bead and at a real bead's size, the bead at the picture's end, a corner dragged in the lens, the lens moved by its grip, the rim button hovered and pressed (the bead turned), the whole-grid phase without a loupe; the bar on steps 1, 3, 4 and 6, zoomed in, Turn 90°'s Tooltip; the panel at rest, a cm typed, at 1 bead on the short side, at the 1280 cap, the height's Info open; each in light and dark, English and Russian. Turned down: 1B (a lens on the bead's row with two hairlines and the rim as its grip: it hid the beads the bead is lined up against), 1C (a bigger lens with a magnifier's handle: it covered the most), 2B (Turn and Flip after Compare), 2C (Turn and Flip with words), 3B (a width × height table: a second layout on the iPad), 3C (cm first, Grid size last).
 
-**Not drawn:** iPad portrait, the phone sheet and the contrast theme (the rules above hold; on a phone the loupe opens above or below the bead within the picture's area above the sheet). Strings were drawn in English and Russian; every app language is in `copy/convert.md` (The loupe, the bar and the width in cm, ticket 1357).
+**Not drawn:** iPad portrait, the phone sheet and the contrast theme (the rules above hold; on a phone the loupe opens above or below the bead within the picture's area above the sheet). Strings were drawn in English and Russian; every app language is in `src/i18n/<locale>/convert.ts`.
 
 ## The fixed loupe and Free grid height (ticket 1380), settled 2026-12-14
 
@@ -216,7 +216,7 @@ Settled in a grill session on 2026-12-14 (no design canvas: the loupe keeps 1A's
 
 Designed in the `converter-step-info` session (iPad landscape, dark, English and Russian): 1A · Quiet glyph, 2A · Centered panel Modal, 3C · Loupe and pull back, 4A · Straight in. Every step explains itself behind one (i); Grid shows how, the first time.
 
-- **Step info button:** an Info dialog button (Button card, Info button) on the head's title line, `space-2` after "3 · Grid"; on a phone, in the sheet bar beside the title, outside the fold button. Its name and Tooltip "About this step". It opens the step's **Step info**: an Info dialog (Modal card) titled with the step's name ("Grid"), its overview, then one entry per section of the panel, in the panel's order, under the section's own label. The texts are in `copy/convert.md`, Step info copy.
+- **Step info button:** an Info dialog button (Button card, Info button) on the head's title line, `space-2` after "3 · Grid"; on a phone, in the sheet bar beside the title, outside the fold button. Its name and Tooltip "About this step". It opens the step's **Step info**: an Info dialog (Modal card) titled with the step's name ("Grid"), its overview, then one entry per section of the panel, in the panel's order, under the section's own label. The texts are in `src/i18n/<locale>/convert.ts`.
 - **Section Info:** every section label of every step gets an Info tooltip button, `space-4` after it, centred on the label's line and adding nothing to its height (as the Step info button on the title's), whose Tooltip is the same string as that section's entry (one string, two places), at the wide measure. Color by color's one section has no label: its (i) follows the found-color count line ("12 colors · 2 empty"). Crop's section is the same picture section as Picture's and has the same text.
 - **Gone:** Grid's "How to set the grid" Info on the size label, and the Infos on Grid width, Width in cm and Height in beads: their content is in the Grid texts. **Kept:** Free grid height's, Drop's (and every Technique setting's), How much to take's, Beads from's, Colors' and What pictures work's.
 - **On the Canvas** (from a reference image, cell locked): the same Step info button, Grid's own on-Canvas texts; it never opens by itself, and has no demo.

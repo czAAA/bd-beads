@@ -10,7 +10,7 @@ The bar of steps under Convert image (ticket 1350, D1; ConvertImage card, The st
   - **Not visited:** a `line` edge, the number and the name `muted`; still a press target once a picture is read (going forward runs on defaults).
   - **Shut** (before a picture, every step after the first): `line-soft` edge, number and name `faint`, `aria-disabled`.
   - **Hover / focus:** the circle's edge and the number and name go `ink`; the focus ring is the KeyboardFocus card's.
-- **Tooltip** on every step: its one line (copy/convert.md, Stepped converter), the same string as the panel head's line.
+- **Tooltip** on every step: its one line (`src/i18n/<locale>/convert.ts`), the same string as the panel head's line.
 - **Names measured, not counted:** where the six names, Back, Next and the destination line don't fit on one row (a phone, a narrow window, a long language), every step shows its number only and keeps its name for a screen reader and its Tooltip. Where even that is short of room (a long language on a narrow tablet), the line beside the buttons wraps narrower and the lines between steps close up. The current step's name is in the panel's (or sheet's) head, so nothing is lost.
 - **Back and Next** at the right, 8 apart: ← **Back**, the quiet 32px `sm` `text` button, disabled on step 1; **Next →**, the 32px `sm` primary button. On step 6 Next becomes **Convert** (primary, no arrow). The arrows point along the bar (`arrow-left`, `arrow-right`).
 - **The line beside them** (`type-meta` `muted`, the name in `ink` 500, right-aligned, at most 17rem, wrapping, never cut): on step 6 the destination, "new Project · {name}" or "adds to · {Project}"; before a picture the reason Next is off, "Add a picture first." (`body`). On other steps nothing.

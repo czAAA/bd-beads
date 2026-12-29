@@ -30,6 +30,6 @@ Where the section is a PanelSection, its folded summary is the layer's Technique
 
 **Three colors (ticket 1000; approved 2026-11-14, in the app since that ticket):** the Background picker shows the theme's three colors and the Custom color tile (CanvasBackground card).
 
-English: Technique, Drop, Bead, Brand, Type, Size, Background, Canvas color, Frame background, Settings. Every language: `copy/panels.md` (Layer settings copy, ticket 0670).
+English: Technique, Drop, Bead, Brand, Type, Size, Background, Canvas color, Frame background, Settings. Every language: `src/i18n/<locale>/panels.ts`.
 
 Hand-written for ticket 0670; static rendition.

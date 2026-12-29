@@ -74,6 +74,6 @@ Nothing repeats a tool: Rulers, Undo, Redo and zoom live on the Canvas strip, Mi
 
 ## Copy
 
-English: Account, Sign in, Sign out, Everything works without an account., Free account, Pro, Your settings are the same on all your devices. (these in `copy/account.md`, Sign-in copy), Projects, New Project, Projects library, Open Project file, Save all Projects to a Project file, Delete all Projects, No Projects yet, Preferences, Theme, Tools position, Input, Pen, Mouse, Writing hand, Help, Keyboard shortcuts, Academy, Send feedback, Report a translation problem, Homepage, About, Source code, Count app opens, Buy me a coffee, Version. Russian is in `copy/panels.md` (Panels redesign).
+English: Account, Sign in, Sign out, Everything works without an account., Free account, Pro, Your settings are the same on all your devices. (these in `src/i18n/<locale>/account.ts`), Projects, New Project, Projects library, Open Project file, Save all Projects to a Project file, Delete all Projects, No Projects yet, Preferences, Theme, Tools position, Input, Pen, Mouse, Writing hand, Help, Keyboard shortcuts, Academy, Send feedback, Report a translation problem, Homepage, About, Source code, Count app opens, Buy me a coffee, Version. Russian is in `src/i18n/ru`.
 
 Hand-written from spec 0440, the Menu and Project mockups and the ticket 0553 canvas; static rendition.

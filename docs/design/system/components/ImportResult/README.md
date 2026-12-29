@@ -12,6 +12,6 @@ The result or error of Import file (ticket 0859, 1313).
   - a file named `….openbeads` that doesn't read: "This Project file is damaged and can't be opened."
   - anything else: "This isn't a Project file. Choose a file ending in .openbeads."
 - **Several files at once** (ticket 1474): the ones that came in share one result toast, Motif files saying theirs in their own; the ones that didn't are named in one `danger` toast, "Couldn’t import: {names}. Import each file on its own to see why."
-  The other languages are in `copy/projects.md` (Project file copy).
+  The other languages are in `src/i18n/<locale>/projects.ts`.
 
 Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
