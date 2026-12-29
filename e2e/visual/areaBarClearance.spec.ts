@@ -4,7 +4,7 @@ import { gridBox, openApp, selectTool, settle } from '../support/app'
 import { beadCentre, fixtureProject } from '../support/projects'
 import { AREA_BAR_GAP_PX } from '../../src/rendering/frameHandles'
 
-/** How far the top edge's handle, a 4px bar, stands out of the sheet's edge (MarginSheet card, hot corners). */
+/** How far the top edge's handle, a 4px bar, stands out of the sheet's edge (Handle card). */
 const EDGE_BAR_OUT_PX = 4
 
 /** An Area's bar leaves its sheet's top handle drawn whole and grabbed where drawn (ticket 0833): light and dark (whose

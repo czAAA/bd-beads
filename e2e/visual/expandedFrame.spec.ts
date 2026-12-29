@@ -113,7 +113,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   })
 }
 
-// A tablet's sheet (MarginSheet card, Expanded on an iPad; ticket 1277): the whole Frame at the fit, the pill against it
+// A tablet's sheet (MarginSheet card, Expand the Frame): the whole Frame at the fit, the pill against it
 // on its free axis, and zoomed in the Frame grown to the closest part.
 const TABLETS = {
   tall: { viewport: { width: 1024, height: 1366 }, shape: { columns: 12, rows: 200 }, side: 'left', orientation: 'portrait' },

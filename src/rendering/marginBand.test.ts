@@ -44,7 +44,7 @@ describe('which Frame tools stand on the band (MarginSheet card, ticket 1195)', 
   })
 })
 
-describe('the Frame\'s name after Expand (MarginSheet card, Calmer sheet; ticket 1258)', () => {
+describe('the Frame\'s name after Expand (MarginSheet card, The chips)', () => {
   it('counts at its least beside Expand, kept clear on both sides of the centred Move bar', () => {
     expect(bandRowWidth([], true, false, true) - bandRowWidth([], true, false)).toBe(2 * (MARGIN_PX.nameGap.mouse + MARGIN_PX.nameLeast))
   })

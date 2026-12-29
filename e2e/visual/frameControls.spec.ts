@@ -67,7 +67,7 @@ test('a popover opened from the sheet stays on its button as the canvas is panne
   await page.waitForTimeout(100)
   const after = { popover: await box(page, 'frame-popover'), button: await box(page, 'margin-frame-tools'), handle: await box(page, 'frame-move-handle') }
 
-  // Its top-layer popover follows its button (MarginSheet card, As built 0698), the distance it was from it.
+  // Its top-layer popover follows its button (MarginSheet card, The sheet), the distance it was from it.
   expect(after.popover.x - after.button.x).toBeCloseTo(before.popover.x - before.button.x, 0)
   expect(after.popover.y - after.button.y).toBeCloseTo(before.popover.y - before.button.y, 0)
   expect([after.handle.width, after.handle.height]).toEqual([56, 28])
