@@ -13,7 +13,7 @@ screenshots: whatever it shows of the app is the app's own parts. How the app bu
   over `--section-turn`. The box never moves and the page never scrolls.
 - **A larger screen shows the same layout, bigger:** the box and its sections grow by `--homepage-scale`, from the 1440 × 900 screen they are made to
   fit, up to a limit. The strip and the bar keep the editor's size, so nothing jumps on the way into it. No section has a big-screen layout of its own:
-  a two-column Welcome was built and dropped as too noisy.
+  a two-column Welcome is too noisy.
 - **Every section** has one widest width, centred, but What's inside, which takes the box's whole width. No footer.
 - **Zoom** scales the sections from 75% to 200% in the editor's steps, remembered on the device; Fit is 100%. The layout is made again for the width the
   zoom leaves, so text reflows and nothing scrolls sideways. Not on a phone.
@@ -205,7 +205,7 @@ Named **Three ways to use it**, or **Free to use** for a new visitor, whose firs
 ## Decoration
 
 Two faint X1 marks in `accent` stand on the page beside the box (`--homepage-mark-large`, `--homepage-mark-small`), behind it, and drift a little as the sections turn. The plans' note is the page's only
-drawing by hand: bead drawings and notes beside the column were dropped, and the Academy's drawing style ([HandDrawn card](../HandDrawn/README.md)) stays out.
+drawing by hand: no bead drawings or notes beside the column, and the Academy's drawing style ([HandDrawn card](../HandDrawn/README.md)) stays out.
 
 ### Winter charms
 
