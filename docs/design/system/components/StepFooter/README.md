@@ -1,19 +1,39 @@
-# StepFooter
+# StepFooter: Convert image's six steps on a line, then Back and Next (`src/components/import/ConvertStepFooter.vue`)
 
-The bar of steps under Convert image (ticket 1350, D1; ConvertImage card, The stepped converter): numbered circles on a line that fills as steps are done, then Back and Next. **Approved 2026-12-10 (option 2C · Numbered line), built by ticket 1353** (`ConvertStepFooter`). The Homepage keeps its own Progress bar of sections (ProgressBar card); this is not that bar.
+Under the picture and the panel (or the phone's sheet) at every step and size. The Homepage's bar of sections is another one (ProgressBar card).
 
-- **Place:** across the page's whole width under the picture and the panel (or the phone's sheet), on every step and every size. `--convert-step-foot-height` (56px) at least, `canvas`, a 1px `panel-rule` rule on top, padding 0 24, gap 12. Where a home indicator has an inset the bar grows by it, as the Progress bar does.
-- **Steps:** six, each a button: a 24px (`space-24`) circle with a 2px edge and the step's number in `type-meta-small`, and beside it, 8 apart, the step's name in `type-meta`. Between two steps a `--convert-step-link` (2px) line that takes the free width (at least 8px).
-- **States:**
-  - **Done** (visited and set): the circle filled `accent-2` with a `check` icon (12px) in `on-accent`; the name `muted`; the line up to it filled `accent-2`.
-  - **Current:** the circle filled `accent-2` with its number in `on-accent`, and a 2px `accent-2` ring 2px outside it; the name `ink` at 500; `aria-current="step"`, no press.
-  - **Not visited:** a `line` edge, the number and the name `muted`; still a press target once a picture is read (going forward runs on defaults).
-  - **Shut** (before a picture, every step after the first): `line-soft` edge, number and name `faint`, `aria-disabled`.
-  - **Hover / focus:** the circle's edge and the number and name go `ink`; the focus ring is the KeyboardFocus card's.
-- **Tooltip** on every step: its one line (`src/i18n/<locale>/convert.ts`), the same string as the panel head's line.
-- **Names measured, not counted:** where the six names, Back, Next and the destination line don't fit on one row (a phone, a narrow window, a long language), every step shows its number only and keeps its name for a screen reader and its Tooltip. Where even that is short of room (a long language on a narrow tablet), the line beside the buttons wraps narrower and the lines between steps close up. The current step's name is in the panel's (or sheet's) head, so nothing is lost.
-- **Back and Next** at the right, 8 apart: ← **Back**, the quiet 32px `sm` `text` button, disabled on step 1; **Next →**, the 32px `sm` primary button. On step 6 Next becomes **Convert** (primary, no arrow). The arrows point along the bar (`arrow-left`, `arrow-right`).
-- **The line beside them** (`type-meta` `muted`, the name in `ink` 500, right-aligned, at most 17rem, wrapping, never cut): on step 6 the destination, "new Project · {name}" or "adds to · {Project}"; before a picture the reason Next is off, "Add a picture first." (`body`). On other steps nothing.
-- **On a phone** the bar is two rows (padding 10 16 12, gap 8): the circles with numbers only, spread over the width, each a `touch-target` (44px) press area round its 24px circle, the line between centres; then the line above (centred) and ← Back at the left, Next / Convert at the right, each `touch-target` tall.
-- **Motion:** the line's fill grows to the next step over `duration-base` (`ease-standard`) as Next is pressed; nothing else moves. No spark, no flare. Reduced motion steps it.
-- **Keys:** the steps are one Tab stop each, in order, then Back and Next. Enter on a step goes to it.
+## Look
+
+- **Bar:** `canvas`, a `panel-rule` edge on top, at least `--convert-step-foot-height`; it grows by the safe-area inset at its foot.
+- **Step:** a numbered circle in `type-meta-small`, its name in `type-meta` beside it, and between two steps a line (`--convert-step-link`, `line-soft`) that takes the free width.
+- **The line fills** with `accent-2` up to the current step.
+- **Back** is a quiet text button, **Next** the primary one. On the last step Next is **Convert**, with no arrow.
+- **The line beside them,** `type-meta`, right-aligned, wraps and is never cut. Before a picture it says why Next is off (`body`); on the last step it says where the beads go (`muted`, the name in `ink`); else there is none.
+
+## States
+
+| Step | Circle | Name |
+|---|---|---|
+| Done | `accent-2`, a `check` in `on-accent` | `muted` |
+| Current | `accent-2`, its number in `on-accent`, an `accent-2` ring round it | `ink`, 500 |
+| Not visited | a `line` edge, its number | `muted` |
+| Shut: before a picture, every step but the first | a `line-soft` edge, its number | `faint` |
+
+- **Hover** turns the edge and the name of a done or not visited step `ink`.
+- **Off:** Back on the first step; Next without a picture; Convert without one, while a picture is read and while the colors are being reduced.
+
+## Behavior
+
+- **Any step can be pressed once a picture is in,** the ones ahead too: they run on defaults. Going back leaves the steps after it not visited.
+- **Tooltip:** the step's one line, the same string as under the panel's title; on a shut step, why it is shut.
+- **Motion:** the line grows to the next step over `duration-base`; nothing else moves, and reduced motion sets it at once.
+
+## Sizes and input
+
+- **Names give way to numbers by measure,** not by width or language: where names, buttons and line don't fit in one row, every step shows its number only. Nothing is lost, as the panel's title names the current step. Where even that is short of room, the line beside the buttons wraps narrower and the steps close up.
+- **On a phone, two rows:** the numbers over the whole width, then the line, centred, over Back at the left and Next at the right. Steps and buttons are `touch-target`.
+
+## Accessibility
+
+- An ordered list; each step is a button named by its number and name, also when only the number shows. The current one is `aria-current="step"`, a shut one `aria-disabled`.
+- Each step is its own Tab stop, in order, then Back and Next.

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { goToConvertStep, openApp, openNewProjectForm } from '../support/app'
 import { fixturePicture } from '../support/picture'
 
-// The stepped converter's ways through (ticket 1353, ConvertImage card D1): from the Homepage a pattern is kept going
+// The stepped converter's ways through (ticket 1353, ConvertImage card): from the Homepage a pattern is kept going
 // forward on defaults; before a picture Next is off with its reason, and on the last step Convert says where the beads go.
 
 const choosePicture = (page: Page, name = 'tabby.png') =>

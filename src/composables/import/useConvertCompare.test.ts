@@ -7,7 +7,7 @@ beforeEach(() => fakeTimers())
 
 const key = (name: string, repeat = false) => ({ key: name, repeat, preventDefault: vi.fn() }) as unknown as KeyboardEvent
 
-describe('useConvertCompare (ConvertImage card DS-3, ticket 0909)', () => {
+describe('useConvertCompare (ConvertImage card, Compare, ticket 0909)', () => {
   it('puts the picture beside the beads on a press, wide, until pressed again', () => {
     const compare = useConvertCompare({ narrow: ref(false) })
     expect(compare.sideBySide.value).toBe(false)
