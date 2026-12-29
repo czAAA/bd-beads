@@ -13,7 +13,7 @@ beforeEach(() => {
   document.documentElement.removeAttribute('data-theme')
 })
 
-const base = { projectCount: 1, toolsPosition: 'bottom' as const, inputMode: 'pen' as const, handedness: 'right' as const, penSeen: false }
+const base = { projectCount: 1, toolsPosition: 'bottom' as const, inputMode: 'pen' as const, penSeen: false }
 
 /** The panel inside a shell's context. */
 function mountIn(props: Record<string, unknown> = {}, openSub = () => {}) {
@@ -47,15 +47,6 @@ describe('MenuPanel (ticket 443)', () => {
     const pen = mountIn({ penSeen: true })
     expect(pen.find('[data-testid="menu-input-mode"]').exists()).toBe(true)
     expect(panelOptionShown(pen, 'menu-input-mode')).toBe(en.panels.menu.pen)
-  })
-
-  it('shows Writing hand only once a pen has been seen, and asks for the other hand', async () => {
-    expect(mountIn().find('[data-testid="menu-handedness"]').exists()).toBe(false)
-    const pen = mountIn({ penSeen: true })
-    expect(pen.get('[data-testid="menu-handedness"]').text()).toContain(en.panels.menu.writingHand)
-    expect(panelOptionShown(pen, 'menu-handedness')).toBe(en.panels.menu.right)
-    await choosePanelOption(pen, 'menu-handedness', 'left')
-    expect(pen.findComponent(MenuPanel).emitted('update:handedness')).toEqual([['left']])
   })
 
   it('has Source code opening a new tab, and the Version and build mark as text (ticket 1045)', () => {
@@ -145,7 +136,7 @@ describe('MenuPanel on every page (tickets 540, 1113)', () => {
 
   it('leaves a page\'s own row out on that page, and keeps every other row in the same place (ticket 1201)', () => {
     const editor = rowsOn({})
-    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-handedness', 'menu-item-academy', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
+    expect(editor).toEqual(expect.arrayContaining(['menu-account', 'menu-new-project', 'menu-saved-projects', 'menu-tools-position', 'menu-input-mode', 'menu-item-academy', 'menu-item-shortcuts', 'menu-item-feedback', 'menu-item-homepage']))
     expect(editor).not.toContain('menu-item-editor')
     const withEditor = editor.flatMap((id) => (id === 'menu-item-homepage' ? [id, 'menu-item-editor'] : [id]))
     expect(rowsOn({ page: 'homepage' })).toEqual(withEditor.filter((id) => id !== 'menu-item-homepage'))
