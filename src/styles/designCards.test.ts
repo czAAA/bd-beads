@@ -58,6 +58,10 @@ const LIMITS: Record<string, { words: number; why: string }> = {
 /** Cards not rewritten yet: they skip the history and word checks only. The ticket over a group rewrites its cards and takes their
  * lines out, never its comment line. The last one, 1539, deletes the list. */
 const NOT_REWRITTEN = [
+  // 1533
+  // 1534
+
+  // 1535
   // 1536
   // 1537
   'ExportPanel',
