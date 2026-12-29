@@ -27,7 +27,7 @@ const TWINS: [number | string, string][] = [
 ]
 
 describe('the handle (Handle card, ticket 0867)', () => {
-  it.each(TWINS)('%s px is %s, in the app', (px, name) => {
+  it.each(TWINS)('%s px is %s', (px, name) => {
     expect(values.get(name), name).toBe(`${px}px`)
   })
 

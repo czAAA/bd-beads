@@ -110,7 +110,7 @@ describe('the Frame\'s handles on its line (MarginSheet card, ticket 0657)', () 
 })
 
 describe('the Area bar gap (ContextBar card, Area sheet, ticket 0833)', () => {
-  it('is the `--area-bar-gap` token, in the app', () => {
+  it('is the `--area-bar-gap` token', () => {
     const css = readFileSync(resolve(__dirname, '../styles/design-values.css'), 'utf8')
     expect(css.match(/--area-bar-gap:\s*([^;]+);/)?.[1]?.trim()).toBe(`${AREA_BAR_GAP_PX}px`)
   })

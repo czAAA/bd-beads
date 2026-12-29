@@ -69,4 +69,4 @@ The PDF is not on the slider: its picture pages (the Cover page, the overview on
 ## Notes
 
 - Accessibility: the range is the control; the stop buttons are a pointer convenience and carry `tabindex="-1"`, so the slider stays one tab stop.
-- Hand-written and repo-owned from the start (not from claude.ai); static rendition. `slider-thumb-scale` is a value, not a token (`design-values.css`).
+- Hand-written and repo-owned from the start (not from claude.ai). `slider-thumb-scale` is a value, not a token (`design-values.css`).

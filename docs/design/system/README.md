@@ -132,7 +132,7 @@ In `index.html`:
 
 Every path below is relative to `docs/design/system/`, except those under `src/`.
 
-A value is written in one place: `tokens.json` is the tokens' data, `src/styles/tokens.css` its CSS, and `src/styles/design-values.css` every value that isn't a token.
+A value is written in one place: `tokens.json` is the tokens' data, `src/styles/tokens.css` its CSS, and `src/styles/design-values.css` holds the values that aren't tokens.
 
 The components are documented, not runnable: read each component's card (`components/<Comp>/README.md`) and build to those guidelines. Token values are in `tokens.json`; a Slides deck or Design canvas also takes it by file path.
 

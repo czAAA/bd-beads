@@ -30,7 +30,7 @@ The design system's [README](docs/design/system/README.md) states these in full.
 |---|---|---|
 | Tokens as data (color in three themes, type, spacing, radii, elevation, layout and touch target, z-index, print) | `docs/design/system/tokens.json` | points at it |
 | The tokens as CSS | `src/styles/tokens.css` | points at it |
-| Every value that isn't a token: motion (`--duration-*`, `--ease-*`), `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes | `src/styles/design-values.css` and each theme block in it | points at it |
+| Values that aren't tokens: motion (`--duration-*`, `--ease-*`), `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes | `src/styles/design-values.css` and each theme block in it | points at it |
 | Component specs, states, layout, responsive tiers | the design system's guideline docs and component cards | points at them |
 | Copy: voice, glossary, numbers and units, the Russian strings | `docs/design/system/writing.md` (the rules) and `docs/design/system/copy/` (each area's approved copy) | points at them |
 | Artwork: logo, favicon, icons | the SVG and PNG files in `docs/design/system/assets/` and `favicon/` | points at them |
@@ -154,7 +154,7 @@ checks them against `tokens.json`. The splash in `index.html` is held to the sam
 - The app imports `src/styles/tokens.css` (the three theme blocks and the other families) once, at the root of its
   styles. Components use `var(--token)` only.
 - The values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes, and
-  their dark and contrast overrides) are written in `src/styles/design-values.css` and nowhere else.
+  their dark and contrast overrides) are written in `src/styles/design-values.css`.
 - Media queries can't read custom properties, so the breakpoints are written as literal values that match the `bp-*`
   tokens (`@media (min-width: 744px)`).
 - Local stacking is deliberate: the size-estimate tooltip in the Frame rail uses `--z-canvas-overlay` (10) for the same

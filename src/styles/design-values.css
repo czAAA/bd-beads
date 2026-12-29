@@ -298,8 +298,8 @@
 }
 
 :root {
-  /* Fixed sizes the spacing scale does not cover. */
-  --border-emphasis: 2px; /* Control geometry (Button, IconButton, Swatch, Tooltip cards): fixed sizes the spacing scale does not cover. */
+  /* Control geometry (Button, IconButton, Swatch, Tooltip cards): fixed sizes the spacing scale does not cover. */
+  --border-emphasis: 2px;
   --hit-min: 24px;
   --selbar-height: 28px;
   --selbar-height-touch: 36px;
@@ -314,7 +314,8 @@
   --key-notch-layer: 1; /* ToolPill card: the notch lies above its tile's focus ring, which stops short of the digit too. */
   --radial-swatch: 1.5rem; /* RadialToolbox card: a recent colour's round swatch on the ring, 24px. */
   --radial-pick-dot: 0.75rem; /* RadialToolbox card: the pressed bead's colour on Pick this color's tile, 12px. */
-  --mirror-bar-control: 24px; /* ContextBar card, Mirror bar: the bar's controls, the Axis lines, the Radial ring, the Area and the hover preview; the Area sheet a Selection and a Canvas Area share. */
+  /* ContextBar card, Mirror bar: the bar's controls, the Axis lines, the Radial ring, the Area and the hover preview; the Area sheet a Selection and a Canvas Area share. */
+  --mirror-bar-control: 24px;
   --mirror-bar-control-touch: 30px;
   --mirror-axis-width: 1.25px;
   --mirror-axis-dash: 5 4;

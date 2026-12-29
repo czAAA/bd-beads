@@ -80,8 +80,7 @@ const px = (value: number) => `${value}px`
 </template>
 
 <style scoped>
-/* The sizes, durations and distances below are written here; only what varies by theme or is shared with the canvas
-   is a named value. */
+/* Only what varies by theme or is shared with the canvas is a named value. */
 .pattern-done {
   position: absolute;
   overflow: hidden;
