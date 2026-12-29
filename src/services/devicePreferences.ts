@@ -1,7 +1,7 @@
 import { customRef, hasInjectionContext, inject, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/translations'
 import { LOCALES } from '../domain/locale'
-import { type Handedness, type InputMode } from '../domain/inputMode'
+import { type InputMode } from '../domain/inputMode'
 import { readPosition } from '../domain/background'
 import { migratedChoice, type CanvasChoice, type MarginChoice } from '../rendering/canvasBackgrounds'
 import type { ThemePick } from '../theme/theme'
@@ -119,12 +119,6 @@ export const PREFERENCES = {
     fallback: undefined,
     parse: (raw) => (raw === 'pen' || raw === 'mouse' ? raw : undefined),
     write: (mode) => mode ?? null,
-  }),
-  handedness: preference<Handedness>({
-    key: 'openbeads:handedness',
-    fallback: 'right',
-    parse: (raw) => (raw === 'right' || raw === 'left' ? raw : undefined),
-    write: (hand) => (hand === 'right' ? null : hand),
   }),
   /** The input mode toggle is offered once a pen has touched this device. */
   penSeen: preference<boolean>({

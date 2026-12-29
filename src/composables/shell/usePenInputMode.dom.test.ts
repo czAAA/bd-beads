@@ -49,11 +49,6 @@ describe('usePenInputMode (tickets 325, 326, 443)', () => {
     expect([inputMode.value, surfaceInputMode.value]).toEqual(['mouse', 'mouse'])
   })
 
-  it('keeps the hand the person draws with', () => {
-    visit().setHandedness('left')
-    expect(visit().handedness.value).toBe('left')
-  })
-
   it('hears no pen once its shell is gone', () => {
     const { wrapper, inputModeAvailable } = visit()
     wrapper.unmount()
