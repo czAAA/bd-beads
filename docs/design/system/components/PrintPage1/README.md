@@ -1,38 +1,38 @@
-# PrintPage1
+# PrintPage1: page 1 of the PDF, the whole piece and Beads needed (`src/rendering/pageOnePage.ts`, `pageOneLayout.ts`, `overviewLayout.ts`)
 
-**Page 1** of the PDF (ticket 0914): the title block, the whole piece and one Beads needed table, on one A4 portrait page inside a 10 mm margin on all four sides (`print-margin`). For most pieces it is the whole PDF after the Cover page.
+The chart's first page, after the Cover page when there is one; for most pieces the PDF ends here. The rules it shares with every page, its name and grams among them, are in [`printed-output.md`](../../printed-output.md).
 
-- **It follows the Cover page** (ticket 1096). With the Export panel's Cover page switch on (it is on at first) the PDF opens on the Cover page (PrintCover card) and this page is the second: its footer reads "2 / 2", and the pages its overview points at are one later ("part A · page 3"). The name Page 1 stays: it is the chart's first page. With the switch off it is the PDF's first page, as it was.
+## Look
 
-- Top to bottom: the Frame's name as the title, else the Project's (Inter 700 22, `ink`; left out when both are empty), "by {Maker's name}" under it (Instrument Serif italic 13, `muted`; left out when empty), one tech line (DM Mono `muted`: technique, grid, Bead, Estimated size), the whole piece, Beads needed, the footer. The Bead's name is never the title.
-- **Beads needed sits at the foot of the page** (ticket 1141), its end right over the footer, and the chart or the overview is centred in the room between the tech line and Beads needed, so a small piece sits in the middle of the page, not at the top of an empty one. The room is worked out as before, with Beads needed straight under the chart; then the table moves down and the chart moves down half as far. A chart that fills its room leaves the page as it was: Beads needed is then 4 mm under its rulers (the overview's board 8 mm), never closer.
-- **The chart, when it fits page 1** at a working bead (planPrint, ticket 0913): drawn exactly as a chart page draws a part (PrintChartPage: PDF drawing, a letter on every bead, rulers on all four sides, lines every 5 and 10, the pad outline), at the bead the room under the title block allows, up to `print-bead-max` (9 mm) and down to `print-bead-stretch` (1.6 mm). A 20 × 20 fills the page width at 9 mm, a 5 × 5 is centred at 9 mm, a 100 × 100 is 1.8 mm. A long narrow piece is folded into strips side by side, each under its label (PrintStrips). Nothing follows but list pages and the Word chart: a 20 × 20 or a 100 × 100 is one page.
-- **The room the chart gets**: all of Beads needed is kept under it when the table takes no more than 40% of the room under the title block; otherwise only its heading and first row are, the chart takes the rest, and the colors that do not fit under it continue on list pages.
-- **The overview, when it does not fit**: the whole piece on the board (`print-board`), scaled to its room with no minimum bead, without letters, rulers with a number every 5 (10 when the beads are small) and a hairline every 10, an empty position bare board (under a small `faint` cross with Empty grid on, ticket 1127). The chart parts are marked on it: solid 2 px `accent` lines with a white keyline through the board and its rulers, "101 →" / "101 ↓" in `accent-strong` at each cut, and a white pill on each part with its page ("part A · page 2"). The parts follow on chart pages.
-- **Beads needed**, one table printed once (ticket 1096): "Beads needed · Miyuki Delica 11/0" (Inter 600 8.5, the Bead's name with its size in Inter 500 at the same size; an unknown Bead leaves the name out) over a 1.5 px `ink` rule; then the heads (DM Mono 6.5 `muted`, lower case: color, code, beads, grams) and rows 5 mm tall on `line` hairlines: a 3.6 mm letter swatch (the color with its Swatch letter, as on every chart), the color name with its hex after it in brackets, "Opaque Red (#E63746)" (Inter 7.5, ticket 1494: a color with no name, a Custom color, shows its hex alone; a name too long for its column ends in "…", the hex always whole), the brand code (DM Mono 7 `muted`), beads and grams (DM Mono 7, right-aligned, grams at the table's right edge). **One color to a row**, the table as wide as the page, when all the colors fit under the chart that way; otherwise two columns 8 mm apart that read down, each with its heads, and what still does not fit goes to list pages, in two columns too. The room the chart gets is worked out from the table in two columns, so the chart is never smaller for it. Under a 1.5 px `ink` rule the Total: "Total · 8 colors" (Inter 700 8) on the left, "10 000 beads · ≈ 50 g" (DM Mono 500 7.5) on the right; then the grams note (Inter 6.5 `muted`), which keeps its advice to buy about 10% more. There is no to buy column and no tubes. An unknown Bead shows no grams and no note; no paint shows "Nothing painted yet". When the Schema has empty positions and Empty grid is on (ticket 1140: off, the chart draws no cross, so the key names none), the heading row ends at the right with the key's one item for them (ticket 0963): a 3 mm empty swatch carrying the chart's small `faint` cross (PrintWordChart's key item), 1.6 mm, then "empty" (Inter 7.5 `ink`), on page 1 only and in the PNG alike; a Schema with none, or Empty grid off, has no such item. The chart pages' own key is the Word chart key's (PrintWordChart), which has its own item and is unchanged.
-- **List pages**: the colors that do not fit page 1 continue on pages straight after it (so chart pages start later), each with the title (Inter 700 13) over the same table in two columns, its heading naming the Bead too; the Total and the note end the last.
-- **Footer**, on page 1 and the list pages: the X1 mark, "openbeads" and the date and time on the left, the page number on the right in DM Mono `muted` ("1 / 1", "2 / 3"), counting the Cover page, the list pages, the chart pages and the Word chart.
-- No watermark: nothing behind or over the chart, the title or Beads needed.
-- **In one ink** with the Export panel's Black and white switch on (ticket 1096; PrintBlackAndWhite card): every text and line black, each bead on paper, a tint or solid black, the overview in each color's own grey on a board that is only a hairline.
+Top to bottom:
 
-## Trimmed to the beads (ticket 1128)
+- **Title block:** the title in `ink`, "by" and the maker's name under it, then one tech line in `muted`: Technique, size, Bead, Estimated size. An empty name leaves out the title, an empty maker the "by" line.
+- **The chart or the overview,** centred in the room between the title block and Beads needed, so a small piece sits in the middle of the page and not at the top of an empty one.
+- **Beads needed,** at the foot of the page, right over the footer.
+- **Footer:** the mark, "openbeads" and the date at the left, the page number at the right.
 
-The chart on this page, whole or in strips, and the overview are trimmed to the beads (PrintChartPage card): only the rows and columns from the first bead to the last, across and down, empty positions between beads kept. The tech line gives the trimmed size: a 13-wide piece on a 30 × 39 Frame reads "13 × 30", and its chart gets the room a 13 × 30 needs. A Schema with no beads prints whole.
+## The chart, where it fits
 
-## The new chart: approved 2026-11-19 (tickets 1126, 1127, 1129; all in the app)
+- Drawn as a chart page draws a part (PrintChartPage card), at the largest bead the room allows, or folded into strips (PrintStrips card).
+- **Its room:** all of Beads needed stays under it while the table takes no more than two fifths of the page under the title block. Past that only the heading and first row are kept under it, the chart takes the rest, and the colors with no room go on list pages.
 
-Signed off by the owner on 2026-11-19 (ticket 1123). Where this page's description above says otherwise, this wins:
+## The overview, where it does not
 
-- **The chart** on this page, whole or in strips, is the new chart (PrintChartPage card): no lines between beads and no bold edge, one rounded rim round the beads with the numbers outside it (1126), empty positions bare unless Empty grid is on (1127), and every row and column numbered from 1 (1129).
-- **The overview** follows Empty grid (1127): off, an empty position is bare board; on, it carries the small `faint` cross. It keeps a number every 5 (every 10 when the beads are small) and its hairline every 10, counted as the chart's rulers count (1129): from 1 at the trimmed piece's left and top, whichever way it is turned, all regular in `muted`. Its numbers are one size too, as a chart page's are (approved 2026-11-20): 6.5 pt, or one smaller size for all of them where its widest number would not fit 80% of the room between two numbers. Its cut pills use those numbers ("76 →", "51 ↓").
+- The whole piece on the board (`print-board`), scaled to its room with no smallest bead and no letters. Beads needed takes no more than two fifths of the room.
+- **Its rulers** have the first number and every fifth, or every tenth where the beads are small, in one size, with a hairline over the piece at each tenth. A peyote piece's stand in two columns, as on a chart. A Custom frame has none, but for a Fringe earring's (PrintChartPage card).
+- **The chart parts** are marked on it: an `accent` line with a white keyline through the board and its rulers, the first number after each cut with an arrow in `accent-strong`, and a white pill on each part with its page. A part too narrow for the pill takes a short form.
+- It has no rim: the board is its edge.
 
-The owner agreed to these overview rules on 2026-11-19 (ticket 1123). The overview has no rim: its board and its rulers stay as they are.
+## Beads needed
 
-## Acceptance
+One table, printed once.
 
-- [ ] A 20 × 20 and a 100 × 100 with Letters off export one page: the chart lettered and numbered, Beads needed under it, "1 / 1".
-- [x] A 6 × 7 sits in the middle of the room under the title block, Beads needed at the foot of the page (ticket 1141).
-- [ ] A 150 × 100 opens with the overview, its two parts marked, then two chart pages: "1 / 3".
-- [ ] Colors that do not fit page 1 continue on a list page; the Total and the note end the last.
+- **Heading:** with the Bead's name, or without for an unknown Bead, over an `ink` rule. With Empty grid on and empty positions in the piece it ends in the key's one item for them, the cross as the chart draws it. With the switch off there is no cross to explain, so no item.
+- **A row** is the color's letter swatch, its name with the hex in brackets, its code, its beads and its grams, on `line` hairlines. A color with no name shows its hex alone. A name too long is cut, the hex never. The code and grams columns are there only when a color has one.
+- **One color to a row** where all of them fit under the chart that way, else two columns that read down. The chart's room is worked out from the two columns, so the chart is never smaller for a wide table.
+- **Total** under an `ink` rule: how many colors, then beads and grams. The grams note follows it.
+- With no colors it says that nothing is painted yet.
 
-Rewritten in ticket 0914: the Cover page that opened the PDF (the whole Schema at up to 6 mm a bead, the parts marked, Beads needed as swatch, name, beads and grams) and the Specification page after the chart pages are folded into this page. From ticket 0915 to ticket 1096 the PNG was this page as a picture; it is the Cover page now (PngExport). The earlier cards are in git history.
+## List pages
+
+Colors page 1 has no room for go on pages straight after it, before the chart pages: the title, small, over the same table in two columns. The Total and the note end the last of them.

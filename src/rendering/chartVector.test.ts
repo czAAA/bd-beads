@@ -30,7 +30,7 @@ import { withFrameSheet } from '../domain/frameSheet'
 import { withLaidTurn } from '../domain/framePlacement'
 import { type LayersChange, withLayers } from '../testUtils/layerFields'
 
-// The PrintChartPage card's Acceptance list, on a 100 × 100 loom Schema with an empty background, White beads and dark
+// A 100 × 100 loom Schema with an empty background, White beads and dark
 // beads, Letters off.
 const DARK = '#1f2a44'
 const LETTERS = { '#ffffff': 'A', [DARK]: 'B', '#f2c94c': 'AA' }
