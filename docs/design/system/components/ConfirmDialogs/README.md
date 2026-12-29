@@ -25,7 +25,7 @@ The shell is the Modal card's, how a question is worded is `writing.md`'s.
 | **Remove row?** or **column?** | Says what happens to the rows marked done. |
 | **Reset progress?** | Says that Undo does not bring the marks back, as Reset is no Undo step. |
 | **Clear all beads?** | Says beads, never cells, and that Undo brings them and the marks back. |
-| **Replace bead?** | Asks no layer: the Bead was picked in one layer's settings. The message names that layer and both Beads' sizes, and a Frame's Estimated size before and after, always in mm so they compare. |
+| **Replace bead?** | Asks no layer: the Bead was picked in one layer's settings. The message names that layer and both Beads' sizes, and a Frame's Estimated size before and after, always in mm so they compare. Its answer is `danger`. |
 | **Remove color?** and **Remove all custom colors?** | Says how many beads go with the color. |
 | **Remove image?** | The reference image leaves this Project. It is no Undo step. |
 | **Delete all Projects?** | Its title counts them, sealed ones too. Delete, or export them all first; that deletes only once the file is handed over. Both go to Recently deleted. |
