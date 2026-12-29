@@ -1,22 +1,37 @@
-# FoundColorRow
+# FoundColorRow: one found color, what it became and how to change it (`src/components/import/FoundColorRow.vue`)
 
-One bead color Convert image's found colors become: the picture colors, what they became, how many beads, and the ways to change them. The rows make the list of Convert image's Color by color step, most beads first, under a heading row. (Ticket 0646, spec 0645; Change and the heading row, ticket 0758.)
+The rows of Convert image's Color by color step, most beads first, in the shared table (BeadsTable card), which has the columns, the Total and the folded form. Pointing at a row shows its color on the stage (ConvertImage card, Step 6, Color by color).
 
-- **One row per bead color** (ticket 0863): found colors that become the same bead color are joined into one row, their beads added up, so the rows, their count and the step's "4 colors" are the colors Beads needed lists. Found colors set to empty are joined by the bead color they matched, so a row emptied stays one row. Under the picture's own colors every found color is its own row. Change, Keep exact and Empty act on every color the row joins; Keep exact gives each its own color again, so they part into rows of their own. The row's state ("Kept exact", "Remapped") shows only when its colors share it.
+## One row per bead color
 
-- **The table** is the shared one (BeadsTable card, ticket 1505): name, code, beads, grams, then Change and Empty, with the Total under the rows. What is its own:
-  - **Two swatches:** the picture's color (20px, `swatch-edge`; a joined row's colors as equal upright bands across the one swatch, ticket 0863), the arrow (12px `arrow-down` turned, `muted`) and the bead's color, under the heading "From picture → Becomes". Folded, the arrow goes and the swatches stand side by side.
-  - **Approximate:** the bead's swatch has a dashed 1px `field-line` outline 1px out while the Bead color is approximate (DS-2, ticket 0905), with the Tooltip "Approximate color" (ticket 1404) and ", approximate color" in the row's name; never on a Default Palette, the picture's own colors, kept exact or empty swatch.
-- **A note under the name**, in `meta-small` `muted`, says what the maker did: "Kept exact", "Remapped", or "No bead" under "Empty", whose swatch is an empty bead (`bead-empty`, a dashed `field-line` edge). A color as matched has none.
-- **Actions:** two 28px icon buttons, `aria-pressed`, an `ink` fill with a `canvas` icon when on: Change (the `palette` icon, also `aria-expanded`; on for a remapped or kept-exact row, and drawn on while its picker is open, ticket 0862) and Empty (`erase`), each a control registry entry with a Tooltip (ticket 0650): "Pick the bead color this picture color becomes." and "Leave this color out, so its beads stay empty." Pressing the one that is on puts the row back to its match. Keep exact has no button of its own: it sits in the Change picker's head. Leave a color out, the preview's tool on this step (ConvertImage card, tickets 0778, 0780), lets a tap on the preview press Empty on the row under it.
-- **Pointing at a row rims its color on the stage** (ticket 1356, ConvertImage card, step 6): a mouse or pen over it, a keyboard's focus in it, or a finger held on it until it lifts. A press on one of its buttons is the button's own. On touch the row selects no text and opens no callout.
-- **Change opens the row in place**, one row at a time: the row takes the table's open fill and the picker hangs under it, padding 4 10 12. The picker is the colour popover's body (ToolPill card), the very component the Tool pill's popover is made of (ticket 0758: `ColorPopoverBody`, with nothing copied), so changing and adding a color work as they do when painting:
-  - **Head**, as the popover's head: the found color's present color as a 20px swatch with its name and hex, then **Keep exact** (a small in-box button, `aria-pressed`, `ink` fill when on; it keeps the picture's own color, which joins the Palette as a Custom color), then Close (×). The popover's Edit Palette pencil is left out: this Palette is the conversion's.
-  - **The Palette** ("Palette of the new Project" in place of "Palette"): the PaletteSwatches grid holding the Palette the new Project will get: its Brand's built-in colors, then every color the conversion uses that is not one of them, as added swatches. The current target carries the selected `ring`. Picking a swatch changes the found color to it; picking one another found color already uses merges the two. Pick color from canvas is left out (the preview's eyedropper is Leave a color out).
-  - **Custom color**, the grid's last tile as in the popover (ColorPickers card): it opens the wheel, brightness slider and hex field under the grid; leaving them takes the color, which becomes the target and joins the grid as an added swatch.
-  - **Add {bead} colors** (in-box, with a chevron; only when the Bead has a Color catalog; "Add Miyuki Delica 11/0 colors", tickets 0745 and 0960), under the grid as in the popover: it opens the BeadColors list (the Info button with the approximate note, the search with its Filters disclosure holding the Color and Finish filters with their live counts, the count line and empty state (ticket 0713), the rows; a code whose hex the Palette holds says "In the Palette"; the current target has a check). Picking a code changes the found color to it and the code joins the grid.
-  - A pick applies at once and the preview redraws; the picker stays open. Close, Escape (or Change again) closes it and returns focus to Change. It opens in the row, not over the page, so a press elsewhere goes through and leaves it open.
-- The mapping is applied after the snap, so changing the source keeps every keep, remap and empty and redoes the rest.
-- **Screen readers:** each row is a `group` named "{picture hex} to {matched name}, {count} beads" (a joined row lists its hexes, "#1010F0 and #0000FF to Blue, 5 beads"); the swatches and the arrow are `aria-hidden`.
+- **Found colors that become the same bead color share a row,** their beads added up, so the rows are the colors Beads needed will list. Those left out are joined by the bead color they matched. Under the picture's own colors every found color has its own row.
+- **Change, Keep exact and Empty act on every color of the row.** Keep exact gives each its own color again, so they part into rows.
 
-Hand-written from the ticket 0646 design session; static rendition.
+## Look
+
+- **Two swatches** (`--found-swatch`, a `swatch-edge` inset), an arrow between: the picture's color, then the bead's. The colors of a joined row are equal upright bands on the one swatch. The arrow goes in the folded form.
+- **Left out:** the bead's swatch is `bead-empty` with a dashed `field-line` edge.
+- **Approximate:** a dashed `field-line` outline and a Tooltip, only on a catalog's code whose color wasn't read from a real bead (BeadColors card), never on the picture's own, kept or left out color.
+- **A note under the name,** `muted`, says what the maker did: kept it exact, remapped it or left it out. None on a color as matched, or where the joined colors differ.
+
+## Behavior
+
+- **Change** opens the picker, **Empty** leaves the color out. Each is `ink` with a `canvas` icon while its choice holds, Change also while its picker is open. Empty pressed again, or Change pressed again with the picker closed, **puts the row back to its match.**
+- **A choice survives a change of source:** it is applied after the match, so only the other rows are matched again.
+- **The picker opens in the row,** under it, one row at a time, and scrolls into view. It is not over the page, so a press elsewhere goes through and leaves it open.
+- **A pick applies at once and the picker stays open,** also when the pick joins two rows. Close, Escape or Change closes it.
+- **It is the Tool pill's color popover body** (ToolPill card, Color popover), so changing a color works as it does when painting, but for:
+  - **Keep exact** in its head, a toggle that takes the picture's own color as a Custom color;
+  - its Palette, which is the new Project's: the Brand's built-in colors, then every color the conversion uses;
+  - no Edit Palette and no Swatch letters, as that Palette isn't made yet, and no Pick color from canvas, as the stage's eyedropper leaves colors out;
+  - Custom color as the last tile of the grid, and the Bead's catalog under it (BeadColors card), opened with the converter's Finishes on; a change there is this list's alone.
+
+## Sizes and input
+
+- On touch a finger held on a row rims its color until it lifts, so the row selects no text and opens no callout. A press on a button is the button's own.
+
+## Accessibility
+
+- A row is a `group` named by its picture colors' hexes, what they became and its beads; an approximate color is said in the name. The swatches and the arrow are hidden.
+- Change and Empty are toggles (`aria-pressed`), Change with `aria-expanded` too. Closing the picker gives focus back to Change.
+- On an `ink` button the focus ring is `--focus-ring-lit`, inside its edge.

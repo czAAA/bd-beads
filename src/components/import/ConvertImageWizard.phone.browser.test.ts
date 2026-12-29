@@ -31,7 +31,7 @@ async function mountPhone(width: number, height: number, locale: 'en' | 'longest
   return mounted.root
 }
 
-// The stepped converter on a phone in portrait (ConvertImage card D1, 3C, ticket 1353): the folding sheet under the
+// The stepped converter on a phone in portrait (ConvertImage card, The panel, ticket 1353): the folding sheet under the
 // picture and the step footer in two rows.
 describe('the Convert image page on a phone', () => {
   for (const [width, height] of SIZES) {

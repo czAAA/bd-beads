@@ -31,7 +31,11 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   ReplaceColor: { words: 1150, why: 'five places it opens from, and what the Canvas shows meanwhile' },
   ToolPill: { words: 1350, why: 'the whole tool surface, its popover and its four places' },
   // Convert image
-  ConvertImage: SCREEN,
+  ConvertImage: { words: 3800, why: 'a page of six steps, with its stage, Compare, the grid and its loupe' },
+  FoundColorRow: { words: 650, why: 'rows that join, and how their picker differs from the Tool pill\'s' },
+  QualitySlider: { words: 550, why: 'the slider, and the File size estimate that follows it' },
+  ReferenceImage: { words: 1850, why: 'the picture, its bar, its crop, Convert to beads and three places it is set up from' },
+  StepFooter: { words: 550, why: 'four states of a step, and what gives way without room' },
   // Projects and shell
   ConfirmDialogs: { words: 950, why: 'a rule for each of about twenty questions' },
   FeedbackSheet: { words: 500, why: 'three forms in one sheet' },
@@ -54,15 +58,6 @@ const LIMITS: Record<string, { words: number; why: string }> = {
 /** Cards not rewritten yet: they skip the history and word checks only. The ticket over a group rewrites its cards and takes their
  * lines out, never its comment line. The last one, 1539, deletes the list. */
 const NOT_REWRITTEN = [
-  // 1533
-  // 1534
-  // 1535
-  'ConvertImage',
-  'FoundColorRow',
-  'QualitySlider',
-  'ReferenceImage',
-  'StepFooter',
-  'ValueSlider',
   // 1536
   // 1537
   'ExportPanel',
