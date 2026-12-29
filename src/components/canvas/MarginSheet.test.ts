@@ -591,6 +591,13 @@ describe('the sheet\'s one-line foot (MarginSheet card, Foot)', () => {
     expect(control(wrapper, 'margin-foot').element.lastElementChild?.className).toContain('margin-sheet__progress')
   })
 
+  it('gives a Frame turned a quarter its size as it lies, width first, agreeing with the estimate (ticket 1543)', () => {
+    const upright = framed()
+    const wrapper = mountSheet({ project: rotateFrame(upright, frameIdIn(upright))! })
+    expect(control(wrapper, 'margin-size').text()).toBe('11 × 40')
+    expect(control(wrapper, 'margin-estimate').text()).toBe('≈ 1.7 × 6.0 cm')
+  })
+
   it('letters its legend with each color\'s Swatch letter, at most 8, then "+n"', () => {
     expect(mountSheet({ project: painted(3) }).findAll('.margin-facts__disc').map((disc) => disc.text())).toEqual(['A', 'B', 'C'])
     const many = mountSheet({ project: painted(10) })
