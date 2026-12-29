@@ -12,6 +12,8 @@ import { fillBlanks } from '../domain/fillBlanks'
 import { memoryLibraryStore } from '../services/memoryLibraryStore'
 import { memoryShelfStore } from '../services/shelfStore'
 import type { SinceFiles } from '../services/sinceFileStore'
+import { readProjectsFile } from '../services/projectFileCodec'
+import type { DownloadFile } from '../services/fileDownload'
 import { fakeFeedback } from '../testUtils/fakeFeedback'
 import { useDevicePreferences } from '../services/devicePreferences'
 
@@ -32,15 +34,16 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** The Homepage with the Menu's Projects library open on one Project and one Motif. */
+/** The Homepage with the Menu's Projects library open on one Project, which has a picture, and two Motifs. */
 async function openedLibrary() {
-  const project = moth()
+  const project = { ...moth(), referenceImage: { picture: { name: 'fox.png', type: 'image/png', width: 8, height: 8, bytes: 7 }, place: { x: 0, y: 0, width: 4, angle: 0 }, opacity: 50 as const, shown: true } }
   const library = effectScope().run(() => useProjectLibrary(memoryLibraryStore([project])))!
-  const downloadFile = vi.fn(async () => 'downloaded' as const)
+  const downloadFile = vi.fn<DownloadFile>(async () => 'downloaded' as const)
+  const pictureStore = { get: async () => new Blob(['picture'], { type: 'image/png' }) }
   let records: SinceFiles = {}
   const sinceFiles = { read: () => records, write: (next: SinceFiles) => void (records = next) }
   const wrapper = mount(HomePage, {
-    props: { projectCount: 1, openLibrary: async () => library, shelfStore: memoryShelfStore([star, dot]), downloadFile, sinceFiles, feedback: fakeFeedback() },
+    props: { projectCount: 1, openLibrary: async () => library, shelfStore: memoryShelfStore([star, dot]), downloadFile, pictureStore, sinceFiles, feedback: fakeFeedback() },
     attachTo: document.body,
   })
   await wrapper.get('[data-testid="strip-menu"]').trigger('click')
@@ -65,6 +68,8 @@ describe("HomePage's Projects library: its buttons (ticket 1542)", () => {
     expect(downloadFile).toHaveBeenCalledWith(fileName, expect.anything(), 'application/json')
     expect(toast()).toContain(fillBlanks(en.saveBox.savedFile.downloaded, { file: fileName }))
     expect(records()[project.id]).toMatchObject({ beads: 0, fileName })
+    const written = downloadFile.mock.calls[0]![1] as Uint8Array<ArrayBuffer>
+    expect([...(await readProjectsFile(new Blob([written]))).pictures.keys()]).toEqual([project.id])
   })
 
   it('saves a Motif file and the Shelf, each saying so', async () => {
