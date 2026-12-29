@@ -1,4 +1,4 @@
-import { contrastRatio, type Rgb } from '../domain/color'
+import { BLACK, WHITE, contrastRatio, mix, type Rgb } from '../domain/color'
 import type { GridPosition } from '../domain/grid'
 import type { PickUp } from '../domain/pickUp'
 import type { Weave } from '../domain/weave'
@@ -31,13 +31,17 @@ const ROUND_CORNER = 0.3
 const INNER_CORNER = 6
 /** A bead under this against the case color has a line inside its edge, this far off its own color. */
 const LINE_CONTRAST = 1.5
+/** The width of that line, in screen px at 100% zoom. */
+const EDGE_LINE = 1
 /** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the rim does. */
 const STITCH_PX = { width: 2.25, case: 1 } as const
 /** Of the bead's short side, from its middle to where a stitch line stops short of its Letter or label. */
 const LETTER_ROOM = 0.36
 /** Under this a bead's row has only its rim: no gaps, no stitch lines and no labels. */
 const GROUPS_FROM_PX = 14
-/** The most of a bead's short side a line of 4 screen px covers: under about 10px the rim thins with the bead. */
+/** The screen px the thinning below goes by: the rim, less the hair past them. */
+const THINNING_PX = 4
+/** The most of a bead's short side a line of that many covers: under about 10px the rim thins with the bead. */
 const MOST_OF_BEAD = 0.3
 
 type Point = { x: number; y: number }
@@ -45,7 +49,7 @@ type Line = [Point, Point]
 
 /** Screen px a px of the rim is drawn at, `zoom` being screen px a layer px: it follows the zoom from 75% to 125%. */
 function lineScale(zoom: number, bead: { width: number; height: number }): number {
-  return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / 4)
+  return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / THINNING_PX)
 }
 
 /** Whether a row's beads are large enough to stand apart and be counted, `zoom` being screen px a layer px. */
@@ -132,15 +136,15 @@ function strokeCased(context: DrawingContext, lines: readonly Line[], { width, e
   }
 }
 
-const rgbOf = (color: string): Rgb => parseColor(color) ?? { r: 0, g: 0, b: 0 }
+const rgbOf = (color: string): Rgb => parseColor(color) ?? BLACK
 
 /** `color` mixed toward black until it stands `LINE_CONTRAST` off itself, toward white where black can't get there. */
 function edgeColorOf(color: string): string {
   const own = rgbOf(color)
-  for (const end of [0, 255]) {
+  for (const end of [BLACK, WHITE]) {
     for (let share = 0.01; share <= 1; share += 0.01) {
-      const mix = (part: number) => Math.round(part + (end - part) * share)
-      const mixed = { r: mix(own.r), g: mix(own.g), b: mix(own.b) }
+      const { r, g, b } = mix(own, end, share)
+      const mixed = { r: Math.round(r), g: Math.round(g), b: Math.round(b) }
       if (contrastRatio(own, mixed) >= LINE_CONTRAST) return `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`
     }
   }
@@ -200,7 +204,7 @@ export function drawRowOutline(context: DrawingContext, cells: readonly PassCell
       context.fillStyle = edgeColorOf(bead.color)
       context.beginPath()
       shownPath(context, bead, INSET * scale, corner)
-      shownPath(context, bead, (INSET + 1) * scale, corner - scale)
+      shownPath(context, bead, (INSET + EDGE_LINE) * scale, corner - EDGE_LINE * scale)
       context.fill('evenodd')
     }
   }

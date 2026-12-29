@@ -158,6 +158,15 @@ describe('the rim\'s corners (ticket 1546)', () => {
     radii('rrrr', 'toho-round-11-0', 'peyote').forEach((line, at) => expect(Math.max(...line)).toBeLessThanOrEqual(out(6, 1)[at]![0]!))
   })
 
+  it('point in at 6 less the line\'s distance out, where the edges are long enough', () => {
+    const { context, calls } = recordingContext()
+    const at = (column: number, y: number) => ({ x: column * 100, y, width: 100, height: 100, color: COLORS.r!, position: { row: 0, column } })
+    drawRowOutline(context, [at(0, 0), at(1, 50)], undefined, { weave: { technique: 'loom', cell: { aspect: 1, roundness: 0.5 } }, zoom: 1, theme })
+    const drawnRadii = new Set(calls.filter(({ name }) => name === 'arcTo').map(({ args }) => Math.round((args[4] as number) * 100) / 100))
+
+    for (const d of [3.45, 2.05, 0.65]) expect(drawnRadii).toContain(Math.round((6 - d) * 100) / 100)
+  })
+
   it('grow by a third of the distance round a Delica', () => {
     // A Delica's corner is 2px of its cell, its short side 20px.
     const [outer] = radii('rrrr', 'miyuki-delica-11-0')
