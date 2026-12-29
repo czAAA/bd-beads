@@ -65,7 +65,7 @@ The one place Row progress is kept: **Back a row** (quiet), the **counter**, the
 - **Row done and Back a row never move the view.** The keys are Enter and Shift+Enter, never Space: Space with a drag pans, and a pan must not mark rows. A held key acts once.
 - **Arrows** point from the current row to the next as they lie on screen, whatever is turned. Brick stitch turns them round once the rows under its widest are next.
 - **Reset progress** always asks, is no Undo step, and is off until a row is done.
-- **Show row marks** only hides the marks: the counter, the keys, the track and the lock go on. It is kept on the device and is no Undo step. While the marks are hidden it is filled `accent`, so they are not forgotten.
+- **Show row marks** only hides the marks: the counter, the keys, the track and the lock go on. It is the Frame's setting, saved with the Project, and no Undo step. While the marks are hidden it is filled `accent`, so they are not forgotten.
 - **Short of room,** in this order: the counter shortens, the track goes, Back a row's words, Row done's words. Back a row, the two icons and Row done are never dropped. Where even those don't fit, or the sheet is bare, there is no strip, as a Frame that small is not being woven from; the keys still work.
 - **On the Homepage** the Welcome cuff and the demo show the same strip. The cuff's keeps its own paper, has no Reset progress or Show row marks, and leaves Enter to the page.
 
@@ -159,7 +159,7 @@ The pill (ToolPill card) goes to the free side whatever its Canvas edge: under a
 ### Fit and moves
 
 - **Fit:** the whole Frame where its beads are still large enough to weave by (`MARGIN_PX.expanded.fit`, `least`). Else it opens at the reading size (`reading`, never more than its short way holds) with the current pass in view, and runs on along its long way. The least is smaller on touch, held closer.
-- **Moves:** a drag, wheel or two-finger pan scrolls the Frame inside its room and stops at its ends; a way it fits whole doesn't move. Zoom goes out as far as the whole Frame. The strip's Fit goes back to how it opened. A twist doesn't turn the Canvas.
+- **Moves:** a drag, wheel or two-finger pan scrolls the Frame inside its room and stops at its ends; a way it fits whole doesn't move. Zoom goes out as far as the whole Frame, and in to twice the fit or the Canvas's own ceiling, whichever is more. The strip's Fit goes back to how it opened. A twist doesn't turn the Canvas.
 - **Row done keeps the current pass in view** here, unlike on the Canvas.
 - **Zoomed in** the Frame grows until it meets the closest part. Where it runs off its room its line is not drawn, and the numbers stay at the window's edge over the beads passing under. No press or stroke on the paper reaches a bead hidden there.
 - **Numbers** are larger, every row and column where they fit, and keep their size while zooming.

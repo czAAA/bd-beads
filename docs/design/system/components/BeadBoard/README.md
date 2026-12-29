@@ -43,7 +43,7 @@ Beads that touch by a side or a corner are one piece. A piece on the Canvas has 
 - **Finished rows** keep their own color, faded halfway into the background, never grey. Hovering one with a mouse or a Pencil shows them all at full color, and a press on one toggles that until the next press: a view setting, not saved and not an Undo step. Once every row is done they stay at full color.
 - **The done area** lies on one soft shadow, cast from its outline and drawn only outside it, never in the gaps between done beads. A Custom frame's beads cast it one by one.
 - **The current row** is raised: each bead 1px larger on every side, empty positions too, in its own color, on one crisp shadow filled once for the row, which falls down the screen however the Project is turned. Its Letters keep their size. On peyote's later lines only the half that pass adds is raised.
-- High contrast has no shadow. Hidden row marks take away everything here but the fade. No export draws any of it.
+- High contrast has no shadow. Hidden row marks take away everything here, the fade too. No export draws any of it.
 - **Order, from below:** glint, shadow, raised beads, Selection, hover preview, outlines, numbers.
 
 ## Current row marks

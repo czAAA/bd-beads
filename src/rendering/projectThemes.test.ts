@@ -83,7 +83,6 @@ describe('the current row\'s ring (ticket 1031, BeadBoard card)', () => {
     ['contrast', 4.6],
   ] as const)('stands at least %s\'s worst on every grey a lifted bead can be: one of its lines reads', (theme, worst) => {
     const least = Math.min(...greys.map((grey) => better(PROJECT_THEMES[theme], grey)))
-    // To one decimal.
     expect(Number(least.toFixed(1))).toBeGreaterThanOrEqual(worst)
   })
 

@@ -35,14 +35,14 @@ Only then do the tools between Undo · Redo and Language scroll; Undo, Redo, Lan
 
 - **Menu, Project and Export** open their panels under them (MenuPanel, ProjectPanel and ExportPanel cards).
 - **Project** shows the Project's name, cut at `--strip-project-name-max`; its Tooltip and accessible name keep it whole. A dot (`--note-dot-size`, `accent-strong`) on its icon says the save reminder waits in the panel.
-- **The Brand** is a link to the Homepage in the editor and the Academy. On Convert image it is not: the page is left only through Close, Escape or a Menu action, each of which asks first once a picture is set.
+- **The Brand** is a link to the Homepage in the editor and the Academy. On Convert image and the Projects library it is not. Convert image is left only through Close, Escape or a Menu action, each of which asks first once a picture is set.
 - **Language** is the Menu panel's own picker, here so it can be found by someone who can't read the Menu. On every page but the demo.
 - **Reference image** opens the file picker while the Project has no picture, and shows and hides it once it has one. Its key only shows and hides.
 - **Shelf** opens Menu on the Projects library with the Shelf section unfolded and in sight.
 - **Rotate Canvas** turns the whole picture a quarter clockwise; no bead, Frame or name moves. It is saved with the Project and is no Undo step. Its icon draws the bead's Type (the Frame's Bead, else the Canvas's), and the bead with its thread turns as the Canvas is turned, so it shows which way the thread runs; the arc stays. On a two-finger twist it waits until the fingers lift. It stays on with rows done, and is away while a Frame is expanded.
 - **Rulers** is off until switched on, then kept on the device, and never turns on by itself.
 - With no bead on the Canvas, Rotate Canvas and Rulers are off, each with its reason; Rulers then reads as not pressed.
-- **Zoom** runs in even steps from 10% to 400%.
+- **Zoom** runs in even steps from 10% to 400%. An expanded Frame has limits of its own (MarginSheet card, Fit and moves).
 - **Fit** puts the whole Frame with its margin sheet in the middle of the room the Tool pill leaves; with no Frame the drawing, or the origin of an empty Canvas. A Project opens at its fit.
   - With a Frame it goes past 100% until the sheet fills the room, but no further than a comfortable bead (`LARGEST_FIT_BEAD_PX`), so a tiny Frame is not blown up. With none it never goes above 100%.
   - While a Frame is expanded, it goes back to how the Frame opened (MarginSheet card, Fit and moves).
