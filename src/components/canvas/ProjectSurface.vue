@@ -791,7 +791,7 @@ onBeforeUnmount(() => {
   transform: translate(var(--space-16), var(--space-16));
   padding: var(--space-4) var(--space-8) var(--space-4) var(--space-4);
   color: var(--ink);
-  font: var(--text-meta-small);
+  font: var(--type-meta-small);
   background: var(--panel);
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px var(--swatch-edge);

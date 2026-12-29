@@ -663,8 +663,8 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="convert-preview__tools" :data-layout="layout" :class="{ 'convert-preview__tools--narrow': narrow && !toolWords }" data-testid="convert-preview-tools">
-      <IconButton variant="plain" :icon-size="16" :action="actions.turn" data-testid="convert-turn" @click="wizard.turn" />
-      <IconButton variant="plain" :icon-size="16" :action="actions.flip" data-testid="convert-flip" @click="wizard.flip" />
+      <IconButton variant="plain" :icon-size="16" :action="actions.turn" :disabled="!wizard.hasPicture.value" :disabled-body="words.addPictureFirst" data-testid="convert-turn" @click="wizard.turn" />
+      <IconButton variant="plain" :icon-size="16" :action="actions.flip" :disabled="!wizard.hasPicture.value" :disabled-body="words.addPictureFirst" data-testid="convert-flip" @click="wizard.flip" />
       <span class="convert-preview__divider" aria-hidden="true" />
       <template v-if="stepTool === 'background'">
         <IconButton v-if="!toolWords" variant="plain" :icon-size="16" :action="actions.background" :selected="tool === 'background'" data-testid="convert-tool-background" @click="pickTool('background')" />

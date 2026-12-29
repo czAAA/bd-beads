@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "kind": "fixed",
+  "line": {
+    "en": "A turned Frame's margin counts its beads as you see it, Turn 90° and Flip wait for a picture, and the picked color's label is smaller",
+    "ru": "Поля повёрнутой рамки считают бисер так, как она выглядит, «Повернуть» и «Отразить» ждут изображения, а подпись пипетки стала меньше",
+    "uk": "Поля поверненої рамки рахують бісер так, як вона виглядає, «Повернути» й «Віддзеркалити» чекають на зображення, а підпис піпетки став меншим",
+    "be": "Палі павернутай рамкі лічаць бісер так, як яна выглядае, «Павярнуць» і «Адлюстраваць» чакаюць выяву, а подпіс піпеткі стаў меншым",
+    "zh": "旋转后的框，页边按你看到的方向显示珠子数；旋转和翻转在添加图片后才可用；取色标签变小了",
+    "es": "El margen de un marco girado muestra las cuentas tal como lo ves, Girar y Voltear esperan una imagen y la etiqueta del color elegido es más pequeña",
+    "pl": "Margines obróconej ramki liczy koraliki tak, jak je widzisz, Obróć i Odbij czekają na obraz, a etykieta pobieranego koloru jest mniejsza"
+  }
+}
