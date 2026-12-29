@@ -14,6 +14,13 @@ const SCREEN = { words: 1500, why: 'a whole screen' }
  * group is empty: it keeps two tickets' edits apart. */
 const LIMITS: Record<string, { words: number; why: string }> = {
   // Canvas and Frame
+  BeadBoard: { words: 1900, why: 'the whole drawing look of the Canvas, and the marks of the current row' },
+  CanvasBackground: { words: 650, why: 'the backgrounds, their picker and what every layer does with them' },
+  CanvasStrip: { words: 1200, why: 'one strip on five pages, and the order it gives up room in' },
+  Frame: { words: 1100, why: 'the Frame, its margin and the Custom frames' },
+  MarginSheet: { words: 3700, why: 'the whole tool surface of a Frame, with its zoom, expanded and phone forms' },
+  ProgressBar: { words: 600, why: 'two forms of the bar, and the track Row progress shares' },
+  Rulers: { words: 1050, why: 'numbers for every Technique, turn and Custom frame' },
   // Tools and color
   // Convert image
   ConvertImage: SCREEN,
@@ -40,15 +47,6 @@ const LIMITS: Record<string, { words: number; why: string }> = {
  * lines out, never its comment line. The last one, 1539, deletes the list. */
 const NOT_REWRITTEN = [
   // 1533
-  'BeadBoard',
-  'BeadHover',
-  'CanvasBackground',
-  'CanvasStrip',
-  'Frame',
-  'Handle',
-  'MarginSheet',
-  'ProgressBar',
-  'Rulers',
   // 1534
   'BeadColors',
   'BeadsNeeded',

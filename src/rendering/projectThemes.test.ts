@@ -51,7 +51,7 @@ describe('ProjectTheme', () => {
     expect(PROJECT_THEMES.contrast.rimOnBlack).toBe(token('bead-rim', 'contrast'))
   })
 
-  it('fades finished rows by the BeadBoard card: light 28% of the color, dark 45% of its grey', () => {
+  it('fades finished rows in their own color, never to grey (BeadBoard card, Row progress on the beads)', () => {
     expect(PROJECT_THEMES.light.finished).toEqual({ grey: false, opacity: 0.5 })
     expect(PROJECT_THEMES.dark.finished).toEqual({ grey: false, opacity: 0.5 })
   })
@@ -83,7 +83,6 @@ describe('the current row\'s ring (ticket 1031, BeadBoard card)', () => {
     ['contrast', 4.6],
   ] as const)('stands at least %s\'s worst on every grey a lifted bead can be: one of its lines reads', (theme, worst) => {
     const least = Math.min(...greys.map((grey) => better(PROJECT_THEMES[theme], grey)))
-    // To one decimal, as the BeadBoard card gives them.
     expect(Number(least.toFixed(1))).toBeGreaterThanOrEqual(worst)
   })
 

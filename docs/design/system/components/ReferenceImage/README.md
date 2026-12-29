@@ -17,7 +17,7 @@ The word is **Reference image** everywhere (glossary, Canvas and Frame). Not "ba
 
 ## Handles while shown (ticket 0799)
 
-Whenever the picture is shown and the editor is in view, its four corner handles and its Turn handle stand on it, so the person resizes and turns it at any time, whatever tool is in hand. A drag on one is saved on release, no Undo step, and announced. They are drawn in screen pixels, like the Frame's (Frame card: Gutter, resize handles, Move handle), so they keep their size at every zoom.
+Whenever the picture is shown and the editor is in view, its four corner handles and its Turn handle stand on it, so the person resizes and turns it at any time, whatever tool is in hand. A drag on one is saved on release, no Undo step, and announced. They are drawn in screen pixels, like the Frame's (Handle card), so they keep their size at every zoom.
 
 - no outline round the picture, so no line sits over the beads being traced;
 - the picture itself takes no press: a press on it is the tool's; moving it is the picture bar's Move grip (ticket 0883);

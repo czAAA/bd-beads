@@ -41,7 +41,7 @@ function shown(project: Project, drop: 0 | 1 | 2 | 3 = 0): string[] {
   return parts
 }
 
-describe('Row progress strip as it runs out of room (MarginSheet card, 1221 option 4B)', () => {
+describe('Row progress strip as it runs out of room (MarginSheet card, Row progress strip)', () => {
   it('gives up its track first, never Back a row, Row done or the two icons', () => {
     const icons = ['strip-reset', 'strip-marks']
     expect(shown(makeProject())).toEqual(['previous', 'compact-position', 'start', 'track', ...icons, 'next'])
@@ -223,7 +223,7 @@ describe('Reset progress and Show row marks on the strip (ticket 1256)', () => {
   })
 })
 
-describe('the track’s spark (ProgressBar card, ticket 0730)', () => {
+describe('the track’s spark (ProgressBar card, The track)', () => {
   const project = makeProject()
   const press = (n: number, done: boolean): RowPress => ({ id: n, frame: frameIdIn(project), done, from: 0, to: 1, patternDone: false })
   const spark = (wrapper: ReturnType<typeof strip>) => wrapper.find(id('spark'))

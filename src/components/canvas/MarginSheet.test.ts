@@ -478,7 +478,7 @@ describe('the Frame\'s bar on a coarse pointer (ticket 0976)', () => {
 
 const named = (project: Project = framed()) => withLayers(project, { frame: { ...frameOf(project)!, name: 'Sun band' } })
 
-describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; ticket 1258)', () => {
+describe('who the Frame is, in the top band (MarginSheet card, The chips)', () => {
   const chips = (wrapper: ReturnType<typeof mountSheet>) => control(wrapper, 'margin-identity').findAll('button')
 
   it('holds the name, the Technique, its Drop and the maker after Expand, each a chip with a pencil, then the fold', () => {
@@ -575,7 +575,7 @@ describe('who the Frame is, in the top band (MarginSheet card, Calmer sheet; tic
   })
 })
 
-describe('the sheet\'s one-line foot (MarginSheet card, Calmer sheet; ticket 1258)', () => {
+describe('the sheet\'s one-line foot (MarginSheet card, Foot)', () => {
   const facts = (wrapper: ReturnType<typeof mountSheet>) => control(wrapper, 'margin-facts')
   /** The Frame with its first `count` beads painted each in the next Palette color. */
   const painted = (count: number) =>
@@ -865,7 +865,7 @@ describe('the Frame settings popover and the Margin color popover\'s Background 
   })
 })
 
-describe('the calmer Frame popover (MarginSheet card, Calmer sheet; ticket 1257)', () => {
+describe('the calmer Frame popover (MarginSheet card, The ··· Frame popover)', () => {
   const woven = () => moveToRow(framed(), 1, frameIdIn(framed()))
   const open = async (project: Project = framed(), props: Record<string, unknown> = {}) => {
     const wrapper = mountSheet({ project, ...props })
