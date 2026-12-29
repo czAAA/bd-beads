@@ -38,8 +38,8 @@ function filtersIn(css: string): Partial<Record<Theme, string>> {
 }
 
 describe('elevation-float', () => {
-  it.each(['src/styles/design-values.css', 'docs/design/system/components/bundle.css'])('is the same shadow as a filter in %s, in every theme', (path) => {
-    const filters = filtersIn(read(path))
+  it('is the same shadow as a filter, in every theme', () => {
+    const filters = filtersIn(read('src/styles/design-values.css'))
     for (const theme of THEMES) expect(filters[theme], theme).toBe(asFilter(token.value[theme]))
   })
 })

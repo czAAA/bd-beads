@@ -23,7 +23,7 @@ How every control answers the pointer, the finger and the keyboard, and how thin
 | `--ease-in` | cubic-bezier(.4,0,1,1) | Leaving |
 | `--ease-standard` | cubic-bezier(.2,0,0,1) | Moving between places |
 
-The motion tokens are CSS custom properties in `components/bundle.css`: the design-system format has no motion family.
+The motion tokens are CSS custom properties in `src/styles/design-values.css`: the design-system format has no motion family.
 
 - Only `transform` and `opacity` animate over the canvas: sheets, menus, toasts and modals move over it, and the drawing surface never resizes during an animation (ADR 0018). Height animates only inside the left column.
 - Things arrive with `--ease-out` and leave with `--ease-in`, a little faster than they came. Nothing bounces or overshoots.
@@ -58,7 +58,7 @@ The RadialToolbox card has the whole design; this is how it answers and moves. T
 
 ## Row progress (ticket 0729)
 
-Approved on the claude.ai design canvas "OpenBeads progress & done animations" (link on ticket 0729 in the private docs repo): variant 6 on the Row progress track, variant 7 on the keep-out margin. The values are in `components/bundle.css` and `src/styles/design-values.css`, the spark and Pattern done classes (`.bb-spark`, `.bb-pattern-done-*`) in `bundle.css`.
+Approved on the claude.ai design canvas "OpenBeads progress & done animations" (link on ticket 0729 in the private docs repo): variant 6 on the Row progress track, variant 7 on the keep-out margin. The values are in `src/styles/design-values.css`, the spark and Pattern done styles in `ProgressTrack.vue` and `PatternDone.vue`.
 
 **Row done** (the button or its key, on the Frame's Row progress strip):
 

@@ -135,8 +135,8 @@ describe('the outline round the beads that would change (ticket 1473)', () => {
     expect(named('clip')[0]!.args).toEqual(['evenodd'])
   })
 
-  it.each(['src/styles/design-values.css', 'docs/design/system/components/bundle.css'])('has the values of the ReplaceColor card in %s', (path) => {
-    const css = readFileSync(resolve(__dirname, '../..', path), 'utf8')
+  it('has the values of the ReplaceColor card', () => {
+    const css = readFileSync(resolve(__dirname, '../styles/design-values.css'), 'utf8')
     const value = (name: string) => css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]
     expect([value('--replace-dim-opacity'), value('--replace-dim-row-mark'), value('--replace-outline-width'), value('--replace-outline-case')]).toEqual([`${REPLACE_DIM.opacity}`, `${REPLACE_DIM.rowMark}`, `${REPLACE_DIM.outlinePx}px`, `${REPLACE_DIM.casePx}px`])
   })

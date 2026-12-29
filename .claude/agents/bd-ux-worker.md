@@ -74,8 +74,8 @@ Return one line per item (`#4: tile label shortened to «Зеркало»; popov
 
 Your prompt names the worktree, the chosen option and the ticket. The chosen `<section>` in `$D/canvas.html` and its option file are the source of every value. In the worktree, as `DESIGN.md` §6 says:
 - the component's card `docs/design/system/components/<Name>/README.md` (a new component gets a new folder);
-- tokens in `tokens.json` and `tokens.css` together;
-- values that can't be tokens at the top of `components/bundle.css` and in `src/styles/design-values.css`;
+- tokens in `docs/design/system/tokens.json` and `src/styles/tokens.css` together;
+- values that can't be tokens in `src/styles/design-values.css`;
 - the guideline file whose rule changed, and `copy/<area>.md` for the strings in every app language.
 
 A look not yet built says "approved <date>, not yet in the app" and names the ticket. Then `npm run test:related -- <changed files> 2>&1 | tail -n 50` and `npm run check`. The lead commits.

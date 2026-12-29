@@ -3,8 +3,7 @@ import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { withoutComments } from '../testUtils/styleSources'
 
-/** Every value in design-values.css (and so in its copy at the top of the design system's bundle.css) is still used by
- * the app (ticket 1368). */
+/** Every value in design-values.css is still used by the app (ticket 1368). */
 const repo = resolve(__dirname, '../..')
 const VALUES = 'src/styles/design-values.css'
 
@@ -103,7 +102,7 @@ describe('design-values.css', () => {
 
   it('holds no value that nothing in the app uses', () => {
     expect(names.length).toBeGreaterThan(100)
-    // Remove it here and in bundle.css; or, if TypeScript has to hold a copy, list it in COPIED.
+    // Remove it; or, if TypeScript has to hold a copy, list it in COPIED.
     expect(names.filter((name) => !live.has(name) && !(name in COPIED) && !(name in PENDING))).toEqual([])
   })
 
@@ -118,12 +117,4 @@ describe('design-values.css', () => {
     expect(read(VALUES)).toMatch(new RegExp(`${name}:[^\\n]*/\\*[^\\n]*ticket ${ticket}`, 'i'))
   })
 
-  it('holds every value the top of the design system bundle declares, so none outlives its removal there', () => {
-    const bundle = uncommented(read('docs/design/system/components/bundle.css'))
-    const blocks = [...bundle.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, selector]) => /^\s*(:root|\[data-theme)/.test(selector!))
-    const known = new Set([...names, ...declaredIn(read('src/styles/tokens.css')).map((declaration) => declaration.name)])
-    const bundled = [...new Set(blocks.flatMap(([, , body]) => declaredIn(body!).map((declaration) => declaration.name)))]
-    expect(bundled.length).toBeGreaterThan(100)
-    expect(bundled.filter((name) => !known.has(name))).toEqual([])
-  })
 })

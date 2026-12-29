@@ -9,7 +9,7 @@ const read = (path: string) => withoutComments(readFileSync(resolve(repo, path),
 
 /** The custom properties a stylesheet declares, by name. */
 const declared = (path: string) => new Map([...read(path).matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
-const sheets = { 'src/styles/design-values.css': declared('src/styles/design-values.css'), 'docs/design/system/components/bundle.css': declared('docs/design/system/components/bundle.css') }
+const values = declared('src/styles/design-values.css')
 const tokens = JSON.parse(read('docs/design/system/tokens.json')) as Record<'spacing' | 'radius', { tokens: { name: string; value: string }[] }>
 const tokenPx = new Map([...tokens.spacing.tokens, ...tokens.radius.tokens].map(({ name, value }) => [name, value]))
 
@@ -70,8 +70,6 @@ describe('MARGIN_PX', () => {
   it.each(leaves(MARGIN_PX))('%s matches its CSS twin', (path, px) => {
     const mirror = MIRROR[path]
     if ('token' in mirror) expect(tokenPx.get(mirror.token), mirror.token).toBe(`${px}px`)
-    if ('css' in mirror) {
-      for (const [sheet, values] of Object.entries(sheets)) expect(values.get(mirror.css), `${mirror.css} in ${sheet}`).toBe(`${px}px`)
-    }
+    if ('css' in mirror) expect(values.get(mirror.css), mirror.css).toBe(`${px}px`)
   })
 })

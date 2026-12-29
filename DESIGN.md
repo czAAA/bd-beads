@@ -28,8 +28,9 @@ The design system's [README](docs/design/system/README.md) states these in full.
 
 | For | The source is | This file |
 |---|---|---|
-| Tokens (color in three themes, type, spacing, radii, elevation, layout and touch target, z-index, print) | `docs/design/system/tokens.json` (and its CSS form, `tokens.css`) | points at it |
-| Values that can't be tokens: motion (`--duration-*`, `--ease-*`), `--hover-fill`, `--press-fill`, `--track-fill`, scrims | the top of `docs/design/system/components/bundle.css` and each theme block in it | points at it |
+| Tokens as data (color in three themes, type, spacing, radii, elevation, layout and touch target, z-index, print) | `docs/design/system/tokens.json` | points at it |
+| The tokens as CSS | `src/styles/tokens.css` | points at it |
+| Values that aren't tokens: motion (`--duration-*`, `--ease-*`), `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes | `src/styles/design-values.css` and each theme block in it | points at it |
 | Component specs, states, layout, responsive tiers | the design system's guideline docs and component cards | points at them |
 | Copy: voice, glossary, numbers and units, the Russian strings | `docs/design/system/writing.md` (the rules) and `docs/design/system/copy/` (each area's approved copy) | points at them |
 | Artwork: logo, favicon, icons | the SVG and PNG files in `docs/design/system/assets/` and `favicon/` | points at them |
@@ -48,14 +49,14 @@ The design system's [README](docs/design/system/README.md) states these in full.
 
 ## 3. Where each topic lives
 
-All paths are under [`docs/design/system/`](docs/design/system/README.md).
+Paths are under [`docs/design/system/`](docs/design/system/README.md), except those under `src/`.
 
 | Topic | File |
 |---|---|
 | Principles, content, color and type rules, logo, favicon, iconography | [`README.md`](docs/design/system/README.md) |
 | Tokens as data: color (light, dark, contrast), type, spacing, radius, shadow, layout, zIndex, print | [`tokens.json`](docs/design/system/tokens.json) |
-| The same tokens as CSS custom properties and type classes | [`tokens.css`](docs/design/system/tokens.css) |
-| Values that aren't plain tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims) and the card styles | [`components/bundle.css`](docs/design/system/components/bundle.css) |
+| The same tokens as CSS custom properties | [`src/styles/tokens.css`](src/styles/tokens.css) |
+| Values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes) | [`src/styles/design-values.css`](src/styles/design-values.css) |
 | Tiers (phone, iPad 13″, MacBook Air, 24″+), fitting longer text, input, screen edges | [`responsive.md`](docs/design/system/responsive.md) |
 | Form controls, empty, loading, errors and results | [`forms-and-states.md`](docs/design/system/forms-and-states.md) |
 | Hover, pressed, focus, disabled states; motion tokens | [`interaction-and-motion.md`](docs/design/system/interaction-and-motion.md) |
@@ -150,16 +151,12 @@ checks them against `tokens.json`. The splash in `index.html` is held to the sam
 
 ### 4.6 Tokens in the app's CSS
 
-- The app imports `docs/design/system/tokens.css` (the three theme blocks, the other families and the type classes)
-  once, at the root of its styles. Components use `var(--token)` and the type classes only.
-- The values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, and their dark and
-  contrast overrides) are copied from the top of `components/bundle.css` into one app file, `src/styles/design-values.css`.
-- The app never imports `components/bundle.css` itself: the rest of it styles the retired preview cards
-  (`bb-*`, `ix-*`, `e-*`, `bc-*` classes, ticket 297), not the app.
+- The app imports `src/styles/tokens.css` (the three theme blocks and the other families) once, at the root of its
+  styles. Components use `var(--token)` only.
+- The values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes, and
+  their dark and contrast overrides) are written in `src/styles/design-values.css`.
 - Media queries can't read custom properties, so the breakpoints are written as literal values that match the `bp-*`
   tokens (`@media (min-width: 744px)`).
-- The design system's `--text-*` tokens and classes are the app's `--type-*`: the same styles under another name. The app
-  keeps its names; renaming them would only churn.
 - Local stacking is deliberate: the size-estimate tooltip in the Frame rail uses `--z-canvas-overlay` (10) for the same
   "above its neighbours, inside its box" job.
 - Card sizes that aren't tokens (the Export prompt's 288px, `--popover-width`) live in `src/styles/controls.css`.
@@ -193,17 +190,15 @@ has it. The number is kept so that §6 keeps its citations.
 
 ## 6. Changing the design system
 
-The repo owns the design system (ADR 0030). v18, copied from
-claude.ai on 2026-10-04, was the last sync; v19 is the baseline (below). The repo is the source: nothing is synced from claude.ai into it, and a change is
-copied back out to the claude.ai project only when that copy needs it.
+The repo owns the design system (ADR 0030): it is the only source, and the claude.ai copy is no longer maintained.
 
-When a change touches how something looks, reads or behaves, edit `docs/design/system/` in the same commit as the code:
+When a change touches how something looks, reads or behaves, edit the design system in the same commit as the code:
 
 1. The component's card: `README.md`. A new component gets a new card folder.
-2. Tokens: `tokens.json` and `tokens.css` together (the `tokens` test compares them). A new token needs a role name and
-   a `usage` line, in all three themes where it differs.
-3. Values that can't be tokens: the top of `components/bundle.css`, and `src/styles/design-values.css` to match
-   (§4.6). One nothing uses any more goes from both: `src/styles/designValues.test.ts` fails on it.
+2. Tokens: `docs/design/system/tokens.json` and `src/styles/tokens.css` together (the `tokens` test compares them). A
+   new token needs a role name and a `usage` line, in all three themes where it differs.
+3. Values that can't be tokens: `src/styles/design-values.css` (§4.6). One nothing uses any more goes:
+   `src/styles/designValues.test.ts` fails on it.
 4. Guideline files (`accessibility.md`, `responsive.md`, `interaction-and-motion.md`, `forms-and-states.md`,
    `printed-output.md`, `writing.md`) when a rule changes, and the area's `copy/<area>.md` for any new or changed copy
    (the area its strings are in, `src/i18n/en/<area>.ts`).
