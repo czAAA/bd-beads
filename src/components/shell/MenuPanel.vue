@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Handedness, InputMode } from '../../domain/inputMode'
+import type { InputMode } from '../../domain/inputMode'
 import type { PillPosition } from '../../domain/toolPill'
 import { pagesBase } from '../../i18n/addressLocale'
 import { useI18n } from '../../i18n/useI18n'
@@ -39,7 +39,6 @@ const props = withDefaults(
     countUnknown?: boolean
     toolsPosition?: PillPosition
     inputMode?: InputMode
-    handedness?: Handedness
     /** Input shows only once a pen has been seen, and is absent, not disabled, before. */
     penSeen?: boolean
     /** The Homepage's demo editor: only the Projects and Keyboard shortcuts, so nothing in the demo changes the app;
@@ -61,7 +60,6 @@ const props = withDefaults(
     projectCount: 0,
     toolsPosition: 'left',
     inputMode: 'mouse',
-    handedness: 'right',
     penSeen: false,
     account: undefined,
     mayOpenSignIn: () => Promise.resolve(true),
@@ -80,7 +78,6 @@ const emit = defineEmits<{
   'open-editor': []
   'update:toolsPosition': [position: PillPosition]
   'update:inputMode': [mode: InputMode]
-  'update:handedness': [hand: Handedness]
   shortcuts: []
   feedback: [kind: 'general' | 'translation']
   'sign-in': []
@@ -163,10 +160,6 @@ const positionOptions = computed(() => [
   { value: 'right' as const, icon: 'position-right' as const, label: t.value.toolPill.right },
   { value: 'bottom' as const, icon: 'position-bottom' as const, label: t.value.toolPill.bottom },
 ])
-const handOptions = computed(() => [
-  { value: 'right' as const, label: t.value.panels.menu.right },
-  { value: 'left' as const, label: t.value.panels.menu.left },
-])
 const inputOptions = computed(() => [
   { value: 'pen' as const, label: t.value.panels.menu.pen, icon: 'pen-mode' as const },
   { value: 'mouse' as const, label: t.value.panels.menu.mouse, icon: 'pen-mode-off' as const },
@@ -217,15 +210,6 @@ const inputOptions = computed(() => [
         :options="inputOptions"
         data-testid="menu-input-mode"
         @update:model-value="emit('update:inputMode', $event)"
-      />
-      <PanelPicker
-        v-if="penSeen"
-        :model-value="handedness"
-        :label="t.panels.menu.writingHand"
-        icon="pen-mode"
-        :options="handOptions"
-        data-testid="menu-handedness"
-        @update:model-value="emit('update:handedness', $event)"
       />
     </PanelSection>
 

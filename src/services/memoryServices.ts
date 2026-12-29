@@ -19,7 +19,7 @@ import { memoryDeletedStore } from './deletedStore'
 /** The demo shows the page's and never changes them. */
 const LIVE: readonly PreferenceName[] = ['locale', 'theme']
 /** The demo starts with the device's but keeps changes to itself. */
-const SEEDED: readonly PreferenceName[] = ['inputMode', 'handedness', 'penSeen']
+const SEEDED: readonly PreferenceName[] = ['inputMode', 'penSeen']
 
 function memoryStorage(seed: ReadonlyMap<string, string> = new Map()): PreferenceStorage {
   const kept = new Map(seed)

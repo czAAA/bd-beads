@@ -45,12 +45,12 @@ describe("memoryServices: the Homepage demo's own (ticket 0797)", () => {
   })
 
   it("starts from the device's ways of drawing and the preferences it is given, without changing the page's", () => {
-    const { kept, storage, preferences } = page({ 'openbeads:handedness': 'left' })
+    const { kept, storage, preferences } = page({ 'openbeads:input-mode': 'pen' })
     const services = memoryServices([], { page: preferences, pageStorage: () => storage, start: { toolPillPosition: 'top' } })
-    expect(services.devicePreferences.get('handedness').value).toBe('left')
+    expect(services.devicePreferences.get('inputMode').value).toBe('pen')
     expect(services.devicePreferences.get('toolPillPosition').value).toBe('top')
-    services.devicePreferences.get('handedness').value = 'right'
-    expect(kept.get('openbeads:handedness')).toBe('left')
+    services.devicePreferences.get('inputMode').value = 'mouse'
+    expect(kept.get('openbeads:input-mode')).toBe('pen')
   })
 
   it('keeps reference pictures in memory', async () => {
