@@ -67,7 +67,7 @@ The one glossary of the words the app shows, in every language: CONTEXT.md and t
 | Replace color | Заменить цвет | Beads of one color take another (ReplaceColor card); never "recolor", "swap color", "change color", «перекрасить» or «сменить цвет». Replace Bead / Заменить бисер is another action |
 | Beads needed, in the Project panel | Нужно бисера | The Project's colors with their counts, Canvas and every Frame together; a Frame's Beads needed has the same name and counts that Frame only |
 | Clear | Очистить; confirm Очистить? | Empties the cells; the Schema stays. Not «Очистить всё», which was Delete all |
-| Save Project | Сохранить проект | The SaveBox button; the name field's Save stays Сохранить |
+| Save Project | Сохранить проект | The Project panel's button (ProjectPanel card); the name field's Save stays Сохранить |
 | in this browser | в этом браузере | Where Projects are kept, said one way everywhere (ticket 0992): Saved in this browser, Kept by this browser, removed from this browser, Couldn't save in this browser. Never "local browser" or "this device" for where the work lives |
 | Delete all | Очистить всё | Empties the cells; the Schema stays |
 | Mirror | Отражение | Estimated size / Примерный размер |

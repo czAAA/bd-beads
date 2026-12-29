@@ -115,9 +115,8 @@ One line per card, checked by `src/styles/designCards.test.ts`.
 - [Message](components/Message/README.md): a notice or a toast
 - [ProjectPanel](components/ProjectPanel/README.md): everything about the open Project
 - [ProjectsLibrary](components/ProjectsLibrary/README.md): the Projects library as a page
-- [SaveBox](components/SaveBox/README.md): the save state and the exports
 - [SaveReminder](components/SaveReminder/README.md): the round button that offers a Project file
-- [Shelf](components/Shelf/README.md): Projects and Motifs as paper tags
+- [Shelf](components/Shelf/README.md): Projects and Motifs as paper tags, and the Motifs a Technique keeps
 - [ShortcutsHelp](components/ShortcutsHelp/README.md): every key and gesture, as a Subpanel of the Menu
 - [SignIn](components/SignIn/README.md): the Sign in Subpanel and the Google button
 - [StarterGallery](components/StarterGallery/README.md): ready-made patterns to start from

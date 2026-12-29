@@ -34,4 +34,4 @@ How the app asks for input, and what every part shows when it is empty, waiting 
 
 - **New Pattern:** the size is optional. Bead and Technique are preset and changeable later; the Frame fields may stay empty, and then the Pattern opens on an open canvas with no Frame. One field filled makes the other required. Convert image still needs a Frame size.
 - **No Frame is a state, not an error.** Each place that needs the Frame says so in one line and offers Set Frame: Beads needed, the export prompt. Rotate is disabled with the reason in its name.
-- **The export prompt** is a small popover, not a Modal: it opens under Export ▾ and closes on Escape or a click outside (SaveBox card).
+- **The export prompt** is a small popover, not a Modal: it opens under Export ▾ and closes on Escape or a click outside (ExportPanel card).

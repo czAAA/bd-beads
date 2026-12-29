@@ -25,7 +25,17 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   // Convert image
   ConvertImage: SCREEN,
   // Projects and shell
+  ConfirmDialogs: { words: 950, why: 'a rule for each of about twenty questions' },
+  FeedbackSheet: { words: 500, why: 'three forms in one sheet' },
+  MenuPanel: { words: 1550, why: 'the Menu and the shell and parts of every panel' },
+  Message: { words: 850, why: 'notices, toasts and Update ready' },
+  ProjectPanel: { words: 850, why: 'the head and every section of the panel' },
   ProjectsLibrary: SCREEN,
+  SaveReminder: { words: 800, why: 'when it counts, shows, speaks and saves' },
+  Shelf: { words: 650, why: 'two tags, the Shelf and its import' },
+  ShortcutsHelp: { words: 450, why: 'a layout with a reason for each of its rules' },
+  SignIn: { words: 600, why: 'the panel, the Google button and the policy page' },
+  StarterGallery: { words: 1000, why: 'three levels and the rules of the designs' },
   // Print and export
   // Homepage and Academy
   Academy: SCREEN,
@@ -57,18 +67,6 @@ const NOT_REWRITTEN = [
   'StepFooter',
   'ValueSlider',
   // 1536
-  'ConfirmDialogs',
-  'FeedbackSheet',
-  'MenuPanel',
-  'Message',
-  'ProjectPanel',
-  'ProjectsLibrary',
-  'SaveBox',
-  'SaveReminder',
-  'Shelf',
-  'ShortcutsHelp',
-  'SignIn',
-  'StarterGallery',
   // 1537
   'ExportPanel',
   'PngExport',
