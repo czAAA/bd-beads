@@ -34,7 +34,7 @@ Chosen from the page's own size, on every resize and turn; a square page counts 
   - Picture and Crop: the file and its own size in pixels. Grid: beads and centimetres. Then: beads and colors.
   - The beads are those the Project will hold, so no background and no color left out.
 - **A refused file** shows its Message under the head, and the picture already in stays. With none in, the Message is in the drop zone.
-- **On a phone** the panel is a sheet with `radius-lg` top corners. Its head is a button that folds it to that one line, so the picture takes the room. Every step opens it again. It is as tall as its settings, at most `--convert-sheet-max` of the room, then it scrolls.
+- **On a phone** the panel is a sheet with `radius-lg` top corners. Its head, without the step's line, is a button that folds it to that one row, so the picture takes the room. Every step opens it again. It is as tall as its settings, at most `--convert-sheet-max` of the room, then it scrolls.
 
 ## The stage
 
@@ -69,7 +69,7 @@ The beads against the picture they are read from: cropped, turned, and with the 
 
 - **With none,** the stage is a dashed drop zone: Choose file (the one primary), Paste and, on touch, Take photo; an Info button says what pictures work and the limits, and the Beta chip stands beside the title. It scrolls where large text makes it too tall. What to say on touch differs, as there is nothing to drop there.
 - **Limits:** PNG, JPEG, GIF or WebP, up to 50 MB. Over 16 megapixels it is read smaller, not refused, and still says its own size.
-- **Paste** works anywhere on the page, but in a field. With nothing to paste it says nothing.
+- **Paste** works anywhere on the page. A picture is taken even with a field in focus; text goes into the field. With nothing to paste it says nothing.
 - **A slow picture** shows the Loading card's beads with the file's name and size.
 - **A refusal** is a `danger` Message (`--convert-message-width`), by the Error pattern of `writing.md`.
 - **Dragged over the page,** the whole page says it can be dropped. **Over the app,** a card does (`--picture-drop-width`), and dropping opens this page, as a paste there does: only in the editor, and not while a dialog is open. An `.openbeads` file is never taken for a picture: Import has it.
@@ -99,7 +99,7 @@ The picture, not converted, with a grid laid over it: the person sets how big on
 - **The half bead** that a stagger across adds counts when a width in beads is fitted, so a picture cropped tight to a strip gives its number of beads. No size on show adds it.
 - **Heights in beads and cm are read-only:** they follow from the rows the picture covers.
 - **Grid height** follows the Bead's shape and is locked, with the reason, until **Free grid height** is on. Then it is set apart from the width, to match the beads in a picture of beadwork. Each cell is still one real bead, so the result is stretched to the bead's shape. Off again, the cell keeps its width and centre. It is off for every new picture and never remembered.
-- **At a limit** the button is off and the reason stands under its Stepper.
+- **At a limit** the button is off, and under the widths the reason stands.
 
 ### Limits
 
