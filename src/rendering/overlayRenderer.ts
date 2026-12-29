@@ -23,11 +23,10 @@ import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { gridBox, inGridPx, positionsBoxPx, regionInGridSpace, setGridTransform, type Region, type SurfaceView, type ViewLayer, ownToLaidPx } from './surfaceView'
 import { BEAD_GAP_PX, bodyCorner, drawsTouching } from './beadLook'
 import { joinedTouching } from './touchingCells'
-import { boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, positionKey, RAISE_PX, raisedBy, turnedCornerOf, turnedPoint, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
+import { RAISE_PX, boxPath, boxesOf, casterGrowth, cornerOf, drawnCornerOf, folded, isPainted, passCells, positionKey, raisedBy, roundedRect, turnedCornerOf, type BoxOf, type PassBead, type PassCell, type PathBox } from './passCells'
 import { dropShadow, showsShadow } from './raisedShadow'
 import { drawRowNumbers, rowNumbersOf } from './rowLabels'
-import { drawRowOutline } from './rowOutline'
-import { closeStars, drawEdgeLines, rowSeams } from './rowSeams'
+import { drawRowOutline, showsGroups } from './rowOutline'
 import type { RowThread } from './threadRun'
 import { canvasLook } from './projectRenderer'
 import { drawDraftBeads, drawsDraft } from './draftRenderer'
@@ -197,9 +196,11 @@ function drawRaisedEmpty(context: DrawingContext, box: PassCell, cornerRadius: n
 }
 
 // A pass just finished is drawn unbrightened and at its own size, while its glint shows it at full color. The current
-// pass is raised `raise` px on every side; its Letter keeps the bead's size.
-function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false, standing?: Standing): void {
-  const cornerRadius = cornerOf(weave, raise)
+// pass is raised `raise` px on every side, unless its beads stand `apart`; its Letter keeps the bead's size.
+function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], weave: Weave, zoom: number, pixelRatio: number, theme: ProjectTheme, letters?: Readonly<Record<string, string>>, lift = CURRENT_ROW_BRIGHTNESS, raise = 0, tiles = false, standing?: Standing, apart = false): void {
+  // Where the beads stand apart, the rim's bed covers the raise, and a raised neighbour would show in the gap.
+  const grown = apart ? 0 : raise
+  const cornerRadius = cornerOf(weave, grown)
   const draft = drawsDraft(zoom * pixelRatio)
   const look = draft ? flatLook(theme) : theme
   const shown = beads.map((bead) => {
@@ -208,25 +209,21 @@ function drawLiftedBeads(context: DrawingContext, beads: readonly PassCell[], we
     return { bead, state, dimmed, color: state && (lift && !dimmed ? brighten(state.color, lift) : state.color) }
   })
   const themeOf = (dimmed: boolean) => (dimmed ? dimLook(look) : look)
-  const colored = shown.flatMap(({ bead, dimmed, color }) => (color ? [{ bead, color, dimmed, theme: themeOf(dimmed) }] : []))
-  const seams = raise && !draft ? rowSeams(colored, weave) : []
-  closeStars(context, seams)
   for (const { bead, state, dimmed, color } of shown) {
-    const raised = raisedBy(bead, raise)
+    const raised = raisedBy(bead, grown)
     const radius = raised.turned?.radius ?? cornerRadius
     inPlace(context, bead, () => {
       if (!color) {
         drawRaisedEmpty(context, raised, radius, zoom * pixelRatio, look, tiles)
         return
       }
-      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + raise * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: themeOf(dimmed), unedged: raise > 0 })
+      drawFlatBead(context, { x: raised.x, y: raised.y, ...sizeOf(raised, CELL_SIZE_PX + grown * 2), cornerRadius: radius, color, dimmed, deviceScale: zoom * pixelRatio, theme: themeOf(dimmed), unedged: raise > 0 })
       const letter = state?.letter
       if (letter) {
         drawBeadLetter(context, { x: bead.x, y: bead.y, ...sizeOf(bead, CELL_SIZE_PX), color, letter, dimmed, theme: dimmed ? dimLook(theme) : theme })
       }
     })
   }
-  drawEdgeLines(context, seams)
 }
 
 // One shape, a row's (or column's) touching beads joined, filled once and moved down (`dropShadow`).
@@ -305,34 +302,6 @@ function drawBeadRings(context: DrawingContext, inPass: readonly PassCell[], wea
       context.stroke()
     }
   }
-}
-
-function roundedRect(context: DrawingContext, x: number, y: number, width: number, height: number, radius: number): void {
-  if (typeof context.roundRect === 'function') {
-    context.roundRect(x, y, width, height, radius)
-    return
-  }
-  context.moveTo(x + radius, y)
-  context.arcTo(x + width, y, x + width, y + height, radius)
-  context.arcTo(x + width, y + height, x, y + height, radius)
-  context.arcTo(x, y + height, x, y, radius)
-  context.arcTo(x, y, x + width, y, radius)
-}
-
-// Turned in its points: the transform never changes while a path is being built, which WebKit pays for by the square of
-// its shapes. It starts mid side, so it needs no closing.
-function boxPath(context: DrawingContext, { x, y, width, height, turned }: PathBox, radius: number): void {
-  if (!turned) {
-    roundedRect(context, x, y, width, height, radius)
-    return
-  }
-  const at = (u: number, v: number) => turnedPoint(turned, u, v)
-  const corner = Math.max(0, Math.min(radius, width / 2, height / 2))
-  const start = at(x + width / 2, y)
-  const corners = [at(x + width, y), at(x + width, y + height), at(x, y + height), at(x, y)]
-  context.moveTo(...start)
-  corners.forEach((point, index) => context.arcTo(...point, ...(corners[index + 1] ?? start), corner))
-  context.lineTo(...start)
 }
 
 function drawPreview(context: DrawingContext, weave: Weave, space: Space, cells: readonly PreviewCell[], preview: HoverPreview, theme: ProjectTheme, inArea: InArea, emptied?: string): void {
@@ -993,7 +962,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
     if (showRows) {
       // Its outline comes after the Selection.
       drawRaisedShadow(context, inPass, sheetWeave, zoom * scale * pixelRatio, theme)
-      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, numbers ? undefined : letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !draft, replaceLook?.dims ? standingIn(ref) : undefined)
+      drawLiftedBeads(context, inPass, sheetWeave, zoom * scale, pixelRatio, space.open ? canvasLook(frameTheme) : frameTheme, numbers ? undefined : letters, CURRENT_ROW_BRIGHTNESS, RAISE_PX, space.open && !draft, replaceLook?.dims ? standingIn(ref) : undefined, showsGroups(zoom * scale) && !draft)
     }
     if (sheetSelection) drawFrameSelection(context, frameById(project, ref) ?? sheetSpace, geometry!, sheetWeave, sheetSpace, sheetSelection, selectionColor, sheetView, layerOrigin, theme)
     // In the Frame's own positions from its first, drawn alone too.
@@ -1020,7 +989,9 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
       if (draft) drawBeadRings(context, inPass, sheetWeave, flatLook(theme))
       else {
-        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels, threaded: !!thread })
+        // Replace color's row shows what each bead would become: its edge lines go by that color.
+        const rowCells = replaceLook?.dims ? inPass.map((cell) => (cell.color === null ? cell : { ...cell, color: shownOn(standingIn(ref), cell.position, cell.color, letters).color })) : inPass
+        drawRowOutline(context, rowCells, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels, threaded: !!thread })
         // Under the pointer the bead shows what it would become, as it does without its Letter.
         const previewed = new Set([...sheetCells, ...sheetStamp].map(positionKey))
         if (numbers) drawRowNumbers(context, inPass, pickUp!, numbers, { zoom: zoom * scale, theme, covered: previewed })

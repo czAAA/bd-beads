@@ -175,14 +175,14 @@ describe('renderOverlay', () => {
       expect(outlinedBoxes(calls)).toEqual([[0, 40, 60, 20]])
     })
 
-    it('marks the whole row, its empty positions too, each stretch of them on its own (ticket 1251)', () => {
+    it('goes round the whole row once, its empty positions too (tickets 1251, 1546)', () => {
       const base = projectOf('loom', 3, 3, { currentRow: 1 })
       const project = withLayers(base, { frame: { ...frameOf(base)!, beads: { 0: { 1: '#e63746' }, 1: { 0: '#e63746', 2: '#e63746' } } } })
       const { context, calls } = recordingContext()
 
       renderOverlay(context, { project, region: whole(project), zoom: 1 })
 
-      expect(outlinedBoxes(calls)).toEqual([[0, 20, 20, 20], [20, 20, 20, 20], [40, 20, 20, 20]])
+      expect(outlinedBoxes(calls)).toEqual([[0, 20, 60, 20]])
     })
 
     it('marks a pass with no beads (ticket 1251)', () => {
@@ -209,13 +209,18 @@ describe('renderOverlay', () => {
     const insides = (named: ReturnType<typeof recordingContext>['named'], color: string) => named('fillRect').filter((call) => call.fillStyle === color).map((call) => call.args)
     const [lifted, inset] = [brighten('#e63746', CURRENT_ROW_BRIGHTNESS), BEAD_GAP_PX / 2 + 0.75]
 
-    it('draws each bead of the pass 1px larger on every side, its Letter at the bead\'s own size', () => {
+    it('draws each bead of the pass 1px larger on every side under 14px a bead, its Letter at the bead\'s own size', () => {
       const project = projectOf('loom', 3, 3, { currentRow: 1 })
-      const { context, named } = recordingContext()
+      const drawn = (zoom: number) => {
+        const { context, named } = recordingContext()
+        renderOverlay(context, { project, region: whole(project), zoom, theme: flatLook(DEFAULT_THEME), letters: { '#e63746': 'A' } })
+        return named
+      }
 
-      renderOverlay(context, { project, region: whole(project), zoom: 1, theme: flatLook(DEFAULT_THEME), letters: { '#e63746': 'A' } })
-
-      expect(insides(named, lifted)).toEqual([-1, 19, 39].map((x) => [x + inset, 19 + inset, 22 - 2 * inset, 22 - 2 * inset]))
+      expect(insides(drawn(0.69), lifted)).toEqual([-1, 19, 39].map((x) => [x + inset, 19 + inset, 22 - 2 * inset, 22 - 2 * inset]))
+      // Where the beads stand apart on the rim's bed, which covers the raise, they are their own size (ticket 1546).
+      const named = drawn(1)
+      expect(insides(named, lifted)).toEqual([0, 20, 40].map((x) => [x + inset, 20 + inset, 20 - 2 * inset, 20 - 2 * inset]))
       // The Letter is centred on the bead's own 20px box and sized by it, as before.
       expect(named('translate').slice(-3).map((call) => call.args)).toEqual([[10, 30], [30, 30], [50, 30]])
       expect(new Set(named('fillText').map((call) => call.args[2]))).toEqual(new Set([20 * 0.56 / (0.62 + 0.38) * 0.04]))
@@ -225,7 +230,7 @@ describe('renderOverlay', () => {
       const project = projectOf('loom', 4, 3, { currentRow: 2 })
       const { context, named } = recordingContext()
 
-      renderOverlay(context, { project, region: whole(project), zoom: 1, theme: flatLook(DEFAULT_THEME), rowMotion: { glints: [{ pass: 1, elapsed: 0.35 * ROW_MOTION.glint }] } })
+      renderOverlay(context, { project, region: whole(project), zoom: 0.69, theme: flatLook(DEFAULT_THEME), rowMotion: { glints: [{ pass: 1, elapsed: 0.35 * ROW_MOTION.glint }] } })
 
       // The raised pass is in the same color as the glinted one now, told apart by size: 20px its own, 22px raised.
       const sizes = insides(named, '#e63746').map((box) => box.slice(2))
@@ -287,17 +292,19 @@ describe('renderOverlay', () => {
       expect(moved.args).toEqual([0, 2, -2, 0, 80, 10])
     })
 
-    it('draws pale round beads without their own edges, one line on each seam, but not in the draft look (ticket 1529)', () => {
+    it('draws pale round beads without their own edges, a line inside each on the bed (ticket 1546), and neither in the draft look', () => {
       const white = createProject({ technique: 'loom', beadId: 'toho-round-11-0', size: { width: 3, height: 2, unit: 'beads' } })
       const project = withLayers(white, { rowProgress: 0, frame: { ...frameOf(white)!, beads: { 0: { 0: '#ffffff', 1: '#ffffff', 2: '#ffffff' } } } })
       const drawn = (zoom: number) => {
         const { context, named } = recordingContext()
         renderOverlay(context, { project, region: whole(project), zoom, pixelRatio: 1, theme: PROJECT_THEMES.light })
-        return { edges: named('fill').filter((call) => call.fillStyle === ownRim('#ffffff')).length, lines: named('stroke').filter((call) => call.strokeStyle === 'rgb(209, 209, 209)').length }
+        const fills = named('fill')
+        // The line inside is as dark as a bead's own pale edge, and filled even-odd as a ring.
+        return { edges: fills.filter((call) => call.fillStyle === ownRim('#ffffff') && call.args[0] !== 'evenodd').length, inside: fills.filter((call) => call.fillStyle === ownRim('#ffffff') && call.args[0] === 'evenodd').length }
       }
 
-      expect(drawn(1)).toEqual({ edges: 0, lines: 2 })
-      expect(drawn(0.1).lines).toBe(0)
+      expect(drawn(1)).toEqual({ edges: 0, inside: 3 })
+      expect(drawn(0.1).inside).toBe(0)
     })
 
     it('casts no shadow in high contrast, in the draft look or with Row highlight off, and keeps the growth and the ring in the draft look', () => {
@@ -316,7 +323,7 @@ describe('renderOverlay', () => {
   })
 
   describe('the glint of a pass just finished (BeadBoard card, ticket 0730)', () => {
-    const glinted = (calls: ReturnType<typeof recordingContext>['calls']) => calls.filter((call) => call.name === 'fill' && call.fillStyle === GLINT_COLOR && call.globalAlpha > 0)
+    const glinted = (calls: ReturnType<typeof recordingContext>['calls']) => calls.filter((call) => call.name === 'fill' && call.fillStyle === GLINT_COLOR && call.globalAlpha > 0 && call.args[0] !== 'evenodd')
     const plainRed = (calls: ReturnType<typeof recordingContext>['calls']) => calls.filter((call) => call.fillStyle === '#e63746')
 
     it('washes each bead of the pass in white and shows it at full color until the dim delay', () => {
@@ -347,7 +354,7 @@ describe('renderOverlay', () => {
   })
 
   describe('the pass being woven on a Custom frame (ticket 0594)', () => {
-    it('outlines each bead of the current round turned to its panel\'s angle, empty ones too, and ties those of one color', () => {
+    it('outlines each bead of the current round turned to its panel\'s angle, empty ones too', () => {
       const open = withFrameSheet(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } }), undefined, { frame: frameIdIn(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 4, height: 4, unit: 'beads' } })) })
       const placed = changeFrame(open, { custom: { shape: 'triangle', size: 4, centre: { row: 20, column: 20 } } }, frameIdIn(open))
       if (placed.kind !== 'changed') throw new Error('expected a Triangle')
@@ -361,7 +368,7 @@ describe('renderOverlay', () => {
       expect(named('rotate').map((call) => call.args[0])).toEqual(expect.arrayContaining(round.map(({ angle }) => angle)))
       const strokes = strokedShapes(calls)
       const { marker, markerCase } = DEFAULT_THEME
-      expect(strokes.map(({ color }) => color)).toEqual([marker, markerCase, marker, markerCase, marker])
+      expect(strokes.map(({ color }) => color)).toEqual([marker, markerCase, marker])
       // Each outline goes round its own bead's middle, turned with it (its corners are half the turned box away).
       const middles = strokes[0]!.shapes.map((points) => points.slice(1, 5)).map((corners) => [0, 1].map((axis) => corners.reduce((sum, corner) => sum + corner[axis]!, 0) / 4))
       const centres = round.map((position) => {
@@ -381,7 +388,7 @@ describe('renderOverlay', () => {
       const washed = (elapsed: number) => {
         const { context, calls } = recordingContext()
         renderOverlay(context, { project, region: whole(project), zoom: 1, space: spaceOf(project, true, frameIdIn(project)), rowMotion: { glints: [{ pass: 1, elapsed }] } })
-        return calls.filter((call) => call.name === 'fill' && call.fillStyle === GLINT_COLOR && call.globalAlpha > 0)
+        return calls.filter((call) => call.name === 'fill' && call.fillStyle === GLINT_COLOR && call.globalAlpha > 0 && call.args[0] !== 'evenodd')
       }
 
       // The first bead has started and the next not yet; a little later all four are washing.

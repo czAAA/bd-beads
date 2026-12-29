@@ -1,59 +1,72 @@
+import { contrastRatio, type Rgb } from '../domain/color'
 import type { GridPosition } from '../domain/grid'
 import type { PickUp } from '../domain/pickUp'
 import type { Weave } from '../domain/weave'
-import { boxLoop, grownLoop, outlineOf, type Loop } from './areaOutline'
-import type { DrawingContext, ProjectTheme } from './beadLook'
+import { grownLoop, outlineOf, type Loop } from './areaOutline'
+import { parseColor, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
-import { drawnCornerOf, folded, inLayer, positionKey, RAISE_PX, turnedPoint, type PassCell } from './passCells'
+import { boxPath, drawnCornerOf, folded, inLayer, positionKey, RAISE_PX, turnedPoint, type PassCell } from './passCells'
 import type { RowLabels } from './rowLabels'
 
-/** In screen px at 100% zoom. `inset` is from the raised bead's edge in to the line's outer side; the lines overlap a
- * little, so nothing shows between them. */
-const OUTER_LINE = { color: 'marker', width: 1.6, inset: -2.2 } as const
-const CASE_LINE = { color: 'markerCase', width: 3.3, inset: -0.7 } as const
-const INNER_LINE = { color: 'marker', width: 1.5, inset: 2.5 } as const
-/** The radius of a corner that points in, at the raised bead's edge: softer than the bead's own, it reads as a wave. */
-const INNER_CORNER_PX = 4
-/** Past any view, in layer px. */
-const FAR_PX = 1e5
-const TIE_PX = { width: 2.5, case: 1, into: 2 } as const
-/** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the outline does. */
+// The current row (BeadBoard card, Current row marks; ticket 1546): one double rim round it, every bead in it standing
+// apart in a bed of `markerCase`.
+
+/** The rim's lines by their distance `d` out, in screen px at 100% zoom, from the outside in; they overlap a little, so
+ * nothing shows between them. `d` counts from `INSET` outside the cell, so the gap to the rim is the gap between beads. */
+const RIM = [
+  { color: 'marker', from: 2.8, to: 4.1 },
+  { color: 'markerCase', from: 1.2, to: 2.9 },
+  { color: 'marker', from: 0, to: 1.3 },
+] as const
+const RIM_REACH = RIM[0].to
+/** The bed runs on to here, under the inner line. */
+const BED_TO = 0.6
+/** Each bead is shown this far inside its own cell on every side: half the gap. */
+const INSET = 1
+/** In grid px, the least corner a shown bead has. */
+const LEAST_CORNER = 1.2
+/** As a share of the bead's short side, the corner of a bead whose rim runs round it concentric. */
+const ROUND_CORNER = 0.3
+/** A corner that points in has this radius less `d`, never more than one that points out on the same line. */
+const INNER_CORNER = 6
+/** A bead under this against the case color has a line inside its edge, this far off its own color. */
+const LINE_CONTRAST = 1.5
+/** `width` is the same at every zoom, as the needle's thread is; its edge follows the zoom as the rim does. */
 const STITCH_PX = { width: 2.25, case: 1 } as const
 /** Of the bead's short side, from its middle to where a stitch line stops short of its Letter or label. */
 const LETTER_ROOM = 0.36
-/** Under this a bead's row has one outline, no stitch lines and no labels. */
+/** Under this a bead's row has only its rim: no gaps, no stitch lines and no labels. */
 const GROUPS_FROM_PX = 14
-/** The most of a bead's short side its line covers on one side: under about 10px it thins with the bead. */
+/** The most of a bead's short side a line of 4 screen px covers: under about 10px the rim thins with the bead. */
 const MOST_OF_BEAD = 0.3
 
 type Point = { x: number; y: number }
 type Line = [Point, Point]
 
-/** Screen px a px of the line is drawn at, `zoom` being screen px a layer px: it follows the zoom from 75% to 125%. */
+/** Screen px a px of the rim is drawn at, `zoom` being screen px a layer px: it follows the zoom from 75% to 125%. */
 function lineScale(zoom: number, bead: { width: number; height: number }): number {
-  const { width, inset } = INNER_LINE
-  return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / (width + inset))
+  return Math.min(1.25, Math.max(0.75, zoom), (Math.min(bead.width, bead.height) * zoom * MOST_OF_BEAD) / 4)
 }
 
-/** Whether a row's beads are large enough for its color groups to show, `zoom` being screen px a layer px. */
+/** Whether a row's beads are large enough to stand apart and be counted, `zoom` being screen px a layer px. */
 export const showsGroups = (zoom: number): boolean => CELL_SIZE_PX * zoom >= GROUPS_FROM_PX
 
-/** From a bead's box to the outer edge of the current row's outline, in screen px. */
+/** From a bead's box to the outer edge of the current row's rim, in screen px. */
 export function rowEdgePx(weave: Weave, zoom: number): number {
-  return RAISE_PX * zoom - OUTER_LINE.inset * lineScale(zoom, cellSizePx(weave.technique, weave.cell))
+  return (INSET + RIM_REACH) * lineScale(zoom, cellSizePx(weave.technique, weave.cell))
 }
 
 /** A bead of the row, its box upright in the layer turned back by `angle`. */
-export interface Lying {
+interface Lying {
   angle: number
   box: { x: number; y: number; width: number; height: number }
   centre: Point
 }
 
-type Shown = Lying & { written: boolean }
+type Shown = Lying & { written: boolean; color: string | null }
 
 /** Boxes at one angle, or a quarter turn from it, lie on one lattice, so touching beads of a slanted panel join too. */
-export function lyingOf(cell: PassCell): Lying {
+function lyingOf(cell: PassCell): Lying {
   const bead = folded(cell)
   const { x, y, width, height, turned } = bead
   if (!turned) return { angle: 0, box: { x, y, width, height }, centre: { x: x + width / 2, y: y + height / 2 } }
@@ -65,7 +78,7 @@ export function lyingOf(cell: PassCell): Lying {
   return { angle, box: { x: u - across / 2, y: v - down / 2, width: across, height: down }, centre: turned.centre }
 }
 
-export const angleKey = ({ angle }: { angle: number }) => Math.round(angle * 1e5)
+const angleKey = ({ angle }: { angle: number }) => Math.round(angle * 1e5)
 
 interface Outlined {
   loop: Loop
@@ -77,29 +90,6 @@ function loopsRound(beads: readonly Lying[]): Outlined[] {
   const byAngle = new Map<number, Lying[]>()
   for (const bead of beads) byAngle.set(angleKey(bead), [...(byAngle.get(angleKey(bead)) ?? []), bead])
   return [...byAngle.values()].flatMap((lying) => outlineOf(lying.map(({ box }) => box)).map((loop) => ({ loop, angle: lying[0]!.angle })))
-}
-
-/** For each loop, its edges that lie on another's, by where they start. */
-function meetingEdges(outlined: readonly Outlined[]): Set<number>[] {
-  const meeting = outlined.map(() => new Set<number>())
-  const lines = new Map<string, { of: number; edge: number; from: number; to: number }[]>()
-  outlined.forEach(({ loop, angle }, of) => loop.forEach((from, edge) => {
-    const to = loop[(edge + 1) % loop.length]!
-    const across = Math.abs(to.x - from.x) > Math.abs(to.y - from.y)
-    const key = `${angleKey({ angle })}|${across}|${Math.round((across ? from.y : from.x) * 10)}`
-    const own = { of, edge, from: across ? from.x : from.y, to: across ? to.x : to.y }
-    const others = lines.get(key) ?? []
-    for (const other of others) {
-      // Two outlines side by side run opposite ways there.
-      if (other.of === of || (own.to > own.from) === (other.to > other.from)) continue
-      const shared = Math.min(Math.max(own.from, own.to), Math.max(other.from, other.to)) - Math.max(Math.min(own.from, own.to), Math.min(other.from, other.to))
-      if (shared < 0.1) continue
-      meeting[of]!.add(edge)
-      meeting[other.of]!.add(other.edge)
-    }
-    lines.set(key, [...others, own])
-  }))
-  return meeting
 }
 
 /** `corner` is the radius of a corner that points out, `inner` of one that points in. Where an edge is too short for its
@@ -122,23 +112,10 @@ function traceRounded(context: DrawingContext, loop: Loop, corner: number, inner
   context.closePath()
 }
 
-/** From the bead's middle to its raised edge, along the unit vector `way`. */
-function reachOf({ box, angle }: Lying, way: Point): number {
-  const [u, v] = turnedPoint({ centre: { x: 0, y: 0 }, angle: -angle }, way.x, way.y).map(Math.abs) as [number, number]
-  return Math.min(u > 0 ? (box.width / 2 + RAISE_PX) / u : Infinity, v > 0 ? (box.height / 2 + RAISE_PX) / v : Infinity)
-}
-
-function between(a: Point, b: Point): { long: number; way: Point; at: (along: number) => Point } {
+function between(a: Point, b: Point): { long: number; at: (along: number) => Point } {
   const long = Math.hypot(b.x - a.x, b.y - a.y)
   const way = { x: (b.x - a.x) / long, y: (b.y - a.y) / long }
-  return { long, way, at: (along) => ({ x: a.x + way.x * along, y: a.y + way.y * along }) }
-}
-
-/** From inside one bead's outline to inside the next's; none for two beads that touch. */
-function tieOf(a: Lying, b: Lying, into: number): Line | undefined {
-  const { long, way, at } = between(a.centre, b.centre)
-  const [from, to] = [reachOf(a, way), long - reachOf(b, way)]
-  return to > from ? [at(from - into), at(to + into)] : undefined
+  return { long, at: (along) => ({ x: a.x + way.x * along, y: a.y + way.y * along }) }
 }
 
 function strokeCased(context: DrawingContext, lines: readonly Line[], { width, edge, color }: { width: number; edge: number; color: string }, theme: ProjectTheme): void {
@@ -155,67 +132,95 @@ function strokeCased(context: DrawingContext, lines: readonly Line[], { width, e
   }
 }
 
+const rgbOf = (color: string): Rgb => parseColor(color) ?? { r: 0, g: 0, b: 0 }
+
+/** `color` mixed toward black until it stands `LINE_CONTRAST` off itself, toward white where black can't get there. */
+function edgeColorOf(color: string): string {
+  const own = rgbOf(color)
+  for (const end of [0, 255]) {
+    for (let share = 0.01; share <= 1; share += 0.01) {
+      const mix = (part: number) => Math.round(part + (end - part) * share)
+      const mixed = { r: mix(own.r), g: mix(own.g), b: mix(own.b) }
+      if (contrastRatio(own, mixed) >= LINE_CONTRAST) return `rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`
+    }
+  }
+  return color
+}
+
+/** A bead's box `by` px inside its cell, added to the path. */
+function shownPath(context: DrawingContext, { angle, box, centre }: Lying, by: number, radius: number): void {
+  const [width, height] = [box.width - by * 2, box.height - by * 2]
+  const place = angle === 0 ? { x: box.x + by, y: box.y + by } : { x: -width / 2, y: -height / 2, turned: { centre, angle } }
+  boxPath(context, { ...place, width, height }, Math.max(0, radius))
+}
+
 /** `cells` are the current pass's on screen, `pickUp` what goes on the needle (none for a join); `zoom` is screen px a
  * layer px. A bead with one of `labels`, or of `letters` where there are none, has it in the middle. `threaded`, the thread goes through the row: no stitch lines. */
 export function drawRowOutline(context: DrawingContext, cells: readonly PassCell[], pickUp: PickUp | undefined, { weave, zoom, theme, letters, labels, threaded }: { weave: Weave; zoom: number; theme: ProjectTheme; letters?: Readonly<Record<string, string>>; labels?: RowLabels; threaded?: boolean }): void {
+  if (cells.length === 0) return
   const px = 1 / zoom
-  const scale = lineScale(zoom, cellSizePx(weave.technique, weave.cell)) * px
+  const size = cellSizePx(weave.technique, weave.cell)
+  const scale = lineScale(zoom, size) * px
+  const lift = INSET * scale
   const written = ({ position, color }: PassCell) => (labels ? labels.has(positionKey(position)) : color !== null && !!letters?.[color])
-  const beads = new Map(cells.map((cell): [string, Shown] => [positionKey(cell.position), { ...lyingOf(cell), written: written(cell) }]))
+  const beads = new Map(cells.map((cell): [string, Shown] => [positionKey(cell.position), { ...lyingOf(cell), written: written(cell), color: cell.color }]))
   const shown = (positions: readonly GridPosition[]) => positions.map((position) => beads.get(positionKey(position)))
-  /** From each bead to the one picked up next. A Star's face bead follows itself, picked up for both sides. */
-  const steps = <T>(positions: readonly GridPosition[], of: (from: Shown, to: Shown) => T | undefined): T[] => {
-    const on = shown(positions)
-    return on.slice(1).flatMap((to, at) => {
-      const from = on[at]
-      const step = from && to && from !== to ? of(from, to) : undefined
-      return step === undefined ? [] : [step]
-    })
-  }
   const large = showsGroups(zoom)
-  const groups = pickUp?.groups ?? []
-  const areas = large && pickUp && !pickUp.stitches ? groups.map(({ positions }) => new Set(shown(positions).filter((bead) => bead !== undefined))) : [new Set(beads.values())]
-  const outlined = areas.flatMap((area) => loopsRound([...area]))
+  const outlined = loopsRound([...beads.values()])
+
+  const own = drawnCornerOf(weave, 0, theme)
+  const corner = Math.max(own, drawnCornerOf(weave, RAISE_PX, theme) - RAISE_PX - lift, LEAST_CORNER)
+  const round = Math.min(1, own / (ROUND_CORNER * Math.min(size.width, size.height)))
+  /** The rim at `d`, each loop parallel to the next, corners too. */
+  const trace = (d: number, loops: readonly Outlined[] = outlined) => {
+    const out = corner + (INSET * scale + lift + d * scale) * round
+    const inner = Math.max(0, Math.min((INNER_CORNER - d) * scale, out))
+    for (const { loop, angle } of loops) {
+      const grown = grownLoop(loop, lift + d * scale)
+      traceRounded(context, angle === 0 ? grown : inLayer({ centre: { x: 0, y: 0 }, angle }, grown), out, inner)
+    }
+  }
 
   context.save()
   context.setLineDash([])
   context.lineCap = 'butt'
   context.lineJoin = 'miter'
-  // Two raised beads overlap by more of the line the closer the zoom, so two groups' lines would cross: past 125% they
-  // stay as far apart as there, but cover the raise still.
-  const meetingRaise = Math.min(RAISE_PX, Math.max(RAISE_PX * scale, RAISE_PX + OUTER_LINE.inset * scale))
-  const meeting = meetingRaise < RAISE_PX ? meetingEdges(outlined) : []
-  const raised = drawnCornerOf(weave, RAISE_PX, theme)
-  /** Every outline, `out` layer px outward of the raised beads' edge: parallel at each, corners too. */
-  const trace = (out: number) => {
-    outlined.forEach(({ loop, angle }, of) => {
-      const grown = grownLoop(loop, (edge) => (meeting[of]?.has(edge) ? meetingRaise : RAISE_PX) + out)
-      traceRounded(context, angle === 0 ? grown : inLayer({ centre: { x: 0, y: 0 }, angle }, grown), raised + out, INNER_CORNER_PX * scale - out)
-    })
-  }
-  const middleOf = ({ inset, width }: typeof OUTER_LINE | typeof CASE_LINE | typeof INNER_LINE) => -(inset + width / 2) * scale
-  for (const line of [OUTER_LINE, CASE_LINE, INNER_LINE]) {
-    context.save()
-    // Raised beads overlap, so a group's outer lines would run on inside the next group. The cut runs along the middle of
-    // that one's inner line, which covers it.
-    if (line !== INNER_LINE && outlined.length > 1) {
+  if (large) {
+    context.fillStyle = theme.markerCase
+    // An angle at a time: where two panels' rims lie over each other, one even-odd path would cancel.
+    for (const angle of new Set([...beads.values()].map(angleKey))) {
       context.beginPath()
-      traceRounded(context, boxLoop({ x: -FAR_PX, y: -FAR_PX, width: FAR_PX * 2, height: FAR_PX * 2 }), 0, 0)
-      trace(middleOf(INNER_LINE))
-      context.clip('evenodd')
+      trace(BED_TO, outlined.filter((each) => angleKey(each) === angle))
+      for (const bead of beads.values()) if (angleKey(bead) === angle) shownPath(context, bead, INSET * scale, corner)
+      context.fill('evenodd')
     }
+    const under = rgbOf(theme.markerCase)
+    for (const bead of beads.values()) {
+      if (bead.color === null || contrastRatio(rgbOf(bead.color), under) >= LINE_CONTRAST) continue
+      context.fillStyle = edgeColorOf(bead.color)
+      context.beginPath()
+      shownPath(context, bead, INSET * scale, corner)
+      shownPath(context, bead, (INSET + 1) * scale, corner - scale)
+      context.fill('evenodd')
+    }
+  }
+  for (const line of RIM) {
     context.strokeStyle = theme[line.color]
-    context.lineWidth = line.width * scale
+    context.lineWidth = (line.to - line.from) * scale
     context.beginPath()
-    trace(middleOf(line))
+    trace((line.from + line.to) / 2)
     context.stroke()
-    context.restore()
   }
 
-  if (!pickUp?.stitches) {
-    const ties = groups.flatMap(({ positions }) => steps(positions, (from, to) => tieOf(from, to, TIE_PX.into * scale)))
-    strokeCased(context, ties, { width: TIE_PX.width * scale, edge: TIE_PX.case * scale, color: theme.marker }, theme)
-  } else if (large && !threaded) {
+  if (large && !threaded && pickUp?.stitches) {
+    /** From each bead to the one picked up next. A Star's face bead follows itself, picked up for both sides. */
+    const steps = (positions: readonly GridPosition[], of: (from: Shown, to: Shown) => Line): Line[] => {
+      const on = shown(positions)
+      return on.slice(1).flatMap((to, at) => {
+        const from = on[at]
+        return from && to && from !== to ? [of(from, to)] : []
+      })
+    }
     const room = ({ written, box }: Shown) => (written ? LETTER_ROOM * Math.min(box.width, box.height) : 0)
     const lines = pickUp.stitches.flatMap((stitch) => steps(stitch, (from, to): Line => {
       const { long, at } = between(from.centre, to.centre)

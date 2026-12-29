@@ -243,8 +243,8 @@ describe('useFrameExpand (ticket 1169)', () => {
     const wide = expand.room(1, 30)
     compact.value = true
     const narrow = expand.room(1, 30)
-    // And the needle's 24.2px past a row's far end, which only the wider screen keeps (ticket 1512).
-    expect(wide.right - narrow.right).toBeCloseTo(6 - 4 + 24.2)
+    // And the needle's 26.1px past a row's far end, which only the wider screen keeps (ticket 1512).
+    expect(wide.right - narrow.right).toBeCloseTo(6 - 4 + 26.1)
     stop()
   })
 
@@ -507,7 +507,7 @@ describe('useFrameExpand on a phone (ticket 1290)', () => {
     tall.viewport.value = { width: 390, height: 844 }
     tall.expand.toggle(frameIdIn(long))
     const width = pitchOf(tall.view.zoom.value) * 24
-    expect(width).toBeGreaterThan(320)
+    expect(width).toBeGreaterThan(315)
     expect(width).toBeLessThanOrEqual(390)
     tall.stop()
   })

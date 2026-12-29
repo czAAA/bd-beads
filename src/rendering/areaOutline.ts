@@ -7,7 +7,7 @@ import type { Box } from '../domain/weaveGeometry'
 export type Loop = LayoutPoint[]
 
 /** A turned Frame's boxes meet with float noise between them. */
-export const SAME_PX = 1e-3
+const SAME_PX = 1e-3
 
 /** The share of each side a straight cut takes off a corner of radius 1: the cut touches the arc at its middle, so
  * it never reaches into the bead. */

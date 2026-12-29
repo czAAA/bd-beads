@@ -179,6 +179,9 @@ for (const zoom of [60, 80, 100]) {
           const x = rect.left + ((pixel % canvas.width) + 0.5) * (rect.width / canvas.width)
           const y = rect.top + (Math.floor(pixel / canvas.width) + 0.5) * (rect.height / canvas.height)
           const tool = document.elementFromPoint(x, y)?.closest('[data-testid="margin-sheet"] :is(button, [role="progressbar"], .row-progress__counter)')
+          // The Move bar's hit area is taller than its line: the current pass's rim may run under its lower edge (ticket 1546).
+          const line = tool?.querySelector('.margin-move__line')?.getBoundingClientRect()
+          if (line && y > line.bottom + 1) continue
           if (tool && covered.length < 5) covered.push(`${tool.getAttribute('aria-label') ?? tool.className} at ${Math.round(x)}, ${Math.round(y)}`)
         }
         return { marked, covered }
