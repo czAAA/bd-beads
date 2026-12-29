@@ -1020,7 +1020,7 @@ export function renderOverlay(context: DrawingContext, input: OverlayInput): voi
       if (replaceLook?.dims) context.globalAlpha = alpha * REPLACE_DIM.rowMark
       if (draft) drawBeadRings(context, inPass, sheetWeave, flatLook(theme))
       else {
-        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme, letters, labels: numbers?.labels, threaded: !!thread })
+        drawRowOutline(context, inPass, pickUp, { weave: sheetWeave, zoom: zoom * scale, theme })
         // Under the pointer the bead shows what it would become, as it does without its Letter.
         const previewed = new Set([...sheetCells, ...sheetStamp].map(positionKey))
         if (numbers) drawRowNumbers(context, inPass, pickUp!, numbers, { zoom: zoom * scale, theme, covered: previewed })

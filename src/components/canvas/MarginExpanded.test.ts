@@ -120,6 +120,22 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect(actionCalls(wrapper, 'setBeadOrder')).toEqual([[true]])
   })
 
+  it('folds Beads needed from its heading, the total and the switches staying, and keeps it folded (ticket 1547)', async () => {
+    const wrapper = laid('wide')
+    const heading = () => wrapper.get('[data-testid="bead-quantities"] button[aria-expanded]')
+    await heading().trigger('click')
+    expect(heading().attributes('aria-expanded')).toBe('false')
+    expect(has(wrapper, 'beads-table-total')).toBe(false)
+    expect(has(wrapper, 'quantity-total')).toBe(true)
+    expect(has(wrapper, 'margin-letters')).toBe(true)
+    wrapper.unmount()
+
+    const again = laid('wide')
+    expect(has(again, 'beads-table-total')).toBe(false)
+    await again.get('[data-testid="bead-quantities"] button[aria-expanded]').trigger('click')
+    expect(has(again, 'beads-table-total')).toBe(true)
+  })
+
   it('gives each color a row with Replace, whatever the sheet\'s form (tickets 1471, 1505)', () => {
     for (const form of ['long', 'wide'] as const) {
       const wrapper = laid(form)

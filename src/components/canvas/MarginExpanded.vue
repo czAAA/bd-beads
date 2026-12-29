@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
     </div>
     <div ref="beadsEl" class="margin-expanded__beads" :style="[beadsPlace, covered(beadsEl)]">
       <div ref="beadsContentEl">
-        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" />
+        <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" foldable />
       </div>
     </div>
     <div ref="footEl" class="margin-expanded__progress">

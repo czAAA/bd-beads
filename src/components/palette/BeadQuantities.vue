@@ -17,8 +17,10 @@ const props = defineProps<{
   project?: Project
   /** Folded until it is opened, then kept per device. */
   folded?: boolean
-  /** On the expanded sheet or the phone's: never folded, the Bead left to the sheet's facts. */
+  /** On the expanded sheet or the phone's: the Bead is left to the sheet's facts. Always open, unless `foldable`. */
   sheet?: boolean
+  /** On the expanded sheet: its heading folds it, open on a first visit. */
+  foldable?: boolean
 }>()
 
 const { t, locale } = useI18n()
@@ -73,7 +75,7 @@ const needed = computed(
 </script>
 
 <template>
-  <PanelSection id="frame:beads" :label="t.quantities.heading" :summary="total || undefined" :folded="folded" :always-open="sheet" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
+  <PanelSection :id="foldable ? 'sheet:beads' : 'frame:beads'" :label="t.quantities.heading" :summary="total || undefined" :folded="folded" :always-open="sheet && !foldable" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
     <template v-if="$slots.end" #end><slot name="end" /></template>
     <div class="bead-quantities">
@@ -158,11 +160,12 @@ const needed = computed(
 }
 
 .bead-quantities__section--sheet .bead-quantities,
-.bead-quantities__section--sheet :deep(.panel-section__heading) {
+.bead-quantities__section--sheet :deep(:is(.panel-section__heading--fixed, .panel-section__row)) {
   padding-inline: var(--space-6);
 }
 
-.bead-quantities__section--sheet :deep(.panel-section__heading) {
+/* Folding or not, the heading is the one row. */
+.bead-quantities__section--sheet :deep(:is(.panel-section__heading--fixed, .panel-section__row)) {
   flex-wrap: wrap;
   font: var(--type-small);
   text-transform: none;

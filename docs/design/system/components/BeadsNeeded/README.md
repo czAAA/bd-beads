@@ -15,6 +15,7 @@ A section with the BeadsTable card's table, in the ··· Frame popover, on the 
 
 ## On the expanded sheet
 
+- **Folding:** the heading folds the table, the rest staying. Open at first, kept per device. Not on a phone.
 - **Heading line:** **Letters**, **Color counts** and **Bead order** (BeadBoard card) at its end, on a line of their own under it where they don't fit.
 - **Under a wide Frame** the table runs across the sheet in as many blocks as fit, and scrolls where there are more rows than room, never shorter than two rows with the heading and Total.
 - **Beside a long Frame** it is one column, at least `--legend-column` wide. On a narrow window it goes under a long Frame too.
