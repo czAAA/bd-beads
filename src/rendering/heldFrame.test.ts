@@ -26,8 +26,8 @@ describe('a Frame carried over others (ticket 1476)', () => {
     expect(named('roundRect')[0]!.args).toEqual([41, 11, 98, 78, 11])
   })
 
-  it.each(['src/styles/design-values.css', 'docs/design/system/components/bundle.css'])('has the sizes of the Frame card in %s', (path) => {
-    const css = readFileSync(resolve(__dirname, '../..', path), 'utf8')
+  it('has the sizes of the Frame card', () => {
+    const css = readFileSync(resolve(__dirname, '../styles/design-values.css'), 'utf8')
     const value = (name: string) => css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]
     expect([value('--frame-taken-fill'), value('--frame-taken-met-fill'), value('--frame-landing-width')]).toEqual([`${HELD_FRAME.taken}`, `${HELD_FRAME.met}`, `${HELD_FRAME.landingPx}px`])
   })

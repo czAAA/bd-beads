@@ -1,4 +1,4 @@
-// The canvas draws every resize handle from these, AppHandle from their CSS twins in design-values.css and bundle.css,
+// The canvas draws every resize handle from these, AppHandle from their CSS twins in design-values.css,
 // which handleSizes.test.ts holds equal to them.
 
 /** Screen px. */

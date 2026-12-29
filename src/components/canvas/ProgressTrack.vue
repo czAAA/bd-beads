@@ -81,7 +81,7 @@ watch(
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
-/* Copies `.bb-spark` in bundle.css. Hidden, not removed, before the first step. */
+/* Hidden, not removed, before the first step. */
 .progress-track__spark {
   position: absolute;
   inset: 0;

@@ -9,4 +9,4 @@ Every interactive component at rest, hovered, pressed, focused, disabled and sel
 - On touch (ticket 0844): a finger has no hover, so a Tooltip opens on a long-press (half a second), and the release of a long-press that showed one presses nothing: reading a control's name never runs it. The CanvasHint line says so, a Tool pill tile's first tap says its name in a toast. A tap on an Info button opens its note above it, clear of the control it explains, and the note stays until the next tap anywhere (a tap on the Info button again closes it), and that tap still does what it was aimed at (ticket 0955); a tap on a disabled control shows its reason the same way.
 - Selected: `accent-strong` (active tool, open Saved Pattern), `ring` (swatches), `ink` fill (segments, theme toggle), `panel` (the Dock button whose sheet is open).
 
-Hand-written from the Phase B sign-off; the classes live in `components/bundle.css` (`ix-*`).
+Hand-written from the Phase B sign-off; the values live in `src/styles/design-values.css`.

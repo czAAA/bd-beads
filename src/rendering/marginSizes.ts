@@ -1,4 +1,4 @@
-// Their CSS twins (design-values.css, bundle.css, tokens.json) are held to these by marginSizes.test.ts.
+// Their CSS twins (design-values.css, tokens.json) are held to these by marginSizes.test.ts.
 
 /** At scale 1, which `marginScale` multiplies. */
 export const MARGIN_PX = {
