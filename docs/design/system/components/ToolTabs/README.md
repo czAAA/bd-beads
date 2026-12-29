@@ -10,10 +10,10 @@ The Tools group: six icon tabs (Paint, Fill, Select, Eraser, Hand, Frame) on a r
 - 10px below: **Remove line** (link, left, `faint` while there is no line to remove) and **Clear** (danger link, `delete` icon, right). Clear replaces "Delete all" (see the ConfirmDialogs card for its confirmation).
 - **Eraser:** the fourth tool is named "Eraser", not "Erase" (ticket 250, ticket 176): the verb stays for the action ("Erase the stray bead"). Its icon is `erase`, its key `4`.
 - **Hand** moves the open canvas by dragging; holding Space with any tool does the same.
-- **Frame** is a tab: pressing it, or `6`, starts Set Frame (Esc leaves it). The Frame row in the Toolbox still shows the Frame's number and size (Frame card).
+- **Frame** is a tab: pressing it, or `6`, starts Set Frame (Esc leaves it). The Frame's number and size are the Frame card's.
 - **Input mode toggle (ticket 325):** once a pen has been seen (ticket 326) a seventh tile follows Frame (so it starts the second row): the Pen mode / Mouse mode toggle, a tab-sized button with `pen-mode` or `pen-mode-off` in `accent` and no underline, `aria-pressed` while in Pen mode. Not a tool: it never changes the active tool.
 - The consumer provides the active tool and handlers; the six tools are fixed.
-- Other tiers: the iPad toolbar, the phone Dock and the ToolSheet use the same icon scale, underline and key where their size allows (see their cards).
+- Other tiers: the ToolSheet uses the same icon scale, underline and key where their size allows (see their cards).
 - **Since ticket 414:** the strip is Paint, Fill, Select, **Piece**, **Select all**, Eraser, Hand. Piece (`piece`, key 6) selects a whole piece with one tap, no drag; Select all (`select-all`, key 7, also Ctrl+A) is a tile that **acts at once**: it selects the rectangle round every bead, leaves Select as the active tool and never carries the underline. Key 6 is Piece's: Set Frame has no key until its tab leaves with ticket 417. What a Selection offers is the ContextBar card.
 
 Updated in ticket 292 (v18 had 28px tiles with an inset outline).

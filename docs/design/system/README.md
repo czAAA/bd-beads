@@ -1,201 +1,181 @@
-openbeads is a bead-pattern editor. The canvas is the largest thing on screen; everything else is compact chrome around it. Two themes, light and dark, share one layout and one set of components; only the tokens change.
+# openbeads design system
+
+openbeads is a bead pattern editor. The canvas is the largest thing on screen; everything else is compact chrome around it. Three themes share one layout and one set of components: only the tokens change.
+
+This file has the rules that hold everywhere and the index of the cards. [`DESIGN.md`](../../../DESIGN.md) says which source wins, where each topic lives and how to change any of it.
+
+Read a component's card before you use or change it. A value you did not read from a token or a card is a guess.
 
 ## Principles
 
-- **An editor, not a page.** Give the canvas the space. Chrome is compact: 34px controls, 16px box radii, 14px text.
-- **One accent per theme.** `accent` is orange `#fa520f` in light and neon yellow `#faff69` in dark. It marks the single most likely next action in a region (New project, Replace bead, Save project, Row done), the active tool, the current row, the brand mark and the open saved project. Nothing else is accent-colored. Two primary buttons never sit next to each other.
-- **Flat, with hairlines.** Light separates surfaces with 1px hairlines (`line`, `line-soft`, `panel-line`) and a few soft shadows (`elevation-1`–`3`). Dark uses no shadows: depth comes from four surface steps, `canvas` → `surface` → `panel` → `elevated`. One exception: what floats over the Canvas among the pieces (the Tool pill, the Radial toolbox) casts `elevation-float`, a close and a soft shadow, in dark too.
-- **Strict type roles.** Inter for anything you read or press; DM Mono, lowercase, for labels and meta; Instrument Serif italic only for the technique word (on exports) and the maker's name on exports.
-- **Nothing borrowed.** No company or product names, logos or imagery. Colors, fonts and copy are the app's own.
-
-**The Homepage and the first principle.** The editor stays an editor. Outside it there is exactly one page, the Homepage (the main address, `/`; the editor is at `/app/`): a single introduction for a new visitor, reachable from the header menu. It uses the same tokens and voice, drawn lighter and more by hand: three Homepage-only serif type styles (`tagline`, `serif-heading`, `note`), handwritten notes, bead drawings and faint X1 marks, no marketing phrases and no screenshots. The editor borrows only the handwritten notes, as the first-run hints over an empty Project (FirstRunHints card). It is the only screen that scrolls as a page. See the Homepage card.
+- **An editor, not a page.** Give the canvas the space and keep the chrome compact. The editor never scrolls as a page. The pages around it (the Homepage, the Academy, the privacy policy) use the same tokens and voice, drawn lighter and more by hand, and do scroll.
+- **One accent per theme.** `accent` marks the single most likely next action in a region, the active tool, the current row, the brand mark and the open Project. Two primary buttons never sit next to each other. `accent-2` is no rival to it: it is only the edge and label of the export buttons, and what is folded in a panel.
+- **Flat, with hairlines.** Light separates surfaces with hairlines and a few soft shadows. Dark steps through four surfaces, `canvas` → `surface` → `panel` → `elevated`. High contrast uses borders.
+- **Strict type roles.** Inter for what you read or press, DM Mono for labels and meta, Instrument Serif for the brand and display lines.
+- **Nothing borrowed.** No company or product names, logos or imagery. The one exception is Google's "G" on its sign-in button ([SignIn](components/SignIn/README.md)).
 
 ## Content
 
-- The app's own words only: no brand names, no marketing phrases. English and Russian.
-- **Project and Pattern (v17).** After the open canvas, what a person creates, opens, saves, lists, exports as a file and shares is a **Project**: the whole canvas with all its Pieces, the Frame, Technique, Bead, rotation, Row progress and maker's name. A **Pattern** is only the beads inside the Project's Frame: what Export (PNG, PDF) contains, what Beads needed counts, and what Row progress and Rotate act on. A Project with no Frame has no Pattern yet. Rule for every string: whole canvas or saved thing → Project; the Frame's beads or the finished beadwork → Pattern. Russian: «проект» (lowercase, like other product nouns) and «схема».
-- Sentence case in every string, with product nouns capitalized wherever they appear, in buttons and box titles too ("Save Project", "Saved Projects", "Remove Frame", "Beads needed"). Product nouns: Project, Pattern, Bead, Palette, Technique, Frame, Row progress. The action is always "Set Frame"; "Frame" alone names the thing, its Toolbox row and its Dock button.
-- Labels and meta are lowercased **by style** (`text-transform: lowercase` on `label`, `meta`, `meta-small`), never in the string, so the same string works outside a label: "currently editing", "saved · this device", "png · pdf".
-- Join meta values with a spaced middle dot: "Width 40 · Height 30", "↔ 1 · ↕ 0". Use × for sizes: "40×30" for beads, "6.4 × 4.8 cm" for measured sizes (spaced, one unit, cm from 10 mm up).
-- Group thousands with a no-break space: "1 200". Weights in grams, rounded up to 0.1: "≈ 24 g". Russian uses a decimal comma ("9,6 см"). The full rules, the glossary and the Russian strings are in the Writing section.
-- Row progress says **"Back a row"** and **"Row done"** (whichever way the rows lie, ticket 1292), never "Previous row" / "Next row", nor "Row not done", which read as "this row is not done yet" (ticket 0972).
+Voice, sentence patterns, the glossary, numbers and units are in [`writing.md`](writing.md). Three rules are easy to break from the design side:
+
+- Labels and meta are lowercased **by style** (`label`, `meta`, `meta-small`), never in the string, so the same string works outside a label.
+- Meta values are joined with a spaced middle dot: "Width 40 · Height 30".
 - No emoji.
 
 ## Color
 
-- Page and header on `canvas`. The four left-column boxes on `panel` with a 1px `panel-line` border (invisible in dark). Dividers inside a box are `panel-rule`. Buttons and thumbnails inside a box sit on `elevated`.
-- The canvas box is `box`, with no border, corners or shadow (flush with the screen); the drawing area, an open canvas with no board since v16, is one background chosen by the person: three in light, three in dark (`canvas-bg-1` to `canvas-bg-3`; see CanvasBackground). The `board` token is the fallback where the choice does not reach, and exports use `print-board`. On the canvas the Frame line is `ink` and a piece's rectangle is `line-strong`. Meta text in the canvas strip and the Homepage's Progress bar is `box-muted`; their dividers are `box-muted` at 22% opacity.
-- Text: `ink` for primary text and icons, `body` for secondary text, `muted` for labels and meta, `subtle` for the "/ RU" glyphs and inactive theme icon, `faint` only for disabled, `accent-strong` for accent-coloured text.
-- Status: `danger` for Clear, errors and destructive confirms; `warning` only as a message edge or warning icon, never as text.
-- The Row progress and Progress bar fill is a gradient in light, `linear-gradient(90deg, #fa520f, #ffa110)`, and `#faff69` in dark. It isn't a single color, so it isn't a token. Use `--track-fill` from `src/styles/design-values.css`.
-- Contrast: every text is 4.5:1 and every meaningful mark 3:1 in both themes. Labels on orange are dark (`on-accent` #1f1f1f); accent as text or a thin mark on light surfaces is `accent-strong`; fields use `field-line`; the focus ring is `focus-ring`. The Accessibility and stacking section has the audit and the rules.
+- **Surfaces:** the page is `canvas`; the canvas box is `box`, flush with the screen, with no border, corners or shadow. Panels and popovers are `--overlay-fill` with a `--overlay-line` edge. Dividers inside them are `panel-rule` or `line-soft`.
+- **The drawing area** is one background the maker picks ([CanvasBackground](components/CanvasBackground/README.md)). Exports use `print-board`.
+- **Text:** `ink` for primary text and icons, `body` for secondary text, `muted` for labels and meta, `subtle` for what is off but still read, `faint` only for disabled, `accent-strong` for accent-colored text and thin marks. `accent` is a fill.
+- **Status:** `danger` for errors and for what deletes. `warning` only as a message's edge or icon, never as text.
+- **Row progress fill** is `--track-fill`, a gradient in light, so it isn't a token.
+
+Contrast and never color alone: [`accessibility.md`](accessibility.md).
 
 ## Type
 
-- `brand` (Instrument Serif italic 24/1 400, −0.3px) is only for "openbeads": the Brand, centred in the Canvas strip.
-- `control` (14/20 500) is for buttons, selects, row labels and box titles. `body` (14/20 400) is for running text. `tab` (13/18 500) is for tab labels and small buttons. `pill` is for the Bead pill. `small` (12/15 500) is for saved project names. `title` (16/24 600) is for modal titles.
-- `label` and `meta` (DM Mono 13/18) are for group labels and values next to a label. `meta-small` (12/16) and `meta-tiny` (11/15) are for hints, counts and sizes. `ruler` (DM Mono 11, 12 on a phone) is for the canvas rulers: every 5th number is bold in `body`, and the current row is 700 in `marker` (see the Rulers card).
-- `word` (Instrument Serif italic 240/1, −4px, in `word`) was for the background technique word, which is retired; the app no longer uses it. On PDF and PNG exports the same face sets the technique word in `accent` and the maker's name, pale (see the Printed output section).
-- No word sits alone on a short text's last line (ticket 0996): a heading or a line of one or two lines (a subtitle, a hint, a lead) is `text-wrap: balance`, a short paragraph of more lines is `text-wrap: pretty`. Running text in panels and long notes keep the browser's own wrap.
-- Cyrillic: DM Mono and Instrument Serif have none, so the stacks fall back per glyph to JetBrains Mono and Source Serif 4 (Cyrillic subsets only).
-- The app bundles its fonts as woff2 (Inter 400/500/600/700, DM Mono 400, Instrument Serif italic 400, plus the two Cyrillic fallbacks; Chinese uses the system's own font) and never loads them from a font CDN, because it works offline and makes no third-party requests. The design system has no preview pages any more (ticket 297).
+- `control` is for buttons, row labels and section titles; `body` for running text; `tab` for small buttons and segments; `small` for second lines and tooltips; `pill` for a PanelPicker's value; `title` for the titles of panels, modals and cards.
+- `label` and `meta` are for group labels and the values beside them; `meta-small` and `meta-tiny` for hints, counts and key hints; `ruler` for the canvas rulers.
+- `brand` is only for the word "openbeads". `serif-heading` is for a heading on the pages outside the editor, `tagline` for the rolling slogan, `note` for a plan's handwritten line. On exports the same face sets the technique word and the maker's name.
+- No word sits alone on a short text's last line: a text of one or two lines (a heading, a hint, a lead) is `text-wrap: balance`, a short paragraph of more is `text-wrap: pretty`. Running text in panels and long notes keep the browser's own wrap.
 
-## Spacing, radii, elevation
+## Spacing, corners, elevation
 
-- The base is 4px, with 2px and 6px steps for tight control groups: `space-2` … `space-32`.
-- The gap between the header, the left column and the canvas box is 6px; the canvas box is flush with the screen, only the safe-area inset round it. The header is 64px tall with 0 32 padding and a 10px gap. The left column is 358px (352px boxes plus a 6px scrollbar gutter), with 16px between boxes. The Toolbox has 24px padding and 20px between groups. The save box is 16 20, and the panels are 14 20 16.
-- Radii, as round as macOS 26 and iPadOS 26 (ticket 1078): `radius-2xs` (2px) for dots and small marks. `radius-xs` (4px) for kbd hints. `radius-sm` (8px) for swatches, small icon buttons, menu items and tooltips. `radius-md` (12px) for buttons, selects and menus. `radius-lg` (16px) for every box, modals and messages (the canvas box is flush with the screen, square, since 0513). `radius-xl` (24px) for the largest floating surfaces, such as the Tool pill's popovers. `radius-board` (32px) for the board on exports (the editor has no board since v16). `radius-full` for pills, switches, thumbnails and round buttons. What the Canvas and exports draw is drawing geometry, not this scale: beads have corners at 22% of their width. Every UI corner is a step of this scale, never a value of its own (ticket 1079, `src/styles/radiusScale.test.ts`). **Nested corners run parallel** (ticket 1080): where a shape sits in another's corner (the first and last item of a menu, what sits in a popover's corner, the button at the end of a bar), its corner there is the outer radius less the gap between the two edges (padding plus border), written as a `calc()` from the outer step and never under `radius-xs`, so the band between them keeps one width round the corner. Where the gaps across and down differ, so do the two radii of that corner. A shape whose gap is at least the outer radius, or that sits away from the corners, keeps the step for its kind.
-- Elevation: `elevation-1` for the save box, Beads needed and Saved projects. `elevation-2` is unused since the canvas box lost its shadow (0513). `elevation-3` for modals, menus and messages. `elevation-float` for the Tool pill and the Radial toolbox (tickets 1066, 1064). Every elevation but `elevation-float` is `none` in dark, where overlays add a 1px `line-strong` border; every one is `none` in high contrast.
-
-## Layout
-
-The page never scrolls. At 1024px and up the 64px header is on top (under 1024px there is none; see `responsive.md`). Below it, a 326px left column scrolls on its own and holds four boxes in fixed order: Toolbox, save box, Beads needed, Saved projects. The canvas box takes all the remaining width and height: a 46px strip, then the drawing area (the open canvas: pieces with their rulers, the Frame, the CanvasHint, with the technique word and a 1.5px `curve` behind), then the foot, which holds only the home indicator's safe-area inset (Row progress is each Frame's strip on its Margin sheet; the Progress bar is the Homepage's). This is the MacBook Air tier (reference viewport 1440 × 900). The Responsive section defines the other four tiers, from phone to 24″ displays: on a phone the canvas comes first and every other control sits behind a Dock of six buttons, each opening its own ToolSheet; on an iPad mini the left column becomes a Drawer and a BottomToolbar keeps the tools at hand. Every tool the desktop has is reachable at every size. Forms, empty, loading and error states follow the Forms and states section. Outside the editor there is one page, the Homepage. The header menu sits next to the logo at every tier (HeaderMenu).
-
-**The open canvas (v16).** A Project no longer starts from a size. The drawing area is an endless field of bead positions for the chosen Technique, and you draw anywhere on it; the wheel, two fingers, Space + drag or the Hand tool move it. Beads that touch form a piece, and each piece carries its own rectangle and rulers. The **Frame** marks which beads are a Pattern: add it before or after drawing, from the Project panel's Frames section, and move it at any time. It is a line with a four-bead margin that stays clear; drawing outside the margin stays possible. Export, Row progress and Rotate Frame need a Frame; each Frame's Beads needed counts that Frame only. A Project holds up to four Frames, each its own layer, and Export Project file saves the whole Project, beads outside the Frames included. A Project with no Frame has no Pattern yet. See the BeadBoard, Frame, Rulers and CanvasHint cards.
+- Spacing is `space-*`, on a base of 4px with finer steps for tight control groups.
+- **Corners** are steps of the `radius-*` scale; each step's `usage` in `tokens.json` says what it is for. What the Canvas and exports draw is drawing geometry, not this scale.
+- **Nested corners run parallel.** Where a shape sits in another's corner (the first item of a menu, the button at the end of a bar), its corner there is the outer radius less the gap between the two edges (padding plus border), written as a `calc()` from the outer step and never under `radius-xs`. Where the gaps across and down differ, so do the two radii of that corner. A shape whose gap is at least the outer radius, or that sits away from the corners, keeps the step for its kind.
+- **Elevation:** `elevation-1` for a card, `elevation-2` for small things that float over a surface (the Save reminder), `elevation-3` for popovers, panels, modals and messages. These are `none` in dark, where overlays have a stronger edge instead. `elevation-float` is for what floats over the Canvas among the pieces (the Tool pill, the Radial toolbox) and is cast in dark too. High contrast has no shadows.
 
 ## States
 
-- Focus: every interactive element gets `outline: 2px solid focus-ring; outline-offset: -2px`, inside the control so no clipping parent can cut it, keyboard only (`:focus-visible`); the ring is neutral (`ink`: black in light, white in dark), 3px black in high contrast, and yellow and orange mean selected only (ADR 0075).
-- Hover (mouse and trackpad only) is one step of fill, `--hover-fill`; pressed is one more step, `--press-fill`, and a slight shrink; primary uses `accent-hover` for both. Disabled primary uses `accent-disabled-bg` / `accent-disabled-fg`.
-- Selected swatch: `0 0 0 2px panel, 0 0 0 4px ring`. The open saved project: the same ring in `accent-strong`.
-- The full state rules and the motion tokens (`--duration-*`, `--ease-*`) are in the Interaction and motion section.
-
-## Themes
-
-The header's four-way theme control (Match device, Light, Dark, High contrast) starts on Match device, which follows `prefers-color-scheme` and `prefers-contrast: more`. High contrast is `data-theme="contrast"`; see the Accessibility and stacking section. After that the pick sticks and is remembered on the device. The app sets `data-theme="light|dark"` and `color-scheme` on `<html>` before first paint. PNG and PDF exports always use the light values; their layout is in the Printed output section.
+Hover, pressed, focus, disabled, selected and motion: [`interaction-and-motion.md`](interaction-and-motion.md). Empty, loading, errors and results: [`forms-and-states.md`](forms-and-states.md).
 
 ## Logo
 
-- **The mark is X1 Cross-weave:** two linked beads (the bowls of b and d) with the two stems rising, crossing and passing through a shared third bead from opposite sides, as two needles do in ladder weave; the loose thread tails flick out past the stems. It is drawn with the icon rules: one stroke, round caps and joins, no fill.
-- **Wordmark:** "openbeads" in the `brand` style (Instrument Serif italic 24px, −0.3px), set to the right of the mark, 8px apart. There is no outlined wordmark file; set it in type.
-- **Colour:** `accent` on `canvas` (the default: orange in light, yellow in dark), white on the light `accent` tile and `on-accent` on the dark one (the app icons), or one colour in `ink` or `canvas`. Nothing else: no gradients, shadows, outlines or other colours.
-- **Stroke:** 3.2 on the 48-unit grid, heavier as it gets smaller so it keeps the same weight to the eye: 3.6 at 32px, 3.8 at 22px (the header), 4.2 at 16px (use `bd-beads-mark-small.svg`).
-- **Clear space** is a quarter of the mark's height on every side. **Minimum size** 16px.
+- **The mark is X1 Cross-weave:** two linked beads (the bowls of b and d) whose stems cross through a shared third bead from opposite sides, as two needles do in ladder weave. It follows the icon rules: one stroke, round caps and joins, no fill.
+- **Wordmark:** "openbeads" in the `brand` style, right of the mark, `space-8` apart. It has no outlined file: set it in type.
+- **Color:** `accent` on `canvas`; white on the light accent tile and `on-accent` on the dark one (the app icons); or one color, `ink` or `canvas`. No gradients, shadows or outlines.
+- **Stroke** gets heavier as the mark gets smaller, so it keeps its weight to the eye: 3.2 on the 48-unit grid, 3.6 at 32px, 3.8 at 22px, 4.2 at 16px. 16px is the smallest.
+- **Clear space** is a quarter of the mark's height on every side.
 - **Don't** fill the beads, vary the stroke within the mark, rotate, stretch or flip it, move the shared bead, cut the tails, or turn it into a face.
-- **Files** (the Logos group): `bd-beads-mark.svg` (accent, light), `bd-beads-mark-dark.svg` (accent, dark), `bd-beads-mark-ink.svg` and `bd-beads-mark-white.svg` (one colour), `bd-beads-mark-small.svg` (16–20px), `bd-beads-app-icon.svg` and `bd-beads-app-icon-dark.svg` (the mark on an accent tile). In UI, inline the mark and set `stroke: var(--accent)`. Favicon files are listed under Favicon below.
-- Before registering the mark, run an image search (WIPO Global Brand Database, EUIPO TMview) and a professional clearance search.
+- **Files:** [`assets/Logos/`](assets/Logos/README.md).
 
 ### Favicon
 
-The favicon is the mark itself, at the small stroke (4.2), and it follows the **browser's** light or dark setting: orange `#fa520f` on light tab bars, yellow `#faff69` on dark ones. It follows the browser or system theme, not the app's own theme toggle, because the tab bar belongs to the browser.
+The favicon is the mark at its small stroke. It follows the **browser's** light or dark setting, not the app's theme, because the tab bar belongs to the browser. [`favicon/`](favicon) holds the set, copied to `public/`: `favicon.svg` with its own `prefers-color-scheme` rule, and `favicon.ico`, `favicon-32.png` and `apple-touch-icon.png` as fallbacks.
 
-- Ship one `favicon.svg` with its own `prefers-color-scheme` rule (below). Chrome, Edge and Firefox switch it live; Safari may keep the light version.
-- Fallbacks: `favicon.ico` (16, 32, 48) for older browsers, `favicon-32.png`, and `apple-touch-icon.png` (180×180, white mark on full-bleed `#fa520f`; iOS rounds the corners).
-- The Logos group holds `favicon.svg` (light) and `favicon-dark.svg` (dark) as separate single-ink files, plus `favicon-32.png` and `apple-touch-icon.png`, because the asset store strips `<style>` from SVGs. The theme-aware file is this source:
+## Icons
 
-```svg
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
-  <style>
-    .m { fill: none; stroke: #fa520f; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
-    @media (prefers-color-scheme: dark) { .m { stroke: #faff69; } }
-  </style>
-  <g class="m"><path d="M6.16 28V16C6.16 11 35.84 8 40.84 3" /><path d="M41.84 28V16C41.84 11 12.16 8 7.16 3" /><circle cx="24" cy="8.8" r="3.4" /><circle cx="17.16" cy="28" r="11" /><circle cx="30.84" cy="28" r="11" /></g>
-</svg>
-```
-
-In `index.html`:
-
-```html
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-```
-
-## Iconography
-
-- **Icons v2** (the Icons group, 98 icons) replaces every icon the app draws. Rules: 24-unit grid, keyline 3.5–20.5, stroke-width 1.75, round caps and joins, no fill, `stroke: currentColor`. Containers use 2.5 corners (1.75 for small modules). Draw as few strokes as the meaning needs.
-- **The signature is the bead.** Wherever an icon has a point, a drop, a ray or a module, draw it as a round bead: a zero-length stroke (`M x y h.01`) at stroke-width 2.6, which round caps turn into a dot. Paint is a pencil, drawn as a drawing tool people recognise (no bead). Fill is a paint bucket people recognise, with a wire handle and a teardrop drop (no bead; ticket 0686). Select is a frame strung from beads (`stroke-dasharray: 0 4`, width 2.4). The sun's rays and the Pattern's 3×3 grid are beads too. The dot on info and warning is a bead. Use the bead where it carries meaning, not on every icon. Where an icon shows something the app makes from what you draw (the Mirror bar's Axis chips), that part is drawn in the same ink at `stroke-opacity` .35, never in a second colour.
-- Sizes: 15 in buttons, 16 in links, disclosure rows, zoom and messages, 17 in the Edit row, 16 in tool tiles, 14 in the expand button and saved check, 22 for the brand mark, 28 for the Tool pill's colour tile, where the palette is the swatch.
-- Color: icons take their text color (`ink`, `muted` for chevrons, `accent` on the active tool, `on-accent` inside primary buttons, `danger` on Clear, the message's tone color in messages, `faint` when disabled). As files they carry a fixed `ink` (#1f1f1f) stroke, because `<img>` can't inherit color. Inline them in UI.
-- Which icon goes where: paint, fill, select, erase, hand and frame are the tools. palette is the Colors button's own icon (a round palette with four bead dabs), so Colors and Paint never share a glyph. remove-line and delete sit under them. undo, redo, rotate and copy are the Edit row; rotate is also Rotate Frame's, and the Canvas strip's Rotate canvas shows the bead Type being woven: rotate-canvas-round, rotate-canvas-delica or rotate-canvas-cube (ticket 1082), the arrow with a bead and the thread through its hole, the bead turned with the Canvas; rotate-canvas (the same rounded square ruled into four like a canvas, ticket 471) stays for a Bead whose Type has no drawing. replace-color (two beads and two opposite arrows, ticket 1469; approved 2026-12-24, not yet in the app) is Replace color wherever it is offered (ReplaceColor card). image covers the PNG image menu item. convert-to-beads (ticket 0883) is the reference image's Convert to beads, on its picture bar and on its popover's Convert button. picture-over-beads (ticket 1009) is the picture bar's Picture over the beads toggle. save goes on Save project, export on Export ▾, pdf on its menu items. import goes on Import a file, plus on New project. device, sun, moon and contrast are the four-way theme control, keyboard is Keyboard shortcuts. eye-off (an eye with the slash, ticket 0948) is the coffee screen's No ads or tracking. frame (v16) is Frame from starter and Fit a Frame to the drawing, and every Set Frame button; size, which marked the Size row until v15, stays as the phone header's own bead/technique selector (ticket 188). grid, ruler (v16, the Rulers toggle), zoom-out, zoom-in and fit are the canvas strip. pen-mode and pen-mode-off (ticket 324) are the input mode toggle's faces: pen-mode while the pen draws (Pen mode), pen-mode-off, the stylus crossed out, while finger or mouse draws (Mouse mode); the active one takes `accent`. message (a speech bubble with three beads, ticket 0700) is the Menu's Send feedback and the Bead colors list's foot row. code (two chevrons, v18) is the HeaderMenu's Source code link, added when the repository went public. Row progress uses turn-row-direction, row-highlight (the look toggle, ticket 0474), arrow-up (Back a row; ticket 0972) and check (Row done). arrow-down and arrow-up expand and collapse a panel. chevron-down and chevron-up mark selects and disclosure rows. info, warning and close are for messages. menu (three lines, v15) opens the HeaderMenu next to the logo at every size; pattern (a tall board of six beads, v15) is the Dock's Pattern button, replacing the save-like icon there; more (three beads) stays in the set but no longer sits in the header. globe (a circle with a meridian and an equator) is Language and position-left, position-top, position-right and position-bottom (a rounded square with one edge ruled off) are the Tools position choices. sidebar was the iPad mini's Tools button (retired in ticket 295; the icon stays in the set). row-progress is kept for the legacy Row progress group. bead (a rounded bead module with its drilled hole) is the app's own mark at header widths too narrow for the wordmark, with the app name as its hover label; library (a card cabinet of two drawers) marks the Projects library at every tier; shelf (books on a board, one leaning) opens the Shelf and add-to-shelf (the same books with a plus) adds a Motif to it; paste (a clipboard with two lines) is the phone Edit sheet's Paste, replacing its former reuse of import. The Selection work (tickets 413 to 415) adds five: `piece` (a polygon of five bead corners joined by dashed bead edges, the Piece tool: tap a bead and every bead touching it is selected; its corners are 3.2 beads, a touch bigger than the 2.6 signature, so they read as the points you tap), `select-all` (Select's dashed bead square with the word "all" inside at stroke 1.5, the Select all tile, which acts at once), `cut` (scissors with two ring handles: the Selection bar's Cut), `fill-selection` (Select's dashed bead square with a drop inside: the Selection bar's Fill, kept apart from the Fill tool's bucket) and `share` (an arrow leaving a rounded square, drawn and approved but placed by no card yet). Frame (from Selection) reuses `frame`, and Save keeps `save`. On the Convert image page (DS-3, ticket 0900) `clean-up` (two beads, a sparkle over the tidied one) is the Clean up button under Colors, `sun` is "More for the lighting", `reset` each lighting slider's reset, and `bead` and `image` the narrow bar's Beads | Picture. expand-frame and collapse-frame are the margin sheet's Expand the Frame and, while expanded, Back to the Canvas (ticket 1168). mouse (a mouse with its wheel, ticket 1175) is the coffee screen's For computers and phones. `crop` (two offset corner brackets, ticket 1341) is the Crop button by the Convert image picture's thumbnail and the Reference image's Crop (ticket 1340).
-- **Signing in** (tickets 1087, 0078): `account` stands before the Menu's Sign in row and the signed-in email, `sign-out` before Sign out. Google's "G" on the Google button is the one mark that is not ours and the one place a color is not a token (SignIn card); "nothing borrowed" has that single exception.
-- **Tool pointers** (`assets/Cursors/`, ticket 0542): each canvas tool has its own pointer, so the pointer says which tool is in use: Paint, Erase, Hand (and its dragging face), Select, Fill and Select a piece. They are the tool icons redrawn lighter at 24px: `ink` at 1.4, a thin white halo at 90%, a frosted body and, on Paint and Fill, a borderless bead in the current colour. Hot spots and rules are in that folder's README. No drop shadows.
-- The **Icons v1** group keeps the 23 icons the app ships today, copied from its components, for reference until the app switches over.
-
-## Where the cards differ from the app, and what is hand-written
-
-- The component cards are written descriptions (`components/<Comp>/README.md`), written by hand (the `preview.html` pages were removed in ticket 297); the Vue components in `src/components/` are the real thing. Where the app deliberately differs from a card, the card says so, with its reason (DESIGN.md §6).
-- The Row progress track's and the Progress bar's light gradient fill (`--track-fill`) and the modal scrims can't be color tokens, so they live in `src/styles/design-values.css`.
-- The Rulers card (ticket 222) and the `bead-min-*` tokens are hand-written in the repo (DESIGN.md §6).
-- Dark theme: Palette Black #1a1a1a matches the dark `board` closely, so black beads sit close to the board (the white `bead-rim` outlines them).
-- Plans, accounts and the support link on the Homepage are designs only, switched off, with no integration.
-- **The Canvas look** (approved 2026-11-14) is ahead of the app until tickets 1000 to 1003 and 1010 land: three Canvas colors per theme, tonal tiles, the calm gap, the own-color rim with the satin light (Open weave, no rim, for round beads). The BeadBoard card's Canvas look section holds the drawing; the CanvasBackground, CanvasStrip, Rulers, Frame, MarginSheet, LayerSettings and ShortcutsHelp cards each say which ticket builds their part.
-- **Expand the Frame** (approved 2026-11-20, in the app since ticket 1169, changed by 1176): the margin sheet's new first button (`expand-frame`, `collapse-frame`), which fits the Frame under the Canvas strip clear of the Tool pill, sets the Progress bar aside and slims the sheet to what it holds at scale 1 (MarginSheet card, Expand the Frame; ToolPill, Rulers and CanvasStrip cards; `copy/frame.md`).
-
-## Version
-
-**v19**, the baseline. The repo owns this design system (ADR 0030): edits are made here, the claude.ai copy is no longer maintained, and git holds the history.
-
----
-
-## Consuming this system
-
-Every path below is relative to `docs/design/system/`, except those under `src/`.
-
-A value is written in one place: `tokens.json` is the tokens' data, `src/styles/tokens.css` its CSS, and `src/styles/design-values.css` holds the values that aren't tokens.
-
-The components are documented, not runnable: read each component's card (`components/<Comp>/README.md`) and build to those guidelines. Token values are in `tokens.json`; a Slides deck or Design canvas also takes it by file path.
-
-**Read, per thing:** a component's parts and rules: `components/<Comp>/README.md`; token values: `tokens.json`; the rules of copy: `writing.md`; a screen's approved copy in every language: `copy/<area>.md`; stored assets: `assets/<Group>/` (`assets/Icons/`, `assets/Logos/`).
-
-**Two rules.** Before you use a thing — a component, a token group, an icon, an asset — read its card from the index below; a value you did not read from a card is a guess. `tokens.json` is a source for tools: hand it over. `components/<Comp>/README.md` and `assets/<Group>/README.md` are the long-form second read a card links to.
+How they are drawn, their sizes and colors: [`assets/Icons/`](assets/Icons/README.md). The canvas pointer of each tool: [`assets/Cursors/`](assets/Cursors/README.md).
 
 ## Index
 
-**Tokens**
+One line per card, checked by `src/styles/designCards.test.ts`.
 
-- `tokens.json` — Every token: surface, text, fill, border, palette, type, spacing, radius, shadow, layout, z-index, print. (18.9k)
+### Canvas and Frame
 
-**Icons and assets**
+- [BeadBoard](components/BeadBoard/README.md): how beads, empty positions, pieces and the current row are drawn
+- [BeadHover](components/BeadHover/README.md): how the Pattern answers the pointer, and the cursors
+- [CanvasBackground](components/CanvasBackground/README.md): the drawing area's one background, and how it is picked
+- [CanvasStrip](components/CanvasStrip/README.md): the strip at the top of the canvas box, on every App page
+- [Frame](components/Frame/README.md): a sheet of its own beads over the open canvas, which holds the Pattern
+- [Handle](components/Handle/README.md): the one resize handle
+- [MarginSheet](components/MarginSheet/README.md): the Frame's margin as drafting paper, its tools and Row progress, Expand the Frame
+- [ProgressBar](components/ProgressBar/README.md): the Homepage's bar of sections
+- [Rulers](components/Rulers/README.md): the row and column numbers around the Pattern
 
-- `assets/Logos/` — 11 files.
-- `assets/Icons/` — the icon files.
+### Tools and color
 
-**Components** (`components/<Comp>/README.md`, 92)
+- [BeadColors](components/BeadColors/README.md): a Bead's Color catalog, to add a color to the Palette
+- [BeadsNeeded](components/BeadsNeeded/README.md): how many beads of each color a Frame needs
+- [BeadsTable](components/BeadsTable/README.md): the one table of colors with their beads
+- [ColorPickers](components/ColorPickers/README.md): the Custom color button and its picker
+- [ContextBar](components/ContextBar/README.md): the bar anchored to a Selection or to the Mirror's Area
+- [PaletteSwatches](components/PaletteSwatches/README.md): the Palette, its swatches, and adding and editing colors
+- [RadialToolbox](components/RadialToolbox/README.md): the ring of drawing actions round the pointer
+- [ReplaceColor](components/ReplaceColor/README.md): giving beads of one color another color
+- [ToolPill](components/ToolPill/README.md): the tools as a floating pill, and its color popover
+- [ToolSheet](components/ToolSheet/README.md): the sheet a Canvas strip button opens
+- [ToolTabs](components/ToolTabs/README.md): the tools, their icons and keys
 
-- **Canvas**: `BeadBoard` — How a Pattern is drawn: beads on a rounded board, with rulers, the current-row marker, and the technique word and curve behind · `CanvasStrip` — The 46px header strip at the top of the canvas box: what the Pattern is and how far it is zoomed · `ProgressBar` — The 56px bar along the canvas box's bottom edge holding every Row progress control · `MarginSheet` — The Frame's keep-out margin as a drafting sheet: its own color, who the Frame is and its tools, the facts and Row progress, Expand the Frame · `Rulers` — The row and column numbers along the Pattern: size per screen tier, every 5th number bold in body, the current row marked · `Handle` — The one resize handle of the Frame, a Selection, the Mirror's Area, the converter's crop and the reference image: brackets and bars, hot corner, reach and touch area
-- **States**: `BeadHover` — How the Pattern answers the pointer: outline or colour preview on hover, and the cursors · `EmptyCanvas` — What the canvas box shows while no Pattern is open · `FirstRunHints` — Quiet captions over an empty Project beside the controls they name, and a welcome saying where Projects are kept, gone with the first bead · `EmptyPanels` — Beads needed and Saved Patterns with nothing in them · `InteractionStates` — Every interactive component at rest, hovered, pressed, focused, disabled and selected; the samples are live · `Loading` — The waiting indicators: three beads, or a progress line when the share done is known · `Motion` — How things move: four durations, three easings, and the rules that keep motion off the Pattern; the buttons in the preview play each motion · `SaveStates` — Save failed, not saved and Saved
-- **Header**: `BeadPill` — A read-only pill naming the open Pattern's Bead, shown in the header after "currently editing" and the Pattern summary · `Header` — The 64px app header: brand, what is being edited, Replace bead, imports, New Pattern, language, theme and shortcuts · `HeaderMenu` — The menu button next to the logo at every screen size and the menu it opens, built on the Menu card; it replaces the More menu (OverflowMenu, archived in v15) · `ThemeToggle` — The four-way theme control in the header (Match device, Light, Dark, High contrast); the EN / RU language button sits beside it
-- **Left column**: `BeadsNeeded` — How many beads of each color one Frame needs · `BeadsTable` — The one table of colors with their beads, used wherever they are listed · `SaveBox` — The second box of the left column: the library's save state, Save Pattern and the Export menu · `SavedPatterns` — The fourth box of the left column: the five most recently saved Patterns as round thumbnails, expandable to all
-- **Responsive**: `ContextBar` — The bar anchored to a Selection that offers what it can do, and the Mirror bar anchored to the Mirror's Area · `ToolPill` — The tools as a draggable pill floating over the drawing area, docked to any edge, with the colour popover · `RadialToolbox` — A ring of the ten most used drawing actions that opens round the pointer, by a right click or a hold on the Canvas · `Dock` — (replaced by ToolPill) The phone layout's five icon-only buttons, each opening its own sheet: the active tool, Colour, Frame, Pattern, Menu · `OverflowMenu` — Replaced in v15 by HeaderMenu and archived under archived/components/OverflowMenu; do not use · `ScreenSizes` — The four screen tiers side by side: Phone, iPad 13″, MacBook Air and 24″ and larger (the MacBook Air layout, wider) · `ToolSheet` — The bottom sheet a Dock button opens on the phone, holding every option of that kind
-- **Actions**: `Button` — Every clickable action in openbeads: primary, primary select, secondary, secondary in a box, text, link, icon, round icon and expand variants · `FilterChip` — A pill that narrows a list to what it names, pressed while it does: the library's Technique filter and picked day, the Activity map's years
-- **Screens**: `ColorPickers` — The Custom colour button · `ConfirmDialogs` — The Delete all? and Replace bead? confirmations · `ConvertImage` — The Convert image page: six steps, the picture or the beads beside the step's panel, a footer of steps ending in Convert · `StepFooter` — The bar of steps under Convert image: numbered circles on a filling line, Back, Next and Convert (approved 2026-12-10) · `ImportResult` — The one-line result or error beside Import a file · `FrameControls` — The Frame disclosure row opened in place, and the Estimated size warning · `NameOnExports` — Where the maker's name for the PDF and PNG exports is set: the last row of the Export ▾ menu, and More on the phone · `NewPatternForm` — The form that makes a new Pattern, in the left column while no Pattern is open · `PhoneForms` — New Project and the Starter gallery on a phone · `SavedPatternsExpanded` — Saved Patterns expanded to every Pattern, with its export footer · `TemplateGallery` — The Templates New Project starts from: the gallery above the form and the setup one level under it · `ShortcutsHelp` — The Keyboard shortcuts modal: every shortcut, grouped as in the Toolbox · `FeedbackSheet` — The modal that sends a Report to the maintainer: three Report kinds, the Also sent block, Copy report when sending fails
-- **Accessibility**: `ContrastAudit` — Every colour pair the design uses, measured against WCAG 2.2 AA in both themes, before and after the Phase C fixes · `HighContrastTheme` — The added third theme, contrast: 7:1 text, 2px borders at 3:1, no shadows, a 3px black focus ring · `KeyboardFocus` — The Tab order across the desktop layout and the keyboard rules: one stop per group, arrows inside, Escape closes the top-most layer · `ScreenReaders` — Landmarks, the accessible name of the Pattern, a name for every icon-only button, and what gets announced · `StackingOrder` — Which layer sits above which: the twelve zIndex tokens, from the canvas overlays up to tooltips
-- **Toolbox**: `DisclosureRow` — A full-width row for a rarely used Tool group (Frame) that opens its controls in place · `PaletteSwatches` — The Colors group: the Pattern's Palette as an 8-column grid of square swatches, then Custom · `ToolTabs` — The Tools group: four equal tabs (Paint, Fill, Select, Erase) over a 1px line-strong rule, with Remove line and Delete all underneath · `Toolbox` — The first box of the left column: Tool groups Tools, Colors and Edit, then the Mirror and Size disclosure rows
-- **Writing**: `Glossary` — The app's nouns in English and Russian, and the names of the 12 Palette colors · `LongerText` — How controls make room for longer strings (Russian runs about a quarter longer): drop to icons by priority, wrap, or cut only user text · `NumbersAndUnits` — How counts, sizes, weights, units, percentages, ranges and dates are written in English and Russian · `WritingPatterns` — How the app talks: the voice, and one sentence pattern for each kind of message, in English and Russian
-- **Overlays**: `Shelf` — The Projects library as paper tags: Projects and the Shelf of Motifs · `MenuPanel` — The Menu: Account, Projects, Preferences, Help and About, as a dropdown on every screen size · `SignIn` — The Sign in Subpanel of the Menu, what openbeads keeps, and the Google button · `LayerSettings` — The one section that sets a layer, in New Project, Project, a Frame's title block and Starter setup · `ExportPanel` — The small panel from the Canvas strip's Export button: Picture, Printable chart and Export quality, or a way to set a Frame · `ProjectPanel` — The Project panel: name, save state, Technique, Bead, Canvas, and, always showing under no title, Export Project file, an Export row that unfolds the Export panel's rows in place, Clear and Delete · `Menu` — A popup list anchored under its button (Export ▾), and the Tooltip · `Modal` — A centered dialog for confirmations (Delete all?, Replace bead?), and the keyboard shortcuts · `ReplaceColor` — The strip along the bottom that gives beads of one color another, with the dim and outline that show which beads change (approved, not yet in the app)
-- **Feedback**: `Message` — A notice or toast: "couldn't save", export-ready confirmations and other results the person could not see · `Note` — A thin, always-visible gray block of helper text under a control or panel; replaces the (i) popups · `KindLabel` — A Release note's kind, New, Changed or Fixed, in its own color, as What's new and "Update ready" list them · `BetaChip` — A small Beta label after a feature still being tested, with a popover and Send feedback
-- **Forms**: `NumberField` — A number input with its unit as the placeholder (not built since ticket 0747), and the Select that shares its look · `QualitySlider` — Export quality: a three-stop slider that sets the PNG bead size and the PDF DPI · `SegmentedControl` — Two or three always-visible choices: Technique, Unit, Change from · `Stepper` — The − value + control for every counted setting on desktop: Size, Colors at most · `SwitchAndFileButton` — The labelled on/off Switch, and the FileButton that opens the file picker with its limits written under it · `Checkbox` — A tick read later, beside its label: the Info dialog's Don't show again · `TextField` — A text input with its label, hint and error; multiline for free text
-- **Onboarding**: `Homepage` — The one page outside the editor, at the main address: the front door for a new visitor (empty Pattern library), reachable from the header menu, drawn lighter and more…
-- **Print**: `PngExport` — The PNG export: the Cover page as a picture, one file in color, drawn by the same code at the Export quality's dpi · `PrintBlackAndWhite` — The PDF's pages after the cover drawn for a black-and-white printer: one ink, each bead on paper, a light tint or solid black · `PrintChartPage` — A chart page of the PDF: one part, as many beads as fill the page, with every row and column numbered · `PrintCover` — The Cover page: the finished piece in color with its name, the PDF's first page while its switch is on and the page Picture saves · `PrintPage1` — The first page of the PDF: the whole piece (the chart itself when it fits, else the overview of its parts) and one Beads needed table; for most pieces the whole PDF · `PrintStrips` — Long thin Schemas and leftover parts stack several boards on one sheet · `PrintWide` — A Schema wider than tall keeps the portrait A4 layout: a shorter picture on page 1, the same full-page parts after it · `PrintWordChart` — The Word chart pages of the PDF, with their switch on: one line per row with a tick box
-- Repo, 2026-11-30, ticket 1292: a Frame is woven the one way its Technique is woven (loom first row to last, peyote and brick stitch last to first), with one Row progress count and no choice of direction: the settings list, the Frame popover and the Export panel's "Rows run" lose it, the words are always "row", and a Technique change with a row done asks to reset.
-- Repo, 2026-11-30, ticket 1293: the Shelf opens from the Canvas strip and the Radial toolbox (eleven items, new `shelf` icon; RadialToolbox, CanvasStrip, Shelf, Icons) and a Motif stamps onto any Technique; the refusal states and their copy are gone.
-- Repo, 2026-12-10, ticket 1346: Auto-fix lighting is removed. The ConvertImage card's picture section keeps the Lighting row, now named "Lighting" with only its sun button; the phone's Lighting sheet opens on the sliders; the first window holds 14 controls. The `copy/convert.md` row for the switch goes and the sliders' (i) body no longer names it. No token changes.
-- Repo, 2026-12-10, ticket 1350 (D1): the stepped converter's shell is approved, not yet in the app: six steps (Picture, Crop, Grid, Background, Colors, Color by color), a 344px panel at the right with its step's name and line pinned on top and the result line pinned at its foot, and a new StepFooter card (numbered circles on an `accent-2` line, Back, Next, Convert with where the result goes); on a phone a folding sheet above the footer. It wins over DS-1 and DS-4 in the ConvertImage card; steps 3 to 6 come with tickets 1351 and 1352 (`--convert-step-foot-height`, `--convert-step-link`, `--convert-sheet-max`).
-- Repo, 2026-12-11, ticket 1356: the stepped converter is all in the app. Beads from, Finish and Colors are one component, the reference image's Convert to beads popover shows it too (ReferenceImage card), and Color by color rims the hovered color. ValueSlider loses its marks, doubling scale, origin, reach and off state with the sliders that used them; FoundColorRow is updated. Values: `--convert-finish-value-width` added, `--found-dim` renamed `--convert-crop-dim`, the Clean up, neighbours, Lighting and slider-mark values removed.
-- Repo, 2026-12-12, ticket 1365: an empty position is shaped as the body of the bead that will lie on it (BeadBoard card, Tonal tiles): 0.5px in from its cell, a 1px gap, a round bead filling its cell; the Frame's tiles lose their edge. The converter's Grid step follows, and a round empty position on a PDF chart with Empty grid on gets a round bead's edge. No token, colour or icon changes.
-- Repo, 2026-12-17, ticket 1388: the converter's Step info is in the app, so the Button, Checkbox, Modal and ConvertImage cards and `interaction-and-motion.md` lose their "not yet in the app" notes. Grid's demo adds `--step-info-pause`, `--step-info-settle`, `--step-info-look`, `--step-info-beat`, `--step-info-grid-in` and `--step-info-loupe-max`; the Checkbox's focus ring stays `focus-ring` when ticked (it sits outside the box), and its disabled state is not built. `copy/convert.md` gains the Step info copy in Ukrainian, Belarusian, Polish, Spanish and Chinese.
-- Repo, 2026-12-15: the Export panel's Chart border switch is removed (its `chart-border` file word and copy with it): the chart's one rim is always drawn.
-- Repo, 2026-12-24, ticket 1469: Replace color is approved, not yet in the app (tickets 1470 to 1473): new ReplaceColor card and `replace-color` icon; PaletteSwatches (Replace | Remove), BeadsNeeded and ProjectPanel (Convert image's color rows), MarginSheet (left rail 250px), RadialToolbox (twelve items) and ContextBar say what changes.
-- Repo, 2026-12-24, ticket 1470: Replace color's strip, Edit palette's Replace | Remove and the Project panel's Colors used are in the app, so their notes go from the ReplaceColor, PaletteSwatches, ProjectPanel and FoundColorRow cards and from the copy. Values added: `--replace-swatch`, `--replace-rule`, `--replace-tabs-width`, `--replace-list-height`, `--replace-row-min`, `--replace-columns` and `--replace-columns-narrow`.
-- Repo, 2026-12-24, ticket 1471: Replace color opens from a Frame's Beads needed and from the Selection bar, so their notes go from the ReplaceColor, ContextBar, BeadsNeeded, MarginSheet and FoundColorRow cards and from the copy. The expanded sheet's bottom band, not drawn, has the rows too, three across. `--margin-rail-tablet` is 250px, `--replace-columns` ends in 4.5rem and a narrow table's Beads column is as wide as its count. Values added: `--replace-choice-most`, `--replace-band-row-min`, `--margin-band`, `--selbar-round` and `--selbar-round-ring`.
-- Repo, 2026-12-24, ticket 1472: the Radial toolbox's twelfth item, Replace color, is in the app: twelve slices of 30°, the dividers at 75°, 105°, 255° and 285°, the item off on an empty position. Its notes go from the RadialToolbox and ReplaceColor cards and from the copy. No token changes.
-- Repo, 2026-12-26, ticket 1507: brick stitch is woven from its widest row, up and then down with the thread's other end (the 1292 line above keeps loom and peyote): PrintWordChart gains the note line above the first row down and the two-run title, and MarginSheet's arrows turn there. No token changes.
-- Repo, 2026-12-25, ticket 1479: Edit palette's chosen color and its line of three icons (Letter, Remove, Replace) are approved, not yet in the app (ticket 1480): PaletteSwatches and ReplaceColor say what changes. No token or value changes.
-- Repo, 2026-12-25, ticket 1480: that line is in the app. `--swatch-letter-height` and `--swatch-edit-remove-stroke` left with the letter buttons and the × sign.
-- Repo, 2026-12-25: `--swatch-edit-remove-size` is renamed `--swatch-sign-size`: with the × gone it sizes the undo sign alone.
-- Repo, 2026-12-25, tickets 1487 and 1488: a peyote Frame of odd count is always woven from the end where row 3 has the extra bead (ProgressBar, Homepage's cuff, now right to left), Row by row's even counts start (L) or (R) so each row starts where the last ended (PrintWordChart), and Remove column? may say Row progress will be reset (ConfirmDialogs).
-- Repo, 2026-12-26, ticket 1497: the expanded Frame has one layout at every width and pointer, approved, not yet in the app (tickets to follow): facts as one line, every color in a legend, the Frame centred, a reading size. MarginSheet, BeadsNeeded, ToolPill, ExportPanel, CanvasStrip, Rulers, ReplaceColor, FoundColorRow and `accessibility.md` say what changes. No token changes.
-- Repo, 2026-12-26, ticket 1498: the expanded sheet's top line is in the app, with a mouse and on touch; the side rails and their `--margin-rail` and `--margin-rail-compact` go. MarginSheet, ExportPanel, BeadsNeeded and ToolPill say what is still to come.
-- Repo, 2026-12-26, ticket 1499: the expanded sheet's legend is in the app, every color under a wide Frame or in a column right of a long one (BeadsNeeded and MarginSheet cards). `--margin-rail-tablet`, `--margin-band` and `--replace-band-row-min` go; `--legend-column` and `--legend-row-two-line` come.
-- Repo, 2026-12-26, ticket 1500: the expanded Frame stands in the middle, opens at a reading size where it would be too small, and the Tool pill stands against it, with a mouse and on touch, so the MarginSheet, ToolPill and BeadsNeeded cards lose those "not yet in the app" notes. `--pill-room` is removed; no colour or icon changes.
-- Repo, 2026-12-26, ticket 1501: the expanded Frame on a phone is in the app: it opens at the reading size under a top row with its name, Beads needed is one scrolling line over the Tool pill, and the Frame tools sheet lists every color. MarginSheet and BeadsNeeded cards lose their "not yet in the app" notes. No token, value, colour or icon changes.
-- Repo, 2026-12-26, ticket 1505: every list of colors with their beads is one table, the PDF's: new BeadsTable card, used by BeadsNeeded, ProjectPanel, MarginSheet and FoundColorRow, so the chips, the expanded sheet's legend and "Show all colors" go. `--beads-table-layer` comes, `--bead-chip-letter` is now `--swatch-letter`; `--found-columns*`, `--replace-columns*`, `--legend-row-two-line`, `--bead-chip-disc` and `--convert-layer-pinned` go. No colour or icon changes.
-- Repo, 2026-12-26, ticket 1513: the export switch and the PDF pages called Row by row are named Word chart (ru Описание по рядам, uk Опис за рядами, be Апісанне па радах, es Esquema escrito, pl Opis rzędów; zh keeps 逐行说明), with a new Info body and file word (ExportPanel, PrintWordChart, `copy/frame.md`, `copy/homepage.md`). The entries above keep the old name. No token, colour or icon changes.
-- Repo, 2026-12-26, ticket 1514: the current row's new look is approved, built in tickets 1508, 1512 and 1516 to 1519: outlines by color group, Color counts, Bead order, the needle and Show the thread, peyote's two columns of row numbers. BeadBoard, Rulers, MarginSheet, BeadsNeeded and Motion say it. No new token.
-- Repo, 2026-12-26, ticket 1515: a promise pointed at in the coffee screen's legend gets `hover-fill` and an `ink` icon with the chart's dimming, and the legend loses its bead counts (Homepage card). No token, colour or icon changes.
-- Repo, 2026-12-26, ticket 1521: the Cover page's new footer is approved, not yet in the app (ticket 1522): a lockup of a large mark and three lines, and an 18.2 mm QR code with the mark in its middle. PrintCover, PngExport and printed-output.md say it. No token, colour or icon changes.
-- Repo, 2026-12-26, ticket 1522: the Cover page's new footer is in the app, so PrintCover, PngExport and `printed-output.md` lose their "not yet in the app" notes, and PrintCover has one footer. No token, colour or icon changes.
-- Repo, 2026-12-26, ticket 1508: a Frame's rows are numbered in the order woven, on screen and on paper, peyote's in two columns, and the counter names the same number. Rulers, MarginSheet, ProgressBar, PrintWordChart, PrintChartPage and printed-output say it. No new token.
-- Repo, 2026-12-26, ticket 1512: the current row's needle and the line from its number are in the app (BeadBoard and Rulers cards, with what the build settled: the row numbers' room, the first painted bead, the screen reader's words in `copy/canvas.md`). No token, colour or icon changes.
-- Repo, 2026-12-28, ticket 1529: the current row's outline runs parallel round every corner, two colors' lines stay apart at any zoom, round beads' dark stars close in the row, and pale beads there have one even line between them. BeadBoard says it. No token, colour or icon changes.
+### Convert image
+
+- [ConvertImage](components/ConvertImage/README.md): the page where a picture becomes beads, in six steps
+- [FoundColorRow](components/FoundColorRow/README.md): one found color, what it became and how to change it
+- [QualitySlider](components/QualitySlider/README.md): the three-stop slider for Export quality
+- [ReferenceImage](components/ReferenceImage/README.md): the picture under or beside the beads
+- [StepFooter](components/StepFooter/README.md): the numbered steps, Back, Next and Convert
+- [ValueSlider](components/ValueSlider/README.md): a slider that picks one whole number
+
+### Projects and shell
+
+- [ConfirmDialogs](components/ConfirmDialogs/README.md): the questions asked before something is lost
+- [FeedbackSheet](components/FeedbackSheet/README.md): the modal that sends a Report
+- [MenuPanel](components/MenuPanel/README.md): the Menu, and the rows, sections and pickers every panel is built from
+- [Message](components/Message/README.md): a notice or a toast
+- [ProjectPanel](components/ProjectPanel/README.md): everything about the open Project
+- [ProjectsLibrary](components/ProjectsLibrary/README.md): the Projects library as a page
+- [SaveBox](components/SaveBox/README.md): the save state and the exports
+- [SaveReminder](components/SaveReminder/README.md): the round button that offers a Project file
+- [Shelf](components/Shelf/README.md): Projects and Motifs as paper tags
+- [ShortcutsHelp](components/ShortcutsHelp/README.md): every key and gesture, as a Subpanel of the Menu
+- [SignIn](components/SignIn/README.md): the Sign in Subpanel and the Google button
+- [StarterGallery](components/StarterGallery/README.md): ready-made patterns to start from
+
+### Print and export
+
+- [ExportPanel](components/ExportPanel/README.md): the panel under the Canvas strip's Export button
+- [PngExport](components/PngExport/README.md): the Cover page as a picture
+- [PrintBlackAndWhite](components/PrintBlackAndWhite/README.md): the PDF for a black-and-white printer
+- [PrintChartPage](components/PrintChartPage/README.md): a chart page of the PDF
+- [PrintCover](components/PrintCover/README.md): the Cover page
+- [PrintPage1](components/PrintPage1/README.md): the title block, the whole piece and Beads needed
+- [PrintStrips](components/PrintStrips/README.md): long thin pieces, several boards on a sheet
+- [PrintWide](components/PrintWide/README.md): pieces wider than tall
+- [PrintWordChart](components/PrintWordChart/README.md): the written rows after the chart
+
+### Homepage and Academy
+
+- [Academy](components/Academy/README.md): the index of articles, and an article's page and its blocks
+- [HandDrawn](components/HandDrawn/README.md): the Academy's ink-sketch drawing style
+- [Homepage](components/Homepage/README.md): the front door for a new visitor
+
+### Controls, states and rules
+
+- [BeadPicker](components/BeadPicker/README.md): the one way to choose a Bead
+- [BetaChip](components/BetaChip/README.md): the Beta label after a feature still being tested
+- [Button](components/Button/README.md): every clickable action and its variants
+- [CanvasHint](components/CanvasHint/README.md): the line that says how to move the open canvas
+- [Checkbox](components/Checkbox/README.md): a tick that is read later
+- [ContrastAudit](components/ContrastAudit/README.md): every color pair against WCAG 2.2 AA
+- [EmptyCanvas](components/EmptyCanvas/README.md): the canvas box while no Project is open
+- [EmptyPanels](components/EmptyPanels/README.md): panels with nothing in them
+- [FilterChip](components/FilterChip/README.md): a pill that narrows a list while pressed
+- [FirstRunHints](components/FirstRunHints/README.md): what an empty Project says
+- [Glossary](components/Glossary/README.md): the app's nouns and color names in two languages
+- [HighContrastTheme](components/HighContrastTheme/README.md): the third theme
+- [ImportResult](components/ImportResult/README.md): what Import file answers
+- [InteractionStates](components/InteractionStates/README.md): every state of every interactive component
+- [KeyboardFocus](components/KeyboardFocus/README.md): Tab order and the keyboard rules
+- [KindLabel](components/KindLabel/README.md): a Release note's kind
+- [LayerSettings](components/LayerSettings/README.md): the one section that sets a layer
+- [Loading](components/Loading/README.md): the waiting indicators
+- [LongerText](components/LongerText/README.md): how controls make room for longer strings
+- [Menu](components/Menu/README.md): a popup list under its button, and the Tooltip
+- [Modal](components/Modal/README.md): a centered dialog
+- [Motion](components/Motion/README.md): durations, easings and what may move
+- [NameOnExports](components/NameOnExports/README.md): where the maker's name is set
+- [NewPatternForm](components/NewPatternForm/README.md): the form that makes a new Project
+- [Note](components/Note/README.md): helper text under a control
+- [NumbersAndUnits](components/NumbersAndUnits/README.md): how counts, sizes, weights and dates are written
+- [PhoneForms](components/PhoneForms/README.md): New Project and the Starter gallery on a phone
+- [SaveStates](components/SaveStates/README.md): save failed, not saved and saved
+- [ScreenReaders](components/ScreenReaders/README.md): landmarks, names and announcements
+- [ScreenSizes](components/ScreenSizes/README.md): the screen tiers side by side
+- [SegmentedControl](components/SegmentedControl/README.md): two or three always-visible choices
+- [StackingOrder](components/StackingOrder/README.md): which layer sits above which
+- [Stepper](components/Stepper/README.md): the − value + control
+- [SwitchAndFileButton](components/SwitchAndFileButton/README.md): on or off, and picking a file
+- [TextField](components/TextField/README.md): a text input with its label, hint and error
+- [ThemeToggle](components/ThemeToggle/README.md): the theme choices and the language button
+- [WritingPatterns](components/WritingPatterns/README.md): one sentence pattern per kind of message

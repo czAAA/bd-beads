@@ -8,5 +8,3 @@ The second box of the left column: the library's save state, Save Pattern and th
 - **Formats hint:** "png · pdf" (`meta-small`), right-aligned under Export, 6px down.
 - **No Save button (ticket 523):** edits reach the device on their own; the whole canvas, beads outside the Frame included, is kept.
 - **Export needs a Frame.** With none set, Export ▾ opens a popover in the Menu's place, under the button: "Set Frame to export" (`control`), "The Frame marks which beads become the Pattern. Beads outside it stay on the Canvas." (13/18 `body`), then Fit to drawing (secondary) and Set Frame (primary, `frame` icon). 288px, padding 14, `radius-md`, `elevation-3`; `canvas` with a 1px `panel-line` border in light, `panel` with `line-strong` in dark.
-
-Hand-written from DESIGN.md §5.10 and the v16 sign-off; static rendition.

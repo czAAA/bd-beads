@@ -24,7 +24,7 @@ A Project tag is the bigger of the two and carries a picture well and a kind lab
 
 At least `--project-tag-min-height`, padding 4 8, gap 12.
 
-- **Picture:** a well, `--project-tag-picture-width` × `--project-tag-picture-height`, `board`, `radius-sm`, the Project's thumbnail centred in it.
+- **Picture:** a well, `--project-tag-picture-width` × `--project-tag-picture-height`, `board`, `radius-sm`, the Project's thumbnail centred in it: its Last edited Frame, or every Piece on the Canvas while it has no Frame.
 - **Facts:** the label "project" (`meta-tiny`, `muted`); "project · open" on the open one. The name (`title`), one line, ellipsis, with a pencil right after it that stays shown however long the name is. "{technique} · {bead}" of the Canvas's layer, then the Frame's size, the last save and the maker's name ("24 × 14 beads · saved Nov 12 · Ada"; no size without a Frame), both `meta-small` in `muted`. The last line keeps its Pieces Tooltip.
 - **Delete:** the `delete` icon in `danger`, bottom-right, always shown. It asks "Delete “{name}”?" as before (ConfirmDialogs card; control `delete-project`).
 - **Rename:** the pencil (control `rename-project`) turns the name into a TextField in the tag, at most 40 characters, saved and cancelled as the Project panel's name is.

@@ -1,80 +1,57 @@
 # DESIGN.md: openbeads visual language
 
-The entry point to how openbeads looks and behaves. The design itself lives in the **openbeads design system,
-version 19 as its baseline**, owned by this repo in [`docs/design/system/`](docs/design/system/README.md) (ADR 0030). This file doesn't repeat its token values or component specs. It says which source wins, where each topic lives, and the app-specific notes the design system doesn't carry. Every UI change follows it (ADR 0021).
+The entry point to how openbeads looks and behaves. The design lives in the **openbeads design system**, owned by this repo in [`docs/design/system/`](docs/design/system/README.md) (ADR 0030). This file says which source wins, where each topic lives, how the app wires the design in, and how to change it. Every UI change follows it (ADR 0021).
 
-**Before building or changing UI:** read the design system's [README](docs/design/system/README.md), then the card
-for each component you touch (`docs/design/system/components/<Name>/README.md`), then the
-guideline file for the topic (§3). Use tokens; never type a color, size, duration or z-index by hand.
+**Before building or changing UI:** read the design system's [README](docs/design/system/README.md) for the rules that hold everywhere, then the card of each component you touch, then the guideline for the topic (§3). Use tokens; never type a color, size, duration or z-index by hand.
 
 ---
 
 ## 1. Principles
 
-- **An editor, not a page.** The Pattern is the largest thing on screen. Everything else is compact chrome around it.
-- **One accent per theme.** It marks the single most likely next action in a region, the active tool and the current
-  row. Nothing else is accent-colored.
-- **Flat, with hairlines.** Light uses hairlines and a few soft shadows; dark uses surface steps; high contrast uses
-  borders.
-- **Strict type roles.** Inter for anything you read or press; DM Mono, lowercase, for labels and meta; Instrument
-  Serif italic only for the technique word and the maker's name on exports.
-- **Nothing borrowed.** No company or product names, logos or imagery.
-
-The design system's [README](docs/design/system/README.md) states these in full.
+An editor, not a page. One accent per theme. Flat, with hairlines. Strict type roles. Nothing borrowed. The [README](docs/design/system/README.md#principles) states them in full.
 
 ---
 
 ## 2. Which source wins
 
-| For | The source is | This file |
-|---|---|---|
-| Tokens as data (color in three themes, type, spacing, radii, elevation, layout and touch target, z-index, print) | `docs/design/system/tokens.json` | points at it |
-| The tokens as CSS | `src/styles/tokens.css` | points at it |
-| Values that aren't tokens: motion (`--duration-*`, `--ease-*`), `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes | `src/styles/design-values.css` and each theme block in it | points at it |
-| Component specs, states, layout, responsive tiers | the design system's guideline docs and component cards | points at them |
-| Copy: voice, glossary, numbers and units, the Russian strings | `docs/design/system/writing.md` (the rules) and `docs/design/system/copy/` (each area's approved copy) | points at them |
-| Artwork: logo, favicon, icons | the SVG and PNG files in `docs/design/system/assets/` and `favicon/` | points at them |
-| How the app wires the design in (§4) | this file | **wins** |
+| For | The source is |
+|---|---|
+| Tokens as data | `docs/design/system/tokens.json` |
+| The tokens as CSS | `src/styles/tokens.css` |
+| Values that aren't tokens (motion, fills, scrims, component sizes), in every theme | `src/styles/design-values.css` (the shared controls' own sizes: §4.6) |
+| How a component looks and behaves | its card, `docs/design/system/components/<Name>/README.md` |
+| A rule about more than one component | the guideline for its topic (§3) |
+| The words the app shows | `src/i18n` |
+| Why a wording was chosen, and the rules of writing | `docs/design/system/copy/` and `docs/design/system/writing.md` |
+| Artwork: logo, favicon, icons, cursors | the files in `docs/design/system/assets/` and `docs/design/system/favicon/` |
+| How the app wires the design in | this file, §4 |
 
-- **The design system wins** for tokens, specs, copy and artwork. Don't copy a value from it into this file or into
-  a ticket; link to it.
-- **This file wins only for its app-specific notes** (§4): the canvas renderer's `ProjectTheme`, exports always drawn
-  in light, the bundled fonts, the ADR links.
-- **A need neither covers**, or a deliberate difference between the app and a card, is added to the design system in
-  place (§6), in the same commit as the code. Don't invent it in a component only.
-- The component cards are written descriptions, not runnable code. The Vue components in `src/components/` stay the
-  implementation.
+- **The design system wins** over this file for everything but §4. Don't copy a value from it here or into a ticket: link to it.
+- **The app wins over a card** where it differs on purpose: fix the card (§6). A value written by hand that equals a token is a bug in the code.
+- **A need nothing covers** is added to the design system in the same commit as the code (§6), never invented in a component only.
 
 ---
 
 ## 3. Where each topic lives
 
-Paths are under [`docs/design/system/`](docs/design/system/README.md), except those under `src/`.
+Paths are under [`docs/design/system/`](docs/design/system/README.md).
 
 | Topic | File |
 |---|---|
-| Principles, content, color and type rules, logo, favicon, iconography | [`README.md`](docs/design/system/README.md) |
-| Tokens as data: color (light, dark, contrast), type, spacing, radius, shadow, layout, zIndex, print | [`tokens.json`](docs/design/system/tokens.json) |
-| The same tokens as CSS custom properties | [`src/styles/tokens.css`](src/styles/tokens.css) |
-| Values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes) | [`src/styles/design-values.css`](src/styles/design-values.css) |
-| Tiers (phone, iPad 13″, MacBook Air, 24″+), fitting longer text, input, screen edges | [`responsive.md`](docs/design/system/responsive.md) |
-| Form controls, empty, loading, errors and results | [`forms-and-states.md`](docs/design/system/forms-and-states.md) |
-| Hover, pressed, focus, disabled states; motion tokens | [`interaction-and-motion.md`](docs/design/system/interaction-and-motion.md) |
-| Contrast, high contrast, never color alone, text and zoom, keyboard, beads and the keyboard, screen readers, stacking order | [`accessibility.md`](docs/design/system/accessibility.md) |
-| PDF and PNG exports: page 1, chart pages, beads and grams, the maker's name, wide and long Patterns | [`printed-output.md`](docs/design/system/printed-output.md) |
-| Voice, sentence patterns, plurals, glossary, color names, numbers and units, strings to fix, Russian | [`writing.md`](docs/design/system/writing.md) |
-| The copy approved for each ticket, in every language, one file per area: shell, homepage, academy, account, tools, colors, panels, projects, canvas, print, frame, convert, reference | [`copy/<area>.md`](docs/design/system/copy) |
-| One card per component (97): a short written guideline; the Academy is `Academy`, its drawing style `HandDrawn` | [`components/<Name>/`](docs/design/system/components) |
-| Logo and app icons | [`assets/Logos/`](docs/design/system/assets/Logos) |
-| The theme-aware favicon set for `public/` | [`favicon/`](docs/design/system/favicon) |
-| Icons v2 (97 in the repo: the legacy `row-progress` icon is left out, since the app drops the Row progress group) | [`assets/Icons/`](docs/design/system/assets/Icons) |
-| Icons v1, the icons the app shipped before v2 (reference only) | [`assets/Icons v1/`](docs/design/system/assets/Icons%20v1) |
+| Principles, color, type, spacing, corners and elevation, logo, favicon, and the index of the cards | [`README.md`](docs/design/system/README.md) |
+| What each token is for | [`tokens.json`](docs/design/system/tokens.json), its `usage` lines |
+| Screen sizes, touch, screen edges, longer text | [`responsive.md`](docs/design/system/responsive.md) |
+| Form controls; empty, loading, errors and results | [`forms-and-states.md`](docs/design/system/forms-and-states.md) |
+| Hover, pressed, focus, disabled; motion | [`interaction-and-motion.md`](docs/design/system/interaction-and-motion.md) |
+| Contrast, never color alone, text size, keyboard, screen readers, stacking order | [`accessibility.md`](docs/design/system/accessibility.md) |
+| PDF and PNG exports | [`printed-output.md`](docs/design/system/printed-output.md) |
+| Voice, sentence patterns, glossary, numbers and units | [`writing.md`](docs/design/system/writing.md) |
+| Wording decisions, one file per area of `src/i18n/en/` | [`copy/`](docs/design/system/copy) |
+| How icons are drawn, and their sizes | [`assets/Icons/`](docs/design/system/assets/Icons/README.md) |
+| Logo and app icons | [`assets/Logos/`](docs/design/system/assets/Logos/README.md) |
+| The canvas pointer of each tool | [`assets/Cursors/`](docs/design/system/assets/Cursors/README.md) |
 
-One layout (ticket 412): the app has one layout at every width (ADR 0046; ticket 439 replaced the Dock with the floating Tool pill). The header, left column and Toolbox that old §4, §4.1, §4.2 and §5.7 describe are gone; `responsive.md` and the `ToolPill`, `ToolSheet` and `CanvasStrip` cards say where their controls live now. The `Dock` card is kept as the record of the bar the Tool pill replaced. The `Toolbox` card is kept as the record of the v18 rail.
-
-Old section numbers: tickets written before the v13 rewrite, and the "Hand-written from DESIGN.md §N" line of some
-component cards, cite sections of the old file (§5.1 to §5.13, §7 to §10). The component cards and the files above
-replaced those sections; `git log -- DESIGN.md` has the old text and the table that mapped them.
+The app has one layout at every width (ADR 0046): the canvas box fills the screen, with the Canvas strip on top and the Tool pill floating over the drawing area.
 
 ---
 
@@ -88,36 +65,31 @@ What the design system doesn't carry, because it's about how this codebase uses 
   matching `color-scheme`, before first paint, by a small inline script in `index.html`, so there is no flash of the
   wrong theme.
 - With no pick, the theme follows the device, live: `prefers-color-scheme`, and `prefers-contrast: more` for high
-  contrast. The header's four-way theme control (Match device, Light, Dark, High contrast) sets a pick, remembered on
-  this device like the language (ticket 139).
+  contrast. A pick in the Menu's Preferences (Match device, Light, Dark, High contrast) wins over it and is remembered
+  on this device, like the language.
 - `lang` on `<html>` follows the app language.
 
 ### 4.2 The canvas renderer's `ProjectTheme`
 
-The Project renderer (ADR 0018) draws in a
-canvas, an export and a test, none of which can read CSS. So it takes its colors from a `ProjectTheme` object
-(`src/rendering/beadLook.ts`), one per theme, whose values are copied from the tokens:
+The Project renderer (ADR 0018) draws in a canvas, an export and a test, none of which can read CSS. So it takes its colors from a `ProjectTheme` object (`src/rendering/beadLook.ts`), one per theme, whose values are copied from the tokens. `src/rendering/projectThemes.test.ts` keeps them equal to `tokens.json`, so a token can't change without the canvas.
 
 | `ProjectTheme` field | Token |
 |---|---|
-| `background` | `board` (on screen) / `print-board` (PDF and PNG) |
-| `rim` | `bead-rim` (exports and high contrast; light and dark draw a bead in a rim of its own color, `ownColorRim`, ticket 1003, which on a dark Background is `seam`, ticket 1282 (a bead under 1.3:1 off it keeps its own lighter rim, ticket 1303), except a round bead, whose corner is a half circle: Open weave, its body and light, filling its cell with corners 30% of its short side, tickets 1010, 1252, on the PNG and PDF cover too and in the PDF chart's vector, ticket 1344; one under 1.3:1 off that ground in the light look keeps its rim as a 0.75px edge, ticket 1037) |
-| `emptyBead` | `bead-empty` |
-| `positionMark` | `position-mark` (high contrast, the draft look and exports; light and dark draw empty positions as tonal tiles from the Background, `tonalTiles`, ticket 1001, `src/rendering/tonalTiles.ts`) |
-| `pieceLine` | `line-strong` (a Piece area's rectangle, in every look) |
-| `seam` | `bead-seam` |
-| `marker` | `marker` |
-| `markerCase` | `canvas` (the dark core of the current row's outline in dark, the light one in light and high contrast, ticket 1516; the page's `canvas` token, never the Canvas's own Background, and a Custom Canvas color takes it from the look it is drawn in) |
-| `mirror` | `mirror` (the Mirror's Area, its Axes, ring and hover outline, ticket 0806) |
-| `accent` | `accent` (Edit Frame's hot corners, ticket 0657; where a Frame in hand will land, ticket 1476) |
-| `danger` | `danger` (the places a Frame in hand cannot be left in, ticket 1476) |
-| `outline` | `bead-outline` |
+| `background` | `board` on screen, `print-board` in exports |
+| `canvas` | `box` |
+| `offShape` | `frame-off-shape` |
+| `rim`, `outline`, `seam` | `bead-rim`, `bead-outline`, `bead-seam` |
+| `emptyBead`, `positionMark` | `bead-empty`, `position-mark` |
+| `pieceLine`, `frameLine` | `line-strong`, `ink` |
+| `ruler`, `rulerStrong` | `ruler`, `body` |
+| `marker`, `markerCase` | `marker`, `canvas` |
+| `mirror`, `accent`, `danger` | the tokens of the same name |
+| `thread`, `margin.line` | `drawing-thread`, `margin-line` |
 
-Ticket 140 adds a test that keeps each theme's `ProjectTheme` equal to `tokens.json`, so a token refresh can't leave
-the canvas behind.
-The board, bead shape, finished rows and current row are drawn as the `BeadBoard` card describes.
-
-On screen the drawing area's `canvas` (and `background`) is the Canvas layer's own Background (`src/rendering/canvasBackgrounds.ts`, tickets 252, 0666), not always `box`; the Frame is drawn in a second `ProjectTheme` on its own Background (`frameTheme`), which an export never passes. Its six colors are the `canvas-bg-1` to `canvas-bg-3` tokens (three in light, three in dark; tickets 284, 554, 1000), copied into that file, and `canvasBackgrounds.test.ts` keeps the copy equal to `tokens.json`. Each background but the two defaults carries its own ruler colors there, as the CanvasBackground card says, and its own empty bead, which only the draft look still draws (a reference image lies over the tiles, ticket 1008): the full look's tile is the Background stepped `TILE_STEP_L` (6.5 L*) toward ink by one rule (BeadBoard card, Tonal tiles).
+- What each is drawn as: the [BeadBoard](docs/design/system/components/BeadBoard/README.md) card.
+- `markerCase` is the page's `canvas` token, never the color of the maker's own Background.
+- On screen the drawing area's color is the layer's own Background (`src/rendering/canvasBackgrounds.ts`), not always `box`. Its choices are the `canvas-bg-*` tokens, copied into that file and held equal by `canvasBackgrounds.test.ts`. Each background but the two defaults carries its own ruler and empty bead colors there ([CanvasBackground](docs/design/system/components/CanvasBackground/README.md) card).
+- A Frame is drawn in a second `ProjectTheme` on its own Background (`frameTheme`), which an export never passes.
 
 ### 4.3 Exports are always light
 
@@ -130,21 +102,19 @@ before the first page is drawn, or the text falls back to a system font.
 
 ### 4.4 Fonts are bundled
 
-Inter (400/500/600/700; 600 is the `title` style and the export facts), DM Mono (400) and Instrument Serif (italic 400), plus JetBrains Mono and Source Serif 4 for the
+Inter (400/500/600/700), DM Mono (400) and Instrument Serif (italic 400), plus JetBrains Mono and Source Serif 4 for the
 Cyrillic glyphs DM Mono and Instrument Serif lack, ship with the app as same-origin `woff2` files under
 `public/fonts/`. They are never loaded from a font CDN: the app works offline and makes no third-party requests
-(ADR 0001). All five are SIL Open Font License. The design system's
-the design system no longer has preview pages (ticket 297).
+(ADR 0001). Chinese uses the device's own font. All five are SIL Open Font License.
 
 ### 4.5 Icons and logo in the UI
 
 The SVG files carry a fixed `#1f1f1f` stroke because an `<img>` can't inherit color. The app inlines them and sets
 `stroke: currentColor` (the logo mark: `stroke: var(--accent)`). Take the files from the design system; don't redraw
-them. Every icon in the UI goes through `AppIcon`; no inline `<svg>`. `more` is reserved: no card places it, so the app
-doesn't draw it.
+them. Every icon in the UI goes through `AppIcon`; no inline `<svg>`.
 
-When installed (ticket 69, ADR 0045) the app's icon is `bd-beads-app-icon.svg` (and its PNGs, drawn from it by
-`npm run store:images`, ticket 1057; `docs/deploy.md`) and its window frame and launch
+When installed (ADR 0045) the app's icon is `bd-beads-app-icon.svg` (and its PNGs, drawn from it by
+`npm run store:images`; `docs/deploy.md`) and its window frame and launch
 background are the light theme's `surface`; `public/manifest.webmanifest` and the `theme-color` tags in the two HTML
 pages hold those literal values (a manifest and a page's `<head>` can't use CSS tokens), and `src/styles/splash.test.ts`
 checks them against `tokens.json`. The splash in `index.html` is held to the same tokens by that test.
@@ -152,72 +122,69 @@ checks them against `tokens.json`. The splash in `index.html` is held to the sam
 ### 4.6 Tokens in the app's CSS
 
 - The app imports `src/styles/tokens.css` (the three theme blocks and the other families) once, at the root of its
-  styles. Components use `var(--token)` only.
+  styles. Components name the token (`var(--ink)`), never its value.
 - The values that aren't tokens (motion, `--hover-fill`, `--press-fill`, `--track-fill`, scrims, component sizes, and
   their dark and contrast overrides) are written in `src/styles/design-values.css`.
 - Media queries can't read custom properties, so the breakpoints are written as literal values that match the `bp-*`
   tokens (`@media (min-width: 744px)`).
-- Local stacking is deliberate: the size-estimate tooltip in the Frame rail uses `--z-canvas-overlay` (10) for the same
-  "above its neighbours, inside its box" job.
-- Card sizes that aren't tokens (the Export prompt's 288px, `--popover-width`) live in `src/styles/controls.css`.
+- The shared controls' own sizes (`--control-height`, `--menu-width`, `--popover-width`) stand in
+  `src/styles/controls.css`, beside the rules that use them. That is one family's place, not a fourth source: a new
+  value that isn't a token goes in `design-values.css`.
 - Every UI corner is a step of the radius scale (`radius-*`), `0` or `inherit`, or a `calc()` made from a step
-  (ticket 1079; `src/styles/radiusScale.test.ts` fails on anything else). A nested corner is such a `calc()`: the outer
-  step less the gap (the design system's README, Radii; ticket 1080). `--canvas-box-radius` names the step the canvas
+  (`src/styles/radiusScale.test.ts` fails on anything else). A nested corner is such a `calc()`: the outer step less the
+  gap ([README](docs/design/system/README.md#spacing-corners-elevation)). `--canvas-box-radius` names the step the canvas
   box and its bars share. Three values that trace corners the Canvas draws (`--margin-sheet-radius`,
   `--margin-border-radius`, `--piece-line-radius`) are drawing geometry, outside the scale.
 
 ### 4.7 The Homepage's scroll story
 
-The Homepage card describes the page (ticket 0739); how the app builds it is in [`docs/homepage.md`](docs/homepage.md).
+The Homepage card describes the page; how the app builds it is in [`docs/homepage.md`](docs/homepage.md).
 
 ### 4.8 Decisions
 
 - ADR 0021: the visual language follows this file and the
   design system, and the desktop layout.
 - ADR 0001: no third-party requests (bundled fonts).
-- ADR 0012: the save box reports the Pattern library's save state.
+- ADR 0012: the save state shown is the whole library's.
 - ADR 0026: measured sizes are estimates.
 - ADR 0018: one renderer draws the Project.
 
 ---
 
-## 5. What changes from today's app
+## 5. The card template
 
-Removed: this was the map for the redesign's implementation tickets, which are all closed; `git log -- DESIGN.md`
-has it. The number is kept so that §6 keeps its citations.
+One folder per component, `docs/design/system/components/<Name>/README.md`, written in this order. Leave out empty sections.
+
+```markdown
+# Name: one line on what it is, and the path of the component that draws it
+## Look (token names)
+## States
+## Behavior
+## Sizes and input
+## Accessibility
+```
+
+- **Aim for 400 words**, 1,500 for a whole screen. A true rule is never cut to fit: a card that needs more has its own limit, with the reason, in `src/styles/designCards.test.ts`.
+- **Say what the app does now.** Intent, states, behavior, accessibility, limits, and the reason where a rule looks wrong without it. No history, ticket numbers or sign-off notes: git has them. Link an ADR only where it explains a rule.
+- **Name the token, never its value.** A size that lives in CSS is named too, not restated.
+- **State a rule once,** in its highest home: a guideline, then a card. Link to it from the others.
+- **Leave out the app's strings** (`src/i18n` has them) and what is plain from the component's code.
 
 ---
 
 ## 6. Changing the design system
 
-The repo owns the design system (ADR 0030): it is the only source, and the claude.ai copy is no longer maintained.
+The repo owns the design system (ADR 0030), and it is the only source. When a change touches how something looks, reads or behaves, edit the design system in the same commit as the code:
 
-When a change touches how something looks, reads or behaves, edit the design system in the same commit as the code:
+1. **The component's card.** A new component gets a new folder and one line in the index of [`README.md`](docs/design/system/README.md#index). One the app no longer has loses both, once any rule still true has moved.
+2. **Tokens:** `docs/design/system/tokens.json` and `src/styles/tokens.css` together (`src/styles/tokens.test.ts` compares them). A new token needs a role name and a `usage` line, in all three themes where it differs.
+3. **Values that can't be tokens:** `src/styles/design-values.css` (§4.6). One nothing uses any more goes: `src/styles/designValues.test.ts` fails on it.
+4. **A guideline** (§3), when a rule about more than one component changes.
+5. **Wording:** the strings in `src/i18n`; the area's file in `copy/` only for a decision the strings can't show.
+6. **Canvas tokens:** the `ProjectTheme` check (§4.2) fails if one changed without the renderer.
 
-1. The component's card: `README.md`. A new component gets a new card folder.
-2. Tokens: `docs/design/system/tokens.json` and `src/styles/tokens.css` together (the `tokens` test compares them). A
-   new token needs a role name and a `usage` line, in all three themes where it differs.
-3. Values that can't be tokens: `src/styles/design-values.css` (§4.6). One nothing uses any more goes:
-   `src/styles/designValues.test.ts` fails on it.
-4. Guideline files (`accessibility.md`, `responsive.md`, `interaction-and-motion.md`, `forms-and-states.md`,
-   `printed-output.md`, `writing.md`) when a rule changes, and the area's `copy/<area>.md` for any new or changed copy
-   (the area its strings are in, `src/i18n/en/<area>.ts`).
-5. The `ProjectTheme` check (§4.2) fails if a canvas token changed without the renderer; run the tests related to the
-   change.
+If the app deliberately differs from a card, fix the card to say what the app does (and why, in one line), not the other way round.
 
-If the app deliberately differs from a card, fix the card to say what the app does (and why, in one line), not the
-other way round.
+One exception, by the owner's choice: a look approved as a whole may be written into the cards before it is built, so its tickets build from one text. Each such part says "approved, not yet in the app" and names the open ticket that builds it, and that ticket removes the note when it lands. When a redesign is fully built, its card has one spec: what the old sections decided that is still true is folded in, and the rest goes.
 
-One exception, by the owner's choice: a look approved as a whole may be written into the cards before it is built, so its
-tickets build from one text. Each such part says "approved <date>, not yet in the app" and names the ticket that builds it,
-and that ticket removes the note when it lands. First used for the Canvas look (ticket 0999; BeadBoard card).
-
-**A card says what the app is now.** When a redesign is fully built, rewrite its card to the current state in the
-same PR as its last build ticket: superseded sections and "As built" notes go, what they decided that is still true
-is folded into the spec, and history stays in git. A card has one spec and no "which section wins" note.
-
-**Version in the repo:** design system **v19** is the baseline. Changes since are in git history (the Version section of
-[`docs/design/system/README.md`](docs/design/system/README.md) gives the command); there is no hand-written changelog. v17 is vocabulary only (Project and Pattern); v18 adds
-the Frame margin and the icon-tile Toolbox; v19 is vocabulary only again (Piece, Schema, Project and Canvas in
-every language, ticket 405).
-The `CanvasStrip` card still carries the "pieces outside the Frame" count (§4.2).
+`src/styles/designCards.test.ts` fails when a card names a custom property that doesn't exist, links to nothing, is missing from the index, tells its history or runs over its word limit.

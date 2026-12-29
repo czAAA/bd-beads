@@ -1,6 +1,6 @@
 # Modal
 
-A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard shortcuts is no Modal: it is a Menu Subpanel (ShortcutsHelp card, ticket 1159). (Derived in DESIGN.md.)
+A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard shortcuts is no Modal: it is a Menu Subpanel (ShortcutsHelp card, ticket 1159).
 
 - Width 420 (confirm) to 560 (panels), `canvas` fill in light / `panel` in dark (plus a 1px `line-strong` border), radius-lg, `elevation-3`, padding 24.
 - **Picture (ticket 1523):** as wide and tall as the picture it shows, up to the screen less the scrim's margin; padding 12. The header stays, with the title and a **Close** icon button (`close`, 20px) on the right; a picture larger than the room scrolls under it. Only for looking, so it has no actions (Academy card, Enlarge).
@@ -17,5 +17,3 @@ A centered dialog for confirmations (Delete all?, Replace bead?). Keyboard short
 - **Arrives** as every Modal does (fade and 98% scale over `duration-base`, a fade under reduced motion); opened by itself it comes straight in with the step, no delay.
 
 **Large (tickets 0646, 0756):** gone. The Convert image wizard was the only large Modal; it is an App page in the canvas box now (ConvertImage card, ADR 0086), so the Modal has three set widths, 420, 560 and the narrow one, and the picture's own. A page can open a confirmation over itself, which a popup could not (StackingOrder card).
-
-Hand-written from DESIGN.md §5.13; static rendition. Preview copy is illustrative.

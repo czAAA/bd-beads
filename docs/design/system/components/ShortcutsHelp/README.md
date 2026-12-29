@@ -1,6 +1,6 @@
 # ShortcutsHelp
 
-Keyboard shortcuts: every key and gesture the editor answers, grouped as in the Toolbox, as a **Subpanel of Menu**.
+Keyboard shortcuts: every key and gesture the editor answers, grouped by what they act on, as a **Subpanel of Menu**.
 
 Approved 2026-11-20 on the "Keyboard shortcuts in Menu" canvas (variant A4), built by ticket 1159 in place of the
 earlier centred Modal.
@@ -106,7 +106,7 @@ Apple keyboard shown. Rows the app answered that the Modal never listed are mark
 - Both Removes are in edit (Remove selected beads was in tools). Keyboard shortcuts' own `?` is the header's chip and the
   Help row's value, with no row of its own. The Palette's one row ("Select a color: 1 to 3 the recent colors, then the
   Palette in order") becomes the three colors rows.
-- "Back a row", not "Previous row" (ticket 0972) (DESIGN.md §8). Export Project file and Export Project file as… are in
+- "Back a row", not "Previous row" (ticket 0972). Export Project file and Export Project file as… are in
   edit (ticket 0796): there is no Project group.
 - The Radial toolbox's rows (tickets 1064, 1065) repeat the Canvas hint, which screen readers do not hear (RadialToolbox
   card). Grid focus (`G`) is gone (ticket 1007).
