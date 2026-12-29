@@ -26,7 +26,7 @@ vi.mock('./demos', async (original) => ({
 /** A page taller than the screen, the demo in its middle, each bead's wait made short. */
 const Page = defineComponent({
   setup: () => () =>
-    h('div', { style: { '--academy-demo-step': '40ms' } }, [h('div', { style: { height: '2000px' } }), h(ArticleDemo, { slug: 'an-article', name: 'heart' }), h('div', { style: { height: '2000px' } })]),
+    h('div', { style: { '--academy-demo-step': '40ms' } }, [h('div', { style: { height: '2000px' } }), h(ArticleDemo, { slug: 'an-article', name: 'peyote-bracelet' }), h('div', { style: { height: '2000px' } })]),
 })
 
 const filled = (root: HTMLElement) => Number(root.querySelector('[data-testid="academy-demo-body"]')!.getAttribute('data-filled'))
@@ -64,7 +64,7 @@ describe('an Article’s demo', () => {
     expect(box.width).toBeGreaterThan(frameWidth / 2)
     expect(bar.top).toBeCloseTo(box.bottom, 0)
     expect(bar.width).toBeCloseTo(box.width, 0)
-    expect(figure.getAttribute('aria-label')).toBe('Demo')
+    expect(figure.getAttribute('aria-label')).toBe('Demo: peyote bracelet')
     expect(getComputedStyle(figure).backgroundColor).toBe('rgba(0, 0, 0, 0)')
     const open = root.querySelector('[data-testid="academy-demo-open"]')!.getBoundingClientRect()
     expect(open.right).toBeCloseTo(bar.right, 0)

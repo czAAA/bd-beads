@@ -707,6 +707,8 @@ describe('ProjectSurface', () => {
       })
 
       it('the pointer entering the woven rows and leaving them, which shows every finished pass at its color and dims it', async () => {
+        /** Every bead, and nothing on the overlay. */
+        const beadsAlone = () => expect(context.named('clearRect')).toHaveLength(BITMAP_CLEARS)
         const { wrapper } = await mountSurface(weaving(12))
         const surface = wrapper.find('[data-testid="project-surface"]')
         context.calls.length = 0
@@ -714,13 +716,13 @@ describe('ProjectSurface', () => {
         await surface.trigger('pointermove', { clientX: centre.x, clientY: centre.y, pointerType: 'mouse', buttons: 0 })
         await nextTick()
         await nextTick()
-        whole()
+        beadsAlone()
 
         context.calls.length = 0
         await surface.trigger('pointerleave', { pointerType: 'mouse' })
         await nextTick()
         await nextTick()
-        whole()
+        beadsAlone()
       })
     })
   })
@@ -1801,18 +1803,6 @@ describe('ProjectSurface', () => {
       await surface.trigger('pointerup', { button: 2 })
       expect(menuStaysShut()).toBe(true)
     })
-
-    it('hides the OS pointer over a bead, and shows the ordinary cursor elsewhere', async () => {
-      const project = projectOf(20, 10)
-      const { wrapper } = await mountSurface(project)
-      const surface = wrapper.find('[data-testid="project-surface"]')
-
-      await surface.trigger('pointermove', { ...centreOf(project, 0, 0), buttons: 0 })
-      expect(surface.classes()).toContain('project-surface--over-bead')
-
-      await surface.trigger('pointerleave')
-      expect(surface.classes()).not.toContain('project-surface--over-bead')
-    })
   })
 
   describe('the Tool pointer (ticket 542)', () => {
@@ -1827,21 +1817,10 @@ describe('ProjectSurface', () => {
       expect(styleOf(wrapper)).toMatch(/ 4 3, default/)
     })
 
-    it('takes the place of the bead-shaped pointer: the OS pointer stays, nothing is drawn for the marker', async () => {
-      const project = projectOf(20, 10)
-      const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { tools: can({ tool: 'paint' }), previewColor: '#e63746' })
-      const surface = wrapper.find('[data-testid="project-surface"]')
-
-      await surface.trigger('pointermove', { clientX: 105, clientY: 47, buttons: 0, pointerType: 'mouse' })
-
-      expect(surface.classes()).not.toContain('project-surface--over-bead')
-      expect(context.named('fillRect').filter((call) => call.globalAlpha === 0.6 && call.args[2] === 17)).toHaveLength(0)
-    })
-
     it('gives way to the system\'s grab while Space is held, and to the eyedropper', async () => {
       const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ tool: 'paint' }), previewColor: '#e63746' })
 
-      await wrapper.setProps({ tools: can({ tool: 'paint', markerHidden: true }) })
+      await wrapper.setProps({ tools: can({ tool: 'paint', toolPointerHidden: true }) })
       expect(styleOf(wrapper)).toBe('')
 
       await wrapper.setProps({ tools: can({ tool: 'paint', picking: true }) })
@@ -1948,7 +1927,7 @@ describe('ProjectSurface', () => {
 
       await wrapper.setProps({ tools: can({ tool: 'paint', blocksMargin: true, settingFrame: true }) })
       expect(drawn(wrapper).exists()).toBe(false)
-      await wrapper.setProps({ tools: can({ tool: 'paint', blocksMargin: true, markerHidden: true }) })
+      await wrapper.setProps({ tools: can({ tool: 'paint', blocksMargin: true, toolPointerHidden: true }) })
       expect(drawn(wrapper).exists()).toBe(false)
     })
 
@@ -1958,114 +1937,6 @@ describe('ProjectSurface', () => {
         await surfaceOf(wrapper).trigger('pointermove', { ...hover, pointerType })
         expect(drawn(wrapper).exists(), pointerType).toBe(false)
       }
-    })
-  })
-
-  describe('the bead-shaped pointer (ticket 353)', () => {
-    /** The marker's fill: the only translucent fillRect of 90% of a 20px bead less 1px at zoom 1. */
-    const marker = () => context.named('fillRect').filter((call) => call.globalAlpha === 0.6 && call.args[2] === 17)
-
-    it('follows a mouse centred on the pointer, and a hovering pen up and left of its tip, in the chosen color', async () => {
-      const project = projectOf(20, 10)
-      const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { previewColor: '#e63746' })
-      const surface = wrapper.find('[data-testid="project-surface"]')
-
-      for (const [pointerType, offset] of [['mouse', 0], ['pen', 18]] as const) {
-        context.calls.length = 0
-        await surface.trigger('pointermove', { clientX: 105, clientY: 47, pointerType, buttons: 0 })
-        await vi.waitFor(() => expect(marker().map((call) => [call.fillStyle, call.args[0], call.args[1]])).toEqual([['#e63746', 96.5 - offset, 38.5 - offset]]))
-      }
-    })
-
-    it('stands a hovering pen\'s marker up and right of the tip for a left hand', async () => {
-      const project = projectOf(20, 10)
-      const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { previewColor: '#e63746', handedness: 'left' })
-      const surface = wrapper.find('[data-testid="project-surface"]')
-
-      await surface.trigger('pointermove', { clientX: 105, clientY: 47, pointerType: 'pen', buttons: 0 })
-      await vi.waitFor(() => expect(marker().map((call) => [call.args[0], call.args[1]])).toEqual([[96.5 + 18, 38.5 - 18]]))
-    })
-
-    it('is gone when the pen lifts away, and a finger shows none', async () => {
-      const project = projectOf(20, 10)
-      const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { previewColor: '#e63746' })
-      const surface = wrapper.find('[data-testid="project-surface"]')
-
-      await surface.trigger('pointermove', { clientX: 105, clientY: 47, pointerType: 'pen', buttons: 0 })
-      await vi.waitFor(() => expect(marker()).toHaveLength(1))
-      context.calls.length = 0
-      await surface.trigger('pointerleave', { pointerType: 'pen' })
-      await vi.waitFor(() => expect(context.named('clearRect')).toHaveLength(SURFACES))
-      expect(marker()).toHaveLength(0)
-
-      context.calls.length = 0
-      await surface.trigger('pointermove', { clientX: 105, clientY: 47, pointerType: 'touch', buttons: 1 })
-      await new Promise((resolve) => setTimeout(resolve, 50))
-      expect(marker()).toHaveLength(0)
-    })
-  })
-
-  describe('the bead-shaped pointer, in the cases that hold it back (ticket 353)', () => {
-    const marker = () => context.named('fillRect').filter((call) => call.globalAlpha === 0.6 && call.args[2] === 17)
-    const hover = { clientX: 105, clientY: 47, buttons: 0 }
-    const surfaceOf = (wrapper: Awaited<ReturnType<typeof mountSurface>>['wrapper']) => wrapper.find('[data-testid="project-surface"]')
-
-    it('goes while Space is held, and comes back when it is let go', async () => {
-      const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { previewColor: '#e63746' })
-      await surfaceOf(wrapper).trigger('pointermove', { ...hover, pointerType: 'mouse' })
-      await vi.waitFor(() => expect(marker()).toHaveLength(1))
-
-      context.calls.length = 0
-      await wrapper.setProps({ tools: can({ markerHidden: true }) })
-      await vi.waitFor(() => expect(context.named('clearRect')).toHaveLength(SURFACES))
-      expect(marker()).toHaveLength(0)
-
-      context.calls.length = 0
-      await wrapper.setProps({ tools: can() })
-      await vi.waitFor(() => expect(marker()).toHaveLength(1))
-    })
-
-    it('belongs to the pointer that draws in the input mode: the mouse in Mouse mode, the pen in Pen mode', async () => {
-      for (const [inputMode, draws, moves] of [['mouse', 'mouse', 'pen'], ['pen', 'pen', 'mouse']] as const) {
-        const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { previewColor: '#e63746', inputMode })
-        const surface = surfaceOf(wrapper)
-
-        context.calls.length = 0
-        await surface.trigger('pointermove', { ...hover, pointerType: draws })
-        await vi.waitFor(() => expect(marker()).toHaveLength(1))
-
-        await surface.trigger('pointerleave', { pointerType: draws })
-        context.calls.length = 0
-        await surface.trigger('pointermove', { ...hover, pointerType: moves })
-        await new Promise((resolve) => setTimeout(resolve, 50))
-        expect(marker()).toHaveLength(0)
-      }
-    })
-
-    it('goes when the pen is cancelled', async () => {
-      const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { previewColor: '#e63746' })
-      const surface = surfaceOf(wrapper)
-      await surface.trigger('pointermove', { ...hover, pointerType: 'pen' })
-      await vi.waitFor(() => expect(marker()).toHaveLength(1))
-
-      context.calls.length = 0
-      await surface.trigger('pointercancel', { pointerType: 'pen' })
-      await vi.waitFor(() => expect(context.named('clearRect')).toHaveLength(SURFACES))
-      expect(marker()).toHaveLength(0)
-    })
-
-    it('goes when the canvas moves a refused margin under a still pointer', async () => {
-      const project = projectOf(4, 4, { frame: { technique: 'loom' as const, row: 10, column: 10, rows: 4, columns: 4, beads: {} } })
-      const { wrapper } = await mountSurface(project, 1, { x: 0, y: 0 }, { previewColor: '#e63746', tools: can({ blocksMargin: true }) })
-      const at = surfaceView({ space: OPEN_SPACE, technique: canvasOf(project).technique, rotation: quarterTurnOf(project), zoom: 1, scroll: { x: 0, y: 0 } }).beadToPoint({ row: 12, column: 12 })
-      const point = { clientX: at.x, clientY: at.y }
-      await surfaceOf(wrapper).trigger('pointermove', { ...point, pointerType: 'mouse', buttons: 0 })
-      await vi.waitFor(() => expect(marker()).toHaveLength(1))
-
-      context.calls.length = 0
-      await wrapper.setProps({ scroll: { x: 0, y: 40 } })
-      await vi.waitFor(() => expect(context.named('clearRect').length).toBeGreaterThan(0))
-      expect(marker()).toHaveLength(0)
     })
   })
 
@@ -2185,12 +2056,11 @@ describe('ProjectSurface with a Selection (ticket 414)', () => {
     }
   })
 
-  it('shows the native arrow instead of the bead-shaped marker, and a resize cursor over a handle', async () => {
+  it('shows the native arrow, and a resize cursor over a handle', async () => {
     const { wrapper } = await mountSurface(projectOf(20, 10), 1, { x: 0, y: 0 }, { tools: can({ selects: true }), selection })
     const surface = wrapper.find('[data-testid="project-surface"]')
 
     await surface.trigger('pointermove', { clientX: 50, clientY: 40, pointerId: 1, pointerType: 'mouse' })
-    expect(surface.classes()).not.toContain('project-surface--over-bead')
     expect(surface.attributes('style') ?? '').not.toContain('resize')
 
     await surface.trigger('pointermove', { clientX: 13, clientY: 67, pointerId: 1, pointerType: 'mouse' })

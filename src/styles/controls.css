@@ -72,7 +72,7 @@
   --canvas-box-radius: var(--radius-lg);
 }
 
-/* An invisible 44px hit area; swatches and tool tabs grow for real (`::before { content: none }`). */
+/* An invisible 44px hit area; a control that grows for real drops it (`::before { content: none }`). */
 @media (pointer: coarse) {
   .ui-control {
     position: relative;

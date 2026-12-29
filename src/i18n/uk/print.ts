@@ -34,7 +34,7 @@ export const print: PrintTranslations = {
     beadsGrams: 'бісерин · грамів',
     beadsCount: { one: '{count} бісерина', few: '{count} бісерини', many: '{count} бісерин', other: '{count} бісерини' },
     gramsNote: '≈ {count} {bead} у грамі, із округленням угору.',
-    spares: 'Візьміть приблизно на 10 % більше про запас.',
+    spares: 'Візьміть приблизно на 10 % більше про запас.',
     noColors: 'Поки нічого не зафарбовано',
     byMaker: 'автор: {maker}',
     madeWith: 'Зроблено в',

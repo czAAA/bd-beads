@@ -543,7 +543,6 @@ const drawingStyle = computed(() => {
                 :frame-turns="rotateFrameFlow.frameTurns"
                 :frame-turned="rotateFrameFlow.frameTurned"
                 :input-mode="penInput.surfaceInputMode"
-                :handedness="penInput.handedness"
                 :preview-cells="canvasPointer.previewCells"
                 :preview-stamp="canvasPointer.previewStamp"
                 :preview-color="toolAndColor.previewColor"
@@ -1010,7 +1009,6 @@ const drawingStyle = computed(() => {
   overflow: clip;
 }
 
-/** Wins over the bead marker. */
 .app-shell__canvas--pan,
 .app-shell__canvas--pan :deep(*) {
   cursor: grab;

@@ -16,7 +16,12 @@ export const academy: AcademyTranslations = {
     minRead: '{count} мин чтения',
     allTechniques: 'Все',
     stageLabel: '{stage}, {count}',
-    demo: 'Демо',
+    demos: {
+      'peyote-bracelet': 'Демо: браслет мозаичным плетением',
+      'draw-frame-export': 'Демо: рисунок, рамка, экспорт',
+      'row-done': 'Демо: «Ряд готов», ряд за рядом',
+      'keep-your-place': 'Демо: на следующий ряд и назад',
+    },
     pause: 'Пауза',
     play: 'Продолжить',
     openFromHere: 'Открыть редактор отсюда',

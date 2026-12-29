@@ -7,7 +7,7 @@ The Menu holds what is about the app and the device. The open Project is the Pro
 - **Shell:** a dropdown under its strip button on every screen size (ADR 0046), `--panel-width` wide, never wider than its box less `--frame-panel-gap` a side. Export takes `--panel-width-small`; Keyboard shortcuts `--panel-width-wide`, the one Subpanel that widens it. `radius-lg`, `--overlay-fill`, a 1px `--overlay-line` edge (2px `line-strong` and no shadow in high contrast), `elevation-3`, `z-popover`, padding `space-8`.
 - **Height:** it ends above the canvas box's bottom bar and the Replace color strip, never over them. Past that its body scrolls under a pinned header. The edge where more lies fades over `--panel-edge-fade`, and a thumb (`--panel-thumb-width`, never shorter than `--panel-thumb-min`, `line-strong`) stands in the right padding, since a tablet shows no scrollbar. The thumb is a look, not a handle. Where everything fits there is neither.
 - **Density:** rows are `--panel-row`, sections split by a 1px `line-soft` rule.
-- **Folded parts stand out:** a closed section's label and chevron, a closed fold row, Beads needed's "Show all colors" and a folded QualitySlider are `accent-2`, never the one accent; open, they are `muted` or `ink` again.
+- **Folded parts stand out:** a closed section's label and chevron, a closed fold row and Beads needed's "Show all colors" are `accent-2`, never the one accent; open, they are `muted` or `ink` again.
 
 ## The shared parts
 

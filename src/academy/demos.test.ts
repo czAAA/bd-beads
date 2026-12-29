@@ -9,6 +9,7 @@ import { LOCALES } from '../domain/locale'
 import { rowsOrder } from '../domain/rowOrder'
 import { articlesIn } from './articles'
 import { project as rowDoneProject } from './articles/weave-peyote/row-done.demo'
+import { loadLocale } from '../i18n/useI18n'
 import { demosOf, kindOfFiles, missingDemos } from './demos'
 import { SEA_GLASS } from './seaGlass'
 
@@ -32,6 +33,15 @@ describe('an Article’s demos (tickets 1397, 1417)', () => {
   it('has a Project file or a run, and not both, for every demo its articles name, in every language', () => {
     const missing = LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ slug, article }) => missingDemos(slug, article).map((name) => `${locale}: articles/${slug}/${name}.openbeads or ${name}.demo.ts, one`)))
     expect(missing).toEqual([])
+  })
+
+  it('has a name for a screen reader in every language, no two alike, for every demo an article names and no other (ticket 1540)', async () => {
+    const used = new Set(LOCALES.flatMap((locale) => articlesIn(locale).flatMap(({ article }) => demosOf(article))))
+    for (const locale of LOCALES) {
+      const names = (await loadLocale(locale)).academy.demos
+      expect(Object.keys(names).sort(), locale).toEqual([...used].sort())
+      expect(new Set(Object.values(names)).size, locale).toBe(used.size)
+    }
   })
 
   it('names a demo with no Project file beside its article as missing', () => {

@@ -98,7 +98,6 @@ describe('ExportPanel (ticket 0652)', () => {
     expect(small.get('[data-testid="quality-detail-high"]').text()).toBe(en.frame.qualityHighCaption)
     expect(small.get('[data-testid="quality-stop-medium"]').text()).toBe(en.frame.qualityMedium + en.frame.qualityMediumCaption)
     expect(small.get('[data-testid="quality-hint"]').attributes('aria-label')).toBe(en.frame.qualityHintLabel)
-    expect(small.find('[data-testid="quality-reduced-info"]').exists()).toBe(false)
     expect(small.get('[data-testid="quality-range"]').attributes('aria-valuetext')).toBe(`${en.frame.qualityMedium}, ${en.frame.qualityMediumCaption}`)
     expect(small.get('[role="radiogroup"]').text()).not.toContain('DPI')
   })

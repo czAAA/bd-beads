@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "kind": "fixed",
+  "line": {
+    "en": "Percentages in Russian, Ukrainian and Belarusian have their space before the % sign",
+    "ru": "Перед знаком % теперь всегда стоит пробел",
+    "uk": "Перед знаком % тепер завжди стоїть пробіл",
+    "be": "Перад знакам % цяпер заўсёды стаіць прабел",
+    "zh": "俄语、乌克兰语和白俄罗斯语界面中，百分号前补上了空格",
+    "es": "Los porcentajes en ruso, ucraniano y bielorruso llevan su espacio antes del signo %",
+    "pl": "Procenty po rosyjsku, ukraińsku i białorusku mają odstęp przed znakiem %"
+  }
+}

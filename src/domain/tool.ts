@@ -3,7 +3,7 @@ export type Tool = 'paint' | 'fill' | 'select' | 'piece' | 'erase' | 'hand'
 /** On besides the tool in hand. */
 export interface ToolModes {
   picking?: boolean
-  /** A drag moves the Canvas and the bead marker gives way to the grab cursor. */
+  /** A drag moves the Canvas and the Tool pointer gives way to the grab cursor. */
   spaceHeld?: boolean
   settingFrame?: boolean
   /** A press places the paste's beads. */
@@ -13,7 +13,7 @@ export interface ToolModes {
 }
 
 export interface ToolCapabilities {
-  /** Its Tool pointer is the canvas pointer; none, and the bead marker shows. */
+  /** Its Tool pointer is the canvas pointer. */
   tool: Tool | undefined
   /** A drag moves the Canvas instead of drawing; Edit Frame takes the drag over it. */
   moves: boolean
@@ -27,8 +27,8 @@ export interface ToolCapabilities {
   blocksMargin: boolean
   /** The pointer is an eyedropper with the color under it. */
   picking: boolean
-  /** Over the beads: Space is down. */
-  markerHidden: boolean
+  /** Space is down. */
+  toolPointerHidden: boolean
   /** A drag moves or resizes the Frame, and its handles and size show. */
   settingFrame: boolean
   /** The Select drag marks out the Mirror's Area and cannot start in the Frame, and the Area's handles take a press
@@ -47,7 +47,7 @@ export function toolCapabilities(tool: Tool | undefined, modes: ToolModes = {}):
     nearestOnPress: tool === 'fill',
     blocksMargin: !picking && (tool === 'paint' || tool === 'fill' || modes.pasteArmed === true),
     picking,
-    markerHidden: modes.spaceHeld === true,
+    toolPointerHidden: modes.spaceHeld === true,
     settingFrame: modes.settingFrame === true,
     marksArea: tool === 'select' && modes.markingArea === true,
   }

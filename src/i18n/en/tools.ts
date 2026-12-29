@@ -102,7 +102,7 @@ export const tools = {
     /** {angle} is how far clockwise the copy is from how it was copied. */
     pasteTurnedMessage: 'Copy turned {angle}°.',
     removeLineButton: 'Remove selected row/column',
-    /** `removeLineButton`, short, under the tool tabs. */
+    /** `removeLineButton`, short, on the button itself. */
     removeLineShort: 'Remove line',
     fillOpenMessage: 'Nothing encloses this spot. Select an area to fill it.',
     fillTooBigMessage: 'Too big to fill. Zoom in, or select an area.',

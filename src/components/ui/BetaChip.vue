@@ -191,7 +191,7 @@ useOverlayLayer({ isOpen: () => open.value, root: () => wrapEl.value, close: hid
 }
 
 .beta-chip__label:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: var(--focus-width) solid var(--focus-ring);
   outline-offset: 1px;
 }
 

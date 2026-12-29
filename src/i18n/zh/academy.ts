@@ -16,7 +16,12 @@ export const academy: AcademyTranslations = {
     minRead: '阅读 {count} 分钟',
     allTechniques: '全部',
     stageLabel: '{stage}，{count}',
-    demo: '演示',
+    demos: {
+      'peyote-bracelet': '演示：佩奥手链',
+      'draw-frame-export': '演示：绘制、边框、导出',
+      'row-done': '演示：逐行按“行已完成”',
+      'keep-your-place': '演示：到下一行，再返回',
+    },
     pause: '暂停',
     play: '播放',
     openFromHere: '从这里打开编辑器',

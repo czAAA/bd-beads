@@ -20,7 +20,7 @@ const props = withDefaults(
     /** Opens in a new tab with `rel="noopener"`. */
     href?: string
     shape?: 'square' | 'round'
-    variant?: 'secondary' | 'in-box' | 'toolbox' | 'box' | 'plain' | 'info' | 'tool' | 'pill'
+    variant?: 'secondary' | 'in-box' | 'toolbox' | 'box' | 'plain' | 'info' | 'pill'
     size?: 'md' | 'lg'
     iconSize?: IconSize
     selected?: boolean
@@ -33,7 +33,7 @@ const props = withDefaults(
     shortcut?: string
     /** Shown by the Tooltip in place of the key chip. */
     disabledBody?: string
-    /** The single key the `tool` variant prints as a badge when `showHotkey` is set; also its Tooltip's key chip. */
+    /** The single key the `pill` variant prints as a badge when `showHotkey` is set; also its Tooltip's key chip. */
     hotkey?: string
     showHotkey?: boolean
     /** `true` for its name alone. `suppressed` keeps it hidden for now (the popover it opened is open). */
@@ -91,10 +91,8 @@ const tooltipProps = computed(() => {
   return { name: name.value, hotkey: key.value, body: body.value, placement: placement.value, announce: false, opensOnClick: opensOnClick.value, suppressed: suppressed.value, wide: wide.value }
 })
 
-const isTool = computed(() => props.variant === 'tool')
 const isPill = computed(() => props.variant === 'pill')
-const keyed = computed(() => isTool.value || isPill.value)
-const size = computed(() => (isTool.value ? 34 : isPill.value ? 22 : props.iconSize))
+const size = computed(() => (isPill.value ? 22 : props.iconSize))
 
 /** Captured before any listener the parent attached sees the click. */
 function swallowClick(event: MouseEvent) {
@@ -105,7 +103,7 @@ function swallowClick(event: MouseEvent) {
 </script>
 
 <template>
-  <component :is="tooltipProps ? AppTooltip : 'span'" v-bind="tooltipProps ?? {}" :class="{ 'icon-btn-wrap': true, 'icon-btn-wrap--tool': isTool, 'icon-btn-wrap--pill': isPill }">
+  <component :is="tooltipProps ? AppTooltip : 'span'" v-bind="tooltipProps ?? {}" :class="{ 'icon-btn-wrap': true, 'icon-btn-wrap--pill': isPill }">
     <component
       :is="href ? 'a' : 'button'"
       class="ui-control icon-btn"
@@ -118,12 +116,12 @@ function swallowClick(event: MouseEvent) {
       :aria-pressed="pressed ?? selected"
       :aria-expanded="expanded"
       :aria-disabled="isDisabled ? 'true' : undefined"
-      :aria-keyshortcuts="keyed ? hotkey : undefined"
+      :aria-keyshortcuts="isPill ? hotkey : undefined"
       v-bind="$attrs"
       @click.capture="swallowClick"
     >
       <slot><AppIcon v-if="iconName" :name="iconName" :size="size" /></slot>
-      <KeyChip v-if="keyed && showHotkey && hotkey" class="icon-btn__key" :drawn="hotkey" aria-hidden="true" />
+      <KeyChip v-if="isPill && showHotkey && hotkey" class="icon-btn__key" :drawn="hotkey" aria-hidden="true" />
     </component>
   </component>
 </template>
@@ -131,11 +129,6 @@ function swallowClick(event: MouseEvent) {
 <style scoped>
 .icon-btn-wrap {
   display: inline-flex;
-}
-
-.icon-btn-wrap--tool {
-  display: flex;
-  min-width: 0;
 }
 
 .icon-btn {
@@ -208,7 +201,7 @@ function swallowClick(event: MouseEvent) {
 }
 
 /* The button is filled with ink, the ring's own color, so its ring is the surface color, inside its edge. */
-.icon-btn--selected:not(.icon-btn--pill, .icon-btn--tool):focus-visible {
+.icon-btn--selected:not(.icon-btn--pill):focus-visible {
   outline-color: var(--focus-ring-lit);
   outline-offset: var(--focus-offset-lit);
 }
@@ -246,14 +239,16 @@ function swallowClick(event: MouseEvent) {
 /* A pressed tile's outline and the focus ring stop short of the digit. The ring round the box is drawn only: a box
    overhanging the tile would make the pill's tools scroll. */
 .icon-btn--pill .icon-btn__key {
+  position: absolute;
   top: 0;
   right: 0;
-  left: auto;
   z-index: var(--key-notch-layer);
   display: grid;
   place-items: center;
   width: var(--space-10);
   height: var(--space-10);
+  font: var(--type-meta-tiny);
+  line-height: 1;
   color: var(--muted);
   background: var(--elevated);
   border-radius: var(--radius-full);
@@ -264,53 +259,8 @@ function swallowClick(event: MouseEvent) {
   color: var(--accent-strong);
 }
 
-.icon-btn--tool {
-  position: relative;
-  width: var(--tab-width);
-  height: var(--tab-height);
-  min-width: 0;
-  color: var(--muted);
-  background: none;
-  border: 0;
-  border-radius: 0;
-}
-
-.icon-btn--tool.icon-btn--selected {
-  color: var(--accent-strong);
-  background: none;
-}
-
-.icon-btn--tool.icon-btn--selected::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--underline-width);
-  background: var(--accent-strong);
-}
-
-.icon-btn--tool.icon-btn--accent {
-  color: var(--accent-strong);
-}
-
-.icon-btn__key {
-  position: absolute;
-  top: calc(50% - var(--tool-key-up));
-  left: calc(50% + var(--tool-key-right));
-  font: var(--type-meta-tiny);
-  line-height: 1;
-  color: var(--muted);
-}
-
 .icon-btn--selected .icon-btn__key {
   color: var(--accent-strong);
-}
-
-@media (forced-colors: active) {
-  .icon-btn--tool.icon-btn--selected::after {
-    background: Highlight;
-  }
 }
 
 @media (hover: hover) {
@@ -328,10 +278,6 @@ function swallowClick(event: MouseEvent) {
     background: var(--ink);
   }
 
-  .icon-btn--tool:hover:not([aria-disabled='true']) {
-    background: none;
-  }
-
   .icon-btn--pill:hover:not([aria-disabled='true']) {
     color: var(--ink);
     background: var(--hover-fill);
@@ -343,10 +289,6 @@ function swallowClick(event: MouseEvent) {
 
   .icon-btn--pill.icon-btn--selected:hover:not([aria-disabled='true']) {
     background: var(--panel);
-  }
-
-  .icon-btn--tool:hover:not([aria-disabled='true']):not(.icon-btn--selected) {
-    color: var(--ink);
   }
 }
 
@@ -365,16 +307,12 @@ function swallowClick(event: MouseEvent) {
   transform: none;
 }
 
-.icon-btn--tool:active:not([aria-disabled='true']) {
-  background: none;
-}
-
 .icon-btn[aria-disabled='true'] {
   color: var(--faint);
   cursor: not-allowed;
 }
 
-:root[data-theme='contrast'] .icon-btn:not(.icon-btn--plain, .icon-btn--info, .icon-btn--tool) {
+:root[data-theme='contrast'] .icon-btn:not(.icon-btn--plain, .icon-btn--info) {
   border-width: var(--border-emphasis);
 }
 

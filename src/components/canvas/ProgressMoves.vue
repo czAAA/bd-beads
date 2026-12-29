@@ -7,7 +7,6 @@ import type { IconName } from '../ui/icons'
 type Move = {
   label: string
   icon?: IconName
-  /** None where the button ends the page in an act (Create Project). */
   trailingIcon?: IconName
   /** Primary unless the page's one primary button is another (the Homepage). */
   variant?: 'primary' | 'secondary'

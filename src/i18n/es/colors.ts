@@ -48,6 +48,7 @@ export const colors: ColorsTranslations = {
     wheelLabel: 'Tono y saturación',
     wheelValue: 'tono {hue}°, saturación {saturation}%',
     brightnessLabel: 'Brillo',
+    brightnessValue: '{brightness}%',
     hexLabel: 'Color hexadecimal',
     hexInvalid: 'Escribe un color como #1a2b3c.',
     previewLabel: 'Color nuevo',

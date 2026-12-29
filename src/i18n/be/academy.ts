@@ -16,7 +16,12 @@ export const academy: AcademyTranslations = {
     minRead: '{count} хв чытання',
     allTechniques: 'Усе',
     stageLabel: '{stage}, {count}',
-    demo: 'Дэма',
+    demos: {
+      'peyote-bracelet': 'Дэма: бранзалет мазаічным пляценнем',
+      'draw-frame-export': 'Дэма: малюнак, рамка, экспарт',
+      'row-done': 'Дэма: «Рад гатовы», рад за радам',
+      'keep-your-place': 'Дэма: на наступны рад і назад',
+    },
     pause: 'Паўза',
     play: 'Працягнуць',
     openFromHere: 'Адкрыць рэдактар адсюль',

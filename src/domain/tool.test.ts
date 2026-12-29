@@ -26,7 +26,7 @@ describe('toolCapabilities', () => {
   it('gives no tool any capability when none is in hand', () => {
     expect(toolCapabilities(undefined)).toEqual({
       tool: undefined, moves: false, selects: false, selectsAnywhere: false, nearestOnPress: false,
-      blocksMargin: false, picking: false, markerHidden: false, settingFrame: false, marksArea: false,
+      blocksMargin: false, picking: false, toolPointerHidden: false, settingFrame: false, marksArea: false,
     })
   })
 

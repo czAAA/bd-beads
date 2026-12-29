@@ -20,7 +20,13 @@ export const academy = {
     allTechniques: 'All',
     /** {count} is `articleCount`. */
     stageLabel: '{stage}, {count}',
-    demo: 'Demo',
+    /** A demo's figure, by the demo's name in the Articles; no two alike. */
+    demos: {
+      'peyote-bracelet': 'Demo: peyote bracelet',
+      'draw-frame-export': 'Demo: draw, frame, export',
+      'row-done': 'Demo: Row done, row by row',
+      'keep-your-place': 'Demo: on to the next row and back',
+    },
     /** The words the Homepage's `inside` uses, down to `openFromHere`. */
     pause: 'Pause',
     play: 'Play',
