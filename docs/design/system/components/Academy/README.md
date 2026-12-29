@@ -38,7 +38,7 @@ Everything shows on open, From pattern to piece first.
 
 - **Its picture** (`--academy-card-picture`) is never the same on two cards. An Article about what the app shows has a piece of the real app, in the
   reader's theme; any other its own first Drawing, scaled to fit but never under half its size, without numbers and arrows, which would be too small to
-  read. One with neither shows its icon.
+  read. One with neither shows its icon, or a small piece of beads.
 - **Under it:** the title, wrapped and never cut, then the meta line: stage and technique chips, or the area chip, and the read time. The technique
   chip is `accent-2`; **All** marks an Article for every technique.
 - **Draft or Ready:** a tag for the owner's review before a release, on the card's picture and above the Article's meta line. Draft is tinted `warning`, Ready

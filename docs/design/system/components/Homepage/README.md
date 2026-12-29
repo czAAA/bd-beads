@@ -1,6 +1,6 @@
 # Homepage: the front door for a new visitor, at the main address (`src/homepage/HomePage.vue`)
 
-The one page outside the editor besides the Academy: a single introductory page with the editor's tokens and voice, drawn lighter. No marketing phrases and no
+A single introductory page outside the editor, with the editor's tokens and voice, drawn lighter. No marketing phrases and no
 screenshots: whatever it shows of the app is the app's own parts. How the app builds it is in [`docs/homepage.md`](../../../../homepage.md). Strings:
 `src/i18n/<locale>/homepage.ts`.
 
@@ -47,6 +47,7 @@ place: the way in as the main button between ↑ and ↓.
 - **A new visitor:** Make your first Project (primary). **With Projects saved:** Open the editor (primary) and Projects library with their count; the count is
   left out where the library can't be opened.
 - **Make your first Project** asks nothing: it makes the Project on New Project's presets and opens it, ready to paint.
+- **Where the strip is narrow** Projects library shows its icon and count; its name stays for screen readers.
 - It is in the strip, but on Welcome it is the section's own, never both.
 
 ## Rolling slogan
@@ -86,7 +87,7 @@ says which row is playing.
 - **Beside the demo** where there is room (`--inside-list-width`): the heading, the chapters, the caption, then Pause and Open editor from here. Elsewhere the same parts sit in a
   band over it; chapters that don't fit scroll sideways, the playing one into view.
 - **A chapter** is a button with its icon. The one playing is lit: icon in `accent-strong`, name in `ink`, an `accent` bar at its edge. A press plays it from its first row,
-  even while paused. Its first rows' work is there already: every row before it is applied at once, so Weave and keep shows the finished cuff.
+  even while paused. On touch it is `panel-row-touch` tall, as the chapters touch each other. Its first rows' work is there already: every row before it is applied at once, so Weave and keep shows the finished cuff.
 - **The caption** is the playing row's icon, name, place and line. It always keeps the tallest caption's height, so the demo never changes size as the tour plays.
 - **Pause** stops the tour where it is and becomes **Play**, which goes on from the start of that row. The button keeps the wider word's width.
 - **Open editor from here** copies the demo's Project as it is at the press into the maker's library, its picture included, under a free name, and opens the editor on it with the
@@ -183,11 +184,11 @@ Named **Three ways to use it**, or **Free to use** for a new visitor, whose firs
 - **A new visitor** sees what is free and nothing else: no tile, no Free account, no Pro. The words and the way in are on one ground, the whole free list, in What's inside's chapters, on another. An
   Info button alone says what an account and Pro are for: no line in sight says "later" beside free. The three plans come once a Project is saved.
 - **No account:** an `ink` edge, a hand-drawn "you are here" note where the three stand side by side, the way in and the free list.
-- **Free account:** a plain tile; **Create free account** opens the editor on Sign in.
-- **Pro is switched off:** nobody knows yet what it will hold, so it lists nothing. Dashed edge, every word `subtle`, its button off, and a **Coming soon** stamp (`--coming-soon-width`,
+- **Free account:** a plain tile; **Create free account** opens the editor on Sign in, or on the Account section where the device is signed in.
+- **Pro is switched off:** nobody knows yet what it will hold, so it lists nothing and its line says only what it builds on. Dashed edge, every word `subtle`, its button off, and a **Coming soon** stamp (`--coming-soon-width`,
   `--coming-soon-tilt`).
 - **Narrower** the tiles scroll sideways, one and a bit in view.
-- **The free list** is what the app does free, in its own words. Its counts and names come from the app, never typed, so a new Technique or Starter shows up.
+- **The free list** is what the app does free, in its own words. Its counts and names come from the app, never typed, so a new Technique or Starter shows up. It ends with "More on the way".
 - **It grows with the section's scroll:** the No account tile starts with as many whole rows as fit, at least `--free-start-rows`, the rest faded at its foot (`--free-fade`). Scrolling grows it
   (`--free-growth`) until it is whole, and back. No window or scroll bar of its own. The whole list is always there for screen readers and keys. Reduced motion changes nothing: it follows the scroll.
 
@@ -204,7 +205,7 @@ Named **Three ways to use it**, or **Free to use** for a new visitor, whose firs
 ## Decoration
 
 Two faint X1 marks in `accent` stand on the page beside the box (`--homepage-mark-large`, `--homepage-mark-small`), behind it, and drift a little as the sections turn. The plans' note is the page's only
-drawing by hand: bead drawings and notes beside the column were dropped, and so is the Academy's style here ([HandDrawn card](../HandDrawn/README.md)).
+drawing by hand: bead drawings and notes beside the column were dropped, and the Academy's drawing style ([HandDrawn card](../HandDrawn/README.md)) stays out.
 
 ### Winter charms
 
@@ -212,7 +213,7 @@ From 19 November to 13 January by the device's date, small bead pieces and three
 
 - **The pieces** are nine, in [`winter-charms.json`](winter-charms.json) with their layouts, which the app reads. Each is a Project drawn by the Project renderer, never a picture file: its beads only, on no ground, in
   the theme shown. Star and Tree are loom, as brick stitch's shifted rows made both jagged; the rest are brick stitch.
-- **The arranged layout:** ten, five a side, each at its own angle, as finished pieces land on a table. The same on every visit. Each lies whole on the ground, `--winter-charm-clear` off the
+- **The arranged layout:** ten, five a side, each at its own angle, as finished pieces land on a table. The same on every visit, and it keeps its shape on any screen, as places are shares of the room. Each lies whole on the ground, `--winter-charm-clear` off the
   box and the screen's edge; one that doesn't fit shrinks to a point, then is left out.
 - **The small layout,** where the page beside the box is under `--winter-charm-room`: five small ones across the box's edge (`--winter-charm-edge-clear`, `--winter-charm-reach`). They stay off
   the strip and the bar but may lie over a section's content, the demo included. They are drawn above the box, so they fade away while the Menu or a dialog is open. One that would be under
