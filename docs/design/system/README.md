@@ -9,7 +9,7 @@ Read a component's card before you use or change it. A value you did not read fr
 ## Principles
 
 - **An editor, not a page.** Give the canvas the space and keep the chrome compact. The editor never scrolls as a page. The pages around it (the Homepage, the Academy, the privacy policy) use the same tokens and voice, drawn lighter and more by hand, and do scroll.
-- **One accent per theme.** `accent` marks the single most likely next action in a region, the active tool, the current row, the brand mark and the open Project. Two primary buttons never sit next to each other. `accent-2` is no rival to it: it is only the edge and label of the export buttons, and what is folded in a panel.
+- **One accent per theme.** `accent` marks the single most likely next action in a region, the active tool, the current row, the brand mark and the open Project. Two primary buttons never sit next to each other. `accent-2` never competes with it: it marks what is quieter than the next action (the export buttons, a folded section, the converter's steps and handles, the Beta label, the Activity map).
 - **Flat, with hairlines.** Light separates surfaces with hairlines and a few soft shadows. Dark steps through four surfaces, `canvas` → `surface` → `panel` → `elevated`. High contrast uses borders.
 - **Strict type roles.** Inter for what you read or press, DM Mono for labels and meta, Instrument Serif for the brand and display lines.
 - **Nothing borrowed.** No company or product names, logos or imagery. The one exception is Google's "G" on its sign-in button ([SignIn](components/SignIn/README.md)).

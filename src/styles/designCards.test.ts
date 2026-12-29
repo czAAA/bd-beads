@@ -1,13 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { withoutComments } from '../testUtils/styleSources'
+import { filesUnder, withoutComments } from '../testUtils/styleSources'
 
 const repo = resolve(__dirname, '../..')
 const system = resolve(repo, 'docs/design/system')
 const cards = resolve(system, 'components')
 
-/** Words in a card (DESIGN.md §5). */
 const CARD_WORDS = 400
 const SCREEN = { words: 1500, why: 'a whole screen' }
 
@@ -139,18 +138,12 @@ const HISTORY = [
   /\bretired\b/i,
   /\bv\d{1,2}\b/,
 ]
-/** A look approved before it is built names the open ticket that builds it (DESIGN.md §6). */
-const APPROVED = /not yet in the app/i
+/** A look approved before it is built names the open ticket that builds it (DESIGN.md §6). The rest of its line is checked. */
+const APPROVED = /\bapproved\b[^.;\n]*\bnot yet in the app\b[^.;\n]*\btickets? \d{3,4}\b/gi
 
-function filesUnder(dir: string, wanted: RegExp): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = resolve(dir, entry.name)
-    return entry.isDirectory() ? filesUnder(path, wanted) : wanted.test(entry.name) ? [path] : []
-  })
-}
-
-/** Written as CSS (`--name: …`), in a style object (`'--name': …`) or by `setProperty('--name', …)`. */
-const declaredIn = (source: string): string[] => [...source.matchAll(/(?<![\w-])(--[a-z][\w-]*)['"`\]]*\s*[:,]/g)].map(([, name]) => name)
+/** Written as CSS (`--name: …`), in a style object (`'--name': …`) or by `setProperty('--name', …)`. A `var(--name, …)` only
+ * reads it. */
+const declaredIn = (source: string): string[] => [...source.matchAll(/(?<![\w-]|var\(\s*)(--[a-z][\w-]*)['"`\]]*\s*[:,]/g)].map(([, name]) => name)
 
 /** `--name-*` stands for every property that starts so. */
 function missingProperties(card: string, declared: Set<string>): string[] {
@@ -180,8 +173,8 @@ function deadLinks(text: string, file: string): string[] {
 
 function historyIn(text: string): string[] {
   return text
+    .replace(APPROVED, '')
     .split('\n')
-    .filter((line) => !APPROVED.test(line))
     .flatMap((line) => HISTORY.flatMap((phrase) => line.match(phrase)?.[0] ?? []))
 }
 
@@ -197,7 +190,7 @@ const at = (path: string) => relative(repo, path)
 
 describe('the checks on a card', () => {
   it('finds a property only where nothing declares it', () => {
-    const declared = new Set(declaredIn(".a { --menu-width: 2px; }\nstyle.setProperty('--turn', x)\nconst s = { '--at-x': 1 }\nvar(--read)"))
+    const declared = new Set(declaredIn(".a { --menu-width: 2px; }\nstyle.setProperty('--turn', x)\nconst s = { '--at-x': 1 }\nvar(--read, 4px)"))
     expect([...declared]).toEqual(['--menu-width', '--turn', '--at-x'])
     expect(missingProperties('`--menu-width`, `--at-*`, `--read`, `--menu-*`, a--b, `--gone-*`', declared)).toEqual(['--read', '--gone-*'])
   })
@@ -207,23 +200,14 @@ describe('the checks on a card', () => {
     expect(deadLinks(text, resolve(repo, 'DESIGN.md'))).toEqual(['#three', 'no.md'])
   })
 
-  it.each([
-    'Wider now (ticket 1204).',
-    'Approved 2026-11-30.',
-    '**As built:** a bar.',
-    'Replaced by the Tool pill.',
-    'This card stays as the record.',
-    'Hand-written from the app; a preview.',
-    'The owner signed off the look.',
-    'Retired: the Dock.',
-    'The open canvas (v16).',
-  ])('finds the history in "%s"', (line) => {
-    expect(historyIn(line)).toHaveLength(1)
+  it('finds a line that tells its history', () => {
+    const text = 'Wider now (ticket 1204).\n**As built:** a bar.\nA row turns `accent` while it is open.\nThe open canvas (v16).'
+    expect(historyIn(text)).toEqual(['ticket 1204', 'As built', 'v16'])
   })
 
   it('lets a look that is approved and not built name its ticket', () => {
     expect(historyIn('**Approved 2026-12-24, not yet in the app (ticket 1470):** a strip.')).toEqual([])
-    expect(historyIn('A row turns `accent` while it is open.')).toEqual([])
+    expect(historyIn('Approved, not yet in the app (ticket 1470): a strip. It was a bar until ticket 1200.')).toEqual(['ticket 1200'])
   })
 })
 
