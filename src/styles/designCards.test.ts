@@ -22,6 +22,14 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   ProgressBar: { words: 600, why: 'two forms of the bar, and the track Row progress shares' },
   Rulers: { words: 1050, why: 'numbers for every Technique, turn and Custom frame' },
   // Tools and color
+  BeadColors: { words: 700, why: 'a search, two filters and two layouts, in three places' },
+  BeadsNeeded: { words: 450, why: 'three places, and what a Kaleidocycle and a Star count' },
+  BeadsTable: { words: 500, why: 'one table for five places' },
+  ContextBar: { words: 2250, why: 'two bars, the Area sheet under them and the rules of the Mirror' },
+  PaletteSwatches: { words: 1300, why: 'the swatches, adding a color, and a mode to edit them' },
+  RadialToolbox: { words: 1400, why: 'a tool surface with its opening, its hold and its edges' },
+  ReplaceColor: { words: 1150, why: 'five places it opens from, and what the Canvas shows meanwhile' },
+  ToolPill: { words: 1350, why: 'the whole tool surface, its popover and its four places' },
   // Convert image
   ConvertImage: SCREEN,
   // Projects and shell
@@ -38,17 +46,6 @@ const LIMITS: Record<string, { words: number; why: string }> = {
 const NOT_REWRITTEN = [
   // 1533
   // 1534
-  'BeadColors',
-  'BeadsNeeded',
-  'BeadsTable',
-  'ColorPickers',
-  'ContextBar',
-  'PaletteSwatches',
-  'RadialToolbox',
-  'ReplaceColor',
-  'ToolPill',
-  'ToolSheet',
-  'ToolTabs',
   // 1535
   'ConvertImage',
   'FoundColorRow',

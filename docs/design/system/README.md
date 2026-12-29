@@ -87,16 +87,14 @@ One line per card, checked by `src/styles/designCards.test.ts`.
 ### Tools and color
 
 - [BeadColors](components/BeadColors/README.md): a Bead's Color catalog, to add a color to the Palette
-- [BeadsNeeded](components/BeadsNeeded/README.md): how many beads of each color a Frame needs
+- [BeadsNeeded](components/BeadsNeeded/README.md): how many beads of each color a Frame needs, and their weight
 - [BeadsTable](components/BeadsTable/README.md): the one table of colors with their beads
 - [ColorPickers](components/ColorPickers/README.md): the Custom color button and its picker
-- [ContextBar](components/ContextBar/README.md): the bar anchored to a Selection or to the Mirror's Area
+- [ContextBar](components/ContextBar/README.md): the bar anchored to a Selection or to the Mirror's Area, and the Area sheet
 - [PaletteSwatches](components/PaletteSwatches/README.md): the Palette, its swatches, and adding and editing colors
 - [RadialToolbox](components/RadialToolbox/README.md): the ring of drawing actions round the pointer
 - [ReplaceColor](components/ReplaceColor/README.md): giving beads of one color another color
 - [ToolPill](components/ToolPill/README.md): the tools as a floating pill, and its color popover
-- [ToolSheet](components/ToolSheet/README.md): the sheet a Canvas strip button opens
-- [ToolTabs](components/ToolTabs/README.md): the tools, their icons and keys
 
 ### Convert image
 

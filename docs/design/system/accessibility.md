@@ -62,7 +62,7 @@ Every screen meets WCAG 2.2 AA in both themes and works with a keyboard (every c
 | `z-canvas-overlay` | 10 | Rulers, current-row marker, Selection, paste preview: inside the canvas box. |
 | `z-chrome` | 20 | The Save reminder and an article's step bar, over scrolling content. |
 | `z-context-bar` | 30 | The Selection ContextBar (anchored to the Selection since ticket 415). |
-| `z-sheet` | 50 | ToolSheets; the modal Pattern sheet and its scrim. |
+| `z-sheet` | 50 | A modal sheet and its scrim. |
 | `z-popover` | 60 | Menus and popovers, the Radial toolbox. |
 | `z-toast` | 70 | Toast messages: above sheets so a result is never hidden, below modals. |
 | `z-modal` | 80 | Modals and their scrim (scrim one below): confirmations, the Feedback sheet, New Pattern on phone. |
