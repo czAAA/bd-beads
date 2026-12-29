@@ -1,11 +1,17 @@
-# SwitchAndFileButton
+# SwitchAndFileButton: on or off, and picking a file (`src/components/ui/AppSwitch.vue`, `src/components/ui/form/FileButton.vue`)
 
-The labelled on/off Switch, and the FileButton that opens the file picker with its limits written under it.
+## Switch
 
-- Switch: the Progress bar switch (30×18) with a label on the left; the whole row is the target (44px). Used again since ticket 0474 by the Progress bar's Row highlight, without the visible label (its Tooltip names it); `AppSwitch` was brought back after ticket 426 removed it.
-- Switch in Windows high contrast (`forced-colors: active`, ticket 0990): the system would paint track and knob both Canvas, so the switch keeps its own colors there: a 1px `ButtonText` edge on a `Canvas` track, a `CanvasText` knob; on, a `Highlight` track with a `HighlightText` knob. The knob moves in by the edge so it stays centered.
-- FileButton: opens the system file picker; a dashed border says "a file goes here", and a picture can also be dropped on it on desktop. Its limits are always written under it.
-- A FileButton that is no drop target (`secondary`: Take photo, beside Paste on the empty Convert image page) has the Button card's Secondary look instead, `button` fill and a solid `button-line` edge, and takes no dropped file, so it matches the AppButton next to it (ticket 0970).
-- Disabled FileButton says why under it, in words.
+For a setting that acts at once. A tick read later is a Checkbox.
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+- **Look:** a pill track in `switch-off`, `accent` when on, with a round knob. Its label stands at the left, and in a panel the whole row is its target (MenuPanel card).
+- **Forced colors:** the system would paint track and knob alike, so the Switch keeps system colors of its own, and its shape.
+- **Accessibility:** `role="switch"`. Disabled, it stays focusable and its Tooltip says why.
+
+## FileButton
+
+Opens the system's file picker.
+
+- **Look:** a dashed edge says "a file goes here", and a file can be dropped on it with a mouse. `accent` where it is the page's next action. The small one has a solid edge, for a row or a bar.
+- **`secondary`** is no drop target, so it looks like the secondary button beside it.
+- **Its limits** are written under it, and so is the reason when it is off.

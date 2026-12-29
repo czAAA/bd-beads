@@ -1,12 +1,23 @@
-# Checkbox
+# Checkbox: a tick that is read later (`src/components/ui/AppCheckbox.vue`)
 
-A tick a person sets for themselves, beside its label, for a choice that is read later rather than acting at once (ticket 1388, `AppCheckbox`; first use: the Info dialog's "Don't show again", Modal card). A setting that acts at once is a Switch (SwitchAndFileButton card), never a Checkbox.
+For a choice that doesn't act at once, such as an Info dialog's "Don't show again" (Modal card). A setting that acts at once is a Switch (SwitchAndFileButton card).
 
-- **Box:** `--checkbox-size` (1.125rem) square, `radius-xs`, a `--checkbox-line` (1.5px) `line-strong` edge, no fill. **Ticked:** `accent` fill and edge, the `check` icon (Icons group) in `on-accent`, sized to the box less 2px each side.
-- **Label:** right of the box, `space-8` apart, `type-control` `ink`, sentence case; it wraps under itself, never under the box (Russian "Больше не показывать" wraps in a narrow footer; the text fit checks allow it by `data-wrap-ok`).
-- **Target:** the whole row, box and label, at least `touch-target` high on touch and 24px on a mouse; a press anywhere on it toggles the tick.
-- **States:** hover `hover-fill` behind the box; focus the ring round the box, `space-2` outside it, `focus-width` `focus-ring` ticked or not (it lies on the dialog, not on the `accent` fill, so `focus-ring-on-accent` would vanish); disabled at 50% with the reason as its Tooltip (not built: no Checkbox is ever off yet). High contrast: a 2px edge; forced colors: `ButtonText` edge, `Highlight` fill with a `HighlightText` check when ticked.
-- **Motion:** the fill and the check change over `duration-fast`, `ease-standard`; nothing scales.
-- A native `<input type="checkbox">` under the drawn box, so the label, Space and screen readers work as they always do.
+## Look
 
-Hand-written from the converter-step-info design session (2026-12-17); static rendition.
+- **Box:** `--checkbox-size`, `radius-xs`, a `line-strong` edge. Ticked: `accent` with the `check` icon in `on-accent`.
+- **Label:** right of the box, in `control`; it wraps under itself, never under the box.
+
+## States
+
+- Hover puts `hover-fill` in an empty box.
+- The focus ring stands outside the box and keeps its usual color, ticked too, as it lies on the dialog and not on the accent.
+- Forced colors: `ButtonText` edge, `Highlight` when ticked.
+- There is no disabled look: no Checkbox is ever off.
+
+## Sizes and input
+
+The whole row is the target, `touch-target` tall on touch.
+
+## Accessibility
+
+A native checkbox lies under the drawn box, so the label, Space and screen readers work as they always do.

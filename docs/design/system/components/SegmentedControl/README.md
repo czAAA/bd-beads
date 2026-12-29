@@ -1,11 +1,18 @@
-# SegmentedControl
+# SegmentedControl: two or three choices that are always in view (`src/components/ui/form/SegmentedControl.vue`)
 
-Two or three always-visible choices: Technique, Unit, Change from.
+In a panel, a setting with three choices or more is a PanelPicker (MenuPanel card). The small size is for a toggle on a panel's row or a bar.
 
-- For 2–3 choices that are always visible: Technique, Unit, Change from. 2px inset, options 34px (28px small), radius-sm inside radius-md; the end segments' outer corners run parallel to the frame's (`radius-md` less the 2px inset and the line: 9px; in High contrast the 2px line brings it back to radius-sm; ticket 1080).
-- Selected: `ink` fill with `canvas` text, like the theme toggle. Words in Inter; values and units in DM Mono.
-- Arrow keys move between options; it is one tab stop (`role="radiogroup"`).
+## Look
 
-**In the panels (ticket 0553):** a setting with three or more choices is a PanelPicker (MenuPanel card), not a SegmentedControl. A SegmentedControl stays for a two-choice toggle on a row (a Custom frame's Fringe style, the key hints), small, at `picker-height`.
+- One frame, `radius-md`, with the segments inset in it, `radius-sm`, the end ones' outer corners parallel to the frame's. An icon may stand before a label.
+- **Chosen:** `ink` fill, `canvas` text.
+- Words in Inter; values and units in DM Mono.
+- Labels wrap to two lines, and every segment keeps the same height. A word wider than its share moves the segment to the next row; it is never cut or shrunk.
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+## States
+
+Off as a whole, it is `faint`, the choice still showing, with the reason in the segments' Tooltips where they have one.
+
+## Accessibility
+
+`role="radiogroup"`, one Tab stop. ←/→ and Home and End choose; ↑/↓ are left to the panel around it.

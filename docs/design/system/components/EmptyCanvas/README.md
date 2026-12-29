@@ -1,14 +1,18 @@
-# EmptyCanvas
+# EmptyCanvas: the canvas box while no Project is open (`src/components/canvas/EmptyCanvas.vue`)
 
-What the canvas box shows while no Project is open.
+## Look
 
-- The canvas box keeps its frame, the Canvas strip on top and the Canvas footer below, empty (the Progress bar's bar with nothing in it, the same height and edges as with a Project open). The drawing area shows what an open Project's empty Canvas shows (ticket 0748): the empty positions of New Project's default Technique in its default Bead, at 100%, outlined in the theme's Position mark color on the Canvas's last Background, filling the entire drawing area edge to edge, with the message floating centred over it. Menu opens by itself on its New Project form whenever this state appears.
-- The message has three cases (ticket 0840):
-  - **A panel is over the Canvas** (the Menu on its New Project form, as it opens here, or any other): no message and no buttons, only the positions. The panel is the message; a message behind it would show cut by its edge.
-  - **No panel, nothing deleted:** "No Project open yet" in `control`, then one `meta` paragraph in `muted` of two sentences, what to do ("Make one with New Project, open one from the Projects library, or open a Project file.") and how to move the Canvas ("Drag the Canvas around while holding Space.", on touch "Drag the Canvas around with two fingers.", ticket 0846), each its own string so a device can swap one. Under it the primary New Project button (`plus`) and the Open Project file icon, in one row (Open's result or error wraps onto a line of its own under them) at most `tooltip-wide` wide (they were a bar in the Progress bar's place; that bar is gone).
-  - **No panel, after a delete that left no Project open:** "“Sunflower” was deleted." with the Project's own name in `control`, then "Open another from the Projects library, or make a new one.", a `link` Button "Projects library" (`library`) that opens the Menu on the Projects library, and the same New Project and import row. It stays until a Project opens.
-- **Approved 2026-12-06, in the app since ticket 1313 (ProjectsLibrary card):** "Open Project file" becomes **Import file** here too (icon, Tooltip and the sentence: "…, or import a file."), the same action as the library's (control `import-file`).
-- The message is whole, never cut, at every width from phone to laptop in all seven languages.
-- Full-bleed at every breakpoint (ticket 180: reverses the earlier small centred board). The message floats over the board rather than beside it, since the board no longer leaves room next to it.
+- The canvas box keeps its place and the strip. The drawing area shows what a new Project's empty Canvas shows: the empty positions of the default Technique and Bead, on the device's last Background, edge to edge.
+- The message floats over it, centred: a title in `control`, a line in `muted`, and one row with **New Project** (`primary`) and **Import file**.
 
-Hand-written from the Phase A sign-off (forms, screens and states); static rendition.
+## Behavior
+
+The Menu opens by itself on its New Project form whenever the box comes to this. The message has three cases:
+
+- **A panel is over the Canvas:** no message, only the positions. The panel is the message, and one behind it would show cut by its edge.
+- **Nothing deleted:** what to do, and how to move the Canvas in the words of the device in hand.
+- **A delete left no Project open:** it names the deleted Project and adds a link to the Projects library. It stays until a Project opens.
+
+## Sizes and input
+
+The message is whole, never cut, at every width and in every language.

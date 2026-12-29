@@ -1,12 +1,16 @@
-# NewPatternForm
+# NewPatternForm: the form that makes a new Project (`src/components/project/NewProjectForm.vue`)
 
-The form that makes a new Project (`src/components/project/NewProjectForm.vue`).
+A Subpanel of the Menu (MenuPanel card), which opens on it while the library is empty.
 
-- A Subpanel of the Menu (MenuPanel card), pushed by New Project; the Menu opens on it while the device holds no Project.
-- Order (ticket 0568): titled once, by the panel's own title **New Project** (the **Open Canvas** heading is gone, ticket 0951), with no sentence on top, then Name (optional; its placeholder is the name a Project left unnamed takes, "Project 1", then the next free number, never the Bead's name, ticket 0866; up to 40 characters, its counter from 30, ticket 0854), Maker's name (optional, placeholder "Your name"), the Layer settings (LayerSettings card, ticket 0670: Technique and its settings, Bead; no Background, ticket 0881; here Technique and Bead each carry the 16px Info button Drop has, beside the label, Button card: Technique "How the beads sit: in a grid on a loom, or offset rows in peyote and brick stitch.", named "What Technique does", and Bead "Sets size, weight and colors.", named "What Bead does", ticket 0951), then the form's one primary button, Create Project, and after it, each after "or", the secondary Convert image and Pick a starter (StarterGallery card; ticket 0866). Name and Maker's name are the sections the Project panel shares, the Layer settings the section the Project and Frame panels share (ProjectPanel and Frame cards); here they apply at once, with no confirmation, and both layers of the new Project start from them. They are preset and can be changed at any time. The form asks for no Background: both layers start on the device's last pick, changed later in the Project panel's Canvas section (ticket 0881).
-- **Not for the first Project (ticket 0866).** The Homepage's Make your first Project, while the library has no Project, makes one at once on this form's presets, through the same Create Project, and the editor opens on its Canvas with the Tool pill ready and no panel open, so the Canvas is the first thing seen; every choice stays in the Project panel. New Project from the Menu or the empty Canvas still opens the form.
-- **No size (ticket 342).** The form has no Frame, Unit or Width & Height sections and no Estimate info popup: Create Project always opens a Canvas with no Frame, and the size is set afterwards from the Project panel's Frames section (Frame card).
-- "or" then Convert image, always enabled. It opens the Convert image wizard (ConvertImage card, spec 0645, ticket 0646), which starts from this form's Name, Maker's name, Bead and Technique and keeps its own copy, so Cancel there leaves the form untouched. Until spec 0645 is built, a chosen picture opens a small size dialog before framing (ADR 0026): "How big is the Schema?", the beads | mm switch, Width and Height (a typed mm value rounds up to whole beads), the size in the other unit beside the switch, the slow-framing heads-up, Cancel and "Frame the picture".
-- Convert image warnings (slow framing) use the warning icon; its errors (HEIC, SVG, too big, too many pixels, unreadable, wrong format) use the error style, with the app's existing sentences.
+## Look
 
-Hand-written from the Phase A sign-off (forms, screens and states) and the v16 sign-off; static rendition.
+In order: **Name** and **Maker's name,** both optional; the Layer settings (LayerSettings card); **Create Project,** the one `primary` button; then, each after "or", **Convert image** with its limits under it, and **Pick a starter,** both `secondary`. No sentence on top: the panel's title says what it is.
+
+## Behavior
+
+- **Every field is preset** and can be changed later in the Project panel, where a change may ask; here it applies at once. Both layers of the new Project start from the same settings.
+- **It asks for no size and no Background.** A Project opens on an open Canvas with no Frame (Frame card), on the device's last Background.
+- **Name's placeholder** is the name an unnamed Project takes.
+- **Convert image** opens its page on this form's names, Technique and Bead and keeps its own copy, so leaving it doesn't change the form (ConvertImage card).
+- **Pick a starter** opens the gallery as the next Subpanel (StarterGallery card).
+- **The first Project doesn't need the form:** the Homepage's Make your first Project makes one from these presets at once and opens on its Canvas with no panel open, so the Canvas is the first thing seen.

@@ -1,13 +1,16 @@
-# BeadPicker
+# BeadPicker: the one way to choose a Bead (`src/components/project/BeadSection.vue`)
 
-The one way to choose a Bead: in the Layer settings section (LayerSettings card) wherever a layer is set, and in Convert image (ticket 535).
+## Look
 
-- **Collapsed** (the default): the Bead's name (`control`), one line below it in `meta` / `muted` saying what the Bead decides ("Sets size, weight and colors."), and a small `in-box` button "Change" with a chevron on the right. A person who does not care never opens it.
-- **Opened** (the button now reads "Close", chevron up): three steps in a row that wraps on a phone, each a `label` (lowercase, `muted`) over an `in-box` menu button showing the current choice: **Brand**, **Form factor**, **Bead size**. Menus, not native selects (ticket 442); the chosen item has a check.
-- Each step lists only what exists. Picking a Brand narrows the Form factors, picking a Form factor narrows the sizes. A step with one choice takes it. Nothing is picked until a whole Bead is known; until then the later step reads "Choose".
-- **Replace Bead** (a layer's Layer settings, tickets 0670, 0687): when the layer's own copy differs from the catalog's Bead of its id, the size menu lists it first with "(as saved)", chosen, and the catalog's Bead beside it, which a pick replaces it with; the button shows the size alone and its name says "(as saved)".
-- New Project, Starter setup and Convert image offer only the catalog's current Beads.
+Three PanelPicker buttons on one row, **Brand**, **Type** (the Form factor) and **Size**, each showing the current choice and opening its own menu (MenuPanel card). No summary and no Change button. Where there is room for words over them, each has a small label.
 
-**In Layer settings (tickets 0554, 0670; LayerSettings card):** no collapsed summary and no Change button: the row holds the three steps as PanelPicker buttons on one line, Brand, Type (the Form factor) and Size (`[Miyuki ⌄] [Delica ⌄] [11/0 ⌄]`), each opening its own menu; a pick asks the Replace Bead confirmation. A Brand or Type pick that leaves the size without a match picks the nearest size and says so in the confirmation. Since ticket 0671 every place uses this form; the collapsed one above is retired with the Starter setup's old Bead field.
+## Behavior
 
-Hand-written from ticket 535; the Vue component `BeadSection.vue` is the real thing.
+- **Each menu lists only what exists.** A Brand or Type that leaves the size without a match takes the nearest size.
+- **On a layer a pick only asks:** Replace bead? opens (ConfirmDialogs card), and the pickers keep showing the layer's own Bead until it is confirmed. Where nothing is made yet (New Project, a Starter, Convert image) it applies at once.
+- **A Bead saved with other sizes than the catalog's** is listed first in the size menu, marked "(as saved)", with the catalog's Bead beside it. New Project, a Starter and Convert image offer only the catalog's.
+- **Where the Bead can't change,** the three are off with the reason in their Tooltip.
+
+## Accessibility
+
+One named group; each button is named with its step and then its choice.

@@ -219,6 +219,6 @@ defineExpose({ focus })
 }
 
 :root[data-theme='contrast'] .text-field {
-  border-width: 2px;
+  border-width: var(--border-emphasis);
 }
 </style>

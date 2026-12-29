@@ -168,6 +168,6 @@ function onDrop(event: DragEvent, refused: boolean | undefined) {
 }
 
 :root[data-theme='contrast'] .file-button__target {
-  border-width: 2px;
+  border-width: var(--border-emphasis);
 }
 </style>

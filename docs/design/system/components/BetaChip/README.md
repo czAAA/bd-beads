@@ -1,11 +1,20 @@
-# BetaChip
+# BetaChip: a small **Beta** label after the name of a feature still being tested (`src/components/ui/BetaChip.vue`)
 
-A small **Beta** label after the name of a feature that works but is still being tested (ticket 1198). One component (`src/components/ui/BetaChip.vue`) and one registry (`src/domain/betaFeatures.ts`, `BETA_FEATURES`): each place that names a feature in beta reads its flag, so the next release removes the chip by emptying the registry.
+Which features are in beta is one list, `src/domain/betaFeatures.ts`: taking a feature out removes all its chips.
 
-- **Shape:** the word in `meta-tiny`, `accent-2` text and a 1px `accent-2` edge on `accent-2-soft`, `radius-full`, padding 0 6, 6px after the name it follows, never wrapped. Inside a button it sits at the button's end, 6px from the end edge, never under 3px from any edge (in a narrow Export row it squeezes its own padding to 2px and the button's gaps, and the button drops its icon, before the chip could touch the edge). Text-sized, no icon. No new tokens: the second accent already marks the export buttons (ticket 1121).
-- **High contrast:** the same tokens (`accent-2` is 8.4:1 on white there, and the soft fill is white).
-- **Where:** only where a feature is named as an entry point or heading: a Menu row, a button, a card, a title. Never in running prose, a toast, a tour, What's new, the shortcuts help or an exported file.
-- **Opening:** hover (a mouse) or keyboard focus opens a small popover under the chip, above it where there is no room; Enter or Space on the focused chip closes or reopens it; Escape, a press outside or focus leaving closes it. It is a focusable control (`role="button"`, one Tab stop) that keeps its keys to itself. **A click on the chip is the click of what it sits in** (ticket 1306): inside a button or row, it runs that button or row, and the chip opens nothing; only **Send feedback** in the popover is the chip's own, and the popover's clicks never reach the host.
-- **Popover:** the Tooltip's fill, edge, radius and shadow, with a line of text and **Send feedback** (a small `secondary` button) under it. Send feedback opens the Feedback sheet (`general` Report kind) with the message started as the feature's name and "(beta)": "Convert image (beta)", "Convert to beads (beta)", "Custom frame: Kite (beta)", "PNG export (beta)", "PDF export (beta)". Where no Feedback sheet is handed down (a component mounted alone), the popover has the text only.
-- **Copy:** `src/i18n/<locale>/account.ts`. The text never says "free": no promise about price in the UI.
-- **Places:** Convert image (the Menu row, New Project's Convert image button, the Convert image page's drop zone title), Convert to beads (the picture bar beside its button, the popover's heading), Custom frame Starters (an option card of the gallery, the picked Starter's line in its setup), and PNG and PDF while the Project has a Custom frame. Not the strip's Reference image button, a rectangle Starter, nor the File (.openbeads) button.
+## Look
+
+- The word in `meta-tiny`, `accent-2` on `accent-2-soft` with an `accent-2` edge, `radius-full`, just after the name it follows. Text-sized, no icon, never wrapped.
+- **Inside a button** it sits at the button's end, wholly inside the edge. In a narrow row its padding and the button's gaps give way first.
+- **Popover:** the Tooltip's look (Menu card), a line of text and **Send feedback**.
+
+## Behavior
+
+- **Where:** only where a feature is named as an entry point or heading: a button, a card, a title. Never in running prose, a toast, a tour, What's new or an exported file. Not on a rectangle Starter or the Fringe earring, nor on the Project file.
+- **Opens** on hover with a mouse or on keyboard focus. Escape, a press outside or focus leaving closes it.
+- **A click on the chip is the click of what it sits in.** Only Send feedback is the chip's own. It opens the Feedback sheet with the message started as the feature's name and "(beta)" (FeedbackSheet card).
+- **The text never says "free":** no promise about price in the UI.
+
+## Accessibility
+
+`role="button"` with a Tab stop of its own; Enter or Space opens and closes it, and its keys never reach the host.
