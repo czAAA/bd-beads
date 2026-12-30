@@ -116,12 +116,18 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
     expect(beadsOn(gap, 1)[0]!.filter((name) => name !== '2:3' && name !== '3:3')).toEqual(full.filter((name) => name !== '2:3'))
   })
 
-  it('brick stitch: up the first bead, then down and up each next one, away from the row before', () => {
+  const rounded = (points: readonly { x: number; y: number }[]) => points.map(({ x, y }) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100])
+  const corners = (project: Project, pass: number) => rounded(pathAt(project, pass)!.stretches[0]!)
+
+  it('brick stitch: out of the row before, up the first bead, then down under its thread and up each next one', () => {
     const brick = plain('brick', 4, 3)
-    expect(beadsOn(brick, 1)[0]!.filter((name) => name.startsWith('2:'))).toHaveLength(3)
-    const [start, end] = ends(brick, 1)
-    expect(start!.y).toBeGreaterThan(3)
-    expect(end!.y).toBeLessThan(2)
+    expect(new Set(beadsOn(brick, 1)[0]!.filter((name) => name.startsWith('2:')))).toEqual(new Set(['2:0', '2:1', '2:2']))
+    const way = corners(brick, 1)
+    // It starts inside a bead of the row below and leaves over the row.
+    expect(way[0]![1]).toBeGreaterThan(3)
+    expect(way.at(-1)![1]).toBeLessThan(2)
+    // Under each bead it dips below the row's own edge, to the thread of the row before.
+    expect(Math.max(...way.slice(2).map(([, y]) => y!))).toBeCloseTo(3.2)
     // The rows under the widest one grow downward.
     const down = plain('brick', 4, 5, { empty: ({ row, column }) => row > 1 && column > 2 })
     const last = frameRowOrder(down, frameIdIn(down)).count - 1
@@ -129,24 +135,36 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
     expect(to!.y).toBeGreaterThan(from!.y)
   })
 
-  it.each([1, 2, 3])('brick stitch with a Drop of %i: its ladder goes up and down stack by stack and leaves where the work grows', (drop) => {
-    const brick = plain('brick', drop * 2, 4, { drop })
-    const { stretches } = pathAt(brick, 0)!
-    const heights = stretches[0]!.map(({ y }) => Math.round(y * 10) / 10)
-    const [top, bottom] = [Math.min(...heights), Math.max(...heights)]
-    expect(bottom - top).toBeCloseTo(drop + 0.1)
-    expect(heights).toEqual([top, bottom, bottom, top, top, bottom, bottom, top])
-    // A row after it: up the first stack, then four corners a stack.
-    expect(pathAt(brick, 1)!.stretches[0]).toHaveLength(2 + 3 * 4)
-    // Each stack is gone through once up, the later ones down first: a stack's end bead is the same one there and back.
-    expect(beadsOn(brick, 1)[0]!.filter((name) => Number(name.split(':')[0]) < drop)).toHaveLength(drop + 3 * (2 * drop - 1))
+  it('brick stitch: a first bead set in from the row before has the thread up beside it, then down it and up', () => {
+    const [setIn, over] = [plain('brick', 4, 3), plain('brick', 4, 3, { empty: ({ row, column }) => row === 2 && column === 0 })]
+    // The bead under the start's outer half gone, the first bead sticks out and is only gone up.
+    expect(corners(setIn, 2)).toHaveLength(corners(over, 2).length + 4)
+    expect(beadsOn(setIn, 2)[0]!.slice(0, 3)).toEqual(['2:0', '1:0', '2:0'])
+    expect(corners(setIn, 2)[2]![0]).toBeLessThan(corners(setIn, 2)[4]![0]!)
+  })
+
+  it('brick stitch: the ladder starts up, sews the first two beads twice, then each new one with the one before', () => {
+    const order = (columns: number) => beadsOn(plain('brick', 2, columns), 0)[0]!.map((name) => Number(name.split(':')[1]))
+    expect(order(2)).toEqual([0, 1, 0, 1])
+    expect(order(3)).toEqual([0, 1, 0, 1, 2, 1, 2])
+    expect(order(4)).toEqual([0, 1, 0, 1, 2, 1, 2, 3, 2, 3])
+    for (const columns of [2, 3, 4]) {
+      const way = corners(plain('brick', 2, columns), 0)
+      // Up into the first bead, and out over the last one.
+      expect(way[0]![1]).toBeGreaterThan(way[1]![1]!)
+      expect(way.at(-1)![1]).toBeLessThan(way.at(-2)![1]!)
+    }
+  })
+
+  it.each([1, 2, 3])('brick stitch with a Drop of %i: a stack is sewn through as one', (drop) => {
+    const heights = corners(plain('brick', drop * 2, 4, { drop }), 0).map(([, y]) => y!)
+    expect(Math.max(...heights) - Math.min(...heights)).toBeCloseTo(drop + 0.1, 1)
   })
 
   it('turns level beside a stack with an empty position, and holds to the row before under it', () => {
-    const { stretches } = pathAt(plain('brick', 4, 4, { drop: 2, empty: ({ row, column }) => row === 0 && column === 1 }), 1)!
-    const corners = stretches[0]!
-    corners.slice(1).forEach((to, at) => expect(Math.min(Math.abs(to.x - corners[at]!.x), Math.abs(to.y - corners[at]!.y))).toBeCloseTo(0))
-    expect(new Set(corners.map(({ y }) => Math.round(y * 100) / 100))).toEqual(new Set([-0.05, 2.05]))
+    const way = corners(plain('brick', 4, 4, { drop: 2, empty: ({ row, column }) => row === 0 && column === 1 }), 1)
+    way.slice(1).forEach(([x, y], at) => expect(Math.min(Math.abs(x! - way[at]![0]!), Math.abs(y! - way[at]![1]!))).toBeCloseTo(0))
+    expect(Math.min(...way.map(([, y]) => y!))).toBeCloseTo(-0.05)
   })
 
   it.each([1, 2, 3] as const)('goes with a Frame turned by %i quarters', (quarterTurns) => {
