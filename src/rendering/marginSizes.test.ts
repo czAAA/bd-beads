@@ -49,7 +49,7 @@ const MIRROR: Record<string, { token: string } | { css: string } | { none: strin
   'expanded.fixed': { none: 'about what the top line and Row progress take, which the form is chosen by' },
   'expanded.pillGap': { token: 'space-8' },
   'expanded.pillEdge': { token: 'space-4' },
-  'expanded.legendGap': { token: 'space-24' },
+  'expanded.legendGap': { token: 'space-8' },
   'expanded.phone.gutter': { css: '--margin-phone-gutter' },
   'expanded.phone.footSideways': { none: 'about what the foot takes on its side, which the corner buttons’ layout is chosen by' },
   'expanded.phone.numbers.left': { none: 'about what the row numbers take, which the layout is chosen by' },

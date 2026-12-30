@@ -30,10 +30,10 @@ A piece is what is inside one Frame. Open your Project in the [editor](/app/). N
 
 Here the list stays in sight while you weave.
 
-::picture[](beads-expanded-en-{theme}.webp){circle 2@0.6,68.9,98.8,27}
+::picture[](beads-expanded-en-{theme}.webp){circle 2@0.5,71.7,99,23.9}
 
 1. Press :icon[expand-frame] **Expand the Frame**, in the Frame's top left corner.
-2. **Beads needed** is already open: under a wide pattern, beside a long one. Press its heading to fold it or open it again.
+2. **Beads needed** starts folded: under a wide pattern, beside a long one. Press its heading to open it.
 
 ### In the PDF
 

@@ -19,7 +19,7 @@ const props = defineProps<{
   folded?: boolean
   /** On the expanded sheet or the phone's: the Bead is left to the sheet's facts. Always open, unless `foldable`. */
   sheet?: boolean
-  /** On the expanded sheet: its heading folds it, open on a first visit. */
+  /** On the expanded sheet: its heading folds it, folded on a first visit. */
   foldable?: boolean
 }>()
 
@@ -75,7 +75,7 @@ const needed = computed(
 </script>
 
 <template>
-  <PanelSection :id="foldable ? 'sheet:beads' : 'frame:beads'" :label="t.quantities.heading" :summary="total || undefined" :folded="folded" :always-open="sheet && !foldable" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
+  <PanelSection :id="foldable ? 'sheet:beads' : 'frame:beads'" :label="t.quantities.heading" :summary="total || undefined" :folded="folded || foldable" :always-open="sheet && !foldable" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
     <template v-if="$slots.end" #end><slot name="end" /></template>
     <div class="bead-quantities">
