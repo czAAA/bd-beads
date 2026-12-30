@@ -78,6 +78,8 @@ interface TechniqueRules<G extends GeometryRef = GeometryRef> {
   rowSteps: RowSteps
   /** The way the thread goes through one of its rows. */
   rowThread: RowThread
+  /** A row goes on the needle from its other end than the Word chart lists it from. */
+  needleFromChartEnd?: true
   geometry: G
   /** In the order they are offered; one that sets a number of its geometry sets one of this geometry's own. */
   settings: readonly TechniqueSetting<GeometryNumber<G>>[]
@@ -101,6 +103,7 @@ const TECHNIQUE_RULES = {
     startOrientation: 0,
     rowSteps: { first: fromTop, next: onward },
     rowThread: straightAcross,
+    needleFromChartEnd: true,
     geometry: { kind: 'rows', shifted: false, shift: 0, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [],
     wordChart: { marked: false },

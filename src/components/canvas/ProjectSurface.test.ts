@@ -827,8 +827,9 @@ describe('ProjectSurface', () => {
 
     context.calls.length = 0
     await mountSurface(projectOf(20, 10, { beads, rowProgress: progress }))
-    // The outline's two `marker` lines, the case color between them (ticket 1516), over whatever else the overlay strokes.
-    expect(context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)).toHaveLength(2)
+    // The outline's two `marker` lines, the case color between them (ticket 1516), and on loom the line from the row's
+    // number to it, whose needle stands at the other end.
+    expect(context.named('stroke').filter((call) => call.strokeStyle === DEFAULT_THEME.marker)).toHaveLength(3)
   })
 
   describe('moving the canvas', () => {

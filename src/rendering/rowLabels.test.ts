@@ -52,8 +52,8 @@ describe('the numbers on the current row (ticket 1517)', () => {
   it('counts each run on its first bead, none for a single bead or an empty position, light on dark beads', () => {
     const project = projectOf('loom', 'rrrb..ww')
     expect(drawn(project).texts).toEqual([
-      { text: '3', x: 10, y: 30, ink: LETTER_ON_DARK },
-      { text: '2', x: 130, y: 30, ink: LETTER_ON_LIGHT },
+      { text: '3', x: 50, y: 30, ink: LETTER_ON_DARK },
+      { text: '2', x: 150, y: 30, ink: LETTER_ON_LIGHT },
     ])
     expect(saidAt(project, { counts: false })).toEqual([])
     expect(saidAt(project, { rowMarks: false })).toEqual([])
@@ -71,7 +71,7 @@ describe('the numbers on the current row (ticket 1517)', () => {
   })
 
   it('is one label with the Letter, the run\'s other beads saying nothing', () => {
-    expect(saidAt(projectOf('loom', 'rrrb..ww'), { letters: LETTERS })).toEqual([['3A', 10], ['B', 70], ['2C', 130]])
+    expect(saidAt(projectOf('loom', 'rrrb..ww'), { letters: LETTERS })).toEqual([['3A', 50], ['B', 70], ['2C', 150]])
   })
 
   it('has none under 14px a bead, where each bead has its Letter as before', () => {
@@ -83,8 +83,8 @@ describe('the numbers on the current row (ticket 1517)', () => {
 
   it('gives way to the bead under the pointer, and to Replace color, which shows the Letters', () => {
     const project = projectOf('loom', 'rrrbb')
-    const preview = { cells: [{ row: 1, column: 0, layer: frameIdIn(project) }], color: COLORS.w! }
-    expect(saidAt(project, { preview })).toEqual([['2', 70]])
+    const preview = { cells: [{ row: 1, column: 4, layer: frameIdIn(project) }], color: COLORS.w! }
+    expect(saidAt(project, { preview })).toEqual([['3', 50]])
     expect(saidAt(project, { letters: LETTERS, replaceLook: { beads: new Map(), dims: true } }).map(([text]) => text)).toEqual(['A', 'A', 'A', 'B', 'B'])
   })
 
@@ -101,7 +101,7 @@ describe('the row\'s beads numbered in the order they are picked up (ticket 1518
 
   it('says each bead\'s number from 1, none for an empty position, in place of the Letters', () => {
     const project = projectOf('loom', 'rrb..ww')
-    expect(saidAt(project, { ...order, letters: LETTERS })).toEqual([['1', 10], ['2', 30], ['3', 50], ['4', 110], ['5', 130]])
+    expect(saidAt(project, { ...order, letters: LETTERS })).toEqual([['5', 10], ['4', 30], ['3', 50], ['2', 110], ['1', 130]])
     expect(saidAt(project, { ...order, rowMarks: false })).toEqual([])
   })
 
@@ -132,15 +132,15 @@ describe('the row\'s beads numbered in the order they are picked up (ticket 1518
 
   it('has none under 16px a bead, the counts and Letters back as without it', () => {
     const project = projectOf('loom', 'rrrb')
-    expect(saidAt(project, { order: true, zoom: 0.8 }).map(([text]) => text)).toEqual(['1', '2', '3', '4', '3'])
+    expect(saidAt(project, { order: true, zoom: 0.8 }).map(([text]) => text)).toEqual(['4', '3', '2', '1', '3'])
     expect(saidAt(project, { order: true, zoom: 0.79 }).map(([text]) => text)).toEqual(['3'])
     expect(saidAt(project, { ...order, zoom: 0.79, letters: LETTERS }).map(([text]) => text)).toEqual(['A', 'A', 'A', 'B'])
   })
 
   it('moves each count to a tab over the bead its group starts with, in that bead\'s color, none for a bead alone', () => {
     const { texts, tabs } = drawn(projectOf('loom', 'rrrb..ww'), { order: true, letters: LETTERS })
-    expect(texts.slice(0, 6).map(({ text }) => text)).toEqual(['1', '2', '3', '4', '5', '6'])
-    expect(tabs.map(({ x, color }) => [x, color])).toEqual([[10, COLORS.r], [130, COLORS.w]])
+    expect(texts.slice(0, 6).map(({ text }) => text)).toEqual(['6', '5', '4', '3', '2', '1'])
+    expect(tabs.map(({ x, color }) => [x, color])).toEqual([[50, COLORS.r], [150, COLORS.w]])
     expect(texts.slice(6).map(({ text }) => text)).toEqual(['3A', '2C'])
     // The row's beads are from 20 to 40 down, their numbers in the middle of them.
     for (const { y, height } of tabs) {

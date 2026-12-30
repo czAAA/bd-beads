@@ -260,7 +260,7 @@ describe('the end the row starts at (ticket 1512)', () => {
   it('is written for a screen reader after the counter, and not on the Homepage cuff', () => {
     const blank = makeProject()
     const painted = withLayers(blank, { frame: { ...frameOf(blank)!, beads: { 0: { 0: '#e63746', 1: '#e63746' } } } })
-    expect(strip(painted).get(id('start')).text()).toBe(ru.rowProgress.startsAt.left)
+    expect(strip(painted).get(id('start')).text()).toBe(ru.rowProgress.startsAt.right)
     expect(strip(painted, { form: 'woven' }).find(id('start')).exists()).toBe(false)
   })
 })

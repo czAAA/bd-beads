@@ -8,7 +8,7 @@ import { frameAngleOf } from './table'
 
 export interface PassStart {
   pass: number
-  /** The first bead the Word chart lists for it, from the same Row order: an empty position is not one. */
+  /** The first bead on the needle (`pickUpOf`): an empty position is not one. */
   position: GridPosition
   kind: PickUp['kind']
   /** A grid's row is picked up along the Frame's own columns, on (1) or back (-1). */
@@ -32,9 +32,10 @@ export function passStartOf(project: Layered, ref: FrameRef): PassStart | undefi
   const next = pickUp.stitches ? beads.find(({ row, column }) => row === position.row && column !== position.column) : second
   const start = { pass, position, beads, kind }
   // A Custom frame's pass goes to its next bead; one of a single bead keeps the way its row is worked.
-  if (!order.stepOf) return { ...start, along: order.backwardOf?.(pass) ? -1 : 1 }
+  const along = (order.backwardOf?.(pass) ?? false) !== (pickUp.fromChartEnd === true) ? -1 : 1
+  if (!order.stepOf) return { ...start, along }
   if (next) return { ...start, next }
-  return order.backwardOf?.(pass) ? { ...start, along: -1 } : start
+  return along === -1 ? { ...start, along } : start
 }
 
 export type StartSide = 'left' | 'top' | 'right' | 'bottom'

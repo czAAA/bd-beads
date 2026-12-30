@@ -1,7 +1,9 @@
 import { colorAt } from './canvas'
 import type { FrameRef, GridPosition } from './grid'
 import { beadsOfLayer, frameById, type Layered } from './layerRecord'
+import { frameWeave } from './layerWeave'
 import { frameRowOrder, rowProgressOf } from './rowProgress'
+import { describeWeave } from './weave'
 
 /** Beads of one color picked up one after another, the first of them first; a null color is empty positions. */
 interface ColorGroup {
@@ -12,8 +14,11 @@ interface ColorGroup {
 export interface PickUp {
   pass: number
   kind: 'row' | 'round' | 'strand' | 'loop'
-  /** As the Word chart lists the pass, empty positions too. A Star's round has a face bead twice, once for each side. */
+  /** In the order they go on the needle, empty positions too: as the Word chart lists the pass, but a loom row from its
+   * other end. A Star's round has a face bead twice, once for each side. */
   positions: readonly GridPosition[]
+  /** `positions` runs from the other end than the Word chart's line. */
+  fromChartEnd?: boolean
   groups: readonly ColorGroup[]
   /** On a brick stitch Drop's block alone: the painted beads each stitch picks up. */
   stitches?: readonly (readonly GridPosition[])[]
@@ -31,13 +36,14 @@ export function pickUpOf(project: Layered, ref: FrameRef): PickUp | undefined {
   const listed = order.wordsOf?.(pass) ?? order.positionsOf(pass)
   // A brick Drop's block is picked up stack by stack, not row by row.
   const stacks = order.stacksOf?.(pass, listed)
-  const positions = stacks?.flat() ?? listed
+  const fromChartEnd = kind === 'row' && describeWeave(frameWeave(project, ref)).needleFromChartEnd === true
+  const positions = stacks?.flat() ?? (fromChartEnd ? [...listed].reverse() : listed)
   const groups = runsBy(positions, colorOf).map((run) => ({ color: colorOf(run[0]!), positions: run }))
-  if (!stacks) return { pass, kind, positions, groups }
+  if (!stacks) return { pass, kind, positions, fromChartEnd, groups }
   const strung = stacks.map((stack) => stack.filter((position) => colorOf(position) !== null)).filter((stack) => stack.length > 0)
   // A row starts with two stacks in one stitch, but the ladder.
   const stitches = order.isLadder?.(pass) || strung.length < 2 ? strung : [strung.slice(0, 2).flat(), ...strung.slice(2)]
-  return { pass, kind, positions, groups, stitches }
+  return { pass, kind, positions, fromChartEnd, groups, stitches }
 }
 
 /** Cut where what `of` says changes. */
