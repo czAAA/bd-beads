@@ -47,11 +47,19 @@ describe('the needle running through the current row (ticket 1519)', () => {
     expect(needleOnThread(line, 1, 1).along.x).toBeCloseTo(-1)
   })
 
-  it('stops on loom with the needle\'s point at the first bead\'s own edge, clear of the button beside it', () => {
+  it('goes once across on loom, the needle leaving past the row\'s far end', () => {
     const { surface, ref, line } = lineOf(painted('loom', 3, 6))
     const { tip, along } = needleOnThread(line, 1, 1)
-    expect(along.x).toBeCloseTo(-1)
-    expect(tip.x).toBeCloseTo(surface.beadToPoint({ row: 1, column: 0 }, ref).x - 10)
+    expect(along.x).toBeCloseTo(1)
+    expect(tip.x).toBeGreaterThan(surface.beadToPoint({ row: 1, column: 5 }, ref).x + 10)
+  })
+
+  it('stops with the needle\'s point at the way\'s end where the thread ends within the beads', () => {
+    const project = painted('loom', 3, 6)
+    const { surface, ref } = lineOf(project)
+    const path = threadPathOf(project, ref)!
+    const line = threadLine(project, ref, surface, { ...path, endsWithin: true }, 1)
+    expect(needleOnThread(line, 1, 1).tip.x).toBeCloseTo(line.stretches[0]!.at(-1)!.x)
   })
 
   it('draws the thread only as far as the needle has gone, in the thread\'s color over a case', () => {

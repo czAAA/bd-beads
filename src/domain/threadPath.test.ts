@@ -72,15 +72,14 @@ const ends = (project: Project, pass: number) => {
 }
 
 describe('the way the thread goes through the current row (ticket 1519)', () => {
-  it('loom: across and back through the same beads, the needle ending in the first', () => {
+  it('loom: once across the row, in at one side and out past the other', () => {
     const loom = plain('loom', 3, 4)
-    expect(beadsOn(loom, 1)).toEqual([['1:0', '1:1', '1:2', '1:3', '1:2', '1:1', '1:0']])
-    expect(pathAt(loom, 1)!.endsWithin).toBe(true)
+    expect(beadsOn(loom, 1)).toEqual([['1:0', '1:1', '1:2', '1:3']])
+    expect(pathAt(loom, 1)!.endsWithin).toBeUndefined()
     const [start, end] = ends(loom, 1)
     expect(start!.x).toBeLessThan(0)
-    expect(end!.x).toBe(0)
-    // Out on the woven side, back on the side the work grows to.
-    expect(end!.y).toBeGreaterThan(start!.y)
+    expect(end!.x).toBeGreaterThan(3)
+    expect(end!.y).toBe(start!.y)
   })
 
   it('peyote: each new bead, then the one of the row before between it and the next, out at the edge', () => {
@@ -153,7 +152,7 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
   it.each([1, 2, 3] as const)('goes with a Frame turned by %i quarters', (quarterTurns) => {
     for (const technique of ['peyote', 'brick'] as const) expect(beadsOn(plain(technique, 4, 6, { quarterTurns }), 1)).toEqual(beadsOn(plain(technique, 4, 6), 1))
     // A loom row is picked up as the picture reads it.
-    const loom = ['1:0', '1:1', '1:2', '1:3', '1:2', '1:1', '1:0']
+    const loom = ['1:0', '1:1', '1:2', '1:3']
     expect(beadsOn(plain('loom', 3, 4, { quarterTurns }), 1)).toEqual([quarterTurns === 1 ? loom : loom.map((name) => `1:${3 - Number(name.slice(2))}`)])
   })
 
