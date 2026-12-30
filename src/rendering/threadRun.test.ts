@@ -50,8 +50,8 @@ describe('the needle running through the current row (ticket 1519)', () => {
   it('goes once across on loom, the needle leaving past the row\'s far end', () => {
     const { surface, ref, line } = lineOf(painted('loom', 3, 6))
     const { tip, along } = needleOnThread(line, 1, 1)
-    expect(along.x).toBeCloseTo(1)
-    expect(tip.x).toBeGreaterThan(surface.beadToPoint({ row: 1, column: 5 }, ref).x + 10)
+    expect(along.x).toBeCloseTo(-1)
+    expect(tip.x).toBeLessThan(surface.beadToPoint({ row: 1, column: 0 }, ref).x - 10)
   })
 
   it('stops with the needle\'s point at the way\'s end where the thread ends within the beads', () => {
@@ -69,10 +69,10 @@ describe('the needle running through the current row (ticket 1519)', () => {
       drawThread(context.context as never, line, share, 1, DARK_THEME)
       const strokes = context.named('stroke').map(({ strokeStyle }) => strokeStyle)
       const xs = context.named('lineTo').filter(({ strokeStyle }) => strokeStyle === DARK_THEME.thread).map(({ args }) => args[0] as number)
-      return { strokes: strokes.slice(0, 2), reach: Math.max(...xs) }
+      return { strokes: strokes.slice(0, 2), reach: Math.min(...xs) }
     }
     expect(drawn(0.25).strokes).toEqual([DARK_THEME.markerCase, DARK_THEME.thread])
     expect(drawn(0.25).reach).toBeCloseTo(threadHead(line, 0.25).x)
-    expect(drawn(1).reach).toBeGreaterThan(drawn(0.25).reach + 40)
+    expect(drawn(1).reach).toBeLessThan(drawn(0.25).reach - 40)
   })
 })

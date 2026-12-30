@@ -66,10 +66,10 @@ How every control answers the pointer, the finger and the keyboard, and how thin
 ### Show the thread
 
 - **A press on the needle** runs it through the current row once at a steady speed, drawing the thread behind it: `drawing-thread` with a dark case. It never starts by itself.
-- **The way it goes** is the way the row is threaded, in the Word chart's order:
+- **The way it goes** is the way the row is threaded, in the Word chart's order (loom goes from the other end):
   - **Peyote:** through each new bead, then through the bead of the row before that sits between, and out at the edge. An odd count's hanging bead gets a small loop back through it. A round goes the same way, over its corners, and ends up through its first bead again. A Kite's row goes so along each wing.
   - **Brick stitch,** and an earring's rows: up the first stack, down the second, then down, round and up again for each stack. The ladder goes up and down in turn.
-  - **Loom:** once across through the row's beads and out past the last. The pass back under the warps is not shown.
+  - **Loom:** once across through the row's beads, in at the right and out past the left. The pass back under the warps is not shown.
   - **Fringe:** a strand goes down through its beads, round the last and back up; a loop goes straight through.
   - **A Star** shows only what is on its face: the thread goes behind at the end of an arm and comes up again.
 - **When it is through it stays.** From the moment the needle leaves, a round button stands in its place: **Clear the thread**. That, Escape (before it leaves an expanded Frame) or any change of the row puts the row back, mid-run too. Focus stays on the button in that place.

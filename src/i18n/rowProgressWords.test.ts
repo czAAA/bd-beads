@@ -45,13 +45,13 @@ describe('the row\'s beads, said after a move (ticket 1517)', () => {
     return withLayers(loom, { frame: { ...frameOf(loom)!, beads: { 0: line, 2: line } }, paletteLetters: { [RED]: 'A', [BLUE]: 'B' } })
   })()
 
-  it('says how the row goes on the needle, as the Word chart writes it, empty positions too', () => {
-    expect(rowProgressAnnouncement(words, project)).toBe('Row 1 of 3. Starts at the left. 3 A, 1 B, 1 empty, 2 A')
+  it('says how the row goes on the needle, a loom row from the right, empty positions too', () => {
+    expect(rowProgressAnnouncement(words, project)).toBe('Row 1 of 3. Starts at the right. 2 A, 1 empty, 1 B, 3 A')
   })
 
   it('says nothing of them for a row with no bead, with Color counts off or where no needle is drawn', () => {
     expect(rowProgressAnnouncement(words, atRow(project, 1))).toBe('Row 2 of 3')
-    expect(rowProgressAnnouncement(words, withColorCounts(project, frameIdIn(project), false))).toBe('Row 1 of 3. Starts at the left')
+    expect(rowProgressAnnouncement(words, withColorCounts(project, frameIdIn(project), false))).toBe('Row 1 of 3. Starts at the right')
     expect(announcement(words, project, frameIdIn(project), false)).toBe('Row 1 of 3')
   })
 })

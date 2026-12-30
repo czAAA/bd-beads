@@ -37,11 +37,11 @@ describe('the needle at the current row (ticket 1512)', () => {
   it('points at the first bead from outside the row, 2px off its rim, and is 32px long', () => {
     const project = painted('loom', 4, 6)
     const { surface, ref, layout } = viewOf(project)
-    const first = surface.beadToPoint({ row: 0, column: 0 }, ref)
+    const first = surface.beadToPoint({ row: 0, column: 5 }, ref)
 
     // Half the 20px bead, the 1px it is raised by, the 4.1px its rim reaches past that and the 2px off.
-    expect(layout.needle).toEqual({ tip: { x: first.x - 17.1, y: first.y }, along: { x: 1, y: 0 }, scale: 1 })
-    expect(needleEnd(layout.needle!)).toEqual({ x: first.x - 49.1, y: first.y })
+    expect(layout.needle).toEqual({ tip: { x: first.x + 17.1, y: first.y }, along: { x: -1, y: 0 }, scale: 1 })
+    expect(needleEnd(layout.needle!)).toEqual({ x: first.x + 49.1, y: first.y })
   })
 
   it('stands the row numbers 42.1px off the Frame, clear of it, with a line from the current one up to it', () => {
@@ -52,8 +52,9 @@ describe('the needle at the current row (ticket 1512)', () => {
     // The widest number's right edge; a narrower one is centred on the same line.
     expect(Math.max(...rowNumbers(layout).map((label) => label.x + label.width / 2))).toBeCloseTo(beadsLeft - 42.1)
     expect(covered(layout)).toEqual([])
-    // The needle stands right beside its number, so no line fits between them.
-    expect(layout.numberLines).toEqual([])
+    // Loom's needle stands past the row's right end, so the line from its number reaches the row itself.
+    expect(layout.numberLines).toHaveLength(1)
+    expect(layout.numberLines[0]!.to).toBeCloseTo(beadsLeft - 6.1)
   })
 
   it('comes from the other side on peyote\'s next row, whose line from the number then reaches the row itself', () => {
@@ -83,16 +84,14 @@ describe('the needle at the current row (ticket 1512)', () => {
     expect(rowNumbers(done!).map((label) => label.x)).toEqual(rowNumbers(first!).map((label) => label.x))
   })
 
-  it('comes from above on a Frame lying sideways, shorter, the numbers staying put but the current one past it, with no line', () => {
+  it('comes from below on a Frame lying sideways, shorter, its numbers above staying put, with no line', () => {
     const project = painted('loom', 4, 6, { quarterTurns: 1 })
     const [sideways, hidden] = [project, painted('loom', 4, 6, { quarterTurns: 1, rowMarks: false })].map((each) => viewOf(each, { sheetScale: 1 }).layout)
-    const current = rowNumbers(sideways!).find((label) => label.text === '1')!
 
-    expect(sideways!.needle).toMatchObject({ along: { x: 0, y: 1 }, scale: 0.53 })
+    expect(sideways!.needle).toMatchObject({ along: { x: 0, y: -1 }, scale: 0.53 })
     expect(covered(sideways!)).toEqual([])
     expect(sideways!.numberLines).toEqual([])
-    expect(current.y + current.height / 2).toBeLessThan(needleEnd(sideways!.needle!).y)
-    const others = (layout: RulerLayout) => rowNumbers(layout).filter((label) => label.text !== '1').map((label) => label.y)
+    const others = (layout: RulerLayout) => rowNumbers(layout).map((label) => label.y)
     expect(others(sideways!)).toEqual(others(hidden!))
   })
 

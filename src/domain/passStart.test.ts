@@ -43,9 +43,9 @@ function shaped(shape: FrameShapeId, custom: ({ size: number } | { settings: Fra
 }
 
 /** Of every pass: the bead `passStartOf` names beside the first the Word chart writes for that line. */
-function againstTheChart(project: Project): { named: (string | undefined)[]; written: (string | undefined)[] } {
+function againstTheChart(project: Project, run = 0): { named: (string | undefined)[]; written: (string | undefined)[] } {
   const ref = frameIdIn(project)
-  const written = wordChartOf(project, ref)!.rows.map((row) => row.runs[0]?.letter)
+  const written = wordChartOf(project, ref)!.rows.map((row) => row.runs.at(run)?.letter)
   const named = written.map((_, pass) => {
     const start = passStartOf(moveToRow(project, pass, ref), ref)
     return start && `${start.position.row}:${start.position.column}`
@@ -66,7 +66,8 @@ describe('where the current row starts (ticket 1512)', () => {
         }
       }
     }
-    const loom = againstTheChart(plain('loom', 4, 5, { angle }))
+    // Loom's needle starts where the chart's line ends.
+    const loom = againstTheChart(plain('loom', 4, 5, { angle }), -1)
     expect(loom.named).toEqual(loom.written)
   })
 
@@ -88,7 +89,7 @@ describe('where the current row starts (ticket 1512)', () => {
   it('is the first bead painted, past the empty positions the row begins with', () => {
     const project = plain('loom', 1, 5, {}, [{ row: 0, column: 0 }, { row: 0, column: 4 }])
     const gapped = withLayers(project, { frame: { ...frameOf(project)!, rowStart: { row: 0, fromLast: false, backward: false, whole: true }, beads: { 0: { 2: '#000001', 4: '#000002' } } } })
-    expect(passStartOf(gapped, frameIdIn(gapped))!.position).toEqual({ row: 0, column: 2 })
+    expect(passStartOf(gapped, frameIdIn(gapped))!.position).toEqual({ row: 0, column: 4 })
   })
 
   it('is none on a Frame with no beads, nor once every row is done', () => {
@@ -104,7 +105,7 @@ describe('where the current row starts (ticket 1512)', () => {
 
   it('is heard as an end of the row, turned as the Frame lies on the Table', () => {
     const loom = plain('loom', 3, 3)
-    expect([0, 90, 180, 270].map((angle) => side(turnTableTo(loom, angle)))).toEqual(['left', 'top', 'right', 'bottom'])
+    expect([0, 90, 180, 270].map((angle) => side(turnTableTo(loom, angle)))).toEqual(['right', 'bottom', 'left', 'top'])
   })
 
   it('is the top on a new peyote Frame, whose rows run down, and goes round with Rotate Frame', () => {

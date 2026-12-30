@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-30",
+  "kind": "changed",
+  "line": {
+    "en": "On loom, the needle now starts the current row from the right, and the color counts and bead order count from there",
+    "be": "На станку іголка цяпер пачынае бягучы рад справа, і лічбы колераў і парадак пацерак лічацца адтуль жа",
+    "es": "En telar, la aguja ahora empieza la fila actual por la derecha, y los recuentos de color y el orden de las cuentas se cuentan desde ahí",
+    "pl": "Na krośnie igła zaczyna teraz bieżący rząd od prawej, a liczby kolorów i kolejność koralików są liczone od tej strony",
+    "ru": "На станке игла теперь начинает текущий ряд справа, и счётчики цветов и порядок бисерин считаются оттуда же",
+    "uk": "На верстаті голка тепер починає поточний ряд справа, і лічильники кольорів та порядок бісерин рахуються звідти ж",
+    "zh": "在织机上，针现在从右端开始当前行，颜色计数和串珠顺序也从右端算起"
+  }
+}

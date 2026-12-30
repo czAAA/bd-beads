@@ -63,14 +63,14 @@ describe('how the current row goes on the needle (ticket 1516)', () => {
     ['a Triangle', shaped('triangle', { size: 4 })],
     ['a Star', shaped('star', { size: 4 })],
     ['a Kite', shaped('kite', { size: 7 })],
-  ])('groups its colors as the Word chart writes them: %s', (_name, project) => {
+  ])('groups its colors as the Word chart writes them, a loom row from its other end: %s', (name, project) => {
     const written = wordChartOf(project, frameIdIn(project))!.rows
     const { count, stepOf } = frameRowOrder(project, frameIdIn(project))
     const passes = Array.from({ length: count }, (_, pass) => pass).filter((pass) => stepOf?.(pass)?.kind !== 'join')
     expect(passes.length).toBeGreaterThan(2)
     for (const pass of passes) {
       const { groups, positions } = at(project, pass)!
-      expect(groups.map(({ color, positions: beads }) => ({ count: beads.length, letter: color === null ? undefined : LETTERS[color] })), `pass ${pass}`).toEqual(written[pass]!.runs)
+      expect(groups.map(({ color, positions: beads }) => ({ count: beads.length, letter: color === null ? undefined : LETTERS[color] })), `pass ${pass}`).toEqual(name === 'loom' ? [...written[pass]!.runs].reverse() : written[pass]!.runs)
       expect(groups.flatMap(({ positions: beads }) => beads)).toEqual(positions)
     }
   })
