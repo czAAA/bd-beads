@@ -119,7 +119,8 @@ const paperCut = computed(() => {
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${left}px ${y}, ${x} ${y}, ${x} ${top}px, ${left}px ${top}px)`
 })
 
-/** Beads needed: 24px under a wide Frame and its pill, one column beside a long one, along the foot when narrow. */
+/** Beads needed: at the foot under a wide Frame, growing up as far as its pill; one column beside a long one; along
+ * the foot when narrow. */
 const beadsPlace = computed(() => {
   const { top, bottom, legend, pill } = parts.value
   const { pillGap, legendGap } = MARGIN_PX.expanded
@@ -136,7 +137,8 @@ const beadsPlace = computed(() => {
   if (form.value === 'stacked') return { ...sides, height: `${legend}px` }
   const window = props.window ?? NO_INSETS
   const frameEnd = box ? Math.min(height - window.bottom, Math.max(window.top, box.top + box.height)) : height - window.bottom
-  return { ...sides, top: `${Math.min(frameEnd + under('bottom') + legendGap, height - bottom - legend)}px` }
+  const most = Math.max(legend, height - bottom - frameEnd - under('bottom') - legendGap)
+  return { ...sides, maxHeight: `calc(${most}px + var(--replace-cover, 0px))` }
 })
 
 watch(
@@ -298,7 +300,7 @@ onBeforeUnmount(() => {
 }
 
 /* Up by what the Replace color strip covers, so the table keeps its height over it. */
-.margin-expanded:not(.margin-expanded--long) .margin-expanded__beads {
+.margin-expanded--stacked .margin-expanded__beads {
   margin-top: calc(-1 * var(--replace-cover, 0px));
 }
 

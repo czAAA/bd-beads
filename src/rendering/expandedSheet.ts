@@ -61,22 +61,16 @@ export function expandedForm(frame: Size, area: Size): ExpandedForm {
   return area.width < BESIDE_PX ? 'stacked' : 'long'
 }
 
-/** The window the Frame's rows are seen in. The Frame stands in the middle, up and down under a wide one and across a
- * long one, its numbers' room (`sides`) counted; a wide one stands higher where the middle leaves less of the
- * sheet's height than its own at the reading size (`heights`). */
-export function expandedWindow(form: ExpandedForm, parts: ExpandedParts, sides: Insets, heights?: { sheet: number; frame: number }): Insets {
+/** The window the Frame's rows are seen in, its numbers' room (`sides`) counted. A wide Frame has all the height
+ * between the top line and Beads needed; a long one stands in the middle across. */
+export function expandedWindow(form: ExpandedForm, parts: ExpandedParts, sides: Insets): Insets {
   const { pillGap, pillEdge, legendGap } = MARGIN_PX.expanded
   const pill = (side: PillPosition) => (parts.position === side ? parts.pill + pillGap + pillEdge : 0)
   const need: Insets = { top: sides.top + pill('top'), right: sides.right + pill('right'), bottom: sides.bottom + pill('bottom'), left: sides.left + pill('left') }
   if (form === 'long') need.right += parts.legend
   if (form === 'stacked') need.bottom += parts.legend
-  if (form === 'wide') {
-    need.bottom += legendGap + parts.legend
-    const even = Math.max(need.top, need.bottom)
-    const spare = heights ? heights.sheet - parts.top - parts.bottom - even - heights.frame : even
-    need.top = Math.max(need.top, Math.min(even, spare))
-    need.bottom = even
-  } else need.left = need.right = Math.max(need.left, need.right)
+  if (form === 'wide') need.bottom += legendGap + parts.legend
+  else need.left = need.right = Math.max(need.left, need.right)
   return { top: parts.top + need.top - sides.top, right: need.right - sides.right, bottom: parts.bottom + need.bottom - sides.bottom, left: need.left - sides.left }
 }
 
