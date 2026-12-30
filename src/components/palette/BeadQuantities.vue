@@ -75,7 +75,7 @@ const needed = computed(
 </script>
 
 <template>
-  <PanelSection :id="foldable ? 'sheet:beads' : 'frame:beads'" :label="t.quantities.heading" :summary="total || undefined" :folded="folded" :always-open="sheet && !foldable" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
+  <PanelSection :id="foldable ? 'sheet:beads' : 'frame:beads'" :label="t.quantities.heading" :summary="total || undefined" :folded="folded || foldable" :always-open="sheet && !foldable" :class="{ 'bead-quantities__section--sheet': sheet }" data-testid="bead-quantities">
     <template v-if="quantities.length > 0" #summary><span data-testid="quantity-total">{{ total }}</span></template>
     <template v-if="$slots.end" #end><slot name="end" /></template>
     <div class="bead-quantities">

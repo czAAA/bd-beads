@@ -120,25 +120,27 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect(actionCalls(wrapper, 'setBeadOrder')).toEqual([[true]])
   })
 
-  it('folds Beads needed from its heading, the total and the switches staying, and keeps it folded (ticket 1547)', async () => {
+  it('has Beads needed folded until its heading opens it, the total and the switches showing, and keeps it open (ticket 1549)', async () => {
     const wrapper = laid('wide')
     const heading = () => wrapper.get('[data-testid="bead-quantities"] button[aria-expanded]')
-    await heading().trigger('click')
     expect(heading().attributes('aria-expanded')).toBe('false')
     expect(has(wrapper, 'beads-table-total')).toBe(false)
     expect(has(wrapper, 'quantity-total')).toBe(true)
     expect(has(wrapper, 'margin-letters')).toBe(true)
+    await heading().trigger('click')
+    expect(has(wrapper, 'beads-table-total')).toBe(true)
     wrapper.unmount()
 
     const again = laid('wide')
-    expect(has(again, 'beads-table-total')).toBe(false)
-    await again.get('[data-testid="bead-quantities"] button[aria-expanded]').trigger('click')
     expect(has(again, 'beads-table-total')).toBe(true)
   })
 
-  it('gives each color a row with Replace, whatever the sheet\'s form (tickets 1471, 1505)', () => {
+  it('gives each color a row with Replace, whatever the sheet\'s form (tickets 1471, 1505)', async () => {
     for (const form of ['long', 'wide'] as const) {
       const wrapper = laid(form)
+      // Opened once, it stays open for the next form.
+      const heading = wrapper.get('[data-testid="bead-quantities"] button[aria-expanded]')
+      if (heading.attributes('aria-expanded') === 'false') await heading.trigger('click')
       expect(wrapper.classes()).toContain(`margin-expanded--${form}`)
       expect(wrapper.findAll('[data-testid="color-used-replace"]'), form).toHaveLength(1)
       expect(wrapper.get('[data-testid="beads-table-total"]').text(), form).toContain('Total · 1 color')
