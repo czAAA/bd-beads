@@ -59,18 +59,15 @@ function rowAxes(bead: LaidBead) {
   }
 }
 
-/** Loom: across under the warps with the row's beads on, then back through them over the warps, its needle ending in
- * the first bead. */
-export const thereAndBack: RowThread = ({ stacks, grows }) => {
+/** Loom: once across through the row's beads, in at its first and out past its last. */
+export const straightAcross: RowThread = ({ stacks }) => {
   const beads = stacks.flat().filter(({ painted }) => painted)
   const { named, laid } = rowAxes(beads[0]!)
-  const { width, height } = beads[0]!
+  const { width } = beads[0]!
   const [first, last] = [named(beads[0]!), named(beads.at(-1)!)]
   const way = Math.sign(last.x - first.x) || 1
-  const off = (Math.sign(named(grows).y) || 1) * height * APART
-  const [start, turn] = [first.x - way * (width / 2 + OUT), last.x + way * (width / 2 + OUT)]
-  const corners = [{ x: start, y: first.y - off }, { x: turn, y: first.y - off }, { x: turn, y: first.y + off }, { x: first.x - (way * width) / 2, y: first.y + off }]
-  return { stretches: [corners.map(laid)], endsWithin: true }
+  const [start, end] = [first.x - way * (width / 2 + OUT), last.x + way * (width / 2 + OUT)]
+  return { stretches: [[{ x: start, y: first.y }, { x: end, y: first.y }].map(laid)] }
 }
 
 /** Past a stack's end, where the thread turns. */

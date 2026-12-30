@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-30",
+  "kind": "changed",
+  "line": {
+    "en": "Show the thread on loom goes once across the row and no longer comes back",
+    "be": "«Паказаць нітку» на станку праходзіць праз рад адзін раз і больш не вяртаецца",
+    "es": "«Mostrar el hilo» en telar cruza la fila una sola vez y ya no vuelve",
+    "pl": "„Pokaż nić” na krośnie przechodzi przez rząd raz i już nie wraca",
+    "ru": "«Показать нить» на станке проходит по ряду один раз и больше не возвращается",
+    "uk": "«Показати нитку» на верстаті проходить рядом один раз і більше не повертається",
+    "zh": "织机上的“显示走线”只沿这一行走一次，不再折回"
+  }
+}

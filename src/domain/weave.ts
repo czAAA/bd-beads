@@ -4,7 +4,7 @@ import type { GridPosition } from './grid'
 import { columnsGeometry } from './columnsGeometry'
 import { rowsGeometry } from './rowsGeometry'
 import { fromBottom, fromTop, fromWidest, onward, type RowSteps } from './rowSteps'
-import { downAndUp, thereAndBack, throughRowBefore, type RowThread } from './rowThread'
+import { downAndUp, straightAcross, throughRowBefore, type RowThread } from './rowThread'
 import { settingValue, type SettingSpec } from './settingSpec'
 import type { CellCenter, GeometryNumber, GeometryRef, GeometryStrategy, WeaveGeometry } from './weaveGeometry'
 
@@ -100,7 +100,7 @@ const TECHNIQUE_RULES = {
     threadDirection: 'leftToRight',
     startOrientation: 0,
     rowSteps: { first: fromTop, next: onward },
-    rowThread: thereAndBack,
+    rowThread: straightAcross,
     geometry: { kind: 'rows', shifted: false, shift: 0, cellAspect: 1, roundness: 0, passes: 'one', block: ONE_LINE_BLOCK },
     settings: [],
     wordChart: { marked: false },
