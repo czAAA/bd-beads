@@ -41,7 +41,8 @@ export function threadPathOf(project: Layered, ref: FrameRef): ThreadPath | unde
   const beside = ladder ? pass + 1 : pass - 1
   const other = (order.stepOf?.(beside)?.kind ?? 'row') === 'row' ? order.positionsOf(beside).map(laid) : []
   const grows = other.length > 0 ? between(ladder ? beads : other, ladder ? other : beads) : { x: Math.sin(first.angle), y: -Math.cos(first.angle) }
-  const row: RowBeads = { stacks, before, ladder, grows }
+  const foundation = order.positionsOf(0).map(laid).filter((bead) => bead.painted)
+  const row: RowBeads = { stacks, before, first: foundation, ladder, grows }
   return { ...describeWeave(frameWeave(project, ref)).rowThread(row), from }
 }
 
