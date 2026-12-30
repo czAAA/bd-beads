@@ -19,7 +19,7 @@ const props = defineProps<{
   folded?: boolean
   /** On the expanded sheet or the phone's: the Bead is left to the sheet's facts. Always open, unless `foldable`. */
   sheet?: boolean
-  /** On the expanded sheet: its heading folds it, open on a first visit. */
+  /** On the expanded sheet: its heading folds it, folded on a first visit. */
   foldable?: boolean
 }>()
 

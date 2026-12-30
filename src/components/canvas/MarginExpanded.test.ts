@@ -46,6 +46,15 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     vi.unstubAllGlobals()
   })
 
+  it('stands Beads needed on Row progress under a wide Frame, capped where it would reach the Tool pill (ticket 1549)', async () => {
+    const wrapper = laid('wide', { window: { top: 60, right: 20, bottom: 70, left: 30 } })
+    await nextTick()
+    const place = (wrapper.get('.margin-expanded__beads').element as HTMLElement).style
+    expect(place.top).toBe('')
+    expect(place.bottom).toBe('0px')
+    expect(place.maxHeight).toContain('px')
+  })
+
   it('cuts the window its rows are seen in out of the paper (ticket 1500)', () => {
     const wrapper = mountSheet({ window: { top: 60, right: 20, bottom: 70, left: 30 } })
     expect((control(wrapper, 'margin-expanded-window').element as HTMLElement).style.top).toBe('60px')
