@@ -8,7 +8,7 @@ import { frameRowOrder } from '../domain/rowProgress'
 import { cellKey } from '../domain/selection'
 import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import type { VisiblePositions } from '../domain/weaveGeometry'
-import { BEAD_GAP_PX, bodyCorner, drawsTouching, type ProjectTheme } from './beadLook'
+import { BEAD_GAP_PX, bodyCorner, drawsTouching, type DrawingContext, type ProjectTheme } from './beadLook'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import type { DrawnProject } from './projectRenderer'
 import { beadInSpace, type Space } from './space'
@@ -66,6 +66,34 @@ export function folded<Cell extends PassCell>(bead: Cell): Cell {
   const sideways = Math.round(angle / (Math.PI / 2)) % 2 !== 0
   const [width, height] = sideways ? [bead.height, bead.width] : [bead.width, bead.height]
   return { ...bead, x: settled(centre.x - width / 2), y: settled(centre.y - height / 2), width, height, turned: undefined }
+}
+
+export function roundedRect(context: DrawingContext, x: number, y: number, width: number, height: number, radius: number): void {
+  if (typeof context.roundRect === 'function') {
+    context.roundRect(x, y, width, height, radius)
+    return
+  }
+  context.moveTo(x + radius, y)
+  context.arcTo(x + width, y, x + width, y + height, radius)
+  context.arcTo(x + width, y + height, x, y + height, radius)
+  context.arcTo(x, y + height, x, y, radius)
+  context.arcTo(x, y, x + width, y, radius)
+}
+
+// Turned in its points: the transform never changes while a path is being built, which WebKit pays for by the square of
+// its shapes. It starts mid side, so it needs no closing.
+export function boxPath(context: DrawingContext, { x, y, width, height, turned }: PathBox, radius: number): void {
+  if (!turned) {
+    roundedRect(context, x, y, width, height, radius)
+    return
+  }
+  const at = (u: number, v: number) => turnedPoint(turned, u, v)
+  const corner = Math.max(0, Math.min(radius, width / 2, height / 2))
+  const start = at(x + width / 2, y)
+  const corners = [at(x + width, y), at(x + width, y + height), at(x, y + height), at(x, y)]
+  context.moveTo(...start)
+  corners.forEach((point, index) => context.arcTo(...point, ...(corners[index + 1] ?? start), corner))
+  context.lineTo(...start)
 }
 
 /** In its layer's Weave, in grid px. */

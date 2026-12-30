@@ -25,7 +25,7 @@ function painted(technique: Technique, rows: number, columns: number, changes: R
 function viewOf(project: Project, options: Partial<RulerLayoutOptions> = {}, zoom = 1) {
   const ref = frameIdIn(project)
   const { technique, cell } = frameOf(project)!
-  const surface = surfaceView({ space: OPEN_SPACE, technique, cell, frame: placedFrame(project, ref)!, frameLayer: ref, rotation: 0, zoom, scroll: { x: -500, y: -500 } })
+  const surface = surfaceView({ space: OPEN_SPACE, technique, cell, frame: placedFrame(project, ref)!, frameLayer: ref, rotation: 0, zoom, scroll: { x: -1000, y: -1000 } })
   return { surface, ref, layout: rulerLayout(project, surface, { fontPx: 11, numbers: false, ...options }, ref) }
 }
 
@@ -34,23 +34,23 @@ const rowNumbers = (layout: RulerLayout) => layout.labels.filter((label) => labe
 const covered = (layout: RulerLayout) => layout.labels.filter((label) => needleCovers(layout.needle!, label)).map((label) => `${label.axis} ${label.text}`)
 
 describe('the needle at the current row (ticket 1512)', () => {
-  it('points at the first bead from outside the row, 2px off its outline, and is 32px long', () => {
+  it('points at the first bead from outside the row, 2px off its rim, and is 32px long', () => {
     const project = painted('loom', 4, 6)
     const { surface, ref, layout } = viewOf(project)
     const first = surface.beadToPoint({ row: 0, column: 0 }, ref)
 
-    // Half the 20px bead, the 1px it is raised by, the 2.2px its outline reaches past that and the 2px off.
-    expect(layout.needle).toEqual({ tip: { x: first.x - 15.2, y: first.y }, along: { x: 1, y: 0 }, scale: 1 })
-    expect(needleEnd(layout.needle!)).toEqual({ x: first.x - 47.2, y: first.y })
+    // Half the 20px bead, the 1px it is raised by, the 4.1px its rim reaches past that and the 2px off.
+    expect(layout.needle).toEqual({ tip: { x: first.x - 17.1, y: first.y }, along: { x: 1, y: 0 }, scale: 1 })
+    expect(needleEnd(layout.needle!)).toEqual({ x: first.x - 49.1, y: first.y })
   })
 
-  it('stands the row numbers 40.2px off the Frame, clear of it, with a line from the current one up to it', () => {
+  it('stands the row numbers 42.1px off the Frame, clear of it, with a line from the current one up to it', () => {
     const project = painted('loom', 12, 6)
     const { surface, ref, layout } = viewOf(project)
     const beadsLeft = surface.beadToPoint({ row: 0, column: 0 }, ref).x - 10
 
     // The widest number's right edge; a narrower one is centred on the same line.
-    expect(Math.max(...rowNumbers(layout).map((label) => label.x + label.width / 2))).toBeCloseTo(beadsLeft - 40.2)
+    expect(Math.max(...rowNumbers(layout).map((label) => label.x + label.width / 2))).toBeCloseTo(beadsLeft - 42.1)
     expect(covered(layout)).toEqual([])
     // The needle stands right beside its number, so no line fits between them.
     expect(layout.numberLines).toEqual([])

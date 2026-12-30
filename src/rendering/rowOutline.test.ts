@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { frameOf } from '../domain/layerRecord'
 import { frameWeave } from '../domain/layerWeave'
-import { pickUpOf } from '../domain/pickUp'
 import type { Project } from '../domain/project'
 import { rowProgressOf } from '../domain/rowProgress'
 import type { Technique, Weave } from '../domain/weave'
@@ -28,119 +27,148 @@ function drawn(technique: Technique, row: string, { rows = 6, current = 1, zoom 
   const ref = frameIdIn(project)
   const cells = passCells(project, spaceOf(project, false, ref), geometryDrawnAlone(project, ref), [rowProgressOf(project, ref)], ref)
   const { context, calls } = recordingContext()
-  drawRowOutline(context, cells, pickUpOf(project, ref), { weave: frameWeave(project, ref), zoom, theme })
+  drawRowOutline(context, cells, { weave: frameWeave(project, ref), zoom, theme })
   return { calls, strokes: strokedShapes(calls), boxes: outlinedBoxes(calls) }
 }
 
 const colors = (strokes: ReturnType<typeof strokedShapes>) => strokes.map(({ color }) => color)
+const rim = [marker, markerCase, marker]
 
-describe('the current row outlined by color (ticket 1516)', () => {
-  it('goes once round each run of one color, an empty stretch on its own, in three lines with a dark core', () => {
+/** The fills that lay the bed and the lines inside pale or dark beads, each with its shown beads' boxes. */
+function beds({ calls }: Pick<ReturnType<typeof drawn>, 'calls'>) {
+  let boxes: number[][] = []
+  return calls.flatMap(({ name, args, fillStyle }) => {
+    if (name === 'beginPath') boxes = []
+    if (name === 'roundRect') boxes.push((args as number[]).map((value) => Math.round(value * 100) / 100))
+    return name === 'fill' && args[0] === 'evenodd' ? [{ color: fillStyle, boxes }] : []
+  })
+}
+
+describe('the current row\'s one rim (ticket 1546)', () => {
+  it('goes once round the whole row whatever its colors, an empty stretch included, in three lines', () => {
     const { strokes, boxes } = drawn('loom', 'rrb..www')
 
-    expect(colors(strokes)).toEqual([marker, markerCase, marker])
-    expect(strokes.map(({ shapes }) => shapes.length)).toEqual([4, 4, 4])
-    expect(boxes).toEqual([[0, 20, 40, 20], [40, 20, 20, 20], [60, 20, 40, 20], [100, 20, 60, 20]])
+    expect(colors(strokes)).toEqual(rim)
+    expect(strokes.map(({ shapes }) => shapes.length)).toEqual([1, 1, 1])
+    expect(boxes).toEqual([[0, 20, 160, 20]])
   })
 
-  it('has an outline a bead where every bead is another color, and one where all are the same', () => {
-    expect(drawn('loom', 'rbrbrb').boxes).toHaveLength(6)
-    expect(drawn('loom', 'rrrrrr').boxes).toHaveLength(1)
-  })
-
-  it('joins peyote\'s first line up and down, and ties the beads of a later one, which don\'t touch', () => {
-    const first = drawn('peyote', 'rrrbbb', { current: 0 })
-    expect(first.boxes.map(([, , width, height]) => [width, height])).toEqual([[60, 30], [60, 30]])
-    expect(colors(first.strokes)).toEqual([marker, markerCase, marker])
+  it('goes round peyote\'s first line as one and round each bead of a later one, with no tie', () => {
+    expect(drawn('peyote', 'rrrbbb', { current: 0 }).strokes.map(({ shapes }) => shapes.length)).toEqual([1, 1, 1])
 
     const later = drawn('peyote', 'rrrrbbbb')
+    expect(colors(later.strokes)).toEqual(rim)
     expect(later.boxes).toHaveLength(4)
-    expect(colors(later.strokes)).toEqual([marker, markerCase, marker, markerCase, marker])
-    const ties = later.strokes[4]!.shapes
-    expect(ties).toHaveLength(2)
-    // The beads are 20 wide and 20 apart, raised 1px: from 2px inside one's raised edge to 2px inside the next's.
-    for (const [from, to] of ties) {
-      expect(to![1]).toBe(from![1])
-      expect(Math.abs(to![0] - from![0])).toBeCloseTo(18 + 4)
+  })
+
+  it('shows each bead 1px inside its cell on a bed of the case color, so every gap is the same', () => {
+    const [bed] = beds(drawn('loom', 'rrbb'))
+
+    expect(bed!.color).toBe(markerCase)
+    expect(bed!.boxes.map(([x, y, width, height]) => [x, y, width, height])).toEqual([0, 20, 40, 60].map((x) => [x + 1, 21, 18, 18]))
+  })
+
+  it('keeps the gap to the rim that between beads past 125%, where the rim no longer widens', () => {
+    for (const zoom of [1, 2.5, 4]) {
+      const scene = drawn('loom', 'rrbb', { zoom })
+      const inner = scene.strokes[2]!.shapes[0]!.map(([x]) => x)
+      // From the inner line's inner edge to the first bead, against the two insets between beads, on the screen.
+      const [x] = beds(scene)[0]!.boxes[0]!
+      const toRim = (x! - (Math.min(...inner) + (1.3 / 2) * (Math.min(1.25, zoom) / zoom))) * zoom
+      expect(toRim).toBeCloseTo(2 * Math.min(1.25, zoom), 1)
     }
+  })
+
+  it('lines a bead under 1.5:1 against the case color just inside its edge, in its own color darkened or lightened', () => {
+    const own = beds(drawn('loom', 'wwrr'))
+    expect(own).toHaveLength(1)
+
+    const { context, calls } = recordingContext()
+    const at = (column: number, color: string) => ({ x: column * 20, y: 0, width: 20, height: 20, color, position: { row: 0, column } })
+    drawRowOutline(context, [at(0, markerCase), at(1, '#e63746')], { weave: { technique: 'loom' }, zoom: 1, theme })
+    const [, line, ...more] = beds({ calls })
+
+    expect(more).toEqual([])
+    expect(line!.color).not.toBe(markerCase)
+    expect(line!.boxes.map((box) => box.slice(0, 4))).toEqual([[1, 1, 18, 18], [2, 2, 16, 16]])
   })
 
   it('goes once round a brick stitch Drop, no line on the beads of a stitch', () => {
     for (const brickDrop of [2, 3]) {
       const { strokes, boxes } = drawn('brick', 'rrbb', { settings: { brickDrop } })
       expect(boxes).toHaveLength(1)
-      expect(colors(strokes)).toEqual([marker, markerCase, marker])
+      expect(colors(strokes)).toEqual(rim)
     }
   })
 
-  it('has one outline under 14px a bead, peyote\'s ties kept', () => {
-    expect(drawn('loom', 'rrbbww', { zoom: 0.7 }).strokes[0]!.shapes).toHaveLength(3)
-    expect(drawn('loom', 'rrbbww', { zoom: 0.69 }).strokes[0]!.shapes).toHaveLength(1)
-    expect(colors(drawn('brick', 'rrbb', { settings: { brickDrop: 2 }, zoom: 0.69 }).strokes)).toEqual([marker, markerCase, marker])
-    expect(drawn('peyote', 'rrrrbbbb', { zoom: 0.69 }).strokes).toHaveLength(5)
+  it('has only its rim under 14px a bead: no bed', () => {
+    expect(beds(drawn('loom', 'rrbbww', { zoom: 0.7 }))).toHaveLength(1)
+    expect(beds(drawn('loom', 'rrbbww', { zoom: 0.69 }))).toEqual([])
+    expect(colors(drawn('brick', 'rrbb', { settings: { brickDrop: 2 }, zoom: 0.69 }).strokes)).toEqual(rim)
   })
 
-  it('reaches the same few px past the beads at every zoom, the line following it from 75% to 125% alone', () => {
+  it('reaches the same few px past the beads from 75% to 125%, and no further at any zoom', () => {
     const past = (zoom: number) => rowEdgePx({ technique: 'loom' }, zoom) - zoom
 
-    expect(past(1)).toBeCloseTo(2.2)
-    expect(past(0.75)).toBeCloseTo(1.65)
-    expect(past(0.6)).toBeCloseTo(1.65)
-    expect(past(1.25)).toBeCloseTo(2.75)
-    expect(past(4)).toBeCloseTo(2.75)
-    // A tiny bead's line thins with it, so its color still shows.
-    expect(past(0.3)).toBeLessThan(1)
+    expect(past(1)).toBeCloseTo(4.1)
+    // The rim counts from the bead's inset outside the cell, 1px at 100%.
+    expect(rowEdgePx({ technique: 'loom' }, 0.75)).toBeCloseTo(0.75 * 5.1)
+    expect(rowEdgePx({ technique: 'loom' }, 1.25)).toBeCloseTo(1.25 * 5.1)
+    expect(rowEdgePx({ technique: 'loom' }, 4)).toBeCloseTo(1.25 * 5.1)
+    // A tiny bead's rim thins with it, so its color still shows.
+    expect(rowEdgePx({ technique: 'loom' }, 0.3)).toBeLessThan(3)
   })
 })
 
-describe('the outline\'s corners (ticket 1529)', () => {
-  const round = { beadId: 'toho-round-11-0' }
+describe('the rim\'s corners (ticket 1546)', () => {
   /** Each stroke's corner radii, the least first. */
-  const radii = ({ calls }: Pick<ReturnType<typeof drawn>, 'calls'>) => {
+  const radii = (row: string, beadId: string, technique: Technique = 'loom') => {
     let own: number[] = []
-    return calls.flatMap(({ name, args }) => {
+    return drawn(technique, row, { beadId, current: 0 }).calls.flatMap(({ name, args }) => {
       if (name === 'beginPath') own = []
       if (name === 'arcTo') own.push(Math.round((args[4] as number) * 100) / 100)
       return name === 'stroke' ? [[...new Set(own)].sort((a, b) => a - b)] : []
     })
   }
+  /** A corner pointing out: the shown bead's, grown by each line's distance from its edge by `share`. */
+  const out = (corner: number, share: number) => [3.45, 2.05, 0.65].map((d) => [Math.round((corner + (2 + d) * share) * 100) / 100])
 
-  it('are as far apart as the lines: one that points out grows outward, one that points in shrinks', () => {
-    // A raised round bead's corner is 0.3 of its 22px, 6.6; the lines' middles lie 1.4 outside its edge, 0.95 and 3.25 inside.
-    expect(radii(drawn('peyote', 'rrrr', { ...round, current: 0 }))).toEqual([
-      [4 - 1.4, 6.6 + 1.4],
-      [4 + 0.95, 6.6 - 0.95],
-      [6.6 - 3.25, 4 + 3.25],
-    ].map((pair) => pair.map((radius) => Math.round(radius * 100) / 100)))
+  it('are as square as a cube on every line, pointing out and in', () => {
+    expect(radii('rrrr', 'toho-cube-1.5mm')).toEqual(out(1.2, 0))
+    expect(radii('rrrr', 'toho-cube-1.5mm', 'peyote')).toEqual(out(1.2, 0))
   })
 
-  it('are never under 0 on a square bead', () => {
-    expect(radii(drawn('loom', 'rrrr'))).toEqual([[2.4], [0.05], [0]])
+  it('run concentric round a round bead', () => {
+    // A touching round bead's corner is 0.3 of its 20px.
+    expect(radii('rrrr', 'toho-round-11-0')).toEqual(out(6, 1))
+    // One that points in is never more than one that points out on the same line.
+    radii('rrrr', 'toho-round-11-0', 'peyote').forEach((line, at) => expect(Math.max(...line)).toBeLessThanOrEqual(out(6, 1)[at]![0]!))
+  })
+
+  it('point in at 6 less the line\'s distance out, where the edges are long enough', () => {
+    const { context, calls } = recordingContext()
+    const at = (column: number, y: number) => ({ x: column * 100, y, width: 100, height: 100, color: COLORS.r!, position: { row: 0, column } })
+    drawRowOutline(context, [at(0, 0), at(1, 50)], { weave: { technique: 'loom', cell: { aspect: 1, roundness: 0.5 } }, zoom: 1, theme })
+    const drawnRadii = new Set(calls.filter(({ name }) => name === 'arcTo').map(({ args }) => Math.round((args[4] as number) * 100) / 100))
+
+    for (const d of [3.45, 2.05, 0.65]) expect(drawnRadii).toContain(Math.round((6 - d) * 100) / 100)
+  })
+
+  it('grow by a third of the distance round a Delica', () => {
+    // A Delica's corner is 2px of its cell, its short side 20px.
+    const [outer] = radii('rrrr', 'miyuki-delica-11-0')
+
+    expect((outer![0]! - 2) / 5.45).toBeCloseTo(1 / 3, 1)
   })
 
   it('shrink by the same share where an edge is too short for two of them', () => {
     const { context, calls } = recordingContext()
     const at = (x: number, y: number) => ({ x, y, width: 20, height: 20, color: COLORS.r!, position: { row: 0, column: x / 20 } })
-    drawRowOutline(context, [at(0, 0), at(20, 3)], undefined, { weave: { technique: 'loom', cell: { aspect: 1, roundness: 0.5 } }, zoom: 1, theme })
-    const [outer] = radii({ calls })
+    drawRowOutline(context, [at(0, 0), at(20, 3)], { weave: { technique: 'loom', cell: { aspect: 1, roundness: 0.5 } }, zoom: 1, theme })
+    const drawnRadii = calls.filter(({ name }) => name === 'arcTo').map(({ args }) => args[4] as number)
 
-    // A step of 3px between a corner of 8 that points out and one of 2.6 that points in.
-    expect(outer).toEqual([2.6, 8].map((radius) => Math.round(((radius * 3) / 10.6) * 100) / 100).concat(8))
-  })
-
-  it('keeps a group\'s outer lines out of the next group, and needs no cut for one group', () => {
-    const cuts = (row: string) => drawn('loom', row, round).calls.filter(({ name }) => name === 'clip')
-    expect(cuts('rrbb')).not.toEqual([])
-    expect(cuts('rrrr')).toEqual([])
-  })
-
-  it('keeps two groups\' inner lines as far apart on the screen past 125% as there', () => {
-    const apart = (zoom: number) => {
-      const [red, blue] = drawn('loom', 'rrbb', { ...round, zoom }).strokes[2]!.shapes.map((points) => points.map(([x]) => x))
-      return (Math.min(...blue!) - Math.max(...red!)) * zoom
-    }
-    expect(apart(1.25)).toBeCloseTo(2 * (3.25 - 1) * 1.25)
-    expect(apart(2.5)).toBeCloseTo(apart(1.25))
-    expect(apart(4)).toBeCloseTo(apart(1.25))
+    // A step of 3px between a corner that points out and one that points in: neither may run past it.
+    expect(Math.min(...drawnRadii)).toBeGreaterThanOrEqual(0)
+    expect(drawnRadii.some((radius) => radius > 0 && radius < 3)).toBe(true)
   })
 })

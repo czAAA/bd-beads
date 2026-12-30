@@ -2,8 +2,8 @@ import type { recordingContext } from './recordingContext'
 
 type Calls = ReturnType<typeof recordingContext>['calls']
 
-/** At 100% zoom, from the bead's box out to the middle of the outline's outermost line: the raise, 2.2px, less half a line. */
-const OUT_PX = 1 + 2.2 - 0.8
+/** At 100% zoom, from the bead's box out to the middle of the rim's outer line: 1px of inset, then 3.45px. */
+const OUT_PX = 1 + 3.45
 
 /** Each stroke's shapes, a list of points apiece. */
 export function strokedShapes(calls: Calls): { color: unknown; shapes: [number, number][][] }[] {
@@ -16,7 +16,7 @@ export function strokedShapes(calls: Calls): { color: unknown; shapes: [number, 
   })
 }
 
-/** The box of the beads each of the current row's outlines goes round, at 100% zoom: `[x, y, width, height]`. */
+/** The box of the beads each of the current row's rims goes round, at 100% zoom: `[x, y, width, height]`. */
 export function outlinedBoxes(calls: Calls): number[][] {
   return (strokedShapes(calls)[0]?.shapes ?? []).map((points) => {
     const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)]

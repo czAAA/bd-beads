@@ -51,8 +51,8 @@ Beads that touch by a side or a corner are one piece. A piece on the Canvas has 
 Lines are `marker` with a case color (`markerCase` in the renderer's theme: near-black in dark, white in light and high contrast), so one of the two reads on every bead. Thread is always `drawing-thread`, so `marker` never means thread.
 
 - **Color group:** beads of one color picked up one after another (Row order). Color counts and Bead order go by it. Empty positions picked up in a row form their own group. A join has none.
-- **The outline** is one double rim round touching beads of the row, of any color; a lone bead has its own. Approved 2026-12-29, not yet in the app (ticket 1546), like the next six points. Px at 100% zoom, following the zoom only near it, thinner on small beads.
-- **Rim lines,** outward from the raised bead's edge: `marker` 4.1 to 2.8, case 2.9 to 1.2, `marker` 1.3 to 0. They overlap.
+- **The outline** is one double rim round touching beads of the row, of any color; a lone bead has its own. Px at 100% zoom, following the zoom only near it, thinner on small beads.
+- **Rim lines,** outward from the raised bead's edge: `marker` 4.1 to 2.8, case 2.9 to 1.2, `marker` 1.3 to 0. They overlap, counted from 1px (at 100%) outside the cell. Beads standing apart are drawn unraised.
 - **Gaps:** inside the rim, all but beads is the case color. Each shows 1px inside its unmoved cell: 2px to the next bead and the rim. A color change has no mark.
 - **Corners follow the bead's shape.** The shown bead keeps its own, at least 1.2px. A rim line's outward corner is that plus its distance from the shown bead times a share: the bead's corner over 30% of its short side, at most 1 (0 on a cube, 1 on a round bead, about a third on a Delica). An inward corner is 6px less the line's distance from the raised edge, at least 0 and at most that line's outward one.
 - **A bead under 1.5:1 against the case color** (black in dark, white in light) has a 1px line just inside its edge: its own color darkened, or lightened where black can't get there, to 1.5:1.

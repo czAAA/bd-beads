@@ -588,19 +588,6 @@ export function beadFill(color: string | null, dimmed: boolean, theme: ProjectTh
   return inkOf({ color, dimmed, theme }).fill
 }
 
-const EDGE_LINE_CONTRAST = 1.5
-
-/** The one line between two round beads as light as the ground, as their two edges look side by side; none for a bead
- * that has no such edge. */
-export function edgeLineOf(color: string, dimmed: boolean, theme: ProjectTheme): string | undefined {
-  const { fill, edged } = inkOf({ color, dimmed, theme })
-  const rgb = edged ? parseColor(fill) : undefined
-  if (!rgb) return undefined
-  let share = 0
-  while (contrastRatio(rgb, rounded(mix(rgb, BLACK, share))) < EDGE_LINE_CONTRAST) share += 0.01
-  return rgbText(mix(rgb, BLACK, share))
-}
-
 /** Redrawn thousands of times per drag or scroll, so a flat square is two rectangles and every other bead a cached
  * bitmap (a gradient per bead is too slow; so was one path a row). */
 export const drawFlatBead: BeadDrawer = (context, bead) => {
