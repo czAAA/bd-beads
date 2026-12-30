@@ -103,10 +103,9 @@ function ladderLegs(xs: readonly number[], off: number, outside: number): Leg[] 
   return legs
 }
 
-/** Brick stitch. The first row is a ladder. A later row comes out of the row before and goes up the first stack, then
- * down each next one, under that row's thread, and up again. A first stack set in from the row before has none to hold
- * to: the thread goes up beside it, then down it and up like the others. Beside a stack with an empty position the
- * thread still turns level. */
+/** Brick stitch: a ladder first; a later row comes out of the row before, up its first stack, then down and up each next
+ * one under that row's thread. A first stack set in has none to hold to, so the thread goes up beside it first. Beside an
+ * empty position it still turns level. */
 export const downAndUp: RowThread = ({ stacks, before, first, ladder, grows }) => {
   const strung = stacks.filter((stack) => stack.some(({ painted }) => painted))
   const { named, laid } = rowAxes(strung[0]![0]!)
@@ -118,19 +117,23 @@ export const downAndUp: RowThread = ({ stacks, before, first, ladder, grows }) =
   const [off, outside] = [way * width * DOWN_AND_UP, way * (width / 2 + BESIDE)]
   const highs = strung.map((stack) => Math.max(...stack.filter(({ painted }) => painted).map((bead) => at(bead).y)) + height / 2 + PAST_STACK)
   const under = ladder ? PAST_STACK : height * UNDER
-  const lows = strung.map((stack) => Math.min(...stack.filter(({ painted }) => painted).map((bead) => at(bead).y)) - height / 2 - under)
+  const ownLows = strung.map((stack) => Math.min(...stack.filter(({ painted }) => painted).map((bead) => at(bead).y)) - height / 2 - under)
+  // A later row turns at one level, the row before's: also under a stack whose lower positions are empty.
+  const lows = ladder ? ownLows : ownLows.map(() => Math.min(...ownLows))
 
   // What the row hangs from: the beads of the row before right under it.
   const foot = Math.min(...strung.flat().map((bead) => at(bead).y))
-  const holding = ladder ? [] : [...before, ...first].filter((bead) => sameTurn(bead, strung[0]![0]!) && foot - at(bead).y > height / 2 && foot - at(bead).y < height * 1.5)
+  /** One row under the foot: between half a bead and one and a half. */
+  const isUnder = (bead: LaidBead) => sameTurn(bead, strung[0]![0]!) && foot - at(bead).y > height / 2 && foot - at(bead).y < height * 1.5
+  const holding = ladder ? [] : [...before, ...first].filter(isUnder)
   const setIn = holding.some((bead) => (at(bead).x - xs[0]!) * way < -width / 4)
 
   let legs: Leg[]
   if (ladder) legs = ladderLegs(xs, off, outside)
   else {
     const stitch = (x: number, index: number): Leg[] => [{ at: index, x: x - off, rises: false }, { at: index, x: x + off, rises: true }]
-    const start: Leg[] = setIn ? [{ at: 0, x: xs[0]! - outside, rises: true }, ...stitch(xs[0]!, 0)] : [{ at: 0, x: xs[0]!, rises: true }]
-    legs = [...start, ...xs.slice(1).flatMap((x, index) => stitch(x, index + 1))]
+    const opening: Leg[] = setIn ? [{ at: 0, x: xs[0]! - outside, rises: true }, ...stitch(xs[0]!, 0)] : [{ at: 0, x: xs[0]!, rises: true }]
+    legs = [...opening, ...xs.slice(1).flatMap((x, index) => stitch(x, index + 1))]
   }
 
   /** Where the thread goes over from one leg to another, at the top or under the foot. */
@@ -140,12 +143,12 @@ export const downAndUp: RowThread = ({ stacks, before, first, ladder, grows }) =
     { x: leg.x, y: turn(leg, legs[index + 1] ?? leg, leg.rises) },
   ])
 
-  // Out of the bead of the row before it last went through, the one nearest the row's start.
-  const start = corners[0]!
-  const [from] = [...holding].sort((a, b) => Math.abs(at(a).x - start.x) - Math.abs(at(b).x - start.x))
+  // Out of the bead of the row before nearest the row's start.
+  const entry = corners[0]!
+  const [from] = [...holding].sort((a, b) => Math.abs(at(a).x - entry.x) - Math.abs(at(b).x - entry.x))
   if (from) {
-    const x = at(from).x + Math.sign(start.x - at(from).x) * width * DOWN_AND_UP
-    corners.unshift({ x, y: at(from).y }, { x, y: start.y })
+    const x = at(from).x + Math.sign(entry.x - at(from).x) * width * DOWN_AND_UP
+    corners.unshift({ x, y: at(from).y }, { x, y: entry.y })
   }
   return { stretches: [corners.map(({ x, y }) => laid({ x, y: y * up }))] }
 }

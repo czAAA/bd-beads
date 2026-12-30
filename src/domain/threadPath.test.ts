@@ -123,7 +123,6 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
     const brick = plain('brick', 4, 3)
     expect(new Set(beadsOn(brick, 1)[0]!.filter((name) => name.startsWith('2:')))).toEqual(new Set(['2:0', '2:1', '2:2']))
     const way = corners(brick, 1)
-    // It starts inside a bead of the row below and leaves over the row.
     expect(way[0]![1]).toBeGreaterThan(3)
     expect(way.at(-1)![1]).toBeLessThan(2)
     // Under each bead it dips below the row's own edge, to the thread of the row before.
@@ -150,21 +149,24 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
     expect(order(4)).toEqual([0, 1, 0, 1, 2, 1, 2, 3, 2, 3])
     for (const columns of [2, 3, 4]) {
       const way = corners(plain('brick', 2, columns), 0)
-      // Up into the first bead, and out over the last one.
       expect(way[0]![1]).toBeGreaterThan(way[1]![1]!)
       expect(way.at(-1)![1]).toBeLessThan(way.at(-2)![1]!)
     }
   })
 
   it.each([1, 2, 3])('brick stitch with a Drop of %i: a stack is sewn through as one', (drop) => {
-    const heights = corners(plain('brick', drop * 2, 4, { drop }), 0).map(([, y]) => y!)
+    const brick = plain('brick', drop * 2, 4, { drop })
+    // Each visit goes through every bead of its stack before the next stack's.
+    expect(beadsOn(brick, 0)[0]!.slice(0, drop * 2).map((name) => name.split(':')[1])).toEqual([...Array(drop).fill('0'), ...Array(drop).fill('1')])
+    const heights = corners(brick, 0).map(([, y]) => y!)
     expect(Math.max(...heights) - Math.min(...heights)).toBeCloseTo(drop + 0.1, 1)
   })
 
   it('turns level beside a stack with an empty position, and holds to the row before under it', () => {
     const way = corners(plain('brick', 4, 4, { drop: 2, empty: ({ row, column }) => row === 0 && column === 1 }), 1)
     way.slice(1).forEach(([x, y], at) => expect(Math.min(Math.abs(x! - way[at]![0]!), Math.abs(y! - way[at]![1]!))).toBeCloseTo(0))
-    expect(Math.min(...way.map(([, y]) => y!))).toBeCloseTo(-0.05)
+    // Level above the row, and every turn under it at the row before's thread.
+    expect(new Set(way.slice(2).map(([, y]) => y))).toEqual(new Set([-0.05, 2.2]))
   })
 
   it.each([1, 2, 3] as const)('goes with a Frame turned by %i quarters', (quarterTurns) => {
