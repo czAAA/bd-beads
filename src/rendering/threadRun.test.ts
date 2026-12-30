@@ -54,6 +54,14 @@ describe('the needle running through the current row (ticket 1519)', () => {
     expect(tip.x).toBeGreaterThan(surface.beadToPoint({ row: 1, column: 5 }, ref).x + 10)
   })
 
+  it('stops with the needle\'s point at the way\'s end where the thread ends within the beads', () => {
+    const project = painted('loom', 3, 6)
+    const { surface, ref } = lineOf(project)
+    const path = threadPathOf(project, ref)!
+    const line = threadLine(project, ref, surface, { ...path, endsWithin: true }, 1)
+    expect(needleOnThread(line, 1, 1).tip.x).toBeCloseTo(line.stretches[0]!.at(-1)!.x)
+  })
+
   it('draws the thread only as far as the needle has gone, in the thread\'s color over a case', () => {
     const { line } = lineOf(painted('loom', 3, 6))
     const drawn = (share: number) => {

@@ -12,7 +12,7 @@ import { openApp, setZoom } from '../support/app'
 import { fixtureProject } from '../support/projects'
 
 // The thread shown through the current row (ticket 1519): whole at once under reduced motion, with Clear the thread in
-// the needle's place. Loom goes there and back, peyote through the row before, brick stitch down and up each stack;
+// the needle's place. Loom goes once across, peyote through the row before, brick stitch down and up each stack;
 // a strand down and back up, a loop once round, a round through the one before, a Star's where it shows on the face.
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
