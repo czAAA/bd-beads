@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch, type EmitFn, type Ref, type ShortEmitsToObject } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, type EmitFn, type Ref, type ShortEmitsToObject } from 'vue'
 import { ownLength, ownPoint } from '../../../composables/ui/cssZoom'
 import { pressBecomes, type CanvasPress, type CanvasPressStep } from '../../../domain/canvasPress'
 import { swallowNextClick } from '../../../composables/ui/swallowNextClick'
@@ -125,6 +125,59 @@ function hoversFor(event: PointerEvent): boolean {
 /** Alt is a Frame resize's. */
 type HeldPointer = Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType'> & { altKey?: boolean }
 
+interface PanGesture {
+  kind: 'pan'
+  /** On screen. */
+  last: { x: number; y: number }
+}
+
+/** A Frame moved by its Move handle or resized. */
+interface FrameGesture {
+  kind: 'frame'
+  frame: FrameId
+  /** From the press to the middle of the bead under it, in viewport px: a resize drag reads its beads from there, so
+   * an edge moves once the pointer has gone half a bead, not as soon as a press between two beads wobbles. Nothing
+   * for the Move handle. */
+  grip: { x: number; y: number }
+}
+
+/** A Selection or a Canvas Area moved or resized. */
+interface AreaGesture {
+  kind: 'area'
+  /** Its cells are read in this layer's geometry. */
+  layer: ViewLayer
+  /** The position a move was pressed on, and where in grid space: the move is as far as the pointer has gone, so it
+   * keeps its line across staggered columns or rows. `byShape` goes by the steps a Piece's shape can take. None
+   * while a handle resizes. */
+  carry?: { from: GridPosition; pressed: { x: number; y: number }; byShape: boolean }
+  /** A drag that leaves the Selection as it was made nothing (a stamp in paste mode, a refused one) and is not
+   * picked back up. */
+  selectionAtPress: Selection | undefined
+}
+
+/** The Select tool marking out a Selection: every move reports the nearest bead position, over a bead or not. */
+interface MarkGesture {
+  kind: 'mark'
+  /** The one the drag began on, in whose geometry it is read. */
+  layer: ViewLayer
+  /** Keeps a drag from a Fringe earring's part on that part's grid. */
+  column?: number
+  selectionAtPress: Selection | undefined
+}
+
+interface StrokeGesture {
+  kind: 'stroke'
+  stroke: Stroke
+}
+
+type Gesture = PanGesture | FrameGesture | AreaGesture | MarkGesture | StrokeGesture
+
+/** Of two pointers' gestures the higher has the press, and of two alike the newer. */
+const GESTURE_RANK: Record<Gesture['kind'], number> = { frame: 3, area: 2, pan: 1, mark: 0, stroke: 0 }
+
+/** `ring`: a still press the Radial toolbox takes. `pinch`: a second finger landed. */
+type GestureEnd = 'release' | 'ring' | 'pinch'
+
 export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size, surface, tableView, frameViewOf, marksShown, refuse: refusePress, underSheet }: SurfacePointerDeps) {
   const handMoves = computed(() => props.tools.moves)
   const eyedropperShown = computed(() => props.tools.picking && !props.tools.toolPointerHidden && !handMoves.value)
@@ -132,9 +185,11 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   // The surface is one element, so the bead is worked out from the position, and only a change of bead is news.
   // Touch/pen keep implicit capture on the surface.
   const overRefusedMargin = ref(false)
-  const dragging = ref(false)
-  const adjusting = ref(false)
-  const framing = ref(false)
+  /** The one under way. The right button's press and the timed hold run beside it. */
+  const gesture = shallowRef<Gesture>()
+  const dragging = computed(() => gesture.value?.kind === 'pan')
+  const framing = computed(() => gesture.value?.kind === 'frame')
+  const adjusting = computed(() => gesture.value?.kind === 'area')
   const handleCursor = ref<string>()
   /** Under the pointer, or held by a drag: Edit Frame grows it. */
   const hotHandle = ref<HandleId>()
@@ -144,7 +199,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   /** A finger's Frame handles are the four larger corner ones. */
   const touchInput = ref(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches)
   let lastBead: GridPosition | undefined
-  let lastPoint = { x: 0, y: 0 }
   const fillRefused = ref(false)
   let fillRefusedTimer: ReturnType<typeof setTimeout> | undefined
   watch(() => props.fillRefusals, (now, before) => {
@@ -293,10 +347,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     emit('hold')
     if (event?.type !== 'pointerup') return
     if (pressBecomes('held', { type: 'lift', held: event.timeStamp - press.since, moved: movedFrom(press, event) }) !== 'ring') return
-    stroke = undefined
-    selectDrag = false
     // An area held by its inside is let go here, so the lift is no release of it; above, its move is dropped.
-    adjusting.value = false
+    endGesture('ring')
     emit('drop-press')
     // The click a finger or a Pencil makes after its lift would land on the ring, now under it.
     swallowNextClick()
@@ -337,10 +389,34 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     emit('open-toolbox', { x: at.x, y: at.y }, ...(row === undefined || column === undefined ? [] : [{ row, column, ...(layer ? { layer } : {}) }]))
   }
 
+  /** Called once the press is reported, as a gesture that does not get the press is over at once. */
+  function begin(next: Gesture): void {
+    const held = gesture.value
+    const keepsHeld = held !== undefined && GESTURE_RANK[held.kind] > GESTURE_RANK[next.kind]
+    if (!keepsHeld) gesture.value = next
+    const over = keepsHeld ? next : held
+    if (over && over.kind !== gesture.value?.kind) reportEnd(over, 'release')
+  }
+
+  /** The one way out of a gesture. */
+  function endGesture(by: GestureEnd): Gesture | undefined {
+    const ended = gesture.value
+    gesture.value = undefined
+    heldPointer = undefined
+    if (ended) reportEnd(ended, by)
+    return ended
+  }
+
+  function reportEnd(ended: Gesture, by: GestureEnd): void {
+    if (ended.kind === 'area' && by !== 'ring') emit('selection-release')
+    if (ended.kind !== 'frame') return
+    if (by === 'pinch') emit('frame-cancel')
+    else emit('frame-release')
+  }
+
   /** `from` is on screen. */
   function startPan(from: { x: number; y: number }): void {
-    dragging.value = true
-    lastPoint = { x: from.x, y: from.y }
+    begin({ kind: 'pan', last: { x: from.x, y: from.y } })
     lastBead = undefined
     overRefusedMargin.value = false
   }
@@ -357,12 +433,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
   const hasFrame = () => framesOf(props.project).length > 0
 
-  /** A held press is measured in the Frame's geometry for its resize handles and a Selection on it, the Canvas's for
-   * the Move handle and anything else. */
-  let gestureLayer: ViewLayer = 'canvas'
-
   /** The nearest one, wherever the pointer is: dragging needs one even between beads. In the layer's own count. */
-  function cellNear(event: PointerEvent, layer: ViewLayer = gestureLayer, column?: number): GridPosition {
+  function cellNear(event: PointerEvent, layer: ViewLayer, column?: number): GridPosition {
     return surface.value.pointToCell(pointInDrawing(event), layer, column)
   }
 
@@ -436,37 +508,22 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     return (props.tools.blocksMargin || props.tools.selects) && surface.value.onMarginSheet(point)
   }
 
-  /** Every move reports the nearest bead position, over a bead or not, in the geometry of the layer the drag began
-   * on. */
-  let selectDrag = false
-  let selectLayer: ViewLayer = 'canvas'
-  /** Keeps a drag from a Fringe earring's part on that part's grid. */
-  let selectColumn: number | undefined
-
-  /** From the press to the middle of the bead under it, in viewport px: a resize drag reads its beads from there, so
-   * an edge moves once the pointer has gone half a bead, not as soon as a press between two beads wobbles. Nothing
-   * for the Move handle. */
-  let frameGrip = { x: 0, y: 0 }
-
-  /** The position a move was pressed on, and where in grid space: the move is as far as the pointer has gone, so it
-   * keeps its line across staggered columns or rows. `byShape` goes by the steps a Piece's shape can take. None
-   * while a handle resizes. */
-  let carryGrip: { from: GridPosition; pressed: { x: number; y: number }; byShape: boolean } | undefined
-
-  /** `byShape` for a Piece's; returns the position pressed. */
-  function beginCarry(event: PointerEvent, byShape = false): GridPosition {
-    const from = cellNear(event, gestureLayer, props.selection?.left)
-    carryGrip = { from, pressed: surface.value.pointToGrid(pointInDrawing(event)), byShape }
-    return from
+  /** `byShape` for a Piece's. */
+  function carryFrom(event: PointerEvent, layer: ViewLayer, byShape: boolean): NonNullable<AreaGesture['carry']> {
+    return { from: cellNear(event, layer, props.selection?.left), pressed: surface.value.pointToGrid(pointInDrawing(event)), byShape }
   }
 
   function followHeldDrag(point: { x: number; y: number }): void {
-    const carried = carryGrip && surface.value.carriedCell(carryGrip.from, carryGrip.pressed, point, gestureLayer, carryGrip.byShape)
-    // Alt grows a Frame about its centre; read off the held pointer, which the edge scroll follows too.
-    if (framing.value) emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + frameGrip.x, y: point.y + frameGrip.y }, gestureLayer), tableAt(point), heldPointer?.altKey)
-    else if (adjusting.value) emit('selection-drag', carried ?? surface.value.pointToCell(point, gestureLayer, props.selection?.left))
-    else if (selectDrag) {
-      const near = surface.value.pointToCell(point, selectLayer, selectColumn)
+    const held = gesture.value
+    if (held?.kind === 'frame') {
+      // Alt grows a Frame about its centre; read off the held pointer, which the edge scroll follows too.
+      emit('frame-drag', surface.value.pointToLaidCell({ x: point.x + held.grip.x, y: point.y + held.grip.y }, held.frame), tableAt(point), heldPointer?.altKey)
+    } else if (held?.kind === 'area') {
+      const { carry, layer } = held
+      const carried = carry && surface.value.carriedCell(carry.from, carry.pressed, point, layer, carry.byShape)
+      emit('selection-drag', carried ?? surface.value.pointToCell(point, layer, props.selection?.left))
+    } else if (held?.kind === 'mark') {
+      const near = surface.value.pointToCell(point, held.layer, held.column)
       emit('cell-primary-move', near.row, near.column)
     }
   }
@@ -474,20 +531,14 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   /** iPadOS ends a touch that slides onto the bezel, and one sliding back on is a new press, which would land inside
    * the Selection and move it. A press of the same pointer kind at the same edge soon after picks the drag back up
    * instead. */
-  let offTheGlass: (SlidOff & { kind: SelectionDragKind; layer: ViewLayer }) | undefined
-  /** The press grabbed a handle: a resize can be picked back up. */
-  let resizing = false
-  /** A drag that leaves the Selection as it was made nothing (a stamp in paste mode, a refused one) and is not
-   * picked back up. */
-  let selectionAtPress: Selection | undefined
+  let offTheGlass: (SlidOff & { gesture: AreaGesture | MarkGesture }) | undefined
 
   /** Notes a Select drag ending where the finger left the glass; anything else forgets one. */
-  function noteOffTheGlass(): void {
-    const kind: SelectionDragKind | undefined = selectDrag ? 'mark' : adjusting.value && resizing ? 'resize' : undefined
+  function noteOffTheGlass(ending: AreaGesture | MarkGesture): void {
     const edges = heldPointer ? edgesSlidOff(heldPointer.pointerType, pointOnScreen(heldPointer), size.value) : []
     offTheGlass =
-      kind && heldPointer && edges.length > 0 && props.selection && props.selection !== selectionAtPress
-        ? { kind, pointerType: heldPointer.pointerType, edges, at: performance.now(), layer: kind === 'mark' ? selectLayer : gestureLayer, selection: props.selection }
+      !(ending.kind === 'area' && ending.carry) && heldPointer && edges.length > 0 && props.selection && props.selection !== ending.selectionAtPress
+        ? { gesture: ending, pointerType: heldPointer.pointerType, edges, at: performance.now(), selection: props.selection }
         : undefined
   }
 
@@ -501,20 +552,12 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       event.isPrimary &&
       isBackOnTheGlass(left, { pointerType: event.pointerType, point: pointOnScreen(event), at: performance.now(), selection: props.selection }, size.value) &&
       props.tools.selects &&
-      (left.kind === 'resize' || props.tools.selectsAnywhere) &&
+      (left.gesture.kind === 'area' || props.tools.selectsAnywhere) &&
       !startsDrag(event)
     if (!back) return false
-    if (left.kind === 'mark') {
-      selectDrag = true
-      selectLayer = left.layer
-    } else {
-      adjusting.value = true
-      resizing = true
-      carryGrip = undefined
-      gestureLayer = left.layer
-    }
+    begin(left.gesture)
     rootEl.value?.setPointerCapture?.(event.pointerId)
-    emit('selection-resume', left.kind)
+    emit('selection-resume', left.gesture.kind === 'mark' ? 'mark' : 'resize')
     dragTo(event)
     event.preventDefault()
     return true
@@ -526,11 +569,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   let edgeScrollFrame = 0
   function edgeScrollTick(): void {
     edgeScrollFrame = 0
-    if (!framing.value && !adjusting.value && !selectDrag) {
-      heldPointer = undefined
-      return
-    }
-    if (!heldPointer) return
+    if (!heldPointer || !(framing.value || adjusting.value || gesture.value?.kind === 'mark')) return
     const point = pointInDrawing(heldPointer)
     const { dx, dy } = edgeScrollStep(pointOnScreen(heldPointer), size.value, onGlass(heldPointer.pointerType))
     // A still press is no drag yet, however long a finger rests by the edge.
@@ -552,12 +591,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if (!frameById(props.project, frame) || event.button !== 0) return
     touchInput.value = event.pointerType === 'touch'
     onPress(event)
-    framing.value = true
     rootEl.value?.setPointerCapture?.(event.pointerId)
-    gestureLayer = frame
-    carryGrip = undefined
-    frameGrip = { x: 0, y: 0 }
-    emit('frame-press', { kind: 'move' }, cellNear(event), frame, tableAt(pointInDrawing(event)))
+    emit('frame-press', { kind: 'move' }, cellNear(event, frame), frame, tableAt(pointInDrawing(event)))
+    begin({ kind: 'frame', frame, grip: { x: 0, y: 0 } })
     event.preventDefault()
   }
 
@@ -569,16 +605,12 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if (!layer || event.button !== 0) return
     touchInput.value = event.pointerType === 'touch'
     onPress(event)
-    adjusting.value = true
-    resizing = false
-    selectionAtPress = props.selection
     rootEl.value?.setPointerCapture?.(event.pointerId)
-    gestureLayer = layer
-    emit('selection-press', { kind: 'inside' }, beginCarry(event, area === 'selection' && !!props.selection?.cells), area)
+    const carry = carryFrom(event, layer, area === 'selection' && !!props.selection?.cells)
+    emit('selection-press', { kind: 'inside' }, carry.from, area)
+    begin({ kind: 'area', layer, carry, selectionAtPress: props.selection })
     event.preventDefault()
   }
-
-  let stroke: Stroke | undefined
 
   function onPointerDown(event: PointerEvent): void {
     penAt.value = undefined
@@ -590,10 +622,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
     if (hasFrame() && event.pointerType === 'touch' && !event.isPrimary) {
       // A second finger is a pinch (usePinchPan): whatever the first was dragging is let go, uncommitted.
-      if (framing.value) {
-        framing.value = false
-        emit('frame-cancel')
-      }
+      if (framing.value) endGesture('pinch')
       return
     }
     // The right button's press waits to be a pan or a click: no tool or handle gets it.
@@ -616,22 +645,19 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       return
     }
     if (resumeOffTheGlass(event)) return
-    selectionAtPress = props.selection
+    const selectionAtPress = props.selection
     if (hasFrame() && !startsDrag(event) && event.button === 0) {
       const grabbed = framePress(event)
       if (grabbed) {
         const { target, frame } = grabbed
-        framing.value = true
         hotHandle.value = frameHandleUnder(event, touchInput.value, frame)
         hotFrame.value = frame
         rootEl.value?.setPointerCapture?.(event.pointerId)
-        gestureLayer = frame
-        carryGrip = undefined
         const point = pointInDrawing(event)
-        const pressed = surface.value.pointToLaidCell(point, gestureLayer)
-        const middle = surface.value.laidCentre(pressed, gestureLayer)
-        frameGrip = { x: middle.x - point.x, y: middle.y - point.y }
+        const pressed = surface.value.pointToLaidCell(point, frame)
+        const middle = surface.value.laidCentre(pressed, frame)
         emit('frame-press', target, pressed, frame, tableAt(point))
+        begin({ kind: 'frame', frame, grip: { x: middle.x - point.x, y: middle.y - point.y } })
         event.preventDefault()
         return
       }
@@ -650,14 +676,13 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
           : { kind: pointInBox(box, point) ? 'inside' : 'outside' }
       const target: FramePress = areaHandlesOnly.value && found.kind !== 'handle' ? { kind: 'outside' } : found
       if (target.kind !== 'outside') {
-        adjusting.value = true
-        resizing = target.kind === 'handle'
+        const resizing = target.kind === 'handle'
         hotAreaHandle.value = resizing ? handleIdAt(box, point, touchInput.value, AREA_SHEET_OUTSET) : undefined
         rootEl.value?.setPointerCapture?.(event.pointerId)
-        gestureLayer = selectionViewLayer()
-        carryGrip = undefined
-        const pressed = resizing ? cellNear(event, gestureLayer, held.left) : beginCarry(event, !!held.cells)
-        emit('selection-press', target, pressed, ...(areaHandlesOnly.value ? ['mirror' as const] : []))
+        const layer = selectionViewLayer()
+        const carry = resizing ? undefined : carryFrom(event, layer, !!held.cells)
+        emit('selection-press', target, carry?.from ?? cellNear(event, layer, held.left), ...(areaHandlesOnly.value ? ['mirror' as const] : []))
+        begin({ kind: 'area', layer, carry, selectionAtPress })
         // A handle's press is never timed; the inside's is, while its move starts.
         if (target.kind === 'inside' && timesHold) timeHold(event)
         event.preventDefault()
@@ -697,20 +722,21 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
         if (props.tools.nearestOnPress || props.tools.selectsAnywhere) {
           const near = cellNear(event, 'canvas')
           if (props.tools.selectsAnywhere) {
-            selectDrag = true
-            selectLayer = 'canvas'
-            selectColumn = undefined
+            begin({ kind: 'mark', layer: 'canvas', selectionAtPress })
             rootEl.value?.setPointerCapture?.(event.pointerId)
           }
           emit('cell-primary-down', near.row, near.column)
         } else {
-          stroke = { from: pointInDrawing(event), last: undefined }
+          begin({ kind: 'stroke', stroke: { from: pointInDrawing(event), last: undefined } })
         }
       }
       return
     }
     if (event.button === 0) {
-      stroke = { from: pointInDrawing(event), last: bead }
+      // A press where no Selection may start strokes instead, reporting the beads it goes on to.
+      begin(props.tools.selectsAnywhere && !refusesSelectionStart(bead)
+        ? { kind: 'mark', layer: bead.layer ?? 'canvas', column: bead.column, selectionAtPress }
+        : { kind: 'stroke', stroke: { from: pointInDrawing(event), last: bead } })
     }
     // A press also lands where the pasted block under the pointer goes (the preview cells). A Fill's preview is its
     // region, already clear of the margin, so its maybe thousands of beads are not asked again.
@@ -730,9 +756,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if (event.button === 0) {
       // Captured, so the Selection's release is delivered even off the canvas.
       if (props.tools.selects) rootEl.value?.setPointerCapture?.(event.pointerId)
-      selectDrag = props.tools.selectsAnywhere
-      selectLayer = bead.layer ?? 'canvas'
-      selectColumn = bead.column
       pressFinished(event, bead)
       emit('cell-primary-down', ...cellArguments(bead))
     }
@@ -777,9 +800,10 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       dragTo(event)
       return
     }
-    if (dragging.value) {
-      emit('pan', ownLength(rootEl.value, event.clientX - lastPoint.x), ownLength(rootEl.value, event.clientY - lastPoint.y))
-      lastPoint = { x: event.clientX, y: event.clientY }
+    if (gesture.value?.kind === 'pan') {
+      const { last } = gesture.value
+      gesture.value.last = { x: event.clientX, y: event.clientY }
+      emit('pan', ownLength(rootEl.value, event.clientX - last.x), ownLength(rootEl.value, event.clientY - last.y))
       return
     }
     const bead = beadUnder(event)
@@ -792,12 +816,13 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
 
     overRefusedMargin.value = refusesMargin(bead) || (!bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event))))
     placePickChip(event.pointerType === 'touch' || movesCanvas(event) ? undefined : pointOnScreen(event), bead)
-    if (selectDrag && event.buttons & 1) {
+    if (gesture.value?.kind === 'mark' && event.buttons & 1) {
       dragTo(event)
       return
     }
-    selectDrag = false
-    continueStroke(event)
+    // A mouse's stroke is not captured, so its lift off the surface is only known from here.
+    if (!(event.buttons & 1)) endGesture('release')
+    if (gesture.value?.kind === 'stroke') continueStroke(event, gesture.value)
     if (isSameBead(bead, lastBead)) {
       return
     }
@@ -810,15 +835,10 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   }
 
   /** The beads the pointer has crossed since its last move, all in one report. */
-  function continueStroke(event: PointerEvent): void {
-    if (!stroke) return
-    if (!(event.buttons & 1)) {
-      stroke = undefined
-      return
-    }
+  function continueStroke(event: PointerEvent, held: StrokeGesture): void {
     // The expanded sheet is level, so a point of its drawing is the same point on screen.
-    const step = strokeTo(stroke, pointInDrawing(event), (point) => (underSheet(point) ? undefined : surface.value.pointToHit(point)))
-    stroke = step.stroke
+    const step = strokeTo(held.stroke, pointInDrawing(event), (point) => (underSheet(point) ? undefined : surface.value.pointToHit(point)))
+    held.stroke = step.stroke
     if (step.start) emit('cell-primary-down', ...cellArguments(step.start))
     const crossed = step.crossed.map((bead) => {
       const [row, column, layer] = cellArguments(bead)
@@ -830,30 +850,18 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
   function onPointerEnd(event?: PointerEvent): void {
     // First: a still press that asks for the ring is no tool's release.
     if (!event || event.pointerId === heldPress?.id) endHeldPress(event)
-    if (selectDrag || adjusting.value) noteOffTheGlass()
+    if (gesture.value?.kind === 'mark' || gesture.value?.kind === 'area') noteOffTheGlass(gesture.value)
     if (!event || event.pointerId === rightPress?.id) {
       // A right click (lifted while it waited) opens the Radial toolbox where it was pressed.
       if (event?.type === 'pointerup' && rightPress && pressBecomes(rightPress.is, { type: 'lift' }) === 'ring') openToolbox(rightPress)
       rightPress = undefined
     }
-    heldPointer = undefined
-    resizing = false
-    carryGrip = undefined
-    stroke = undefined
-    selectDrag = false
     releasePointer(event)
-    dragging.value = false
-    if (adjusting.value) {
-      adjusting.value = false
-      // A finger has no hover to keep a handle hot once it lifts.
-      if (event?.pointerType === 'touch') hotAreaHandle.value = undefined
-      emit('selection-release')
-    }
-    if (framing.value) {
-      framing.value = false
-      // A finger has no hover to keep a handle hot once it lifts.
-      if (event?.pointerType === 'touch') hotHandle.value = undefined
-      emit('frame-release')
+    const ended = endGesture('release')
+    // A finger has no hover to keep a handle hot once it lifts.
+    if (event?.pointerType === 'touch') {
+      if (ended?.kind === 'area') hotAreaHandle.value = undefined
+      if (ended?.kind === 'frame') hotHandle.value = undefined
     }
   }
 
