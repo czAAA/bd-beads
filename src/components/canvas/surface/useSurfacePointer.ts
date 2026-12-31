@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type EmitFn, type Ref, type ShortEmitsToObject } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch, type EmitFn, type Ref, type ShortEmitsToObject } from 'vue'
 import { ownLength, ownPoint } from '../../../composables/ui/cssZoom'
 import { pressBecomes, type CanvasPress, type CanvasPressStep } from '../../../domain/canvasPress'
 import { swallowNextClick } from '../../../composables/ui/swallowNextClick'
@@ -9,8 +9,9 @@ import { frameAllows } from '../../../domain/frameShape'
 import { inMargin, mayPlace } from '../../../domain/margin'
 import { isFrameLayer, type FrameId, type GridPosition, type Layer, type PreviewCell, type Rotation } from '../../../domain/grid'
 import { pointerDraws, type InputMode } from '../../../domain/inputMode'
-import { beadColorAt } from '../../../domain/layerBeads'
-import { finishedRowsOfFrames } from '../../../domain/rowProgress'
+import { edgesSlidOff, isBackOnTheGlass, onGlass, type SlidOff } from '../../../domain/offTheGlass'
+import { isSameBead, strokeTo, type Stroke } from '../../../domain/stroke'
+import { wheelDeltaPx } from '../../../domain/wheelDelta'
 import type { Project } from '../../../domain/project'
 import { selectionFrame, selectionHasHandles, selectionLayer, selectionMask, stampCells, type PasteStamp, type Selection } from '../../../domain/selection'
 import type { ToolCapabilities } from '../../../domain/tool'
@@ -22,17 +23,13 @@ import type { TableTurnView } from '../../../rendering/tableTurnView'
 import { edgeScrollStep } from '../../../composables/canvas/edgeScroll'
 import { EYEDROPPER_CURSOR, EYEDROPPER_IMAGE } from '../eyedropperCursor'
 import { toolPointer, toolPointerImage } from '../toolCursors'
+import { useBarAway } from './useBarAway'
+import { useFinishedRows } from './useFinishedRows'
+import { usePickChip } from './usePickChip'
 import { REFUSED_PRESS_MS } from './useSurfaceOverlay'
 import { frameById, framesOf, quarterTurnOf, firstFrameId } from '../../../domain/layerRecord'
 import type { MirrorSetting } from '../../../domain/mirror'
-import type { FrameEdge } from '../../../domain/frame'
 import type { SelectionDragKind } from '../../../composables/tools/useSelectionGesture'
-
-/** How near the canvas box's edge a Select drag by a finger or a Pencil must end to have slid off the glass, and how
- * near it the finger coming back must land to pick the drag back up. */
-const OFF_THE_GLASS_PX = 24
-const BACK_ON_THE_GLASS_PX = 48
-const BACK_ON_THE_GLASS_MS = 1000
 
 export interface SurfacePointerEvents {
   'cell-primary-down': [row: number, column: number, layer?: Layer]
@@ -117,22 +114,8 @@ export interface SurfacePointerDeps {
   underSheet: (point: { x: number; y: number }) => boolean
 }
 
-/** After the last wheel event a scroll or zoom counts as over, so the bar comes back. */
-const WHEEL_IDLE_MS = 150
 /** Up and left of the hovering Pencil's tip, in px, so the tip does not cover the hot spot. */
 const PEN_POINTER_NUDGE = 2
-/** In px right of and below the tip: the chip's width with a full hex, until it is measured, and its height, plus
- * the offset. */
-const PICK_CHIP_ROOM = { x: 110, y: 40 }
-/** In px, its `--space-16` offset. */
-const PICK_CHIP_OFFSET = 16
-/** In px: finer than the smallest bead on screen. */
-const STROKE_SAMPLE_PX = 2
-
-function isSameBead(a: GridPosition | undefined, b: GridPosition | undefined): boolean {
-  return a?.row === b?.row && a?.column === b?.column && a?.layer === b?.layer
-}
-
 // A finger has no true hover: its "hover" arrives glued to a press or drag, flashing a preview of what a same-instant
 // paint shows. A Pencil keeps its hover.
 function hoversFor(event: PointerEvent): boolean {
@@ -216,70 +199,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     penAt.value = hovering ? { clientX: event.clientX, clientY: event.clientY, moves: movesCanvas(event) } : undefined
   }
 
-  /** The Selection bar returns when the last one lifts. */
-  const activePointers = new Set<number>()
-  let wheeling = false
-  let wheelTimer: ReturnType<typeof setTimeout> | undefined
-
-  function onPress(event: PointerEvent) {
-    // The right button holds the Selection bar away only once its drag is a pan.
-    if (event.button === 2) return
-    holdBarAway(event.pointerId)
-  }
-
-  function holdBarAway(pointerId: number) {
-    const was = activePointers.size > 0
-    activePointers.add(pointerId)
-    if (!was) emit('pressing', true)
-  }
-
-  /** The wheel is a pan or pinch with no press to end it: it holds the bar away until it has been quiet for
-   * WHEEL_IDLE_MS. */
-  function noteWheel() {
-    if (!wheeling && activePointers.size === 0) emit('pressing', true)
-    wheeling = true
-    clearTimeout(wheelTimer)
-    wheelTimer = setTimeout(() => {
-      wheeling = false
-      if (activePointers.size === 0) emit('pressing', false)
-    }, WHEEL_IDLE_MS)
-  }
-
-  function releasePointer(event?: PointerEvent) {
-    if (activePointers.size === 0) return
-    if (event) activePointers.delete(event.pointerId)
-    else activePointers.clear()
-    if (activePointers.size === 0 && !wheeling) emit('pressing', false)
-  }
-
-  /** Capture lost or the window blurred: no pointer is down any more, so the bar must not stay away. */
-  function dropPressedPointers() {
-    releasePointer()
-  }
-
-  /** Heard on the window: a press that starts off the beads or the Selection is not captured, and no path may leave
-   * the bar away. */
-  function onWindowPointerEnd(event: PointerEvent) {
-    releasePointer(event)
-  }
-
-  /** Finished rows show their normal color while hovered by mouse/Pencil, or toggled by a tap. View only, not saved
-   * or Undo. */
-  const hovered = ref(false)
-  const finishedRestored = ref(false)
-  const showFinished = computed(() => hovered.value || finishedRestored.value)
-  /** Of a mouse or a Pencil, so the hover can be asked again when the Project moves under it. */
-  let hoverPoint: Pick<PointerEvent, 'clientX' | 'clientY'> | undefined
-
-  function hoversFinishedRow(bead: GridPosition | undefined): boolean {
-    return bead !== undefined && finishedRowsOfFrames(props.project)(bead)
-  }
-
-  // What is under a still pointer changes when the canvas moves or zooms, or the weaver's row does (Undo, Row
-  // progress).
-  watch([() => props.project, () => props.zoom, () => props.scroll], () => {
-    if (hoverPoint) hovered.value = hoversFinishedRow(beadUnder(hoverPoint))
-  })
+  const { onPress, holdBarAway, noteWheel, releasePointer } = useBarAway((away) => emit('pressing', away))
+  const { showFinished, hoverFinished, leaveFinished, pressFinished } = useFinishedRows({ props, marksShown, beadUnder })
+  const { pickChip, placePickChip, hidePickChip } = usePickChip({ props, picking: eyedropperShown, pickChipEl, size })
 
   function beadUnder(event: Pick<PointerEvent, 'clientX' | 'clientY'>): GridPosition | undefined {
     if (!rootEl.value || underSheet(pointOnScreen(event))) {
@@ -289,43 +211,6 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     // The Select tool marks out a rectangle of a Custom frame's cells on screen, between its beads too.
     return (props.tools.selectsAnywhere ? surface.value.frameCellAt(point) : undefined) ?? surface.value.pointToHit(point)
   }
-
-  /** What a press would take, live over beads; none over an empty cell or for a finger. */
-  const pickChip = ref<{ x: number; y: number; hex: string; flipX: boolean; flipY: boolean }>()
-  let pickChipRoom = PICK_CHIP_ROOM.x
-
-  function placePickChip(event: PointerEvent, bead: GridPosition | undefined): void {
-    const shown = eyedropperShown.value && bead && event.pointerType !== 'touch' && !movesCanvas(event)
-    const hex = shown ? beadColorAt(props.project, bead.row, bead.column, bead.layer) : null
-    if (!hex || !rootEl.value) {
-      pickChip.value = undefined
-      return
-    }
-    const { x, y } = pointOnScreen(event)
-    // Near the right or bottom edge the chip goes to the other side of the tip instead of being cut off.
-    pickChip.value = { x, y, hex, flipX: x > size.value.width - pickChipRoom, flipY: y > size.value.height - PICK_CHIP_ROOM.y }
-  }
-
-  // Once drawn with its text, the chip's own width decides the flip, before the frame is painted.
-  watch(
-    pickChip,
-    (chip) => {
-      const width = pickChipEl.value?.offsetWidth
-      if (!chip || !width) return
-      pickChipRoom = width + PICK_CHIP_OFFSET
-      const flipX = chip.x > size.value.width - pickChipRoom
-      if (flipX !== chip.flipX) pickChip.value = { ...chip, flipX }
-    },
-    { flush: 'post' },
-  )
-
-  // A zoom, scroll or end of the pick leaves the chip showing a bead that is no longer under the pointer.
-  watch(
-    () => [eyedropperShown.value, props.zoom, props.scroll.x, props.scroll.y],
-    () => {
-      pickChip.value = undefined
-    },
-  )
 
   /** A Selection cannot start in the margin. */
   function refusesSelectionStart(bead: GridPosition): boolean {
@@ -586,32 +471,20 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
   }
 
-  /** On a tablet a finger or a Pencil cannot go past the canvas box's edge, the glass's. */
-  function onGlass(pointerType: string): boolean {
-    return pointerType === 'touch' || pointerType === 'pen'
-  }
-
   /** iPadOS ends a touch that slides onto the bezel, and one sliding back on is a new press, which would land inside
    * the Selection and move it. A press of the same pointer kind at the same edge soon after picks the drag back up
    * instead. */
-  let offTheGlass: { kind: SelectionDragKind; pointerType: string; edges: FrameEdge[]; at: number; layer: ViewLayer; selection: Selection } | undefined
+  let offTheGlass: (SlidOff & { kind: SelectionDragKind; layer: ViewLayer }) | undefined
   /** The press grabbed a handle: a resize can be picked back up. */
   let resizing = false
   /** A drag that leaves the Selection as it was made nothing (a stamp in paste mode, a refused one) and is not
    * picked back up. */
   let selectionAtPress: Selection | undefined
 
-  function edgesNear(event: Pick<PointerEvent, 'clientX' | 'clientY'>, px: number): FrameEdge[] {
-    const { x, y } = pointOnScreen(event)
-    const { width, height } = size.value
-    const distances: Record<FrameEdge, number> = { left: x, top: y, right: width - x, bottom: height - y }
-    return (Object.keys(distances) as FrameEdge[]).filter((edge) => distances[edge] <= px)
-  }
-
   /** Notes a Select drag ending where the finger left the glass; anything else forgets one. */
   function noteOffTheGlass(): void {
     const kind: SelectionDragKind | undefined = selectDrag ? 'mark' : adjusting.value && resizing ? 'resize' : undefined
-    const edges = heldPointer && onGlass(heldPointer.pointerType) ? edgesNear(heldPointer, OFF_THE_GLASS_PX) : []
+    const edges = heldPointer ? edgesSlidOff(heldPointer.pointerType, pointOnScreen(heldPointer), size.value) : []
     offTheGlass =
       kind && heldPointer && edges.length > 0 && props.selection && props.selection !== selectionAtPress
         ? { kind, pointerType: heldPointer.pointerType, edges, at: performance.now(), layer: kind === 'mark' ? selectLayer : gestureLayer, selection: props.selection }
@@ -626,13 +499,10 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       left !== undefined &&
       event.button === 0 &&
       event.isPrimary &&
-      event.pointerType === left.pointerType &&
-      performance.now() - left.at <= BACK_ON_THE_GLASS_MS &&
-      props.selection === left.selection &&
+      isBackOnTheGlass(left, { pointerType: event.pointerType, point: pointOnScreen(event), at: performance.now(), selection: props.selection }, size.value) &&
       props.tools.selects &&
       (left.kind === 'resize' || props.tools.selectsAnywhere) &&
-      !startsDrag(event) &&
-      edgesNear(event, BACK_ON_THE_GLASS_PX).some((edge) => left.edges.includes(edge))
+      !startsDrag(event)
     if (!back) return false
     if (left.kind === 'mark') {
       selectDrag = true
@@ -708,8 +578,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     event.preventDefault()
   }
 
-  /** Holes and empty background neither end the stroke nor need a bead to resume. */
-  let stroke: { from: { x: number; y: number }; last: GridPosition | undefined } | undefined
+  let stroke: Stroke | undefined
 
   function onPointerDown(event: PointerEvent): void {
     penAt.value = undefined
@@ -864,11 +733,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       selectDrag = props.tools.selectsAnywhere
       selectLayer = bead.layer ?? 'canvas'
       selectColumn = bead.column
-      // A press on a finished row never draws (the lock), and, while its dimming shows, toggles the finished rows
-      // between dimmed and normal.
-      if (marksShown.value && finishedRowsOfFrames(props.project)(bead) && !(event.pointerType === 'touch' && !event.isPrimary)) {
-        finishedRestored.value = !finishedRestored.value
-      }
+      pressFinished(event, bead)
       emit('cell-primary-down', ...cellArguments(bead))
     }
   }
@@ -917,11 +782,8 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
       lastPoint = { x: event.clientX, y: event.clientY }
       return
     }
-    // A finger has no true hover: only a mouse or a Pencil restores the finished rows, and only by being over one of
-    // them.
     const bead = beadUnder(event)
-    hoverPoint = event.pointerType === 'touch' ? undefined : { clientX: event.clientX, clientY: event.clientY }
-    hovered.value = hoverPoint !== undefined && hoversFinishedRow(bead)
+    hoverFinished(event, bead)
     // Neither the Hand tool nor the pointer that only moves the canvas changes a bead, so there is nothing to preview.
     if (handMoves.value || movesCanvas(event)) {
       overRefusedMargin.value = false
@@ -929,7 +791,7 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     }
 
     overRefusedMargin.value = refusesMargin(bead) || (!bead && (surface.value.offShapeAt(pointInDrawing(event)) || onRefusingSheet(pointInDrawing(event))))
-    placePickChip(event, bead)
+    placePickChip(event.pointerType === 'touch' || movesCanvas(event) ? undefined : pointOnScreen(event), bead)
     if (selectDrag && event.buttons & 1) {
       dragTo(event)
       return
@@ -947,32 +809,21 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     if (hoversFor(event)) emit('cell-hover', ...cellArguments(bead))
   }
 
-  /** Every bead on the straight line from the stroke's last sample to the pointer, found in position space, all in
-   * one report. */
+  /** The beads the pointer has crossed since its last move, all in one report. */
   function continueStroke(event: PointerEvent): void {
     if (!stroke) return
     if (!(event.buttons & 1)) {
       stroke = undefined
       return
     }
-    const to = pointInDrawing(event)
-    const { x, y } = stroke.from
-    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - x, to.y - y) / STROKE_SAMPLE_PX))
-    const crossed: GridPosition[] = []
-    for (let step = 1; step <= steps; step++) {
-      const sample = { x: x + ((to.x - x) * step) / steps, y: y + ((to.y - y) * step) / steps }
-      // The expanded sheet is level, so a point of its drawing is the same point on screen.
-      const bead = underSheet(sample) ? undefined : surface.value.pointToHit(sample)
-      if (!bead || isSameBead(bead, stroke.last)) continue
-      const first = stroke.last === undefined
-      stroke.last = bead
-      if (first) emit('cell-primary-down', ...cellArguments(bead))
-      else {
-        const [row, column, layer] = cellArguments(bead)
-        crossed.push(layer ? { row, column, layer } : { row, column })
-      }
-    }
-    stroke.from = to
+    // The expanded sheet is level, so a point of its drawing is the same point on screen.
+    const step = strokeTo(stroke, pointInDrawing(event), (point) => (underSheet(point) ? undefined : surface.value.pointToHit(point)))
+    stroke = step.stroke
+    if (step.start) emit('cell-primary-down', ...cellArguments(step.start))
+    const crossed = step.crossed.map((bead) => {
+      const [row, column, layer] = cellArguments(bead)
+      return layer ? { row, column, layer } : { row, column }
+    })
     if (crossed.length > 0) emit('cells-primary-move', crossed)
   }
 
@@ -1017,25 +868,19 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     penAt.value = undefined
     if (!framing.value) hotHandle.value = undefined
     if (!adjusting.value) hotAreaHandle.value = undefined
-    hovered.value = false
-    hoverPoint = undefined
+    leaveFinished()
     lastBead = undefined
     overRefusedMargin.value = false
-    pickChip.value = undefined
+    hidePickChip()
     emit('hover-end')
-  }
-
-  /** In px whichever unit the device reports it in. */
-  function wheelPx(delta: number, mode: number): number {
-    return mode === 1 ? delta * 16 : mode === 2 ? delta * size.value.height : delta
   }
 
   /** A trackpad's pinch arrives as Ctrl + wheel; Shift turns a vertical wheel sideways. */
   function onWheel(event: WheelEvent): void {
     event.preventDefault()
     noteWheel()
-    const dx = wheelPx(event.deltaX, event.deltaMode)
-    const dy = wheelPx(event.deltaY, event.deltaMode)
+    const dx = wheelDeltaPx(event.deltaX, event.deltaMode, size.value.height)
+    const dy = wheelDeltaPx(event.deltaY, event.deltaMode, size.value.height)
     if (event.ctrlKey || event.metaKey) {
       const step = Math.max(-30, Math.min(30, dy))
       emit('zoom-by', Math.exp(-step * 0.01), pointOnScreen(event))
@@ -1047,19 +892,9 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     emit('scroll', own(sideways ? dy : dx), own(sideways ? 0 : dy))
   }
 
-  onMounted(() => {
-    window.addEventListener('blur', dropPressedPointers)
-    window.addEventListener('pointerup', onWindowPointerEnd)
-    window.addEventListener('pointercancel', onWindowPointerEnd)
-  })
-
   onBeforeUnmount(() => {
     clearTimeout(fillRefusedTimer)
-    clearTimeout(wheelTimer)
     if (edgeScrollFrame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(edgeScrollFrame)
-    window.removeEventListener('blur', dropPressedPointers)
-    window.removeEventListener('pointerup', onWindowPointerEnd)
-    window.removeEventListener('pointercancel', onWindowPointerEnd)
   })
 
   return {
