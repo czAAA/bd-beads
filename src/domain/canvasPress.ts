@@ -1,6 +1,7 @@
 import { DRAG_SLOP_PX } from './dragSlop'
 import { CANVAS_HOLD_MS } from './hold'
 import { pointerDraws, type InputMode } from './inputMode'
+import { onGlass } from './offTheGlass'
 
 /** The right button: */
 type RightPress =
@@ -33,8 +34,7 @@ const RIGHT_BUTTON = 2
 /** Never a mouse, whose right click opens the ring, nor the pointer that moves the Canvas (a resting palm in Pen
  * mode). */
 function timesHold(step: Extract<CanvasPressStep, { type: 'down' }>): boolean {
-  const onGlass = step.pointerType === 'touch' || step.pointerType === 'pen'
-  return step.button === 0 && onGlass && (step.inputMode === undefined || pointerDraws(step.inputMode, step.pointerType ?? ''))
+  return step.button === 0 && onGlass(step.pointerType ?? '') && (step.inputMode === undefined || pointerDraws(step.inputMode, step.pointerType ?? ''))
 }
 
 function liftsStill(step: Extract<CanvasPressStep, { type: 'lift' }>): boolean {
