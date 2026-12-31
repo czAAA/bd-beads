@@ -1,4 +1,5 @@
 import type { FrameEdge } from './frame'
+import type { Selection } from './selection'
 
 /** How near the canvas box's edge a Select drag by a finger or a Pencil must end to have slid off the glass, and how
  * near it the finger coming back must land to pick the drag back up. */
@@ -21,7 +22,7 @@ export interface SlidOff {
   pointerType: string
   edges: FrameEdge[]
   at: number
-  selection: object
+  selection: Selection
 }
 
 /** On a tablet a finger or a Pencil cannot go past the canvas box's edge, the glass's. */
@@ -39,8 +40,7 @@ export function edgesSlidOff(pointerType: string, point: Point, box: Box): Frame
   return onGlass(pointerType) ? edgesNear(point, box, OFF_THE_GLASS_PX) : []
 }
 
-/** Whether a press is the finger coming back onto the glass. */
-export function isBackOnTheGlass(left: SlidOff, press: { pointerType: string; point: Point; at: number; selection: object | undefined }, box: Box): boolean {
+export function isBackOnTheGlass(left: SlidOff, press: { pointerType: string; point: Point; at: number; selection: Selection | undefined }, box: Box): boolean {
   return (
     press.pointerType === left.pointerType &&
     press.at - left.at <= BACK_ON_THE_GLASS_MS &&
