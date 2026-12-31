@@ -173,7 +173,7 @@ interface StrokeGesture {
 type Gesture = PanGesture | FrameGesture | AreaGesture | MarkGesture | StrokeGesture
 
 /** Of two pointers' gestures the higher has the press, and of two alike the newer. */
-const GESTURE_RANK: Record<Gesture['kind'], number> = { frame: 3, area: 2, pan: 1, mark: 0, stroke: 0 }
+const GESTURE_RANK: Record<Gesture['kind'], number> = { frame: 4, area: 3, pan: 2, mark: 1, stroke: 0 }
 
 /** `ring`: a still press the Radial toolbox takes. `pinch`: a second finger landed. */
 type GestureEnd = 'release' | 'ring' | 'pinch'
@@ -394,11 +394,12 @@ export function useSurfacePointer({ props, emit, root: rootEl, pickChipEl, size,
     const held = gesture.value
     const keepsHeld = held !== undefined && GESTURE_RANK[held.kind] > GESTURE_RANK[next.kind]
     if (!keepsHeld) gesture.value = next
-    const over = keepsHeld ? next : held
-    if (over && over.kind !== gesture.value?.kind) reportEnd(over, 'release')
+    const loser = keepsHeld ? next : held
+    // Of two alike the newer goes on with the same drag above, which a release would end.
+    if (loser && loser.kind !== gesture.value?.kind) reportEnd(loser, 'release')
   }
 
-  /** The one way out of a gesture. */
+  /** By its release, its cancel, the hold's ring or a pinch. */
   function endGesture(by: GestureEnd): Gesture | undefined {
     const ended = gesture.value
     gesture.value = undefined

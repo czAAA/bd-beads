@@ -12,8 +12,6 @@ import type { SheetArea } from '../../composables/tools/selectionBarPlacement'
 import { recordingContext } from '../../testUtils/recordingContext'
 import { fakeFrames } from '../../testUtils/fakeClock'
 
-// Which gesture holds the canvas press when a second press, a cancel, the hold's ring or the glass's edge comes into it,
-// and what its end reports (ticket 1554).
 const project = createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm', size: { width: 20, height: 20, unit: 'beads' } })
 const noFrame = withFrameSheet(project, undefined, { frame: FRAME_ID })
 
@@ -84,7 +82,6 @@ async function mountSurface(extra: Record<string, unknown> = {}) {
   const grabArea = (pointer: object, at: object) => grips.pressAreaGrip(press(pointer, at), 'selection')
 
   const count = (name: string) => wrapper.emitted(name)?.length ?? 0
-  /** What `act` made the surface report about gestures, each with how often. */
   async function reports(act: () => Promise<unknown>): Promise<Record<string, number>> {
     const before = GESTURE_REPORTS.map(count)
     await act()
@@ -95,7 +92,6 @@ async function mountSurface(extra: Record<string, unknown> = {}) {
 
 type Surface = Awaited<ReturnType<typeof mountSurface>>
 
-/** Each gesture held by a pointer, what a move of it reports, and what its end does. */
 const GESTURES: [name: string, extra: Record<string, unknown>, start: (surface: Surface, pointer: object) => unknown, moves: string, release: Record<string, number>][] = [
   ['a pan', { tools: HAND }, ({ down }, pointer) => down(pointer, bead(8, 8)), 'pan', {}],
   ['a Frame move', {}, ({ grabFrame }, pointer) => grabFrame(pointer, bead(8, 8)), 'frame-drag', { 'frame-release': 1 }],
@@ -141,6 +137,14 @@ describe('ProjectSurface: one gesture at a time holds the press (ticket 1554)', 
       expect(await reports(() => down(PEN, bead(8, 8)))).toEqual({})
       expect(await reports(() => move(PEN, bead(8, 12)))).toEqual({ 'cells-primary-move': 1 })
     })
+  })
+
+  it('a press refused in the margin leaves a marking drag to the pointer that holds it', async () => {
+    const { down, move, reports } = await mountSurface({ tools: SELECT })
+    await down(PEN, bead(8, 8))
+    // The Frame is 20 beads wide.
+    expect(await reports(() => down(FINGER, bead(8, 21)))).toEqual({})
+    expect(await reports(() => move(PEN, bead(8, 12)))).toEqual({ 'cell-primary-move': 1 })
   })
 
   describe('a second finger', () => {
