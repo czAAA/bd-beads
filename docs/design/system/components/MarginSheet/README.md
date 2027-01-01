@@ -46,6 +46,18 @@ Who the Frame is: its **name**, its **Technique**, a chip per **setting** of the
 - **On** it is filled `accent`, not Edit Frame's `ink`: Edit Frame is a mode, the Mirror a setting that stays on. Its name says what the next press does.
 - A Mirror drag that begins on the sheet is refused like any press on the margin.
 
+## Facts on their own row
+
+**Approved 2027-01-01, not yet in the app (ticket 1558).** On the Canvas this replaces parts of "Four bead positions wide", Top band, The chips and Foot, as below; all else holds.
+
+- **The sheet** is five bead positions wide at the top as seen, four on the other sides. At a Table turn the fifth goes with the band to the side on top at the nearest quarter turn. Scale and zoom forms still go by the four-position band, so nothing changes size.
+- **Row one:** Expand the Frame, the Move bar, the tools and **···**. No name.
+- **Row two,** over the column numbers: the facts as [The top line](#the-top-line) draws them, same parts, order, type and editors, no chip fills, one pencil at the end. It is `--margin-tool-compact` tall, just under row one, from `--space-6` inside `--margin-band-inset` at the left to `--margin-band-inset` at the right.
+- **Short of room** the estimated size leaves, then the maker; then the name is cut with an ellipsis, to its least; then the Bead leaves, then the size. **The Technique and its settings never leave and are never cut,** on the narrowest sheet that has a band.
+- **Input:** on touch the two rows' hit areas meet halfway between them and never overlap. Tab goes along row one, then row two.
+- **The foot's facts** are only the color legend, Letters, Color counts and Bead order. They leave: Bead order, Color counts, Letters, the legend.
+- **Fold is gone,** with its two actions. Name and size on the margin, off, hides row two; the sheet keeps its height.
+
 ## Foot
 
 At the bottom-left as seen, upright at every turn, straight on the paper with no fill or rules: the **size** in beads, the **estimated size**, the **Bead** chip, the **color legend**, then **Letters**, **Color counts** and **Bead order** with their switches; Row progress fills the rest.

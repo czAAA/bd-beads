@@ -23,6 +23,7 @@ A Frame holds the Pattern: it is what Row progress, Beads needed and Export work
 ### The margin
 
 - **Four bead positions on every side** are kept clear at every zoom. No Canvas bead can be placed there: Paint, Fill, Select and Paste skip it, and the pointer is `not-allowed`. Erase still works.
+- **Approved 2027-01-01, not yet in the app (ticket 1558):** the top keeps one position more ([MarginSheet, Facts on their own row](../MarginSheet/README.md#facts-on-their-own-row)). Between two Frames each keeps five on every side, so no turn can make two sheets meet; Frames already closer stay until moved.
 - **A refused press** shows the margin's outer edge for a second as a dashed `line-strong` outline. A press refused because its row is marked done shows only the pointer.
 - **Beads already in the margin stay** when a Frame is set, moved or resized: covered, not drawn, and shown again once it moves off.
 - **A Frame and its margin never meet another's.** Arrow keys stop there, a resize and Rotate Frame stop or are refused.

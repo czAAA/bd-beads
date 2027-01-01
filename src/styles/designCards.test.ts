@@ -18,7 +18,7 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   CanvasBackground: { words: 650, why: 'the backgrounds, their picker and what every layer does with them' },
   CanvasStrip: { words: 1200, why: 'one strip on five pages, and the order it gives up room in' },
   Frame: { words: 1100, why: 'the Frame, its margin and the Custom frames' },
-  MarginSheet: { words: 3700, why: 'the whole tool surface of a Frame, with its zoom, expanded and phone forms' },
+  MarginSheet: { words: 3950, why: 'the whole tool surface of a Frame, with its zoom, expanded and phone forms' },
   ProgressBar: { words: 600, why: 'two forms of the bar, and the track Row progress shares' },
   Rulers: { words: 1050, why: 'numbers for every Technique, turn and Custom frame' },
   // Tools and color
