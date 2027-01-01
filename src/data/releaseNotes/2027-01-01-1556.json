@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-01",
+  "kind": "fixed",
+  "line": {
+    "en": "Show the thread on brick stitch now shows every pass through a bead, and starts each new row the way you sew it",
+    "be": "«Паказаць нітку» ў цагляным пляценні цяпер паказвае кожны праход праз бісерыну і пачынае новы рад так, як яго шыюць",
+    "es": "«Mostrar el hilo» en punto ladrillo ahora muestra cada pasada por una cuenta y empieza cada fila nueva como se cose",
+    "pl": "„Pokaż nić” w ściegu ceglanym pokazuje teraz każde przejście przez koralik i zaczyna nowy rząd tak, jak się go szyje",
+    "ru": "«Показать нить» в кирпичном плетении теперь показывает каждый проход через бисерину и начинает новый ряд так, как его шьют",
+    "uk": "«Показати нитку» в цегляному плетінні тепер показує кожен прохід крізь бісерину і починає новий ряд так, як його шиють",
+    "zh": "砖针的“显示走线”现在会显示穿过珠子的每一次走线，并按实际缝法开始每一新行"
+  }
+}

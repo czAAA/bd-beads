@@ -72,7 +72,7 @@ How every control answers the pointer, the finger and the keyboard, and how thin
   - **Loom:** once across through the row's beads, in at the right and out past the left. The pass back under the warps is not shown.
   - **Fringe:** a strand goes down through its beads, round the last and back up; a loop goes straight through.
   - **A Star** shows only what is on its face: the thread goes behind at the end of an arm and comes up again.
-- **A brick stitch bead passed more than once** holds its threads close together in the middle; they part only where they turn outside it. Approved 2027-01-01, not yet in the app (ticket 1556), like the later row's way above; today passes can share a line, corners are as elsewhere, and a later row starts up its first stack, or beside one set in. Sizes are at 100% and follow the thread's scale.
+- **A brick stitch bead passed more than once** holds its threads close together in the middle; they part only where they turn outside it. Sizes are at 100% and follow the thread's scale.
   - **Lanes** are 3.75px apart, so neighbouring cases are shared, counted from the bead's middle toward the way the row goes. First row, in the order sewn: three passes at −1, 0, +1 lanes, two at −0.5, +0.5, one at 0. A later row: first stack up −0.5, down +0.5; second down 0, up −1, last up +1; each next one down −0.5, up +0.5.
   - **Turns** on one side that overlap along the row lie on two levels, 6px apart. Nearer the stack is the earlier turn in the first row, the shorter one in a later row.
   - **Corners** have a radius of 6px.

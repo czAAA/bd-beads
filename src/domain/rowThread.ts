@@ -15,9 +15,17 @@ export interface LaidBead extends Point {
   painted: boolean
 }
 
+export interface ThreadCorner extends Point {
+  /** How far beside the point it lies, in screen px at 100%: threads through one bead lie a thread apart, however large
+   * the bead is shown. */
+  px?: Point
+}
+
 /** A line of corners each time the thread comes up on the face; between two of them it goes behind the piece. */
 export interface ThreadWay {
-  stretches: Point[][]
+  stretches: ThreadCorner[][]
+  /** It goes through a bead more than once, its threads close together: drawn so that each pass can be told apart. */
+  together?: true
   /** It ends with the needle still in the beads, its point at the way's end, so what stands outside keeps its place. */
   endsWithin?: true
 }
@@ -76,35 +84,63 @@ export const straightAcross: RowThread = ({ stacks }) => {
 const PAST_STACK = 0.05
 /** Of a bead's height, how far under its row the thread goes to catch the thread of the row before. */
 const UNDER = 0.2
-/** From a stack's middle to each of two threads through it. */
-const DOWN_AND_UP = 0.22
+/** Of a bead's width, from the middle of the bead of the row before to where the thread comes out of it. */
+const COMES_OUT = 0.22
+/** Of a bead's width, how far outward of the first stack's middle the nearest bead is looked for, so two as near never tie. */
+const OUTWARD = 0.1
 /** Beside a stack, from its side. */
 const BESIDE = 0.1
+/** From one thread through a stack to the next: a thread and the case the two share. */
+const LANE_PX = 3.75
+/** From a turn to the one outside it: a thread with its case, and 1px. */
+const LEVEL_PX = 6
 
-/** Once through a stack, or past it: `x` along the row, `at` the stack it turns level with. */
+/** Once through the stack `at`, or up beside it. `lane` is where it lies there, in threads from the stack's middle toward
+ * the way the row goes. The first goes up, the next down, and so on. */
 interface Leg {
   at: number
-  x: number
-  rises: boolean
+  lane: number
+  beside?: true
 }
 
-/** The ladder: the first two stacks sewn through twice, then each next one, the one before it, and it again. It always
- * starts up; where that leaves it under the last stack, it comes back up beside it. */
-function ladderLegs(xs: readonly number[], off: number, outside: number): Leg[] {
-  const leg = (at: number, x: number, rises: boolean): Leg => ({ at, x: xs[at]! + x, rises })
-  if (xs.length === 1) return [leg(0, 0, true)]
-  const legs = [leg(0, -off, true), leg(1, off, false), leg(0, off, true), leg(1, -off, false)]
-  for (let at = 2; at < xs.length; at += 1) {
-    const rises = at % 2 === 0
-    legs.push(leg(at, -off, rises), leg(at - 1, off, !rises), leg(at, off, rises))
+/** The ladder: the first two stacks sewn through twice, then each next one, the one before it, and it again. Where that
+ * leaves it under the last stack, it comes back up beside it. */
+function ladderLegs(count: number): Leg[] {
+  const sewn = count === 1 ? [0] : [0, 1, 0, 1, ...Array.from({ length: count - 2 }, (_, at) => [at + 2, at + 1, at + 2]).flat()]
+  const legs = sewn.map((at, index): Leg => {
+    const through = (stacks: readonly number[]) => stacks.filter((other) => other === at).length
+    return { at, lane: through(sewn.slice(0, index)) - (through(sewn) - 1) / 2 }
+  })
+  return sewn.length % 2 === 0 ? [...legs, { at: count - 1, lane: 0, beside: true }] : legs
+}
+
+/** A later row: the first two stacks sewn together, in lanes that lay their turns one inside the other, then down and up
+ * each next one. */
+function rowLegs(count: number): Leg[] {
+  if (count === 1) return [{ at: 0, lane: 0 }]
+  const start = [{ at: 0, lane: -0.5 }, { at: 1, lane: 0 }, { at: 1, lane: -1 }, { at: 0, lane: 0.5 }, { at: 1, lane: 1 }]
+  return [...start, ...Array.from({ length: count - 2 }, (_, at) => [{ at: at + 2, lane: -0.5 }, { at: at + 2, lane: 0.5 }]).flat()]
+}
+
+/** How far out the turn after each leg lies: of two over the same place the longer goes round the shorter, and the later
+ * of two as long round the earlier. */
+function turnLevels(legs: readonly Leg[]): number[] {
+  // Only the order along the row counts: a stack is wider than its lanes, and beside it is past them all.
+  const spot = ({ at, lane, beside }: Leg) => at * 10 + (beside ? 5 : lane)
+  const turns = legs.slice(1).map((to, index) => {
+    const [a, b] = [spot(legs[index]!), spot(to)]
+    return { index, from: Math.min(a, b), to: Math.max(a, b), level: 0 }
+  })
+  const placed: typeof turns = []
+  for (const turn of [...turns].sort((a, b) => a.to - a.from - (b.to - b.from))) {
+    const taken = placed.filter(({ index, from, to }) => index % 2 === turn.index % 2 && from <= turn.to && turn.from <= to).map(({ level }) => level)
+    while (taken.includes(turn.level)) turn.level += 1
+    placed.push(turn)
   }
-  const last = xs.length - 1
-  if (!legs.at(-1)!.rises) legs.push(leg(last, outside, true))
-  return legs
+  return turns.map(({ level }) => level)
 }
 
-/** Brick stitch: a ladder first; a later row comes out of the row before, up its first stack, then down and up each next
- * one under that row's thread. A first stack set in has none to hold to, so the thread goes up beside it first. Beside an
+/** Brick stitch: a ladder first; a later row comes out of the row before and turns under that row's thread. Beside an
  * empty position it still turns level. */
 export const downAndUp: RowThread = ({ stacks, before, first, ladder, grows }) => {
   const strung = stacks.filter((stack) => stack.some(({ painted }) => painted))
@@ -114,43 +150,40 @@ export const downAndUp: RowThread = ({ stacks, before, first, ladder, grows }) =
   const at = (bead: LaidBead) => ({ x: named(bead).x, y: named(bead).y * up })
   const xs = strung.map((stack) => at(stack[0]!).x)
   const way = Math.sign(xs.at(-1)! - xs[0]!) || 1
-  const [off, outside] = [way * width * DOWN_AND_UP, way * (width / 2 + BESIDE)]
   const highs = strung.map((stack) => Math.max(...stack.filter(({ painted }) => painted).map((bead) => at(bead).y)) + height / 2 + PAST_STACK)
   const under = ladder ? PAST_STACK : height * UNDER
   const ownLows = strung.map((stack) => Math.min(...stack.filter(({ painted }) => painted).map((bead) => at(bead).y)) - height / 2 - under)
   // A later row turns at one level, the row before's: also under a stack whose lower positions are empty.
   const lows = ladder ? ownLows : ownLows.map(() => Math.min(...ownLows))
 
-  // What the row hangs from: the beads of the row before right under it.
+  const legs = ladder ? ladderLegs(xs.length) : rowLegs(xs.length)
+  const levels = turnLevels(legs)
+  /** A leg's end, where it turns to or from the leg sewn before or after it. */
+  const corner = (leg: Leg, neighbor: Leg | undefined, top: boolean, level = 0) => {
+    const ends = [leg, neighbor ?? leg].map((other) => (top ? highs : lows)[other.at]!)
+    return {
+      x: xs[leg.at]! + (leg.beside ? way * (width / 2 + BESIDE) : 0),
+      y: top ? Math.max(...ends) : Math.min(...ends),
+      px: { x: leg.lane * way * LANE_PX, y: (top ? 1 : -1) * level * LEVEL_PX },
+    }
+  }
+  const corners = legs.flatMap((leg, index) => {
+    const rises = index % 2 === 0
+    return [corner(leg, legs[index - 1], !rises, levels[index - 1]), corner(leg, legs[index + 1], rises, levels[index])]
+  })
+
+  // Out of the bead of the row before nearest the row's start; of two as near, the outer one, where that row ended.
   const foot = Math.min(...strung.flat().map((bead) => at(bead).y))
   /** One row under the foot: between half a bead and one and a half. */
   const isUnder = (bead: LaidBead) => sameTurn(bead, strung[0]![0]!) && foot - at(bead).y > height / 2 && foot - at(bead).y < height * 1.5
-  const holding = ladder ? [] : [...before, ...first].filter(isUnder)
-  const setIn = holding.some((bead) => (at(bead).x - xs[0]!) * way < -width / 4)
-
-  let legs: Leg[]
-  if (ladder) legs = ladderLegs(xs, off, outside)
-  else {
-    const stitch = (x: number, index: number): Leg[] => [{ at: index, x: x - off, rises: false }, { at: index, x: x + off, rises: true }]
-    const opening: Leg[] = setIn ? [{ at: 0, x: xs[0]! - outside, rises: true }, ...stitch(xs[0]!, 0)] : [{ at: 0, x: xs[0]!, rises: true }]
-    legs = [...opening, ...xs.slice(1).flatMap((x, index) => stitch(x, index + 1))]
-  }
-
-  /** Where the thread goes over from one leg to another, at the top or under the foot. */
-  const turn = (from: Leg, to: Leg, top: boolean) => (top ? Math.max(highs[from.at]!, highs[to.at]!) : Math.min(lows[from.at]!, lows[to.at]!))
-  const corners = legs.flatMap((leg, index) => [
-    { x: leg.x, y: turn(leg, legs[index - 1] ?? leg, !leg.rises) },
-    { x: leg.x, y: turn(leg, legs[index + 1] ?? leg, leg.rises) },
-  ])
-
-  // Out of the bead of the row before nearest the row's start.
-  const entry = corners[0]!
-  const [from] = [...holding].sort((a, b) => Math.abs(at(a).x - entry.x) - Math.abs(at(b).x - entry.x))
+  const start = xs[0]! - way * width * OUTWARD
+  const [from] = ladder ? [] : [...before, ...first].filter(isUnder).sort((a, b) => Math.abs(at(a).x - start) - Math.abs(at(b).x - start))
   if (from) {
-    const x = at(from).x + Math.sign(entry.x - at(from).x) * width * DOWN_AND_UP
-    corners.unshift({ x, y: at(from).y }, { x, y: entry.y })
+    const x = at(from).x + Math.sign(xs[0]! - at(from).x) * width * COMES_OUT
+    corners.unshift({ x, y: at(from).y, px: { x: 0, y: 0 } }, { x, y: corners[0]!.y, px: { x: 0, y: 0 } })
   }
-  return { stretches: [corners.map(({ x, y }) => laid({ x, y: y * up }))] }
+  const shown = ({ x, y }: Point) => laid({ x, y: y * up })
+  return { stretches: [corners.map((point) => ({ ...shown(point), px: shown(point.px) }))], together: true }
 }
 
 /** Of the pass before, those the thread meets from `bead` on toward `way` along it, nearest first: on its own panel,
