@@ -34,7 +34,7 @@ Each control triggers a registry action, with its name, Tooltip, key and disable
 
 Row two, over the column numbers: who the Frame is, drawn as [The top line](#the-top-line) draws it, same parts, order, type and editors, no fills, one pencil after the last button that has one. It is `--margin-tool-compact` tall, `--space-2` under row one, from `--space-6` inside `--margin-band-inset` at the left to `--margin-band-inset` at the right. An empty name or maker shows a prompt.
 
-- **Short of room** the estimated size leaves, then the maker; then the name is cut with an ellipsis, to `--margin-name-least`; then the Bead leaves, then the size, and last the name. **The Technique and its settings never leave and are never cut;** in a long language on the narrowest sheet they scroll along.
+- **Short of room** the estimated size leaves, then the maker; then the name is cut with an ellipsis, to `--margin-name-least`; then the Bead leaves, then the size, and last the name. **The Technique and its settings never leave and are never cut;** on a Frame under five beads wide, where a long language has no room, they scroll along.
 - **Name and maker** are edited in place in a field floated over the words (TextField card). Escape or Cancel closes; a press outside keeps what was typed, and Undo takes it back. The maker's name is the Project's Name on exports (NameOnExports card).
 - **Technique** opens its PanelPicker, and with a row marked done asks first. A **setting** opens a stepper in a popover, each step applied at once; with a row done it is off with its reason.
 - The sheet is the only place on the Canvas that shows the Frame's name.

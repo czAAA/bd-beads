@@ -197,6 +197,14 @@ describe('Frames saved closer than five positions each (ticket 1558)', () => {
     expect(framesOf(normalizeProject(decodeProject(encodeProject(saved)))).map(({ centre }) => centre)).toEqual(framesOf(saved).map(({ centre }) => centre))
   })
 
+  it('open with nothing moved also where one leaned a little and is rounded to its quarter turn', () => {
+    const encoded = encodeProject(saved)
+    const leaning = { ...encoded, layers: encoded.layers.map((layer) => (layer.id === SECOND ? { ...layer, angle: 3 } : layer)) } as typeof encoded
+    const opened = normalizeProject(decodeProject(leaning))
+    expect(frameById(opened, SECOND)!.angle).toBe(0)
+    expect(framesOf(opened).map(({ centre }) => centre)).toEqual(framesOf(saved).map(({ centre }) => centre))
+  })
+
   it('come no closer, slide along each other, and once further apart keep five each', () => {
     expect(gap(moved(saved, -3)!)).toBeCloseTo(8, 9)
     expect(frameById(moved(saved, 0, 2)!, SECOND)!.centre.y).toBeCloseTo(frameById(saved, SECOND)!.centre.y + 2 * BEAD, 9)

@@ -153,7 +153,6 @@ const lineRoom = computed(() => bandRoom.value / scale.value - line.indent)
 const lineTop = computed(() => rowTop.value + (rowHeight + line.gap) * scale.value)
 const lineLeft = computed(() => bandLeft.value + line.indent * scale.value)
 const lineStyle = computed(() => ({ top: `${lineTop.value}px`, left: `${lineLeft.value}px`, width: `${lineRoom.value}px`, height: `${line.height}px`, ...scaledFrom('0 0') }))
-/** Where the sheet has its tools' row at all. */
 const lineShown = computed(() => titleOn.value && !!bandFit.value)
 const iconSize = MARGIN_PX.icon.full
 

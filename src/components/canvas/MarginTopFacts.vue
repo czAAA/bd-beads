@@ -248,7 +248,7 @@ const shows = computed((): Record<'estimate' | 'maker' | 'bead' | 'size' | 'name
   display: block;
 }
 
-/* Too narrow even so, in a long language: it scrolls along, with room for the focus ring. */
+/* Too narrow even so, under five beads wide in a long language: it scrolls along, with room for the focus ring. */
 .margin-top-facts--alone {
   box-sizing: content-box;
   margin: calc(-1 * var(--space-4));

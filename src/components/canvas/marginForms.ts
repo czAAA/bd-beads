@@ -6,6 +6,5 @@ export type LineForm = (typeof LINE_FORMS)[number]
 
 export type IdentityPart = 'name' | 'technique' | 'maker'
 
-/** The foot's facts. */
 export const FACTS_FORMS = ['all', 'noOrder', 'noCounts', 'legend'] as const
 export type FactsForm = (typeof FACTS_FORMS)[number]

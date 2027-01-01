@@ -155,7 +155,8 @@ export interface RenderInput {
 }
 
 /** In grid px from the Frame's first position's corner, as it is laid, with `margin` of its own bead positions round
- * it, and in proportion more on the side its drawing's turn brings to the top, as `frameBoxesOf` has it. Its Bead's size over the Canvas's makes its px larger or smaller. */
+ * it, and in proportion more on the side its drawing's turn brings to the top, as `frameBoxesOf` has it. Its Bead's size
+ * over the Canvas's makes its px larger or smaller. */
 function frameFootprintPx(project: DrawnProject, margin = 0, ref: FrameRef): Region | undefined {
   const laid = laidFrame(project, ref)
   if (!laid) return undefined
