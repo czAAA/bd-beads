@@ -1202,7 +1202,7 @@ describe('renderOverlay', () => {
     })
 
     // The Frame's own drawing starts at its first bead, wherever it lies on the Table; the sizes are worked out here from
-    // the bead geometry (CELL_SIZE_PX 20, a margin of 4 positions), not from `projectExtentPx`.
+    // the bead geometry (CELL_SIZE_PX 20, a margin of 4 positions, 5 at the top), not from `projectExtentPx`.
     const outline = (technique: Technique, frame: Rect & { quarterTurns?: 1 }) => {
       const project = withLayers(projectOf(technique, 4, 4, { marks: false }), { frame: { technique, ...frame, beads: {} } })
       const { context, calls } = recordingContext()
@@ -1213,19 +1213,19 @@ describe('renderOverlay', () => {
     const frame = { row: 5, column: 5, rows: 4, columns: 4 }
 
     it.each([
-      ['loom', { width: 240, height: 240 }],
-      ['peyote', { width: 240, height: 250 }], // shifted columns add half a bead down
-      ['brick', { width: 250, height: 240 }], // shifted rows add half a bead across
+      ['loom', { width: 240, height: 260 }],
+      ['peyote', { width: 240, height: 270 }], // shifted columns add half a bead down
+      ['brick', { width: 250, height: 260 }], // shifted rows add half a bead across
     ] as const)('wraps the %s margin as drawn, not as a full-bead grid', (technique, size) => {
-      expect(outline(technique, frame)).toEqual({ x: -80, y: -80, ...size })
+      expect(outline(technique, frame)).toEqual({ x: -80, y: -100, ...size })
     })
 
     it('stays round its own Frame wherever that lies on the Canvas (ticket 1264)', () => {
-      expect(outline('peyote', { ...frame, row: 40, column: 23 })).toEqual({ x: -80, y: -80, width: 240, height: 250 })
+      expect(outline('peyote', { ...frame, row: 40, column: 23 })).toEqual({ x: -80, y: -100, width: 240, height: 270 })
     })
 
     it('lies as a turned Frame does (ticket 1264)', () => {
-      expect(outline('loom', { ...frame, rows: 6, quarterTurns: 1 })).toEqual({ x: -80, y: -80, width: 280, height: 240 })
+      expect(outline('loom', { ...frame, rows: 6, quarterTurns: 1 })).toEqual({ x: -80, y: -100, width: 280, height: 260 })
     })
 
     it('draws nothing while it is faded out', () => {

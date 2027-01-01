@@ -242,7 +242,7 @@ describe('brick stitch inside a Frame', () => {
 describe('the Frame margin on the Canvas (ticket 276)', () => {
   describe('as a sheet of drafting paper (ticket 0656, MarginSheet card)', () => {
     const theme: ProjectTheme = { ...DEFAULT_THEME, margin: { fill: '#123456', line: '#abcdef', edge: '#fedcba', edgeWidth: 2, ruler: '#000000', rulerStrong: '#000000' } }
-    // The Frame is rows 0 to 3 and columns 0 to 2 of its own surface, its margin 4 beads round it: x -80 to 140, y -80 to 160.
+    // The Frame is rows 0 to 3 and columns 0 to 2 of its own surface, its margin 4 beads round it and 5 on top: x -80 to 140, y -100 to 160.
     const frame = { technique: 'loom' as const, rows: 4, columns: 3, beads: {} }
     /** A view of 800 px with the Frame's corner 100 grid px in from its top left. */
     const around = (zoom: number) => ({ x: -100 * zoom, y: -100 * zoom, width: 800, height: 800 })
@@ -261,7 +261,7 @@ describe('the Frame margin on the Canvas (ticket 276)', () => {
       const { calls } = drawn(true)
       const fill = calls.find((call) => call.name === 'fill' && call.fillStyle === '#123456')
       expect(fill?.args).toEqual(['evenodd'])
-      expect(near(roundRects(calls), [-80, -80, 220, 240, 12])).toBe(true)
+      expect(near(roundRects(calls), [-80, -100, 220, 260, 12])).toBe(true)
     })
 
     it('draws its edge and its inner border 10px in, radius 6, at the sheet\'s scale, in the margin line', () => {
@@ -269,22 +269,22 @@ describe('the Frame margin on the Canvas (ticket 276)', () => {
       const inset = 10
       expect(strokedIn(calls, '#fedcba')).toHaveLength(1)
       expect(strokedIn(calls, '#abcdef')).toHaveLength(1)
-      expect(near(roundRects(calls), [-80 + inset, -80 + inset, 220 - 2 * inset, 240 - 2 * inset, 6])).toBe(true)
+      expect(near(roundRects(calls), [-80 + inset, -100 + inset, 220 - 2 * inset, 260 - 2 * inset, 6])).toBe(true)
     })
 
     it('scales its inset and corners with the band up to 1.5 (ticket 0698)', () => {
       // At 200% the band is 160px: the scale is held at 1.5, so 15 screen px in, 7.5 grid px.
       const { calls } = drawn(true, 2)
-      expect(near(roundRects(calls), [-80, -80, 220, 240, 9])).toBe(true)
-      expect(near(roundRects(calls), [-72.5, -72.5, 205, 225, 4.5])).toBe(true)
+      expect(near(roundRects(calls), [-80, -100, 220, 260, 9])).toBe(true)
+      expect(near(roundRects(calls), [-72.5, -92.5, 205, 245, 4.5])).toBe(true)
     })
 
     it('keeps the inner border 10px in and the corners 12px in grid px at every zoom down to the floor (tickets 0658, 0698, 1300)', () => {
       // The scale follows the band, so what the sheet holds in screen px grows and shrinks with the zoom: the same grid px.
       for (const zoom of [0.6, 0.5, 0.3]) {
         const { calls } = drawn(true, zoom)
-        expect(near(roundRects(calls), [-70, -70, 200, 220, 6]), `${zoom}`).toBe(true)
-        expect(near(roundRects(calls), [-80, -80, 220, 240, 12]), `${zoom}`).toBe(true)
+        expect(near(roundRects(calls), [-70, -90, 200, 240, 6]), `${zoom}`).toBe(true)
+        expect(near(roundRects(calls), [-80, -100, 220, 260, 12]), `${zoom}`).toBe(true)
         expect(strokedIn(calls, '#abcdef'), `${zoom}`).toHaveLength(1)
       }
     })
@@ -292,7 +292,7 @@ describe('the Frame margin on the Canvas (ticket 276)', () => {
     it('snaps the inner border\'s inset to whole device px where the zoom would leave it between two (ticket 1300)', () => {
       // At 45% the 10 grid px are 4.5 device px: 5, so 5 / 0.45 grid px.
       const inset = Math.round(10 * 0.45) / 0.45
-      expect(near(roundRects(drawn(true, 0.45).calls), [-80 + inset, -80 + inset, 220 - 2 * inset, 240 - 2 * inset, 6])).toBe(true)
+      expect(near(roundRects(drawn(true, 0.45).calls), [-80 + inset, -100 + inset, 220 - 2 * inset, 260 - 2 * inset, 6])).toBe(true)
     })
 
     it('is not drawn at all under the 24px floor, where only its Move bar is left (tickets 0682, 0698, 1300)', () => {

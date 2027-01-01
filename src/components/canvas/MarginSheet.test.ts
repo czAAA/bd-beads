@@ -486,11 +486,11 @@ describe('the Frame\'s facts, under its tools (MarginSheet card, The top line)',
     const placed = changeFrame(base, { custom: { shape: 'fringeEarring', size: 7, centre: { row: 20, column: 20 }, weave: { technique: 'brick' } } }, frameIdIn(base))
     if (placed.kind !== 'changed') throw new Error(placed.kind)
     const wrapper = mountSheet({ project: placed.project })
-    expect(chips(wrapper).map((chip) => chip.attributes('aria-label') ?? chip.text()).slice(2)).toEqual(['Change Technique: Brick stitch', expect.stringMatching(/^Size: .*7/), `Change: ${own}`])
+    expect(chips(wrapper).map((chip) => chip.attributes('aria-label') ?? chip.text()).slice(2)).toEqual(['Change Technique: Brick stitch', 'Change Drop: 1-drop', expect.stringMatching(/^Size: .*7/), `Change: ${own}`])
   })
 
   it('reads a Frame of an unknown Bead with neither the Bead nor an estimate', () => {
-    const unknown = withLayer(framed(), frameIdIn(framed()), { bead: undefined })
+    const unknown = withLayers(framed(), { beadId: 'a-bead-this-device-never-had', bead: undefined })
     const wrapper = mountSheet({ project: unknown })
     expect(chips(wrapper).map((chip) => chip.attributes('aria-label') ?? chip.text())).toEqual(['Name this Frame', 'Your name', 'Change Technique: Loom', 'Size: 40 × 11'])
     expect(wrapper.find('[data-testid="margin-estimate"]').exists()).toBe(false)
