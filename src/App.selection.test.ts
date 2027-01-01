@@ -109,7 +109,7 @@ describe('App select, copy and paste', () => {
   /** Far enough above the Frame to clear its margin, which a new Frame may not meet. */
   async function selectOnCanvas(wrapper: ReturnType<typeof mount>) {
     const { frame } = coversOf(loadProjects()[0]!)[0]!
-    const top = { row: frame.row - 10, column: frame.column }
+    const top = { row: frame.row - 12, column: frame.column }
     await pickTool(wrapper, 'select')
     await pressBead(wrapper, top)
     await hoverBead(wrapper, { row: top.row + 1, column: top.column + 2 }, { buttons: 1 })
