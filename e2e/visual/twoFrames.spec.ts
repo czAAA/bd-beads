@@ -1,3 +1,4 @@
+import { MARGIN, MARGIN_TOP } from '../../src/domain/margin'
 import { expect, test } from '@playwright/test'
 import { gridBox, openApp, savedProject, setZoom, settle } from '../support/app'
 import { beadCentre, fixtureProject } from '../support/projects'
@@ -64,7 +65,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect.poll(async () => (await second.boundingBox())!.x).toBeCloseTo(own.x + across, 0)
     await expect(page.getByTestId('app-canvas')).toHaveScreenshot(`two-frames-carried-${colorScheme}.png`, { maxDiffPixelRatio: 0.01 })
     await page.mouse.up()
-    await expect.poll(async () => (await second.boundingBox())!.x).toBeCloseTo(other.x + other.width, 0)
+    // Two Frames keep the top's five beads each on every side, and a sheet has four at its sides: 20px beads at 60%.
+    await expect.poll(async () => (await second.boundingBox())!.x).toBeCloseTo(other.x + other.width + 2 * (MARGIN_TOP - MARGIN) * 20 * 0.6, 0)
     expect((await second.boundingBox())!.y).toBeCloseTo(own.y + 30, 0)
   })
 }
