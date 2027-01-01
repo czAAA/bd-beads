@@ -75,4 +75,36 @@ describe('the needle running through the current row (ticket 1519)', () => {
     expect(drawn(0.25).reach).toBeCloseTo(threadHead(line, 0.25).x)
     expect(drawn(1).reach).toBeLessThan(drawn(0.25).reach - 40)
   })
+
+  it('keeps threads through one bead a thread apart, however large the bead is shown (ticket 1556)', () => {
+    const project = painted('brick', 3, 5)
+    const gap = (zoom: number) => {
+      const { surface, ref, line } = lineOf(project, zoom)
+      // The row's second bead, as it goes back from the right.
+      const middle = surface.beadToPoint({ row: 1, column: 3 }, ref)
+      const through = line.stretches[0]!.flatMap((to, at, points) => {
+        const from = points[at - 1]
+        return from && Math.abs(from.x - to.x) < 0.01 && (from.y - middle.y) * (to.y - middle.y) < 0 && Math.abs(to.x - middle.x) < 8 ? [Math.round((to.x - middle.x) * 100) / 100] : []
+      })
+      return [...new Set(through)].sort((a, b) => a - b)
+    }
+    // A thread and the case it shares with the next.
+    const apart = THREAD_PX.width + THREAD_PX.case
+    expect(gap(1)).toEqual([-apart, 0, apart])
+    expect(gap(3)).toEqual([-apart, 0, apart])
+  })
+
+  it('draws brick stitch pass by pass, so a later one lies on top with its own case (ticket 1556)', () => {
+    const strokes = (technique: Technique) => {
+      const context = recordingContext()
+      const { line } = lineOf(painted(technique, 3, 5))
+      drawThread(context.context as never, line, 1, 1, DARK_THEME)
+      const colors = context.named('stroke').map(({ strokeStyle }) => strokeStyle)
+      return { colors, pieces: (line.cuts?.length ?? 2) - 1 }
+    }
+    const { colors, pieces } = strokes('brick')
+    expect(pieces).toBeGreaterThan(10)
+    expect(colors.slice(0, pieces * 2)).toEqual(Array.from({ length: pieces }, () => [DARK_THEME.markerCase, DARK_THEME.thread]).flat())
+    expect(strokes('peyote').pieces).toBe(1)
+  })
 })

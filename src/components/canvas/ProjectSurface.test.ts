@@ -2578,12 +2578,18 @@ describe('ProjectSurface with a Frame', () => {
       context.calls.length = 0
       await at(1500)
       await at(1500)
-      // The resting needle is gone: one thread is all there is of that color.
+      // The resting needle is gone: the thread's pieces are all there is of that color.
       expect(curls()).toBe(0)
-      expect(thread()).toBe(1)
-      const line = context.calls.filter(({ name, strokeStyle }) => ['moveTo', 'lineTo'].includes(name) && strokeStyle === DEFAULT_THEME.thread).map(({ args }) => args as [number, number])
-      const gone = line.slice(1).reduce((sum, [x, y], at) => sum + Math.hypot(x - line[at]![0], y - line[at]![1]), 0)
-      expect(gone).toBeCloseTo(120)
+      const pieces: [number, number][][] = []
+      for (const { name, args, strokeStyle } of context.calls) {
+        if (strokeStyle !== DEFAULT_THEME.thread) continue
+        if (name === 'moveTo') pieces.push([])
+        if (name === 'moveTo' || name === 'lineTo') pieces.at(-1)!.push(args as [number, number])
+      }
+      expect(thread()).toBe(pieces.length)
+      const long = pieces.flatMap((piece) => piece.slice(1).map(([x, y], at) => Math.hypot(x - piece[at]![0], y - piece[at]![1]))).reduce((sum, part) => sum + part, 0)
+      // Each piece after the first reaches 2px back over the one before.
+      expect(long - 2 * (pieces.length - 1)).toBeCloseTo(120)
       const halfASecond = reach()
 
       for (const time of [2000, 9000, 9001, 9002]) await at(time)

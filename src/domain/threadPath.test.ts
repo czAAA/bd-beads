@@ -134,12 +134,47 @@ describe('the way the thread goes through the current row (ticket 1519)', () => 
     expect(to!.y).toBeGreaterThan(from!.y)
   })
 
-  it('brick stitch: a first bead set in from the row before has the thread up beside it, then down it and up', () => {
-    const [setIn, over] = [plain('brick', 4, 3), plain('brick', 4, 3, { empty: ({ row, column }) => row === 2 && column === 0 })]
-    // The bead under the start's outer half gone, the first bead sticks out and is only gone up.
-    expect(corners(setIn, 2)).toHaveLength(corners(over, 2).length + 4)
-    expect(beadsOn(setIn, 2)[0]!.slice(0, 3)).toEqual(['2:0', '1:0', '2:0'])
-    expect(corners(setIn, 2)[2]![0]).toBeLessThan(corners(setIn, 2)[4]![0]!)
+  it('brick stitch: a later row sews its first two beads together, set in from the row before or not (ticket 1556)', () => {
+    /** The row's own beads in the order sewn, counted from the row's start, and where it comes from in the row before. */
+    const order = (project: Project, pass: number) => {
+      const row = frameRowOrder(project, frameIdIn(project)).positionsOf(pass).map((position) => `${position.row}:${position.column}`)
+      const names = beadsOn(project, pass)[0]!
+      return { from: names[0], sewn: names.filter((name) => row.includes(name)).map((name) => row.indexOf(name) + 1) }
+    }
+    const four = plain('brick', 4, 4)
+    // Row 2 goes back from the right, its first bead set in; row 1 starts at the left, over the gap. Both come out of
+    // the last bead of the row before.
+    expect(order(four, 1)).toEqual({ from: '3:3', sewn: [1, 2, 1, 2, 3, 4] })
+    expect(order(four, 2)).toEqual({ from: '2:0', sewn: [1, 2, 1, 2, 3, 4] })
+    expect(order(plain('brick', 4, 2), 1).sewn).toEqual([1, 2, 1, 2])
+    expect(order(plain('brick', 4, 1), 1).sewn).toEqual([1])
+    // Up 1, down 2, up 2, down 1, up 2, then down and up each next one.
+    const [start, ...rest] = corners(four, 1).slice(2).filter((_, at) => at % 2 === 0).map(([x]) => x!)
+    expect([start!, ...rest].map((x) => Math.round(Math.abs(x - start!)) + 1)).toEqual([1, 2, 2, 1, 2, 3, 3, 4, 4])
+  })
+
+  it('brick stitch: no two passes lie on one line, and turns over one place lie on two levels at most (ticket 1556)', () => {
+    const BEAD_PX = 20
+    for (const drop of [1, 2, 3]) {
+      for (let columns = 1; columns <= 12; columns += 1) {
+        for (const pass of [0, 1, 2]) {
+          const points = pathAt(plain('brick', drop * 3, columns, { drop }), pass)!.stretches[0]!
+          const shown = points.map(({ x, y, px }) => ({ x: x * BEAD_PX + px!.x, y: y * BEAD_PX + px!.y }))
+          const lines = shown.slice(1).map((to, at) => [shown[at]!, to] as const)
+          const shared = lines.flatMap(([a, b], at) =>
+            lines.slice(at + 1).filter(([c, d]) =>
+              (['x', 'y'] as const).some((across) => {
+                const along = across === 'x' ? 'y' : 'x'
+                if (Math.abs(a[across] - b[across]) > 0.01 || Math.abs(c[across] - d[across]) > 0.01 || Math.abs(a[across] - c[across]) > 2.5) return false
+                return Math.min(Math.max(a[along], b[along]), Math.max(c[along], d[along])) - Math.max(Math.min(a[along], b[along]), Math.min(c[along], d[along])) > 0.01
+              }),
+            ),
+          )
+          expect(shared, `Drop ${drop}, ${columns} beads, pass ${pass}`).toEqual([])
+          expect(Math.max(...points.map(({ px }) => Math.abs(px!.y)))).toBeLessThanOrEqual(6)
+        }
+      }
+    }
   })
 
   it('brick stitch: the ladder starts up, sews the first two beads twice, then each new one with the one before', () => {

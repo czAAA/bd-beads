@@ -12,7 +12,7 @@ import { openApp, setZoom } from '../support/app'
 import { fixtureProject } from '../support/projects'
 
 // The thread shown through the current row (ticket 1519): whole at once under reduced motion, with Clear the thread in
-// the needle's place. Loom goes once across, peyote through the row before, brick stitch down and up each stack;
+// the needle's place. Loom goes once across, peyote through the row before, brick stitch up and down its stacks;
 // a strand down and back up, a loop once round, a round through the one before, a Star's where it shows on the face.
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -40,6 +40,12 @@ for (const technique of ['loom', 'peyote', 'brick'] as const) {
     await showThread(page, technique === 'brick' ? { ...project, layers: [canvas!, { ...frame!, ...drop }] as typeof project.layers } : project, technique)
   })
 }
+
+test('the thread through the first row of brick stitch, every pass its own line', async ({ page }) => {
+  const project = fixtureProject({ technique: 'brick', rowProgress: 0 })
+  const [canvas, frame] = project.layers
+  await showThread(page, { ...project, layers: [canvas!, { ...frame!, techniqueSettings: { brickDrop: 2 } }] as typeof project.layers }, 'brick-first')
+})
 
 /** Every bead one color but every third, so the row's beads tell apart. */
 function customFramed(shape: FrameShapeId, settings: FrameSettings, pass: number): Project {
