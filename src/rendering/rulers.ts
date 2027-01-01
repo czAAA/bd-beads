@@ -28,6 +28,9 @@ import { rowLabel, type RowMark } from '../domain/rowNumbers'
 
 /** Between peyote's two columns of row numbers: 5px at 11px (Rulers card), as a share of the numbers' size. */
 export const COLUMN_GAP_SHARE = 5 / 11
+/** The same over a sheet's Frame lying sideways, where the two stand one over the other under the line of facts (ticket
+ * 1558). */
+const STACKED_GAP_SHARE = 1 / 11
 
 // From this column number a ruler number is turned a quarter and read upward, so three digits take no more width than
 // two.
@@ -474,7 +477,9 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
 
     /** A size's extent from the line outward. */
     const outwardExtent = (size: { width: number; height: number }) => Math.abs(nx) * size.width + Math.abs(ny) * size.height
-    const reach = gap + room + outwardExtent(band) / 2
+    const stacked = top && halves && !place.stepped
+    const halvesGap = stacked ? fontPx * STACKED_GAP_SHARE : columnGap
+    const reach = gap + room + (outwardExtent(band) - (stacked && !column ? columnGap - halvesGap : 0)) / 2
     // The band's middle, the whole of it held at an expanded room's edge.
     const middleOfBand = pinned({ x: x + nx * (box.outset + reach), y: y + ny * (box.outset + reach) }, nx, ny, band)
     const written = (text: string, size: { width: number; height: number }, level: { x: number; y: number }, out: number, pass?: number) => {
@@ -499,13 +504,13 @@ function layBox(box: RuledBox, weave: Weave, place: { origin: { x: number; y: nu
           if (!halves) return written(text, size, level, 0, mark.pass)
           // Even rows in the inner column, odd in the outer; "1&2" from the inner one's near side.
           const columnExtent = outwardExtent(rowSize)
-          const inner = -(columnExtent + columnGap) / 2
+          const inner = -(columnExtent + halvesGap) / 2
           const out = mark.first !== mark.last ? inner + (outwardExtent(size) - columnExtent) / 2 : mark.last % 2 === 0 ? inner : -inner
           return written(text, size, level, out, mark.pass)
         })
       : written(String(counted), labelBox(String(counted), turned, fontPx), base, 0)
     // Half the columns' own gap, which shrinks with the sheet, so neither column's number takes the other's away.
-    if (labels.length) candidates[axis].push({ number, labels, ...(halves ? { gap: Math.min(RULER_NUMBER_GAP_PX, columnGap / 2) } : {}), ...(woven?.marks.some(({ pass }) => numbering!.forced.has(pass)) ? { forced: true } : {}) })
+    if (labels.length) candidates[axis].push({ number, labels, ...(halves ? { gap: Math.min(RULER_NUMBER_GAP_PX, halvesGap / 2) } : {}), ...(woven?.marks.some(({ pass }) => numbering!.forced.has(pass)) ? { forced: true } : {}) })
   }
 
   // A row of numbers stands over the beads of the row it runs along, shifted with them.

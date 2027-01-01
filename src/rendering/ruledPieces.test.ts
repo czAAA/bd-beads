@@ -73,11 +73,11 @@ describe('the Pieces the rulers hang from with a Frame set', () => {
   })
 
   it('leave out the beads the Frame and its margin cover, which join no area and grow none', () => {
-    // The Frame lies on rows 20-23, columns 10-13 and its margin 4 more all round: rows 16-27, columns 6-17.
-    const project = around(...square(16, 6, 3), ...square(0, 6, 5), { row: 15, column: 6, color: R })
+    // The Frame lies on rows 20-23, columns 10-13 and its margin 4 more all round, 5 at the top: rows 15-27, columns 6-17.
+    const project = around(...square(16, 6, 3), ...square(0, 6, 5), { row: 14, column: 6, color: R })
 
-    // The bead on row 15 stands alone: the covered square below it neither joins it nor makes an area of its own.
-    expect(ruledPieces(undefined, project, { numbers: true, stroking: false }).areas).toEqual([{ row: 0, column: 6, rows: 5, columns: 5 }, { row: 15, column: 6, rows: 1, columns: 1 }])
+    // The bead on row 14 stands alone: the covered square below it neither joins it nor makes an area of its own.
+    expect(ruledPieces(undefined, project, { numbers: true, stroking: false }).areas).toEqual([{ row: 0, column: 6, rows: 5, columns: 5 }, { row: 14, column: 6, rows: 1, columns: 1 }])
   })
 
   it('grow with a stroke beside the Frame and ignore a bead the margin covers', () => {

@@ -46,15 +46,16 @@ describe('useCanvasView', () => {
     expect(view.placed.value).toBe(true)
   })
 
-  it('zooms a small Frame in until its sheet fills the viewport one way, with the Frame in the middle (ticket 0964)', async () => {
+  it('zooms a small Frame in until its sheet fills the viewport one way, with the sheet in the middle (tickets 0964, 1558)', async () => {
     const { view } = setup(projectOf(20, 10))
     view.fit()
 
-    // The sheet is 28 × 18 beads of 20px, 560 × 360 at 100%: 36px clear each side across, it fills the 1000px at 165%.
+    // The sheet is 28 × 19 beads of 20px, 560 × 380 at 100%: 36px clear each side across, it fills the 1000px at 165%.
     expect(view.zoom.value).toBe(1.65)
-    // The Frame, 400 × 200 at 100%, sits at 0, 0: its middle (330, 165) is the viewport's middle (500, 400).
+    // The Frame, 400 × 200 at 100%, sits at 0, 0, its sheet a bead further up than down: the sheet's middle
+    // (330, 148.5) is the viewport's middle (500, 400).
     expect(view.scroll.value.x).toBeCloseTo(-170, 6)
-    expect(view.scroll.value.y).toBeCloseTo(-235, 6)
+    expect(view.scroll.value.y).toBeCloseTo(-251.5, 6)
   })
 
   it('fills the canvas box of a 1366 × 1024 screen with the 16 × 10 Loom cuff\'s sheet, down (ticket 0964)', () => {
@@ -62,18 +63,18 @@ describe('useCanvasView', () => {
     const { view } = setup(projectOf(16, 10), { width: 1366, height: 930 }, pill)
     view.fit()
 
-    // The sheet, 24 × 18 beads (480 × 360 at 100%), is 830px tall at 230%: the 866px above the pill less 18px air
+    // The sheet, 24 × 19 beads (480 × 380 at 100%), is 828px tall at 218%: the 866px above the pill less 18px air
     // each side.
-    expect(view.zoom.value).toBe(2.3)
-    const sheet = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom: view.zoom.value, scroll: view.scroll.value }).beadBox({ row: -4, column: -4, rows: 18, columns: 24 })
-    expect(930 - 64 - sheet.height).toBeLessThan(2 * 18 + 360 * 0.01)
+    expect(view.zoom.value).toBe(2.18)
+    const sheet = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom: view.zoom.value, scroll: view.scroll.value }).beadBox({ row: -5, column: -4, rows: 19, columns: 24 })
+    expect(930 - 64 - sheet.height).toBeLessThan(2 * 18 + 380 * 0.01)
   })
 
   it('zooms a tiny Frame in no further than its beads at the largest size, under the Zoom ceiling (ticket 0964)', () => {
     const { view } = setup(projectOf(6, 4), { width: 1366, height: 930 })
     view.fit()
 
-    // A bead is 20px at 100%: 48px is 240%, short of filling the 1366 × 930 with the 14 × 12 sheet.
+    // A bead is 20px at 100%: 48px is 240%, short of filling the 1366 × 930 with the 14 × 13 sheet.
     expect(view.zoom.value).toBe(LARGEST_FIT_BEAD_PX / 20)
     expect(view.zoom.value).toBeLessThan(MAX_ZOOM)
   })
@@ -90,7 +91,7 @@ describe('useCanvasView', () => {
     const { view } = setup(projectOf(80, 40))
     view.fit()
 
-    // The sheet is the Frame and 4 positions round it: 88 × 48 beads of 20px.
+    // The sheet is the Frame and 4 positions round it, 5 at the top: 88 × 49 beads of 20px.
     expect(view.zoom.value).toBe(0.52)
     expect(view.zoom.value * 88 * 20).toBeLessThanOrEqual(1000)
   })
@@ -99,10 +100,10 @@ describe('useCanvasView', () => {
     const { view } = setup(projectOf(40, 30), { width: 1000, height: 800 }, { ...NO_INSETS, bottom: 64 })
     view.fit()
 
-    // The sheet, 48 × 38 beads from position -4, -4, lies whole in the 1000 × 736 above the pill, as much room above
+    // The sheet, 48 × 39 beads from position -5, -4, lies whole in the 1000 × 736 above the pill, as much room above
     // it as below.
-    const sheet = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom: view.zoom.value, scroll: view.scroll.value }).beadBox({ row: -4, column: -4, rows: 38, columns: 48 })
-    expect(view.zoom.value).toBe(0.92)
+    const sheet = surfaceView({ space: OPEN_SPACE, technique: 'loom', rotation: 0, zoom: view.zoom.value, scroll: view.scroll.value }).beadBox({ row: -5, column: -4, rows: 39, columns: 48 })
+    expect(view.zoom.value).toBe(0.89)
     expect(sheet.y).toBeGreaterThan(0)
     expect(sheet.y + sheet.height).toBeLessThan(800 - 64)
     expect(sheet.y).toBeCloseTo(800 - 64 - sheet.y - sheet.height, 5)
@@ -111,16 +112,16 @@ describe('useCanvasView', () => {
   it('fits again when the Tool pill moves to another edge, until the person moves the view (ticket 0850)', async () => {
     const { covered, view } = setup(projectOf(36, 30))
     view.fit()
-    expect(view.zoom.value).toBe(1)
+    expect(view.zoom.value).toBe(0.97)
 
     covered.value = { ...NO_INSETS, bottom: 64 }
     await nextTick()
-    expect(view.zoom.value).toBe(0.92)
+    expect(view.zoom.value).toBe(0.89)
 
     view.panBy(10, 10)
     covered.value = { ...NO_INSETS, left: 64 }
     await nextTick()
-    expect(view.zoom.value).toBe(0.92)
+    expect(view.zoom.value).toBe(0.89)
     expect(view.isAtFit.value).toBe(false)
   })
 
@@ -247,20 +248,20 @@ describe('useCanvasView', () => {
     viewport.value = { width: 1000, height: 800 }
     await nextTick()
     expect(view.scroll.value.x).toBeCloseTo(-170, 6)
-    expect(view.scroll.value.y).toBeCloseTo(-235, 6)
+    expect(view.scroll.value.y).toBeCloseTo(-251.5, 6)
 
     view.panBy(10, 10)
     viewport.value = { width: 1200, height: 800 }
     await nextTick()
     expect(view.scroll.value.x).toBeCloseTo(-180, 6)
-    expect(view.scroll.value.y).toBeCloseTo(-245, 6)
+    expect(view.scroll.value.y).toBeCloseTo(-261.5, 6)
 
-    // 6 × 6 at its largest beads, 240%: its middle, 60px at 100%, is 144px.
+    // 6 × 6 at its largest beads, 240%: the sheet's middle, 60px across and 50px down at 100%, is 144px and 120px.
     current.value = projectOf(6, 6)
     await nextTick()
     expect(view.isAtFit.value).toBe(true)
     expect(view.scroll.value.x).toBeCloseTo(144 - 600, 6)
-    expect(view.scroll.value.y).toBeCloseTo(144 - 400, 6)
+    expect(view.scroll.value.y).toBeCloseTo(120 - 400, 6)
   })
 
   it('stays where it is when the same Project is edited, even while it still follows the fit', async () => {

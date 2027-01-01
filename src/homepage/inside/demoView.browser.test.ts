@@ -27,8 +27,8 @@ function viewOf(editor: InstanceType<typeof InsideEditor>, root: Element) {
   return { span: (along * (DEMO_CUFF.rows + 2 * DEMO_VIEW_MARGIN)) / area.width, zoom: canvas.canvasView.zoom, canvas }
 }
 
-/** The lines the cuff's Margin sheet adds to its Frame's (InsideEditor's own, ticket 0802). */
-const SHEET_MARGIN_LINES = 8
+/** The lines the view keeps for the cuff's Margin sheet: its top's five, and as many below (InsideEditor's own). */
+const SHEET_MARGIN_LINES = 10
 
 describe("What's inside's view fills its demo (ticket 1061)", () => {
   // A tablet's demo and a large screen's, where the view was held to three times the zoom a fresh demo started at.
@@ -54,7 +54,7 @@ describe("What's inside's view fills its demo (ticket 1061)", () => {
     const pill = root.querySelector('[data-testid="tool-pill"]')!.getBoundingClientRect().height
     const at = (column: number) => canvas.surfaceProbe.value!.beadOnScreen({ row: DEMO_CUFF.row, column })!
     const line = Math.abs(at(DEMO_CUFF.column + DEMO_CUFF.columns - 1).y - at(DEMO_CUFF.column).y) / (DEMO_CUFF.columns - 1)
-    // The sheet: the Frame's lines and 8 of margin, round the view's middle, clear of the pill with as much room above.
+    // The sheet: the Frame's lines and 10 of margin, round the view's middle, clear of the pill with as much room above.
     expect((DEMO_CUFF.columns + SHEET_MARGIN_LINES) * line).toBeCloseTo(area.height - 2 * (pill + 16), 0)
   }, 60000)
 })

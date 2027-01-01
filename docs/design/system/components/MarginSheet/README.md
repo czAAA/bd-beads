@@ -6,7 +6,7 @@ Each control triggers a registry action, with its name, Tooltip, key and disable
 
 ## The sheet
 
-- **Four bead positions wide** on every side, fixed, not a setting: what the content needs. Three cannot hold it, five is empty paper. The Frame card's keep-out rules hold on it.
+- **Four bead positions wide, five at the top as seen,** fixed, not a setting: what the content needs. The fifth holds the facts' row; at a Table turn it goes with the band to the side on top at the nearest quarter turn. Scale and zoom forms go by the four. The Frame card's keep-out rules hold on it.
 - **Paper:** the margin color, opaque over the Canvas, corners `--margin-sheet-radius`. An inner border in `margin-line` stands `--margin-border-inset` in (`--margin-border-radius`), and a hairline of it round the outside, so the sheet reads on a Canvas of nearly the same color. Nothing else is drawn on the paper.
 - **High contrast:** white with a heavier black edge.
 - **Never in exports:** they print the Frame's beads only.
@@ -23,22 +23,23 @@ Each control triggers a registry action, with its name, Tooltip, key and disable
 
 ## Top band
 
-`--margin-band-inset` in from the corner, one row: Expand the Frame and the chips at the left, the Move bar in the middle, the tools at the right.
+`--margin-band-inset` in from the corner, two rows. Row one: Expand the Frame at the left, the Move bar in the middle, the tools at the right. Row two: the facts.
 
 - **Expand the Frame** in the very corner, on every Frame.
 - **Move bar:** a pill in `ink` (`--frame-handle-length` by `--frame-handle-thickness`) in a larger hit area (`--frame-handle-hit-width`), `accent` while dragged, cursor `grab`. It moves the Frame with its beads, always, with rows done too.
 - **Tools** (`--margin-tool`, no fill): Mirror the whole Frame, Rotate Frame, Edit Frame, Export, Add to Shelf, Margin color, a divider, Remove Frame, and last always **···**. Mirror and Rotate show only on a Frame that can be turned, Edit only on one that can be resized. Remove Frame is `ink` on the paper and `danger` on hover.
 - **Short of room** tools go under **···** alone, in this order: Remove Frame, Add to Shelf, Export, Margin color, Mirror, Rotate, Edit Frame last. The order in the band stays. What fits depends on how many beads wide the Frame is, never on the zoom.
 
-### The chips
+### The facts
 
-Who the Frame is: its **name**, its **Technique**, a chip per **setting** of the Technique, the **maker's name**, then **Fold**. The whole chip is the button: `surface` fill, `radius-sm`, `type-small`, a small `muted` pencil, `elevated` on hover and while open; a `line` edge in high contrast. An empty name or maker shows a prompt.
+Row two, over the column numbers: who the Frame is, drawn as [The top line](#the-top-line) draws it, same parts, order, type and editors, no fills, one pencil after the last button that has one. It is `--margin-tool-compact` tall, `--space-2` under row one, from `--space-6` inside `--margin-band-inset` at the left to `--margin-band-inset` at the right. An empty name or maker shows a prompt.
 
-- **Short of room** the maker leaves first, then the settings, then the Technique. The name and Fold stay; the name is cut with an ellipsis before any tool leaves the band.
-- **Name and maker** are edited in place in a field floated over the chip (TextField card). Escape or Cancel closes; a press outside keeps what was typed, and Undo takes it back. The maker's name is the Project's Name on exports (NameOnExports card).
+- **Short of room** the estimated size leaves, then the maker; then the name is cut with an ellipsis, to `--margin-name-least`; then the Bead leaves, then the size, and last the name. **The Technique and its settings never leave and are never cut;** on a Frame under five beads wide, where a long language has no room, they scroll along.
+- **Name and maker** are edited in place in a field floated over the words (TextField card). Escape or Cancel closes; a press outside keeps what was typed, and Undo takes it back. The maker's name is the Project's Name on exports (NameOnExports card).
 - **Technique** opens its PanelPicker, and with a row marked done asks first. A **setting** opens a stepper in a popover, each step applied at once; with a row done it is off with its reason.
 - The sheet is the only place on the Canvas that shows the Frame's name.
-- **Fold** hides the other chips and the foot's facts; the name and Row progress stay. It is kept for the session, for every Frame. Name and size on the margin (on by default, kept on the device) hides the name too.
+- **Input:** on touch the two rows' hit areas meet halfway between them and never overlap. Tab goes along row one, then row two. Enter on a fact opens it and marks no row done.
+- **Name and size on the margin** (on by default, kept on the device), off, hides the row and the foot's facts; the sheet keeps its height.
 
 ### Mirror the whole Frame
 
@@ -46,25 +47,12 @@ Who the Frame is: its **name**, its **Technique**, a chip per **setting** of the
 - **On** it is filled `accent`, not Edit Frame's `ink`: Edit Frame is a mode, the Mirror a setting that stays on. Its name says what the next press does.
 - A Mirror drag that begins on the sheet is refused like any press on the margin.
 
-## Facts on their own row
-
-**Approved 2027-01-01, not yet in the app (ticket 1558).** On the Canvas this replaces parts of "Four bead positions wide", Top band, The chips and Foot, as below; all else holds.
-
-- **The sheet** is five bead positions wide at the top as seen, four on the other sides. At a Table turn the fifth goes with the band to the side on top at the nearest quarter turn. Scale and zoom forms still go by the four-position band, so nothing changes size.
-- **Row one:** Expand the Frame, the Move bar, the tools and **···**. No name.
-- **Row two,** over the column numbers: the facts as [The top line](#the-top-line) draws them, same parts, order, type and editors, no chip fills, one pencil at the end. It is `--margin-tool-compact` tall, just under row one, from `--space-6` inside `--margin-band-inset` at the left to `--margin-band-inset` at the right.
-- **Short of room** the estimated size leaves, then the maker; then the name is cut with an ellipsis, to its least; then the Bead leaves, then the size. **The Technique and its settings never leave and are never cut,** on the narrowest sheet that has a band.
-- **Input:** on touch the two rows' hit areas meet halfway between them and never overlap. Tab goes along row one, then row two.
-- **The foot's facts** are only the color legend, Letters, Color counts and Bead order. They leave: Bead order, Color counts, Letters, the legend.
-- **Fold is gone,** with its two actions. Name and size on the margin, off, hides row two; the sheet keeps its height.
-
 ## Foot
 
-At the bottom-left as seen, upright at every turn, straight on the paper with no fill or rules: the **size** in beads, the **estimated size**, the **Bead** chip, the **color legend**, then **Letters**, **Color counts** and **Bead order** with their switches; Row progress fills the rest.
+At the bottom-left as seen, upright at every turn, straight on the paper with no fill or rules: the **color legend**, then **Letters**, **Color counts** and **Bead order** with their switches; Row progress fills the rest.
 
 - **One line or two:** one where the facts, whole, and the strip with its track fit; else the facts stand over the strip.
-- **Short of room** the facts leave in this order: estimated size, size, Bead, Bead order, Color counts, Letters, the legend last. The Bead's label is cut with an ellipsis, down to its first word, before a fact leaves.
-- **Bead chip:** opens Brand, Type and Size in a popover (`--margin-bead-popover`); a pick asks first. Its name and Tooltip keep the label whole.
+- **Short of room** the facts leave in this order: Bead order, Color counts, Letters, the legend last.
 - **Legend:** a disc (`--margin-legend-disc`) with its Swatch letter per color in the Frame, in the Palette's order, eight at most and then how many more. Beads needed holds the counts.
 - **Letters, Color counts and Bead order** are the Frame's settings, saved with the Project; what they draw is the BeadBoard card. Letters also print, and stand upright on screen however anything is turned. Color counts and Bead order are off and disabled while row marks are hidden.
 
@@ -151,11 +139,11 @@ For weaving from the screen: the Frame at a size that reads, in the middle of th
 One row: Back to the Canvas in the corner, the facts as one sentence, the tools at the right end. In a narrower sheet the facts take a second row.
 
 - **Facts:** the name (`--margin-roomy-name`, `ink`), the maker, the Technique with its settings, the size, the estimated size and the Bead, `type-small` `muted`, no chips, one pencil at the end.
-- **Each part is its own button** and opens the editor its chip opens; on hover its words turn `ink` and are underlined. The estimated size is always plain text, and on touch the size too, as Edit Frame changes it there.
+- **Each part is its own button** and opens its editor, the Bead's with Brand, Type and Size in a popover (`--margin-bead-popover`), where a pick asks first; on hover its words turn `ink` and are underlined. The estimated size is always plain text, and on touch the size too, as Edit Frame changes it there.
 - **Short of room** the estimated size goes, then the name and maker are cut, then the Bead. The Technique and size stay whole.
 - **Tools** are the band's own buttons. Export and Margin color open under theirs; nothing unfolds in place.
 - **The save ring,** while shown, stands at the sheet's top-right, and the tools end left of it.
-- **With Name and size off** only the facts go. There is no Fold.
+- **With Name and size off** only the facts go.
 
 ### Wide and long Frames
 

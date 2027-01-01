@@ -4,6 +4,7 @@ import { cssPx } from '../../composables/ui/cssPx'
 import { cssZoomOf } from '../../composables/ui/cssZoom'
 import { provideShellScope } from '../../composables/ui/shellScope'
 import { useI18n } from '../../i18n/useI18n'
+import { MARGIN_TOP } from '../../domain/margin'
 import type { Project } from '../../domain/project'
 import type { DemoSnapshot } from '../demoCopy'
 import GhostPointer from './GhostPointer.vue'
@@ -92,9 +93,9 @@ async function settle(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(resolve))
 }
 
-/** The cuff's margin sheet over its Frame: 4 beads above and 4 below, for its band and title block. Measured at the
- * demo's sizes. */
-const SHEET_MARGIN_LINES = 8
+/** The cuff's margin sheet round its Frame, which stands at the view's middle: 5 beads above, and as many below, where
+ * the sheet has 4. */
+const SHEET_MARGIN_LINES = 2 * MARGIN_TOP
 
 /** From the Frames' middle to the view's, along the piece, in beads: the Frames' middle lies between two beads of a
  * peyote line, and the bead under the view's middle is where a Starter's Frame is laid (it lands where the band was

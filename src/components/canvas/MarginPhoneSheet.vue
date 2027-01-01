@@ -87,11 +87,11 @@ function onTab(event: KeyboardEvent) {
         <IconButton variant="plain" icon="close" :label="t.form.beadPicker.close" data-testid="margin-phone-sheet-close" @click="emit('close')" />
       </header>
       <div v-if="named" class="margin-phone-sheet__facts">
-        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['name']" />
-        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['maker']" />
+        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :only="['name']" />
+        <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :only="['maker']" />
         <MarginSizeFact :project="project" :frame="frame" :actions="actions" />
         <div class="margin-phone-sheet__pair">
-          <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['technique']" />
+          <MarginFrameIdentity :project="project" :frame="frame" :actions="actions" :only="['technique']" />
           <MarginBeadCell v-if="bead" :bead="bead" @pick="actions.replaceBead" />
         </div>
       </div>

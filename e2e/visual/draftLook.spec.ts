@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { PNG } from 'pngjs'
-import { MARGIN } from '../../src/domain/margin'
+import { MARGIN, MARGIN_TOP } from '../../src/domain/margin'
 import { openApp, projectBox, setZoom } from '../support/app'
 import { beadCentre, fixtureProject } from '../support/projects'
 import { wrongBeads } from '../support/referenceCheck'
@@ -20,7 +20,7 @@ for (const technique of ['loom', 'peyote', 'brick'] as const) {
     const canvas: { row: number; column: number; color: string }[] = []
     for (let row = -24; row < 54; row += 1) {
       for (let column = -24; column < 64; column += 1) {
-        if (row >= -MARGIN && row < 30 + MARGIN && column >= -MARGIN && column < 40 + MARGIN) continue
+        if (row >= -MARGIN_TOP && row < 30 + MARGIN && column >= -MARGIN && column < 40 + MARGIN) continue
         canvas.push({ row, column, color: STRIPES[Math.floor((row + 100) / 3 + (column + 100) / 5) % STRIPES.length]! })
       }
     }
@@ -40,7 +40,7 @@ for (const technique of ['loom', 'peyote', 'brick'] as const) {
     const png = PNG.sync.read(shot)
     // The beads near the margin are left out: a shifted row's reaches half a bead under it, and the Move bar stands over
     // the rows above it zoomed out (ticket 0682).
-    const clear = ({ row, column }: { row: number; column: number }) => row < -MARGIN - NEAR || row > 29 + MARGIN + NEAR || column < -MARGIN - NEAR || column > 39 + MARGIN + NEAR
+    const clear = ({ row, column }: { row: number; column: number }) => row < -MARGIN_TOP - NEAR || row > 29 + MARGIN + NEAR || column < -MARGIN - NEAR || column > 39 + MARGIN + NEAR
     const wrong = canvas.filter(clear).filter(({ row, column, color }) => {
       const centre = beadCentre(project, corner, ZOOM / 100, { row, column })
       const at = (Math.floor(centre.y) * png.width + Math.floor(centre.x)) * 4

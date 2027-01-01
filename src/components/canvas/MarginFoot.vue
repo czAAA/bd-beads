@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useFittingForm } from '../../composables/canvas/useFittingForm'
-import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { useRovingFocus } from '../../composables/ui/useRovingFocus'
@@ -12,7 +11,7 @@ import { rowProgressPosition } from '../../domain/rowProgress'
 import { useI18n } from '../../i18n/useI18n'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import MarginFrameFacts from './MarginFrameFacts.vue'
-import type { FactsForm } from './marginForms'
+import { FACTS_FORMS, type FactsForm } from './marginForms'
 import RowProgressControls from './RowProgressControls.vue'
 import { STRIP_FITS, STRIP_FIT_PROPS, stripWidth, type StripFit } from './rowProgressFit'
 import type { FrameActions } from './frameActions'
@@ -34,15 +33,11 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const canvas = useCanvasBackground(() => props.project)
-const fold = useTitleBlockFold()
 const touch = useMediaQuery('(pointer: coarse)')
 const frameLayer = computed(() => frameById(props.project, props.frame))
 
-const ALL_FACTS: readonly FactsForm[] = ['all', 'noEstimate', 'noSize', 'noBead', 'noOrder', 'noCounts', 'legend']
-/** None folded by hand or with Name and size on the margin off. */
-const factForms = computed<readonly FactsForm[]>(() => {
-  return props.expanded || !canvas.margin.titleBlock.value || fold.folded.value ? [] : ALL_FACTS
-})
+/** None with Name and size on the margin off. */
+const factForms = computed<readonly FactsForm[]>(() => (props.expanded || !canvas.margin.titleBlock.value ? [] : FACTS_FORMS))
 
 /** `line`: the facts then Row progress; `stacked`: the facts over it; `alone`: Row progress without them. */
 type Layout = 'line' | 'stacked' | 'alone'

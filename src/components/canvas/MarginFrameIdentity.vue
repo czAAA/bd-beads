@@ -1,49 +1,32 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useFittingForm } from '../../composables/canvas/useFittingForm'
+import { computed } from 'vue'
 import { useFrameSettings } from '../../composables/canvas/useFrameSettings'
-import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
-import { controlAction } from '../../composables/shell/controlRegistry'
-import { fillBlanks } from '../../domain/fillBlanks'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
 import { MAX_MAKER_NAME } from '../../domain/makerName'
 import type { Project } from '../../domain/project'
-import { weaveSettingWords } from '../../i18n/settingWords'
 import { techniqueName } from '../../i18n/techniqueName'
 import { useI18n } from '../../i18n/useI18n'
-import { MARGIN_PX } from '../../rendering/marginSizes'
 import EditableLine from '../project/EditableLine.vue'
 import PanelPicker from '../shell/PanelPicker.vue'
-import IconButton from '../ui/IconButton.vue'
 import MarginSettingCell from './MarginSettingCell.vue'
 import { frameNameLine } from './marginFrameName'
-import type { IdentityForm, IdentityPart } from './marginForms'
-import { rowWidth } from './rowFit'
+import type { IdentityPart } from './marginForms'
 import type { FrameActions } from './frameActions'
 
-// The name ellipsizes first, then the chips leave from the end.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: Pick<FrameActions, 'rename' | 'setTechnique' | 'setSetting' | 'saveMakerName'>
-  /** The forms the sheet's form allows, best first. */
-  forms: readonly IdentityForm[]
-  /** In the sheet's drafting px. */
-  room: number
-  /** These chips alone, with no fold, each cut with an ellipsis before its pencil leaves. */
-  only?: readonly IdentityPart[]
+  /** Each cut with an ellipsis before its pencil leaves. */
+  only: readonly IdentityPart[]
   below?: boolean
 }>()
 
 const { t } = useI18n()
-const fold = useTitleBlockFold()
-const foldAction = controlAction('fold-title-block')
-const showAction = controlAction('show-title-block')
 
 const name = computed(() => frameById(props.project, props.frame)?.name)
 const nameLine = computed(() => frameNameLine(t.value, name.value))
-const unfoldName = computed(() => fillBlanks(t.value.frame.margin.showTitleBlockOf, { name: name.value || t.value.frame.nameEmpty }))
 
 /** Once a pass is done a Technique change asks first. */
 const { weave, settings, techniques } = useFrameSettings(() => props.project, () => props.frame)
@@ -68,48 +51,26 @@ const makerLine = computed(() => {
   }
 })
 
-const rowEl = ref<HTMLElement>()
-const form = useFittingForm({
-  forms: () => props.forms,
-  room: () => props.room,
-  // The name counts at its least, so it is cut before a chip leaves.
-  measure: () => rowWidth(rowEl.value, '.margin-identity__name', (text, chrome) => Math.min(text.scrollWidth, MARGIN_PX.nameLeast - chrome)),
-  observed: () => [rowEl.value],
-  // The words themselves, not the language: a language's words arrive after it is chosen.
-  labels: () =>
-    JSON.stringify([name.value, t.value.frame.nameEmpty, makerLine.value, techniqueName(t.value, technique.value), settings.value.map(({ setting, value }) => fillBlanks(weaveSettingWords(t.value, setting).short, { count: value }))]),
-})
-const shows = computed(() => {
-  const only = props.only
-  if (only) return { name: only.includes('name'), technique: only.includes('technique'), settings: only.includes('technique'), maker: only.includes('maker'), fold: false }
-  return {
-    name: true,
-    technique: form.value === 'all' || form.value === 'noMaker' || form.value === 'noSettings',
-    settings: form.value === 'all' || form.value === 'noMaker',
-    maker: form.value === 'all',
-    fold: form.value !== 'alone',
-  }
-})
+const shows = (part: IdentityPart) => props.only.includes(part)
 </script>
 
 <template>
-  <div v-if="form" ref="rowEl" class="margin-identity" :class="{ 'margin-identity--capped': only }" :style="only ? undefined : { maxWidth: `${room}px` }" :data-form="form" data-testid="margin-identity">
-    <div v-if="shows.name" class="margin-identity__name">
+  <div class="margin-identity" data-testid="margin-identity">
+    <div v-if="shows('name')" class="margin-identity__name">
       <EditableLine v-bind="nameLine" :below="below" @save="actions.rename" />
     </div>
-    <PanelPicker
-      v-if="shows.technique"
-      class="margin-identity__part"
-      bare
-      in-shell
-      chip-icon="pencil"
-      :model-value="technique"
-      :label="t.frame.margin.changeTechnique"
-      :options="options"
-      data-testid="margin-technique-picker"
-      @update:model-value="actions.setTechnique"
-    />
-    <template v-if="shows.settings">
+    <template v-if="shows('technique')">
+      <PanelPicker
+        class="margin-identity__part"
+        bare
+        in-shell
+        chip-icon="pencil"
+        :model-value="technique"
+        :label="t.frame.margin.changeTechnique"
+        :options="options"
+        data-testid="margin-technique-picker"
+        @update:model-value="actions.setTechnique"
+      />
       <MarginSettingCell
         v-for="{ setting, value, disabledBody } in settings"
         :key="setting.id"
@@ -121,22 +82,9 @@ const shows = computed(() => {
         @set="actions.setSetting(setting.id, $event)"
       />
     </template>
-    <div v-if="shows.maker" class="margin-identity__part">
+    <div v-if="shows('maker')" class="margin-identity__part">
       <EditableLine v-bind="makerLine" :below="below" @save="actions.saveMakerName" />
     </div>
-    <span v-if="shows.fold" class="margin-identity__part margin-identity__fold">
-      <IconButton
-        v-if="fold.folded.value"
-        variant="plain"
-        icon="chevron-up"
-        :icon-size="12"
-        :action="showAction"
-        :label="unfoldName"
-        data-testid="margin-title-unfold"
-        @click="fold.unfold()"
-      />
-      <IconButton v-else variant="plain" :icon-size="12" :action="foldAction" data-testid="margin-title-fold" @click="fold.fold()" />
-    </span>
   </div>
 </template>
 
@@ -149,28 +97,21 @@ const shows = computed(() => {
   white-space: nowrap;
 }
 
+/* One line, the name and "by {maker}" giving way; every pencil stays. */
 .margin-identity__name {
   display: flex;
   flex: 0 1 auto;
   min-width: 0;
-  max-width: var(--margin-edit-width);
+  max-width: min(100%, var(--margin-edit-width));
 }
 
 .margin-identity__name :deep(button.margin-chip) {
   font: var(--margin-title-name);
 }
 
-.margin-identity__part {
+/* Outranks the picker's own, which never shrinks. */
+.margin-identity .margin-identity__part {
   display: flex;
-  flex: none;
-}
-
-/* One line, the name and "by {maker}" giving way; every pencil stays. */
-.margin-identity--capped .margin-identity__name {
-  max-width: min(100%, var(--margin-edit-width));
-}
-
-.margin-identity--capped .margin-identity__part {
   flex: 0 1 auto;
   min-width: 0;
 }
@@ -178,17 +119,5 @@ const shows = computed(() => {
 .margin-identity :deep(.panel-picker) {
   min-height: 0;
   padding: 0;
-}
-
-.margin-identity__fold :deep(.icon-btn) {
-  width: var(--margin-tool-compact);
-  height: var(--margin-tool-compact);
-  color: var(--body);
-  border-radius: var(--radius-sm);
-}
-
-.margin-identity__fold :deep(.icon-btn:hover) {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 </style>

@@ -7,7 +7,7 @@ import { beadsOfLayer, heldWeave, orientationOf, withLayer, frameById } from './
 import { touchFrameSheet } from './frameSheet'
 import { touch, type Project } from './project'
 import { withCanvasTurned, withTableTurned } from './framePlacement'
-import { frameMet } from './frameSpacing'
+import { framesMet } from './frameSpacing'
 import type { TablePoint } from './table'
 import { turnedCustomFrame } from './changeFrame'
 import { coveredOnLayout, inPart, partBeads, partGridOf, turnedOnLayout } from './customSelection'
@@ -255,13 +255,13 @@ export function coveredByRotation(before: BeadMap, after: BeadMap, lifted: reado
  * or for a turn into another Frame's margin. */
 export function rotateFrame(project: Project, ref: FrameRef): Project | undefined {
   const made = quarterTurned(project, ref)
-  return made && !metOnTurn(project, made, ref) ? made : undefined
+  return made && framesMet(made, ref, { before: project }).length === 0 ? made : undefined
 }
 
 /** What the Message of a refused turn names; none where the turn is clear. */
 export function frameMetOnTurn(project: Project, ref: FrameRef): FrameRef | undefined {
   const made = quarterTurned(project, ref)
-  return made && metOnTurn(project, made, ref) ? frameMet(made, ref) : undefined
+  return made && framesMet(made, ref, { before: project })[0]
 }
 
 /** Met or not; undefined without the Frame. */
@@ -277,11 +277,6 @@ function quarterTurned(project: Project, ref: FrameRef): Project | undefined {
   const turned: FrameSheet & { centre: TablePoint } = { ...upright, ...(turns ? { quarterTurns: turns as QuarterTurns } : {}) }
   // Its centre stays where it is on the Table, so turns come back to the place it began.
   return touchFrameSheet(project, turned, { frame: ref })
-}
-
-/** Frames that met already are let be. */
-function metOnTurn(before: Project, after: Project, ref: FrameRef): boolean {
-  return !!frameMet(after, ref) && !frameMet(before, ref)
 }
 
 /** Every Frame stays where it is on the Table; a view, no bead changes. @internal The flow turns through the view

@@ -57,7 +57,7 @@ En la cuadrícula del [editor](/app/) está tumbada de lado, una cuenta en cada 
 
 5. Pulsa :icon[export] **Exportar** en el marco.
 
-::picture[](peyote-frame-es-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
+::picture[](peyote-frame-es-{theme}.webp){circle 5@65.2,16.7,5.5,7.5}
 
 Ahora [exporta el patrón](/academy/print-the-pattern/) para imprimirlo o compartirlo como .png, .pdf u .openbeads. El .pdf también indica [cuántas cuentas necesitas](/academy/beads-needed/).
 

@@ -5,14 +5,24 @@ import { frameGeometryOf } from './frameGeometryOf'
 import { canvasOf, frameById, frameIdOf, framesOf, type Layered } from './layerRecord'
 import { canvasWeave, cellWidthMm, frameWeave } from './layerWeave'
 import type { Cover } from './margin'
-import { turnedPoint, type TablePoint } from './table'
+import { nearestQuarterTurn } from './canvasOrientation'
+import { tableTurnOf, turnedPoint, type TablePoint } from './table'
 import { describeWeave, positionStep } from './weave'
 
 // Layers differ only by quarter turns, so every sheet is upright.
 
-/** In bead positions: at 100% the room its sheet's top band and title block need, fixed, not a setting. Kept here,
- * which `margin` reads, so the two do not import each other. */
+/** In bead positions, on every side but the top as seen: fixed, not a setting. Its sheet's scale goes by it. Kept
+ * here, which `margin` reads, so the two do not import each other. */
 export const MARGIN = 4
+
+/** On the side on top as seen, where the sheet's band holds two rows: the tools and the facts. */
+export const MARGIN_TOP = 5
+
+/** The way up on screen, as a unit step along axes that show `turn` degrees clockwise; leaning, as at the nearest
+ * quarter turn. */
+export function upAt(turn: number): TablePoint {
+  return turnedPoint({ x: 0, y: -1 }, -nearestQuarterTurn(turn))
+}
 
 /** In mm. */
 export interface SheetBox {
@@ -22,10 +32,11 @@ export interface SheetBox {
   bottom: number
 }
 
-/** `sheet` is the Frame with its keep-out margin round it. */
-interface FrameBoxes {
+/** `sheet` is the Frame with its keep-out margin round it, `step` one of its bead positions along the Table's axes. */
+export interface FrameBoxes {
   frame: SheetBox
   sheet: SheetBox
+  step: TablePoint
 }
 
 /** In mm on the Table: its centre and the rectangle its geometry gives, turned by its quarter turn. None for a Frame
@@ -39,9 +50,18 @@ export function frameBoxesOf(project: Layered, ref: FrameRef): FrameBoxes | unde
   const [width, height] = [extent.width * mm, extent.height * mm]
   const step = positionStep(frameWeave(project, ref))
   const sideways = (frame.quarterTurns ?? 0) % 2 === 1
-  const [across, down] = [MARGIN * (sideways ? step.down : step.across) * mm, MARGIN * (sideways ? step.across : step.down) * mm]
+  const position = { x: (sideways ? step.down : step.across) * mm, y: (sideways ? step.across : step.down) * mm }
   const box = { left: frame.centre.x - width / 2, top: frame.centre.y - height / 2, right: frame.centre.x + width / 2, bottom: frame.centre.y + height / 2 }
-  return { frame: box, sheet: { left: box.left - across, top: box.top - down, right: box.right + across, bottom: box.bottom + down } }
+  const sheet = boxGrown(box, position, MARGIN)
+  const up = upAt(tableTurnOf(project))
+  const [x, y] = [up.x * (MARGIN_TOP - MARGIN) * position.x, up.y * (MARGIN_TOP - MARGIN) * position.y]
+  return { frame: box, sheet: { left: sheet.left + Math.min(0, x), top: sheet.top + Math.min(0, y), right: sheet.right + Math.max(0, x), bottom: sheet.bottom + Math.max(0, y) }, step: position }
+}
+
+/** By as many of its bead positions on every side. */
+export function boxGrown(box: SheetBox, step: TablePoint, positions: number): SheetBox {
+  const [x, y] = [step.x * positions, step.y * positions]
+  return { left: box.left - x, top: box.top - y, right: box.right + x, bottom: box.bottom + y }
 }
 
 /** In mm: sheets that only share an edge are clear. */
@@ -140,7 +160,7 @@ export function coversOf(project: Layered): readonly FrameCover[] {
   if (known) return known
   const refs = framesOf(project).map(frameIdOf)
   const { origin, turn, mm } = canvasPlace(project)
-  const key = JSON.stringify([canvasWeave(project), mm, turn, origin, refs.map((ref) => frameKey(project, ref))])
+  const key = JSON.stringify([canvasWeave(project), mm, turn, origin, nearestQuarterTurn(tableTurnOf(project)), refs.map((ref) => frameKey(project, ref))])
   let covers = memo.get(key)
   if (!covers) {
     covers = refs.flatMap((ref) => {

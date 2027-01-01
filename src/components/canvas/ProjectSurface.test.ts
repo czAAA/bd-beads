@@ -2493,7 +2493,7 @@ describe('ProjectSurface with a Frame', () => {
       await at(1000 + ROW_MOTION.patternDoneDelay + ROW_MOTION.restoreDelay)
       await at(1000 + ROW_MOTION.patternDoneDelay + ROW_MOTION.restoreDelay + 1)
       // The Canvas's whole clear, then the Frame's round its sheet.
-      expect(cells.named('clearRect').map((call) => call.args)).toEqual([[0, 0, 1000, 800], [-81, -81, 562, 362]])
+      expect(cells.named('clearRect').map((call) => call.args)).toEqual([[0, 0, 1000, 800], [-81, -101, 562, 382]])
       expect(cells.named('rect')).toHaveLength(FRAME_CUTS)
     })
 

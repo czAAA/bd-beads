@@ -21,7 +21,7 @@ A piece is what is inside one Frame. Open your Project in the [editor](/app/). N
 
 ### On the Frame
 
-::picture[](beads-frame-tools-en-{theme}.webp){circle 1@71.2,7.4,4.3,3.8 2@16,61.2,58.7,32.2}
+::picture[](beads-frame-tools-en-{theme}.webp){circle 1@70.6,7.4,4.2,3.7 2@15.3,61.2,58.7,32.2}
 
 1. Press :icon[more] **Frame tools** on the Frame.
 2. Press **Beads needed**. Each color is under it, and the last line, **Total**, adds them up.
@@ -39,7 +39,7 @@ Here the list stays in sight while you weave.
 
 This is the list to take to the shop, or to send with the pattern.
 
-::picture[](beads-export-en-{theme}.webp){circle 1@62.4,7.4,4.3,3.8 2@31.3,21.6,16.5,5.8}
+::picture[](beads-export-en-{theme}.webp){circle 1@62.1,7.4,4.2,3.7 2@30.9,21.6,16.5,5.8}
 
 1. Press :icon[export] **Export** on the Frame.
 2. Press **PDF**. **Beads needed** is printed with the chart.

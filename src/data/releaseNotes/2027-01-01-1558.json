@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-01",
+  "kind": "changed",
+  "line": {
+    "en": "A Frame's Technique and drop are always on its margin, in one line with its name, size and Bead as far as they fit",
+    "be": "Тэхніка і дроп рамкі заўсёды бачныя на яе палях, у адным радку з назвай, памерам і бісерам, калі ім хапае месца",
+    "es": "La técnica y el drop de un marco están siempre en su margen, en una línea con su nombre, tamaño y cuenta si caben",
+    "pl": "Technika i drop ramki są zawsze na jej marginesie, w jednym wierszu z nazwą, rozmiarem i koralikiem, jeśli się mieszczą",
+    "ru": "Техника и дроп рамки всегда видны на её полях, в одной строке с названием, размером и бисером, если им хватает места",
+    "uk": "Техніка і дроп рамки завжди видно на її полях, в одному рядку з назвою, розміром і бісером, якщо їм вистачає місця",
+    "zh": "边框的编织技法和每针珠数始终显示在边距上，位置够时与名称、尺寸和珠子排成一行"
+  }
+}

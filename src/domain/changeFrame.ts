@@ -46,7 +46,7 @@ import { mergeBlock, mergedIntoCanvas } from './frameMerge'
 import { beadOfLayer, frameIdentity, heldWeave, quarterTurnOf, withFrameFields, withLayer, frameById } from './layerRecord'
 import { touchFrameSheet, withFrameSheet } from './frameSheet'
 import { landedClear } from './frameLanding'
-import { frameMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
+import { framesMet, stoppedMoveAt, stoppedShort } from './frameSpacing'
 import type { FrameLayer, Project } from './project'
 import type { AreaLine } from './removeLine'
 
@@ -163,9 +163,10 @@ function changesTechnique(frame: FrameSheet | undefined, change: FrameChange): b
  * it; any other change that would meet it is refused, naming that Frame. */
 export function changeFrame(project: Project, change: FrameChange, ref: FrameRef): FrameChangeResult {
   const result = frameChanged(project, change, ref)
-  if (result.kind !== 'changed' || !frameMet(result.project, ref) || frameMet(project, ref)) return result
+  const met = result.kind === 'changed' ? framesMet(result.project, ref, { before: project })[0] : undefined
+  if (!met) return result
   const stopped = stoppedChange(project, change, ref)
-  if (stopped === undefined) return { kind: 'refused', reason: 'meets-frame', met: frameMet(result.project, ref) }
+  if (stopped === undefined) return { kind: 'refused', reason: 'meets-frame', met }
   return stopped === project ? { kind: 'unchanged', project } : { kind: 'changed', project: stopped }
 }
 

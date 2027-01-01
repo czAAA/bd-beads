@@ -58,7 +58,7 @@ On the [editor](/app/)'s grid it lies on its side, one bead in each cell. The th
 
 5. Press :icon[export] **Export** on the Frame.
 
-::picture[](peyote-frame-en-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
+::picture[](peyote-frame-en-{theme}.webp){circle 5@65.2,16.7,5.5,7.5}
 
 Next, [export the pattern](/academy/print-the-pattern/) to print or share it as .png, .pdf or .openbeads. The .pdf also lists [how many beads you need](/academy/beads-needed/).
 

@@ -161,7 +161,7 @@ test('a twist with two Frames turns the Table, both Frames with it and neither a
 test('the iPad flow: Frames of other Techniques, a Table turn, then Rotate Frame and Rotate canvas turn only their own layer (ticket 1238)', async ({ page }) => {
   const second = frameIdOf({ id: 'second' })
   const base = fixtureProject({ technique: 'loom', columns: 12, rows: 8 })
-  const pair = withFrameSheet(base, onCanvas(base, { row: 1, column: 22, rows: 8, columns: 6, beads: {}, technique: 'peyote' }), { frame: second })
+  const pair = withFrameSheet(base, onCanvas(base, { row: 1, column: 26, rows: 8, columns: 6, beads: {}, technique: 'peyote' }), { frame: second })
   await openApp(page, [pair])
   await settle(page)
   const sheet = (await page.locator('[data-testid="project-surface"]').boundingBox())!

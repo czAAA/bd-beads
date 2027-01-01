@@ -597,9 +597,6 @@ export const CONTROLS: readonly ControlAction[] = [
   unkeyed('turn-paste', (t) => t.tools.turnCopyLabel, 'edit', { icon: 'rotate', body: (t) => t.tooltips.turnCopy, shownKey: 'Shift+R' }),
   unkeyed('add-frame-to-shelf', (t) => t.projects.addToShelf, 'canvas', { icon: 'add-to-shelf' }),
   unkeyed('margin-color', (t) => t.frame.margin.colorLabel, 'canvas', { icon: 'palette' }),
-  unkeyed('fold-title-block', (t) => t.frame.margin.foldTitleBlock, 'canvas', { icon: 'chevron-down' }),
-  // Its button takes a chevron-up of its own.
-  unkeyed('show-title-block', (t) => t.frame.margin.showTitleBlock, 'canvas'),
   unkeyed('reset-progress', (t) => t.rowProgress.resetButton, 'rowProgress', {
     icon: 'reset',
     body: (t) => t.tooltips.resetProgress,
