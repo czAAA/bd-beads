@@ -13,7 +13,6 @@ import { paintAt } from '../../testUtils/layers'
 import { moveToRow } from '../../domain/rowProgress'
 import type { Project } from '../../domain/project'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
-import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import type { FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { frameOutsetPx } from '../../rendering/rulerScale'
 import { frameOf, withLayer, withBeadOrder, withRowMarks } from '../../domain/layerRecord'
@@ -28,18 +27,18 @@ import { fakeTimers } from '../../testUtils/fakeClock'
 
 beforeEach(() => {
   useCanvasBackground().margin.setTitleBlock(true)
-  useTitleBlockFold().unfold()
 })
 
 /** Where a 40 × 11 loom Frame and its sheet are at a zoom: beads of 20px at 100%, its line out from them, its sheet 4
- * beads round them. */
+ * beads round them and 5 at the top. */
 function anchorAt(zoom: number): FrameAnchor {
   const band = 80 * zoom
+  const top = 100 * zoom
   const outset = frameOutsetPx(zoom)
   const beads = { width: 800 * zoom, height: 220 * zoom }
   return {
-    box: { left: band - outset, top: band - outset, width: beads.width + 2 * outset, height: beads.height + 2 * outset },
-    sheet: { left: 0, top: 0, width: beads.width + 2 * band, height: beads.height + 2 * band },
+    box: { left: band - outset, top: top - outset, width: beads.width + 2 * outset, height: beads.height + 2 * outset },
+    sheet: { left: 0, top: 0, width: beads.width + 2 * band, height: beads.height + top + band },
     band,
     viewport: { width: 1000, height: 600 },
   }
@@ -124,16 +123,12 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
     expect((control(wrapper, 'margin-sheet').element as HTMLElement).style.transform).toBe('')
   })
 
-  it('holds Expand the Frame, the Frame\'s chips, the Move bar and the tools in its top band, and Row progress in its foot, in that order and with their names (tickets 1176, 1258)', () => {
+  it('holds Expand the Frame, the Move bar and the tools in its top band, the Frame\'s facts under them, and Row progress in its foot, in that order and with their names (tickets 1176, 1258, 1558)', () => {
     const wrapper = mountSheet()
     const named = (testid: string) => control(wrapper, testid).findAll('button').map((button) => button.attributes('aria-label') ?? button.text())
     expect(named('margin-progress-strip')).toEqual(['Back a row', 'Reset progress', 'Show row marks', 'Row done'])
     expect(named('margin-band')).toEqual([
       'Expand the Frame',
-      'Name this Frame',
-      'Change Technique: Loom',
-      'Your name',
-      'Fold the title block',
       'Move Frame',
       'Mirror the whole Frame',
       'Rotate Frame',
@@ -144,14 +139,15 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
       'Remove Frame',
       'Frame tools',
     ])
+    expect(named('margin-top-facts')).toEqual(['Name this Frame', 'Your name', 'Change Technique: Loom', 'Size: 40 × 11', `Change: ${beadLabel(findBead('toho/cube/1.5mm')!)}`])
     expect(control(wrapper, 'margin-progress-previous').text()).toBe('Back a row')
   })
 
-  it('is a Tab stop each for Expand the Frame, the Move bar and the tools, ←/→ stepping along the tools, each of the Frame\'s chips between, and the foot\'s controls then Row progress (tickets 0857, 1169, 1176, 1258)', async () => {
+  it('is a Tab stop each for Expand the Frame, the Move bar and the tools, ←/→ stepping along the tools, then each of the Frame\'s facts, and the foot\'s controls then Row progress (tickets 0857, 1169, 1176, 1258, 1558)', async () => {
     const wrapper = mountSheet()
     const stops = () => wrapper.findAll('button').filter((button) => button.attributes('tabindex') !== '-1')
     const names = stops().map((button) => button.attributes('aria-label') ?? button.text())
-    expect(names.slice(0, 7)).toEqual(['Expand the Frame', 'Name this Frame', 'Change Technique: Loom', 'Your name', 'Fold the title block', 'Move Frame', 'Mirror the whole Frame'])
+    expect(names.slice(0, 6)).toEqual(['Expand the Frame', 'Move Frame', 'Mirror the whole Frame', 'Name this Frame', 'Your name', 'Change Technique: Loom'])
     expect(names.indexOf('Back a row')).toBeGreaterThan(names.indexOf('Letters'))
 
     const mirror = control(wrapper, 'margin-mirror-frame')
@@ -262,22 +258,19 @@ describe('the Frame\'s tools on its margin sheet (MarginSheet card, ticket 0657)
 
   it('shows who the Frame is and its facts until Name and size on the margin hides them', async () => {
     const wrapper = mountSheet()
-    const shown = () => ['margin-identity', 'margin-facts'].map((id) => wrapper.find(`[data-testid="${id}"]`).exists())
+    const shown = () => ['margin-top-facts', 'margin-facts'].map((id) => wrapper.find(`[data-testid="${id}"]`).exists())
     expect(shown()).toEqual([true, true])
     useCanvasBackground().margin.setTitleBlock(false)
     await nextTick()
     expect(shown()).toEqual([false, false])
   })
 
-  it('gives way to a Selection\'s handles where they lie under its top band (ticket 498)', () => {
-    expect(control(mountSheet(), 'margin-band').classes()).not.toContain('margin-sheet__yielding')
-    const selection = { left: 65, top: 60, width: 300, height: 100 }
-    expect(control(mountSheet({ selection }), 'margin-band').classes()).toContain('margin-sheet__yielding')
+  it('gives way to a Selection\'s handles where they lie under its top band or its line of facts (tickets 498, 1558)', () => {
+    const yielding = (wrapper: ReturnType<typeof mountSheet>) => ['margin-band', 'margin-top-facts'].map((id) => control(wrapper, id).classes().includes('margin-sheet__yielding'))
+    expect(yielding(mountSheet())).toEqual([false, false])
+    expect(yielding(mountSheet({ selection: { left: 65, top: 50, width: 300, height: 100 } }))).toEqual([true, true])
   })
 })
-
-const names = (wrapper: ReturnType<typeof mountSheet>) =>
-  wrapper.get('[data-testid="margin-band"]').findAll('button').map((button) => button.attributes('aria-label') ?? button.text())
 
 const styleOf = (wrapper: ReturnType<typeof mountSheet>, testid: string) => control(wrapper, testid).attributes('style') ?? ''
 
@@ -476,18 +469,31 @@ describe('the Frame\'s bar on a coarse pointer (ticket 0976)', () => {
   })
 })
 
-const named = (project: Project = framed()) => withLayers(project, { frame: { ...frameOf(project)!, name: 'Sun band' } })
+describe('the Frame\'s facts, under its tools (MarginSheet card, The top line)', () => {
+  const chips = (wrapper: ReturnType<typeof mountSheet>) => control(wrapper, 'margin-top-facts').findAll('button')
 
-describe('who the Frame is, in the top band (MarginSheet card, The chips)', () => {
-  const chips = (wrapper: ReturnType<typeof mountSheet>) => control(wrapper, 'margin-identity').findAll('button')
+  const own = beadLabel(findBead('toho/cube/1.5mm')!)
 
-  it('holds the name, the Technique, its Drop and the maker after Expand, each a chip with a pencil, then the fold', () => {
+  it('reads as the expanded line does: the name, the maker, the Technique and its Drop, the size in beads then in cm, and the Bead', () => {
     const woven = withLayers({ ...framed(), makerName: 'Ada' }, { frame: { ...frameOf(framed())!, name: 'Sun band', technique: 'brick', techniqueSettings: { brickDrop: 2 } } })
     const wrapper = mountSheet({ project: woven })
-    expect(control(wrapper, 'margin-band').find('[data-testid="margin-identity"]').exists()).toBe(true)
-    expect(chips(wrapper).map((chip) => chip.text())).toEqual(['Sun band', 'Brick stitch', '2-drop', 'byAda', ''])
-    expect(chips(wrapper).slice(0, 4).map((chip) => chip.classes().includes('margin-chip') && chip.find('svg').exists())).toEqual([true, true, true, true])
-    expect(chips(wrapper).map((chip) => chip.attributes('aria-label'))).toEqual(['Rename Frame: Sun band', 'Change Technique: Brick stitch', 'Change Drop: 2-drop', 'Change the maker\'s name: Ada', 'Fold the title block'])
+    expect(chips(wrapper).map((chip) => chip.attributes('aria-label'))).toEqual(['Rename Frame: Sun band', 'Change the maker\'s name: Ada', 'Change Technique: Brick stitch', 'Change Drop: 2-drop', 'Size: 40 × 11', `Change: ${own}`])
+    expect(control(wrapper, 'margin-estimate').text()).toMatch(/^≈ /)
+  })
+
+  it('reads a Custom frame by its shape\'s own setting', () => {
+    const base = framed()
+    const placed = changeFrame(base, { custom: { shape: 'fringeEarring', size: 7, centre: { row: 20, column: 20 }, weave: { technique: 'brick' } } }, frameIdIn(base))
+    if (placed.kind !== 'changed') throw new Error(placed.kind)
+    const wrapper = mountSheet({ project: placed.project })
+    expect(chips(wrapper).map((chip) => chip.attributes('aria-label') ?? chip.text()).slice(2)).toEqual(['Change Technique: Brick stitch', expect.stringMatching(/^Size: .*7/), `Change: ${own}`])
+  })
+
+  it('reads a Frame of an unknown Bead with neither the Bead nor an estimate', () => {
+    const unknown = withLayer(framed(), frameIdIn(framed()), { bead: undefined })
+    const wrapper = mountSheet({ project: unknown })
+    expect(chips(wrapper).map((chip) => chip.attributes('aria-label') ?? chip.text())).toEqual(['Name this Frame', 'Your name', 'Change Technique: Loom', 'Size: 40 × 11'])
+    expect(wrapper.find('[data-testid="margin-estimate"]').exists()).toBe(false)
   })
 
   it('asks each chip\'s own edit: the name, the Technique, a setting and the maker\'s name', async () => {
@@ -549,30 +555,6 @@ describe('who the Frame is, in the top band (MarginSheet card, The chips)', () =
       expect(wrapper.find('[data-testid="margin-frame-name-form"]').exists(), `${zoom}`).toBe(true)
     }
   })
-
-  it('folds the details and the foot\'s facts away from its fold button, the name and Row progress staying, and unfolds them', async () => {
-    const wrapper = mountSheet({ project: named() })
-    await control(wrapper, 'margin-title-fold').trigger('click')
-    expect(chips(wrapper).map((chip) => chip.text())).toEqual(['Sun band', ''])
-    expect(wrapper.find('[data-testid="margin-facts"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="margin-progress-next"]').exists()).toBe(true)
-    // The tools stay where they are.
-    expect(names(wrapper)).toContain('Remove Frame')
-    const unfold = control(wrapper, 'margin-title-unfold')
-    expect(unfold.attributes('aria-label')).toBe('Show the title block: Sun band')
-    await unfold.trigger('click')
-    expect(wrapper.find('[data-testid="margin-facts"]').exists()).toBe(true)
-  })
-
-  it('keeps the fold for the session, on the next sheet too, and unfolds from a smaller band', async () => {
-    const first = mountSheet()
-    await control(first, 'margin-title-fold').trigger('click')
-    first.unmount()
-    const compact = mountSheet({ anchor: anchorAt(0.7) })
-    expect(compact.find('[data-testid="margin-facts"]').exists()).toBe(false)
-    await control(compact, 'margin-title-unfold').trigger('click')
-    expect(compact.find('[data-testid="margin-facts"]').exists()).toBe(true)
-  })
 })
 
 describe('the sheet\'s one-line foot (MarginSheet card, Foot)', () => {
@@ -581,13 +563,10 @@ describe('the sheet\'s one-line foot (MarginSheet card, Foot)', () => {
   const painted = (count: number) =>
     projectPalette(framed()).colors.slice(0, count).reduce((project, color, column) => paintAt(project, [{ row: 0, column }], color.hex), framed())
 
-  it('reads the size in beads then in cm as plain facts, the Bead\'s chip, the legend, Letters, Color counts and Bead order, then Row progress', () => {
+  it('reads the legend, Letters, Color counts and Bead order, then Row progress', () => {
     const wrapper = mountSheet({ project: painted(3) })
     const parts = [...facts(wrapper).element.children].map((part) => part.className.split(' ')[0])
-    expect(parts).toEqual(['margin-facts__size', 'margin-bead', 'margin-facts__legend', 'margin-facts__switch', 'margin-facts__switch', 'margin-facts__switch'])
-    expect(control(wrapper, 'margin-size').text()).toBe('40 × 11')
-    expect(control(wrapper, 'margin-estimate').text()).toBe('≈ 6.0 × 1.7 cm')
-    expect(facts(wrapper).find('.margin-facts__size button').exists()).toBe(false)
+    expect(parts).toEqual(['margin-facts__legend', 'margin-facts__switch', 'margin-facts__switch', 'margin-facts__switch'])
     expect(control(wrapper, 'margin-foot').element.lastElementChild?.className).toContain('margin-sheet__progress')
   })
 

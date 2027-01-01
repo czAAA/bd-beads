@@ -344,6 +344,22 @@ describe('the first and last number (Rulers card, ticket 1278)', () => {
   })
 })
 
+describe('peyote\'s two lines of row numbers', () => {
+  it('stand closer together over a sheet\'s Frame lying sideways, clear of the line of facts, than beside an upright one (ticket 1558)', () => {
+    const apart = (quarterTurns?: 1) => {
+      const frame = { row: 0, column: 0, rows: 7, columns: 13, technique: 'peyote' as const, ...(quarterTurns ? { quarterTurns } : {}) }
+      const subject = bareProject({ technique: 'peyote', frame: { ...frame, beads: {}, angle: quarterTurns ? 90 : 0 } })
+      const ref = frameIdIn(subject)
+      const surface = surfaceView({ space: OPEN_SPACE, technique: 'peyote', frame, frameLayer: ref, frameDrawing: ownDrawing(965), rotation: 0, zoom: 1, viewport: { width: 2000, height: 2000 } })
+      const { labels } = rulerLayout(subject, surface, { fontPx: 11, numbers: true, sheetScale: 1 }, ref)
+      const at = (text: string) => labels.find((label) => label.axis === 'row' && label.text === text)!
+      return quarterTurns ? Math.abs(at('3').y - at('4').y) - at('3').height : Math.abs(at('3').x - at('4').x) - at('3').width
+    }
+    expect(apart()).toBeGreaterThanOrEqual(5)
+    expect(apart(1)).toBeCloseTo(1, 5)
+  })
+})
+
 describe('the Ruler dots', () => {
   const frame = { row: 0, column: 0, rows: 3, columns: 30 }
   const columnsOnTop = (dots: RulerDot[]) => dots.filter((d) => d.axis === 'column' && d.y < 0)

@@ -13,9 +13,10 @@ export const MARGIN_PX = {
   foot: { side: 14, bottom: 12 },
   sheetRadius: 12,
   borderRadius: 6,
-  /** The Frame's name at its least, cut with an ellipsis, and what stands between it and Expand the Frame. */
-  nameLeast: 80,
-  nameGap: { mouse: 4, touch: 12 },
+  /** The facts' row: under the tools', in from their left end, and its height. */
+  facts: { gap: 2, indent: 6, height: 24 },
+  /** The Frame's name at its least, cut with an ellipsis. */
+  nameLeast: 56,
   /** A tool in the full form's row, and that row's height. */
   tool: 28,
   /** The bare form's Move bar and Frame tools button. */

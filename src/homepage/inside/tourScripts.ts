@@ -159,7 +159,7 @@ export const TOUR_SCRIPTS: Record<InsideRowId, (hand: Hand) => Promise<void>> = 
     await pickColor(hand, 'E')
     for (const press of ringGroundFills(DEMO_FIRST_STRIP)) await hand.stroke(beadsOn(DEMO_FRAME, [press]))
   },
-  /** From its chip in the sheet's band, each of the others in turn and back to peyote, each held a moment so the
+  /** From the line of facts on its sheet, each of the others in turn and back to peyote, each held a moment so the
    * beads show how they sit. */
   async techniques(hand) {
     for (const technique of [...TECHNIQUES.filter((each) => each !== DEMO_TECHNIQUE), DEMO_TECHNIQUE]) {

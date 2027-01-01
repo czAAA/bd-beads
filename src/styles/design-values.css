@@ -386,6 +386,7 @@
   --swatch-letter: 600 0.75rem/1 var(--font-sans); /* BeadsTable card: the Swatch letter in a color's swatch. */
   --margin-legend-disc: 14px;
   --margin-edit-width: 260px;
+  --margin-name-least: 56px; /* MarginSheet card, The top line: the Frame's name, cut with an ellipsis, at its least. */
   --margin-title-name: 600 0.75rem/1rem var(--font-sans);
   --margin-legend-letter: 600 0.5rem/1 var(--font-sans);
   --margin-roomy-name: 600 0.875rem/1.25rem var(--font-sans); /* MarginSheet card: the Frame's name at the head of the Frame popover (Inter 600 14). */

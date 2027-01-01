@@ -1,41 +1,90 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, type ComputedRef } from 'vue'
+import { useFittingForm } from '../../composables/canvas/useFittingForm'
+import { useFrameSettings } from '../../composables/canvas/useFrameSettings'
+import { beadLabel } from '../../domain/beads'
 import type { FrameId } from '../../domain/grid'
-import { beadOfLayer } from '../../domain/layerRecord'
+import { beadOfLayer, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
+import { techniqueName } from '../../i18n/techniqueName'
+import { weaveSettingWords } from '../../i18n/settingWords'
 import { useI18n } from '../../i18n/useI18n'
+import { MARGIN_PX } from '../../rendering/marginSizes'
 import MarginBeadCell from './MarginBeadCell.vue'
 import MarginFrameIdentity from './MarginFrameIdentity.vue'
 import MarginSizePart from './MarginSizePart.vue'
 import { frameEstimate, frameSizeWords } from './frameEstimate'
+import { LINE_FORMS, type LineForm } from './marginForms'
+import { rowWidth } from './rowFit'
 import type { FrameActions } from './frameActions'
 
-// The expanded sheet's facts as one sentence, each part opening its chip's editor under it (MarginSheet card, The top
-// line). The name and maker are cut first, then the Bead; a line too narrow even so scrolls along.
+// The Frame's facts as one sentence, each part opening its chip's editor under it (MarginSheet card, The top line), on
+// the expanded sheet and on the Canvas's. Expanded, the name and maker are cut first, then the Bead, and a line too
+// narrow even so scrolls along; on the Canvas's sheet whole parts leave.
 const props = defineProps<{
   project: Project
   frame: FrameId
   actions: FrameActions
   /** The size is plain text: Edit Frame changes it. */
   touch: boolean
+  /** On the Canvas's sheet: what the line fits into, in the sheet's drafting px. */
+  room?: number
 }>()
 
 const { t, locale } = useI18n()
 const bead = computed(() => beadOfLayer(props.project, props.frame).bead)
 const size = computed(() => frameSizeWords(t.value, locale.value, props.project, props.frame))
 const estimate = computed(() => frameEstimate(t.value, locale.value, props.project, props.frame))
+
+const onSheet = computed(() => props.room !== undefined)
+const { weave, settings } = useFrameSettings(() => props.project, () => props.frame)
+const rowEl = ref<HTMLElement>()
+const fitting: ComputedRef<LineForm | undefined> = useFittingForm<LineForm>({
+  forms: () => LINE_FORMS,
+  room: () => props.room ?? Infinity,
+  // Whole while the maker stands beside it, then counted at its least, so it is cut before the Bead leaves.
+  measure: (): number => (onSheet.value ? rowWidth(rowEl.value, '.margin-top-facts__name', (text, chrome) => (shows.value.maker ? text.scrollWidth : Math.min(text.scrollWidth, MARGIN_PX.nameLeast - chrome))) : 0),
+  observed: () => [rowEl.value],
+  // The words themselves, not the language: a language's words arrive after it is chosen.
+  labels: () =>
+    JSON.stringify([
+      frameById(props.project, props.frame)?.name || t.value.frame.nameEmpty,
+      t.value.print.byMaker,
+      props.project.makerName || t.value.saveBox.yourName,
+      techniqueName(t.value, weave.value.technique),
+      settings.value.map(({ setting, value }) => [weaveSettingWords(t.value, setting).short, value]),
+      size.value,
+      estimate.value,
+      bead.value && beadLabel(bead.value),
+      props.touch,
+    ]),
+})
+const form = computed<LineForm>(() => (onSheet.value ? (fitting.value ?? 'alone') : 'all'))
+const shows = computed((): Record<'estimate' | 'maker' | 'bead' | 'size' | 'name', boolean> => {
+  const before = (gone: LineForm) => LINE_FORMS.indexOf(form.value) < LINE_FORMS.indexOf(gone)
+  return { estimate: before('noEstimate') && !!estimate.value, maker: before('noMaker'), bead: before('noBead') && !!bead.value, size: before('noSize'), name: before('alone') }
+})
 </script>
 
 <template>
-  <div class="margin-top-facts" data-testid="margin-top-facts" data-wrap-ok>
-    <MarginFrameIdentity class="margin-top-facts__name" :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['name']" below />
-    <MarginFrameIdentity class="margin-top-facts__maker" :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['maker']" below />
-    <MarginFrameIdentity class="margin-top-facts__technique" :project="project" :frame="frame" :actions="actions" :forms="['all']" :room="Infinity" :only="['technique']" below />
-    <span class="margin-top-facts__dot" aria-hidden="true">·</span>
-    <span v-if="touch" class="margin-top-facts__plain" data-testid="margin-size">{{ size }}</span>
-    <MarginSizePart v-else :project="project" :frame="frame" :actions="actions" />
-    <span v-if="estimate" class="margin-top-facts__plain margin-top-facts__estimate" data-testid="margin-estimate">{{ estimate }}</span>
-    <template v-if="bead">
+  <div
+    ref="rowEl"
+    class="margin-top-facts"
+    :class="onSheet ? ['margin-top-facts--sheet', { 'margin-top-facts--alone': form === 'alone', 'margin-top-facts--beadless': !shows.bead }] : 'margin-top-facts--expanded'"
+    :data-form="onSheet ? form : undefined"
+    data-testid="margin-top-facts"
+    data-wrap-ok
+  >
+    <MarginFrameIdentity v-if="shows.name" class="margin-top-facts__name" :class="{ 'margin-top-facts__name--last': !shows.maker }" :project="project" :frame="frame" :actions="actions" :only="['name']" below />
+    <MarginFrameIdentity v-if="shows.maker" class="margin-top-facts__maker" :project="project" :frame="frame" :actions="actions" :only="['maker']" below />
+    <MarginFrameIdentity class="margin-top-facts__technique" :project="project" :frame="frame" :actions="actions" :only="['technique']" below />
+    <template v-if="shows.size">
+      <span class="margin-top-facts__dot" aria-hidden="true">·</span>
+      <span v-if="touch" class="margin-top-facts__plain" data-testid="margin-size">{{ size }}</span>
+      <MarginSizePart v-else :project="project" :frame="frame" :actions="actions" />
+      <span v-if="shows.estimate" class="margin-top-facts__plain margin-top-facts__estimate" data-testid="margin-estimate">{{ estimate }}</span>
+    </template>
+    <template v-if="shows.bead && bead">
       <span class="margin-top-facts__dot" aria-hidden="true">·</span>
       <MarginBeadCell class="margin-top-facts__bead" :bead="bead" below @pick="actions.replaceBead" />
     </template>
@@ -64,7 +113,7 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
 .margin-top-facts > .margin-top-facts__name,
 .margin-top-facts > .margin-top-facts__maker {
   flex: 0 1000 auto;
-  min-width: 3.5rem;
+  min-width: var(--margin-name-least);
 }
 
 .margin-top-facts > .margin-top-facts__maker {
@@ -73,7 +122,7 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
 
 .margin-top-facts > .margin-top-facts__bead {
   flex: 0 1 auto;
-  min-width: 3.5rem;
+  min-width: var(--margin-name-least);
 }
 
 .margin-top-facts__name :deep(.margin-identity__name) {
@@ -82,6 +131,12 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
 
 .margin-top-facts__maker :deep(.margin-identity__part) {
   width: 100%;
+}
+
+/* Room under the words, which their own clip would cut the underline from. */
+.margin-top-facts :deep(.margin-chip__text) {
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-bottom: var(--space-4);
 }
 
 .margin-top-facts :deep(.editable-line__words > :not(.margin-chip__text)) {
@@ -147,21 +202,69 @@ const estimate = computed(() => frameEstimate(t.value, locale.value, props.proje
 
 /* Boxes as large as their hit areas, so no two overlap. */
 @media (pointer: coarse) {
-  .margin-top-facts :deep(button.ui-control.margin-chip) {
+  .margin-top-facts--expanded :deep(button.ui-control.margin-chip) {
     justify-content: flex-start;
     min-width: var(--touch-target);
     height: var(--touch-target);
   }
 
   /* The comma keeps to the Technique, in a box wider than its word. */
-  .margin-top-facts__technique:has(.margin-setting) :deep(button.ui-control.panel-picker__button) {
+  .margin-top-facts--expanded .margin-top-facts__technique:has(.margin-setting) :deep(button.ui-control.panel-picker__button) {
     justify-content: flex-end;
   }
 }
 
 @media (max-width: 1200px) {
-  .margin-top-facts__estimate {
+  .margin-top-facts--expanded .margin-top-facts__estimate {
     display: none;
+  }
+}
+
+.margin-top-facts--sheet {
+  padding: 0;
+  overflow: visible;
+  touch-action: none;
+}
+
+.margin-top-facts--sheet :deep(button.ui-control.margin-chip) {
+  height: var(--margin-tool-compact);
+}
+
+/* Cut only as far as the line was fitted to; every other part is whole or gone. */
+.margin-top-facts--sheet > .margin-top-facts__name {
+  flex-shrink: 1;
+}
+
+.margin-top-facts--sheet > .margin-top-facts__name--last {
+  margin-right: var(--space-6);
+}
+
+.margin-top-facts--sheet > :is(.margin-top-facts__maker, .margin-top-facts__bead) {
+  flex: none;
+}
+
+/* The pencil ends the sentence's last button that always stays. */
+.margin-top-facts--beadless .margin-top-facts__technique > :last-child :deep(button.margin-chip > svg) {
+  display: block;
+}
+
+/* Too narrow even so, in a long language: it scrolls along, with room for the focus ring. */
+.margin-top-facts--alone {
+  box-sizing: content-box;
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+  overflow: auto hidden;
+  touch-action: pan-x;
+}
+
+/* Half way to the tools' row above, and clear of the part on each side. */
+@media (pointer: coarse) {
+  .margin-top-facts--sheet :deep(button.ui-control.margin-chip)::before {
+    /* Out from inside the chip's own 1px border. */
+    inset: calc(-0.5 * var(--space-2) - 1px) calc(-0.5 * var(--space-6)) calc((var(--margin-tool-compact) - var(--touch-target)) / 2);
+    width: auto;
+    height: auto;
+    transform: none;
   }
 }
 </style>

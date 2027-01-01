@@ -35,7 +35,6 @@ import { swallowNextClick } from '../ui/swallowNextClick'
 import { hasOpenLayer } from '../ui/useOverlayLayer'
 import { scopeRoom, useShellScope } from '../ui/shellScope'
 import { useDocumentTitle } from './useDocumentTitle'
-import { provideTitleBlockFold } from '../canvas/useTitleBlockFold'
 import { provideIdlePieces } from '../canvas/idlePieces'
 import { useBackgroundFlow } from '../project/useBackgroundFlow'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
@@ -1243,8 +1242,6 @@ export function provideAppShell(services: Services = browserServices, options: S
   provide(panelsKey, wired.panels)
   provide(dialogsKey, wired.dialogs)
   provide(devicePreferencesKey, services.devicePreferences)
-  // This shell's own, so the Homepage's demo never shares it.
-  provideTitleBlockFold()
   provideIdlePieces()
   return wired
 }

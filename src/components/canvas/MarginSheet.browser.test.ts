@@ -6,14 +6,13 @@ import { createProject } from '../../domain/createProject'
 import { createPalette, defaultPaletteIds } from '../../domain/palette'
 import type { Project } from '../../domain/project'
 import { moveToRow } from '../../domain/rowProgress'
-import { frameOutsetPx } from '../../rendering/rulerScale'
+import { frameOutsetPx, rulerFontAtFull, rulerScale } from '../../rendering/rulerScale'
 import { FIT_MARGIN_PX } from '../../composables/canvas/useCanvasView'
 import { OPEN_SPACE } from '../../rendering/space'
 import { surfaceView } from '../../rendering/surfaceView'
 import { FIT_LOCALES, mountAt } from '../../testUtils/browserFit'
 import { paintAt } from '../../testUtils/layers'
 import { settleForMeasuring } from '../../testUtils/textFitInPage'
-import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import MarginSheet from './MarginSheet.vue'
 import { withLayers } from '../../testUtils/layerFields'
 import { browserDevicePreferences } from '../../services/devicePreferences'
@@ -27,22 +26,24 @@ import { spyFrameActions } from '../../testUtils/frameActions'
 const zoom = ref(1)
 const columns = ref(40)
 const rows = ref(11)
-/** Brick stitch gives the band a Drop chip (ticket 0698). */
-const technique = ref<'loom' | 'brick'>('loom')
+/** Brick stitch and peyote give the line of facts a Drop (ticket 0698). */
+const technique = ref<'loom' | 'peyote' | 'brick'>('loom')
+const drop = ref(2)
 const movePresses = ref(0)
 /** The Frame's name: empty, its chip invites one (ticket 0803). */
 const frameName = ref('Sun band')
 /** How many of the Palette's colors the Frame's first row is painted in, at most. */
 const colorCount = ref(99)
 /** Where a loom Frame of `columns` × `rows` and its sheet are at a zoom, as the surface reports them: beads of 20px at
- * 100%, its line out from them, its sheet 4 beads round them. */
+ * 100%, its line out from them, its sheet 4 beads round them and 5 at the top. */
 function anchorAt(at: number, across: number): FrameAnchor {
   const band = 80 * at
+  const top = 100 * at
   const outset = frameOutsetPx(at)
   const beads = { width: across * 20 * at, height: rows.value * 20 * at }
   return {
-    box: { left: band - outset, top: band - outset, width: beads.width + 2 * outset, height: beads.height + 2 * outset },
-    sheet: { left: 0, top: 0, width: beads.width + 2 * band, height: beads.height + 2 * band },
+    box: { left: band - outset, top: top - outset, width: beads.width + 2 * outset, height: beads.height + 2 * outset },
+    sheet: { left: 0, top: 0, width: beads.width + 2 * band, height: beads.height + top + band },
     band,
     viewport: { width: 1280, height: 800 },
   }
@@ -51,7 +52,7 @@ function anchorAt(at: number, across: number): FrameAnchor {
 function projectOf(across: number): Project {
   const bare: Project = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 12, height: 12, unit: 'beads' } }), {
 makerName: 'Ada',
-    frame: { row: 0, column: 0, rows: rows.value, columns: across, technique: technique.value, techniqueSettings: { brickDrop: 2 }, beads: {}, name: frameName.value },
+    frame: { row: 0, column: 0, rows: rows.value, columns: across, technique: technique.value, techniqueSettings: technique.value === 'brick' ? { brickDrop: drop.value } : technique.value === 'peyote' ? { peyoteDrop: drop.value } : undefined, beads: {}, name: frameName.value },
 })
   const painted = createPalette(defaultPaletteIds()).colors.map((color) => color.hex).slice(0, Math.min(across, colorCount.value)).reduce((drawn, color, column) => paintAt(drawn, [{ row: 0, column }], color), bare)
   return moveToRow(painted, 0, frameIdIn(painted))
@@ -93,8 +94,8 @@ function problems(root: HTMLElement): string[] {
   const sheet = root.querySelector<HTMLElement>('[data-testid="margin-sheet"]')!.getBoundingClientRect()
   const { box } = anchorAt(zoom.value, columns.value)
   const line = new DOMRect(sheet.left + box.left, sheet.top + box.top, box.width, box.height)
-  // The band's chips and tools, and the foot: each fact and Row progress's controls (tickets 1176, 1258).
-  const controls = [...root.querySelectorAll<HTMLElement>(':is([data-testid="margin-band"], .margin-sheet__progress) :is(button, [role="progressbar"], .row-progress__count), .margin-facts > *')]
+  // The band's tools, the line of facts under them, and the foot: each fact and Row progress's controls (tickets 1176, 1258).
+  const controls = [...root.querySelectorAll<HTMLElement>(':is([data-testid="margin-band"], .margin-sheet__progress) :is(button, [role="progressbar"], .row-progress__count), .margin-facts > *, [data-testid="margin-top-facts"]:not([data-form="alone"]) :is(button, .margin-top-facts__plain)')]
   const parts = controls.map((element) => ({ name: element.getAttribute('aria-label') || element.dataset.testid || element.className, rect: element.getBoundingClientRect() }))
   const found: string[] = []
   // Bare, the Move bar and the Frame tools button beside it may stand outside where the sheet would be, but never over
@@ -126,25 +127,23 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
       }
     })
 
-    it(`fits an unnamed Frame's chip, "Name this Frame", and the chevron, folded by hand at 100% and 60%, in ${locale}`, async () => {
+    it(`fits an unnamed Frame's "Name this Frame" at 100% and 60%, in ${locale}`, async () => {
       zoom.value = 1
       columns.value = 40
       frameName.value = ''
-      useTitleBlockFold().fold()
       onTestFinished(() => {
         frameName.value = 'Sun band'
-        useTitleBlockFold().unfold()
       })
       const { root } = await mountAt(Host, {}, { locale, width: 1280 })
       for (const at of [1, 0.6]) {
         zoom.value = at
         await settled(root)
         expect(problems(root), `${at}`).toEqual([])
-        expect(root.querySelector('[data-testid="margin-title-unfold"]'), `${at}`).not.toBeNull()
+        expect(root.querySelector('[data-testid="margin-frame-name"]'), `${at}`).not.toBeNull()
       }
     })
 
-    it(`keeps brick stitch's chips on one line in the band at 150%, 100%, 90%, 60% and 30%, the Drop's with them, in ${locale}`, async () => {
+    it(`keeps the facts on one line under the tools at 150%, 100%, 90%, 60% and 30%, brick stitch's Drop with them, in ${locale}`, async () => {
       zoom.value = 1
       columns.value = 40
       technique.value = 'brick'
@@ -157,7 +156,7 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
         await settled(root)
         expect(problems(root), `${at}`).toEqual([])
         expect(root.querySelector('[data-testid="margin-brick-drop-short"]'), `${at}`).not.toBeNull()
-        const middles = [...root.querySelectorAll('[data-testid="margin-identity"] svg')].map((icon) => icon.getBoundingClientRect()).map((icon) => icon.top + icon.height / 2)
+        const middles = [...root.querySelectorAll('[data-testid="margin-top-facts"] button')].map((part) => part.getBoundingClientRect()).map((part) => part.top + part.height / 2)
         expect(Math.max(...middles) - Math.min(...middles), `${at}`).toBeLessThan(0.5)
       }
     })
@@ -182,7 +181,7 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
       }
     })
 
-    it(`cuts the Bead's label to what fits before a fact leaves the foot, every fact else whole, Bead order gone first, then Color counts, then Letters, in ${locale} (tickets 1213, 1258, 1517, 1518)`, async () => {
+    it(`keeps every fact of the foot whole, Bead order gone first, then Color counts, then Letters, in ${locale} (tickets 1213, 1258, 1517, 1518, 1558)`, async () => {
       zoom.value = 1
       colorCount.value = 1
       onTestFinished(() => {
@@ -190,9 +189,8 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
         columns.value = 40
       })
       const { root } = await mountAt(Host, {}, { locale, width: 1280 })
-      let cut = 0
       const switches = new Set<string>()
-      for (let across = 26; across >= 6; across -= 1) {
+      for (let across = 26; across >= 3; across -= 1) {
         columns.value = across
         await settled(root)
         expect(problems(root), `${across}`).toEqual([])
@@ -201,12 +199,9 @@ describe('the margin sheet at each zoom (tickets 0658, 0698, 1300)', () => {
         switches.add(['margin-letters', 'color-counts', 'bead-order'].filter((id) => facts.querySelector(`[data-testid="${id}"]`)).join())
         const foot = root.querySelector<HTMLElement>('[data-testid="margin-foot"]')!
         expect(facts.offsetWidth, `${across}`).toBeLessThanOrEqual(foot.offsetWidth + 0.5)
-        const name = root.querySelector<HTMLElement>('[data-testid="margin-bead-name"]')
-        if (name && name.scrollWidth > name.clientWidth + 0.5) cut += 1
-        for (const other of facts.querySelectorAll<HTMLElement>(':is(.margin-facts__size, .margin-facts__switch) span'))
+        for (const other of facts.querySelectorAll<HTMLElement>('.margin-facts__switch span'))
           expect(other.scrollWidth, `${across} ${other.textContent}`).toBeLessThanOrEqual(other.clientWidth + 0.5)
       }
-      expect(cut, 'a sheet where the label is cut and kept').toBeGreaterThan(0)
       expect([...switches].slice(0, 3)).toEqual(['margin-letters,color-counts,bead-order', 'margin-letters,color-counts', 'margin-letters'])
     })
 
@@ -275,25 +270,82 @@ describe('the facts in the sheet\'s bottom-left corner (tickets 1170, 1258)', ()
   })
 })
 
-describe('details folded by hand under a long name (ticket 1258)', () => {
-  it('keeps the chevron that unfolds them beside the name, wherever the name shows', async () => {
+/** What the line of facts shows, in its order, and the parts whose words are cut. */
+function lineOf(root: HTMLElement) {
+  const line = root.querySelector<HTMLElement>('[data-testid="margin-top-facts"]')!
+  const parts = { name: '.margin-top-facts__name', maker: '.margin-top-facts__maker', technique: '.margin-top-facts__technique', size: '[data-testid="margin-size"]', estimate: '[data-testid="margin-estimate"]', bead: '.margin-top-facts__bead' }
+  const shown = Object.entries(parts).flatMap(([part, selector]) => {
+    const element = line.querySelector<HTMLElement>(selector)
+    return element ? [{ part, element }] : []
+  })
+  const isCut = (element: HTMLElement) => [element, ...element.querySelectorAll<HTMLElement>('*')].some((text) => text.clientWidth > 0 && getComputedStyle(text).overflowX === 'hidden' && text.scrollWidth > text.clientWidth + 0.5)
+  return { line, shown: shown.map(({ part }) => part), cut: shown.filter(({ element }) => isCut(element)).map(({ part }) => part) }
+}
+
+describe('the line of facts under the tools (ticket 1558)', () => {
+  const LADDER = ['name,maker,technique,size,estimate,bead', 'name,maker,technique,size,bead', 'name,technique,size,bead', 'name,technique,size', 'name,technique', 'technique']
+
+  for (const locale of FIT_LOCALES) {
+    it(`keeps the Technique and its settings whole on every width of Frame, the other parts leaving in order and only the name ever cut, in ${locale}`, async () => {
+      zoom.value = 1
+      columns.value = 44
+      onTestFinished(() => {
+        frameName.value = 'Sun band'
+        technique.value = 'loom'
+        drop.value = 2
+        columns.value = 40
+      })
+      const { root } = await mountAt(Host, {}, { locale, width: 1280 })
+      const found: string[] = []
+      for (const [name, weave, beadsPerDrop] of [['Sun band', 'loom', 1], ['Sun band', 'peyote', 2], ['Sun band', 'brick', 1], ['Autumn gerdan for a birthday, second try', 'brick', 20]] as const) {
+        frameName.value = name
+        technique.value = weave
+        drop.value = beadsPerDrop
+        let step = 0
+        for (const across of [44, 36, 30, 26, 22, 18, 15, 11, 8, 5]) {
+          columns.value = across
+          await settled(root)
+          const where = `${name}, ${weave} ${beadsPerDrop}, ${across} columns`
+          const { line, shown, cut } = lineOf(root)
+          const at = LADDER.indexOf(shown.join())
+          if (at < step) found.push(`${where}: shows ${shown.join()} after ${LADDER[step]}`)
+          step = Math.max(step, at)
+          if (cut.some((part) => part !== 'name') || (cut.length && shown.includes('maker'))) found.push(`${where}: cuts ${cut.join()} of ${shown.join()}`)
+          const end = Math.max(...[...line.querySelectorAll('button')].map((part) => part.getBoundingClientRect().right))
+          if (end > line.getBoundingClientRect().right + 0.5) found.push(`${where}: ${shown.join()} runs ${end - line.getBoundingClientRect().right}px past the line`)
+          found.push(...problems(root).map((problem) => `${where}: ${problem}`))
+        }
+      }
+      expect(found).toEqual([])
+    }, 60_000)
+  }
+
+  it('ends with one pencil, whichever part is last', async () => {
     zoom.value = 1
-    columns.value = 40
-    frameName.value = 'Autumn gerdan for a birthday, second try'
-    useTitleBlockFold().fold()
+    technique.value = 'brick'
     onTestFinished(() => {
-      frameName.value = 'Sun band'
-      useTitleBlockFold().unfold()
+      technique.value = 'loom'
+      columns.value = 40
     })
     const { root } = await mountAt(Host, {}, { locale: 'en', width: 1280 })
-    for (const across of [40, 16, 10]) {
+    for (const across of [44, 11, 5]) {
       columns.value = across
-      for (const at of [1.25, 1, 0.7]) {
-        zoom.value = at
-        await settled(root)
-        if (root.querySelector('[data-testid="margin-frame-name"]')) expect(root.querySelector('[data-testid="margin-title-unfold"]'), `${across} at ${at}`).not.toBeNull()
-        expect(problems(root), `${across} at ${at}`).toEqual([])
-      }
+      await settled(root)
+      const pencils = [...lineOf(root).line.querySelectorAll<SVGElement>('button > svg')].filter((icon) => getComputedStyle(icon).display !== 'none')
+      expect(pencils.length, `${across}`).toBe(1)
+    }
+  })
+
+  it('stands clear of the column numbers, whatever the zoom from 75% up', async () => {
+    zoom.value = 1
+    columns.value = 40
+    const { root } = await mountAt(Host, {}, { locale: 'en', width: 1280 })
+    for (const at of [1.5, 1, 0.75]) {
+      zoom.value = at
+      await settled(root)
+      const sheet = root.querySelector('[data-testid="margin-sheet"]')!.getBoundingClientRect()
+      const { gap, fontPx } = rulerScale(at, rulerFontAtFull(false))
+      expect(lineOf(root).line.getBoundingClientRect().bottom, `${at}`).toBeLessThanOrEqual(sheet.top + anchorAt(at, 40).box.top - gap - fontPx)
     }
   })
 })

@@ -330,10 +330,10 @@ describe('useAppShortcutTable', () => {
     expect(vi.mocked(deps.onMoveRow).mock.calls).toEqual([[1], [-1]])
   })
 
-  it('leaves Enter to a focused Row progress strip button, so one press does not also move the row', () => {
+  it.each(['row-progress', 'margin-top-facts'])('leaves Enter to a focused button of .%s, so one press does not also move the row (ticket 1558)', (holds) => {
     const { deps } = mountTable({ activeProject: () => framedProject })
     const holder = document.createElement('div')
-    holder.className = 'row-progress'
+    holder.className = holds
     const button = document.createElement('button')
     holder.appendChild(button)
     document.body.appendChild(holder)

@@ -1,4 +1,4 @@
-import { coversOf, MARGIN } from './sheets'
+import { coversOf, MARGIN, MARGIN_TOP } from './sheets'
 import { forEachChangedPosition, frameContains, withColors, type BeadChange, type BeadMap, type Rect } from './canvas'
 import { isFrameLayer, type GridPosition } from './grid'
 import { isInFinishedRow } from './rowProgress'
@@ -7,11 +7,11 @@ import { beadsOfLayer, frameIdOf, framesOf, type Layered, withLayer } from './la
 import type { Project } from './project'
 import type { Selection } from './selection'
 
-export { MARGIN }
+export { MARGIN, MARGIN_TOP }
 
-/** Nothing can be drawn on the Canvas within `MARGIN` of the Frame's own bead positions outside its line (ADR 0066).
- * Erase still works there; a Frame change leaves beads already there in place. Every rule here holds for each Frame
- * in turn. */
+/** Nothing can be drawn on the Canvas within `MARGIN` of the Frame's own bead positions outside its line, `MARGIN_TOP`
+ * on the side on top as seen (ADR 0066), but Erase works. A Frame change leaves beads already there in place. Every
+ * rule here holds for each Frame in turn. */
 
 /** The Canvas positions under the Frame itself, and those under it with its margin, its sheet. */
 export interface Cover {

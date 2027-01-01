@@ -35,7 +35,7 @@ A press on a number selects its row or column, so a ruler is a control too. Size
 
 ### Peyote's two columns
 
-A line of the picture holds two rows, so a Frame's row numbers stand in two columns (two rows above a Frame lying sideways): `1&2` for the first line, then each row's number level with its own beads, even rows in the inner column. A step skips whole lines. The pill is on the one row you are on. The PDF has the same two columns.
+A line of the picture holds two rows, so a Frame's row numbers stand in two columns (two rows above a Frame lying sideways, close together on its sheet to stay clear of the facts): `1&2` for the first line, then each row's number level with its own beads, even rows in the inner column. A step skips whole lines. The pill is on the one row you are on. The PDF has the same two columns.
 
 ### Room for the needle
 

@@ -3,14 +3,14 @@ import { useKeyboardShortcuts, type KeyboardShortcut } from './useKeyboardShortc
 
 export type AppShortcutTableDeps = ControlDeps
 
-/** Enter on a focused button of a Frame's Row progress strip, or on its needle, presses it, and must not move the row
- * pointer as well. */
-function isFocusedOnRowProgressButton(event: KeyboardEvent): boolean {
+/** Enter on a focused button of a Frame's Row progress strip, on its needle or in its line of facts presses it, and must
+ * not move the row pointer as well. */
+function isFocusedOnFrameButton(event: KeyboardEvent): boolean {
   const target = event.target
   return (
     target instanceof HTMLElement &&
     target.tagName === 'BUTTON' &&
-    target.closest('.row-progress, .row-needle') !== null
+    target.closest('.row-progress, .row-needle, .margin-top-facts') !== null
   )
 }
 
@@ -22,7 +22,7 @@ export function useAppShortcutTable(deps: AppShortcutTableDeps) {
 
   function toShortcut(control: ControlAction): KeyboardShortcut {
     const modals = control.modals ?? 'block'
-    const givesWay = (event: KeyboardEvent) => !!control.givesWayToFocusedButton && isFocusedOnRowProgressButton(event)
+    const givesWay = (event: KeyboardEvent) => !!control.givesWayToFocusedButton && isFocusedOnFrameButton(event)
     const isRepeatOfHeldKey = (event: KeyboardEvent) => !!control.actsOnce && event.repeat
     return {
       // A focused button gives way to its native press, except for a held key's repeats, which that press must not

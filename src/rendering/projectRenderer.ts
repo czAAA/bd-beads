@@ -4,7 +4,8 @@ import { beadRoundness, describeWeave, type Weave } from '../domain/weave'
 import type { VisiblePositions } from '../domain/weaveGeometry'
 import { beadBounds, colorAt, type BeadMap, type Rect } from '../domain/canvas'
 import type { BeadPlace, LayerGeometry } from '../domain/layerGeometry'
-import { MARGIN } from '../domain/margin'
+import { MARGIN, MARGIN_TOP } from '../domain/margin'
+import { upAt } from '../domain/sheets'
 import type { ReplaceLook } from '../domain/replaceColor'
 import { laidFrame } from '../domain/frameOrientation'
 import { canvasWeave, frameScale, frameWeave } from '../domain/layerWeave'
@@ -111,7 +112,7 @@ export interface RenderInput {
   // Redraw only these rows: their whole band is cleared and redrawn, so edits do not pile up anti-aliasing on rounded
   // beads.
   rows?: { first: number; last: number }
-  // In positions: the surface widens it when zoomed out. Defaults to `MARGIN`.
+  // In positions on every side but the top as seen, which is wider in proportion. Defaults to `MARGIN`.
   margin?: number
   /** Its box in grid px, drawn at scale 1 with no inner border in place of the margin sheet. The keep-out margin is
    * unchanged. */
@@ -154,7 +155,7 @@ export interface RenderInput {
 }
 
 /** In grid px from the Frame's first position's corner, as it is laid, with `margin` of its own bead positions round
- * it. Its Bead's size over the Canvas's makes its px larger or smaller. */
+ * it, and in proportion more on the side its drawing's turn brings to the top, as `frameBoxesOf` has it. Its Bead's size over the Canvas's makes its px larger or smaller. */
 function frameFootprintPx(project: DrawnProject, margin = 0, ref: FrameRef): Region | undefined {
   const laid = laidFrame(project, ref)
   if (!laid) return undefined
@@ -165,7 +166,10 @@ function frameFootprintPx(project: DrawnProject, margin = 0, ref: FrameRef): Reg
   // Turned a quarter, its own rows run across the drawing.
   const sideways = (frameById(project, ref)!.quarterTurns ?? 0) % 2 === 1
   const [across, down] = [margin * (sideways ? step.down : step.across) * scale, margin * (sideways ? step.across : step.down) * scale]
-  return { x: -across, y: -down, width: extent.width * scale + 2 * across, height: extent.height * scale + 2 * down }
+  const up = upAt(quarterTurnOf(project))
+  const more = MARGIN_TOP / MARGIN - 1
+  const [moreX, moreY] = [Math.abs(up.x) * more * across, Math.abs(up.y) * more * down]
+  return { x: -across - (up.x < 0 ? moreX : 0), y: -down - (up.y < 0 ? moreY : 0), width: extent.width * scale + 2 * across + moreX, height: extent.height * scale + 2 * down + moreY }
 }
 
 // One pattern fill over the view, the Frames' opaque sheets lying over it. Each Frame's box has its own
@@ -734,7 +738,8 @@ function draftBlock(beads: BeadMap, visible: VisiblePositions, rowsInView: reado
   return last < first ? undefined : { row: top, column: first, rows: rowsInView.at(-1)! - top + 1, columns: last - first + 1 }
 }
 
-/** In grid px. `footprint` is the Frame's, which the sheet holds; `band` is the narrowest of its four sides. */
+/** In grid px. `footprint` is the Frame's, which the sheet holds; `band` is the narrowest of its four sides, never the
+ * top, which the sheet's scale does not go by. */
 export function marginSheetPx(project: DrawnProject, ref: FrameRef, margin = MARGIN): { sheet: Region; footprint: Region; band: number } | undefined {
   const sheet = frameFootprintPx(project, margin, ref)
   const footprint = frameFootprintPx(project, 0, ref)

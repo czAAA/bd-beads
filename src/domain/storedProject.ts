@@ -1,6 +1,7 @@
 import { frameIdOf } from './layerRecord'
 import { landedClear } from './frameLanding'
-import { frameMet } from './frameSpacing'
+import { framesMet } from './frameSpacing'
+import { MARGIN } from './margin'
 import { extentMmOf } from './sheets'
 import { beadCopy, beadLabel, findBead, readBeadCopy, type Bead } from './beads'
 import { BACKGROUND_POSITIONS, readBackground } from './background'
@@ -141,8 +142,9 @@ export function normalizeProject(stored: StoredProject): Project {
     ...(mirror ? { mirror } : {}),
     ...(referenceImage ? { referenceImage } : {}),
   }).project
-  // A Frame that rounding its lean to a quarter turn brought into another's margin is nudged to the nearest free place.
-  return read.reduce((project, { frame, rounded }) => (rounded && frameMet(project, frameIdOf(frame)) ? landedClear(project, frameIdOf(frame)) : project), opened)
+  // A Frame that rounding its lean to a quarter turn brought into another's margin, as wide as it was when saved, is
+  // nudged to the nearest free place.
+  return read.reduce((project, { frame, rounded }) => (rounded && framesMet(project, frameIdOf(frame), { room: MARGIN }).length > 0 ? landedClear(project, frameIdOf(frame)) : project), opened)
 }
 
 /** The Canvas from its own fields, its rotation its orientation, the Frame with its Row progress, both with its Bead

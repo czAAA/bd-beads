@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ownPoint } from '../../composables/ui/cssZoom'
-import { useTitleBlockFold } from '../../composables/canvas/useTitleBlockFold'
 import { controlAction, controlDeps } from '../../composables/shell/controlRegistry'
 import { overlapsSelectionHandles, type BarBox, type FrameAnchor } from '../../composables/tools/selectionBarPlacement'
 import { useElementSize } from '../../composables/ui/useElementSize'
@@ -11,7 +10,7 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import { marginForm, marginScale, type MarginForm } from '../../rendering/marginForm'
 import { MARGIN_PX } from '../../rendering/marginSizes'
-import { bandNameRoom, bandTools, type BandFit, type BandToolId } from '../../rendering/marginBand'
+import { bandTools, type BandFit, type BandToolId } from '../../rendering/marginBand'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import IconButton from '../ui/IconButton.vue'
 import MarginColorPopover from './MarginColorPopover.vue'
@@ -20,8 +19,7 @@ import { takeExpandFocus } from './expandFocus'
 import { useFrameTools } from './frameTools'
 import MarginMoveBar from './MarginMoveBar.vue'
 import MarginFoot from './MarginFoot.vue'
-import MarginFrameIdentity from './MarginFrameIdentity.vue'
-import type { IdentityForm } from './marginForms'
+import MarginTopFacts from './MarginTopFacts.vue'
 import type { RowPress } from '../../composables/project/useRowOps'
 import type { FrameId } from '../../domain/grid'
 import { frameById } from '../../domain/layerRecord'
@@ -73,8 +71,7 @@ const frame = computed(() => frameById(props.project, own.value))
 
 const canvas = useCanvasBackground(() => props.project)
 const touch = useMediaQuery('(pointer: coarse)')
-const fold = useTitleBlockFold()
-/** Unseen until the canvas view is set and two frames after: the band's chips and the foot first measure themselves
+/** Unseen until the canvas view is set and two frames after: the line of facts and the foot first measure themselves
  * and step down to the forms that fit, so the sheet is first seen where it stays, in the forms it keeps. */
 const arriving = ref(true)
 watch(
@@ -140,8 +137,6 @@ const bandFit = computed<BandFit | undefined>(() =>
     tools: toolIds.value,
     room: bandRoom.value / scale.value,
     touch: touch.value,
-    name: titleOn.value,
-    unfold: fold.folded.value,
   }),
 )
 const onBand = (id: BandToolId) => !!bandFit.value?.onBand.includes(id)
@@ -152,12 +147,14 @@ const rowTop = computed(() => place.value.top)
 const rowHeight = MARGIN_PX.tool
 const bandStyle = computed(() => ({ top: `${rowTop.value}px`, left: `${bandLeft.value}px`, width: `${bandRoom.value / scale.value}px`, height: `${rowHeight}px`, ...scaledFrom('0 0') }))
 
-// Folded by hand, only the name with the chevron that unfolds, where there is room to.
-const identityForms = computed<readonly IdentityForm[]>(() => {
-  if (!bandFit.value?.named) return []
-  return fold.folded.value ? ['name', 'alone'] : ['all', 'noMaker', 'noSettings', 'name', 'alone']
-})
-const identityRoom = computed(() => (bandFit.value ? bandNameRoom(bandRoom.value / scale.value, touch.value) : 0))
+const line = MARGIN_PX.facts
+/** In drafting px. */
+const lineRoom = computed(() => bandRoom.value / scale.value - line.indent)
+const lineTop = computed(() => rowTop.value + (rowHeight + line.gap) * scale.value)
+const lineLeft = computed(() => bandLeft.value + line.indent * scale.value)
+const lineStyle = computed(() => ({ top: `${lineTop.value}px`, left: `${lineLeft.value}px`, width: `${lineRoom.value}px`, height: `${line.height}px`, ...scaledFrom('0 0') }))
+/** Where the sheet has its tools' row at all. */
+const lineShown = computed(() => titleOn.value && !!bandFit.value)
 const iconSize = MARGIN_PX.icon.full
 
 // On the canvas box, for what gives way to a Selection's handles. The Tool pill needs no such rule: it is drawn over
@@ -172,8 +169,13 @@ const footBox = computed<BarBox>(() => {
   const { side, edge } = footInset.value
   return { left: sheet.left + side, top: sheet.top + sheet.height - edge - height, width, height }
 })
+const lineBox = computed<BarBox>(() => {
+  const { sheet } = props.anchor
+  return { left: sheet.left + lineLeft.value, top: sheet.top + lineTop.value, width: lineRoom.value * scale.value, height: line.height * scale.value }
+})
 const yields = (box: BarBox) => !!props.selection && overlapsSelectionHandles(box, props.selection)
 const bandYields = computed(() => yields(bandBox.value))
+const lineYields = computed(() => yields(lineBox.value))
 
 // Bare, the Move bar stands above the Frame's top line, so it takes no press meant for the beads; so it does where the
 // sheet is too narrow for even the narrowest row, so the Frame can always be moved.
@@ -275,11 +277,10 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
     <div
       v-if="bandFit"
       class="margin-sheet__band"
-      :class="[{ 'margin-sheet__band--touch': touch, 'margin-sheet__yielding': bandYields }]"
+      :class="[{ 'margin-sheet__band--touch': touch, 'margin-sheet__band--over': lineShown, 'margin-sheet__yielding': bandYields }]"
       :style="bandStyle"
       data-testid="margin-band"
     >
-      <div class="margin-sheet__start">
       <IconButton
         variant="plain"
         class="margin-sheet__expand"
@@ -288,15 +289,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
         data-testid="margin-expand-frame"
         @click="actions.toggleExpand()"
       />
-      <MarginFrameIdentity
-        v-if="identityForms.length"
-        :project="project"
-        :frame="own"
-        :actions="actions"
-        :forms="identityForms"
-        :room="identityRoom"
-      />
-      </div>
       <MarginMoveBar :dragging="dragging" @press="onMovePress" @key="emit('key', $event)" />
       <div ref="toolsEl" class="margin-sheet__tools" @keydown="toolsRoving.onKeydown" @focusin="toolsRoving.onFocusin" @pointerdown.capture="rotateCopy.notePress" @keydown.capture="rotateCopy.forgetPress">
         <IconButton
@@ -364,6 +356,18 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
         <MarginFrameTools v-bind="popoverBindings" :items="menuItems" :deps="deps" :frame="own" :actions="actions" @opened="emit('popover-opened')" @held="popoverHeld = $event" />
       </div>
     </div>
+
+    <MarginTopFacts
+      v-if="lineShown"
+      class="margin-sheet__line"
+      :class="{ 'margin-sheet__yielding': lineYields }"
+      :style="lineStyle"
+      :project="project"
+      :frame="own"
+      :actions="actions"
+      :touch="touch"
+      :room="lineRoom"
+    />
 
     <div
       v-if="handleShown"
@@ -448,7 +452,6 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
 .margin-sheet__band {
   position: absolute;
   display: grid;
-  /* The tools are never squeezed; the name and its chips give way. */
   grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
   gap: var(--space-4);
@@ -460,34 +463,22 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   pointer-events: auto;
 }
 
+.margin-sheet__line {
+  position: absolute;
+}
+
+/* Its words alone: a press between them goes to the canvas. */
+.margin-sheet__line :deep(button) {
+  pointer-events: auto;
+}
+
 .margin-sheet__yielding,
-.margin-sheet__band.margin-sheet__yielding > * {
+.margin-sheet__band.margin-sheet__yielding > *,
+.margin-sheet__line.margin-sheet__yielding :deep(button) {
   pointer-events: none;
 }
 
-.margin-sheet__start {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* A finger: Expand's 44px hit area stands clear of the name's chip. */
-.margin-sheet__band--touch .margin-sheet__start {
-  gap: var(--space-12);
-}
-
-.margin-sheet__band--touch :deep(.margin-identity__fold) {
-  margin-inline-start: var(--space-8);
-}
-
-.margin-sheet__start > :deep(.icon-btn-wrap) {
-  flex: none;
-}
-
-.margin-sheet__start :deep(.margin-sheet__expand),
+.margin-sheet__band :deep(.margin-sheet__expand),
 .margin-sheet__handle-expand :deep(.icon-btn) {
   width: var(--margin-tool);
   height: var(--margin-tool);
@@ -499,7 +490,7 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
   height: var(--margin-tool-compact);
 }
 
-.margin-sheet__start :deep(.margin-sheet__expand:hover),
+.margin-sheet__band :deep(.margin-sheet__expand:hover),
 .margin-sheet__handle-expand :deep(.icon-btn:hover) {
   background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
@@ -548,6 +539,15 @@ const popoverBindings = computed(() => ({ project: props.project, asked: props.p
 
 .margin-sheet__tools :deep(.margin-sheet__remove:hover) {
   color: var(--danger);
+}
+
+/* Down to half way to the line of facts under them, so the two rows' hit areas never overlap. */
+@media (pointer: coarse) {
+  .margin-sheet__band--over :deep(.ui-control)::before {
+    inset: calc((var(--margin-tool) - var(--touch-target)) / 2) auto calc(-0.5 * var(--space-2)) 50%;
+    height: auto;
+    transform: translateX(-50%);
+  }
 }
 
 .margin-sheet__divider {

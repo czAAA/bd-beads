@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { withColors } from './canvas'
+import { withColors, type Rect } from './canvas'
 import { changeCanvasWeave, changeFrame } from './changeFrame'
 import { createProject } from './createProject'
 import { deleteAll } from './drawing'
 import { findBead } from './beads'
 import { landedClear } from './frameLanding'
-import { frameMet, framesMet, stoppedMoveAt } from './frameSpacing'
+import { frameMet, framesMet, roomBoxOf, stoppedMoveAt } from './frameSpacing'
 import { withoutFrame } from './frame'
 import type { FrameRef } from './grid'
 import { withFrameCentre, withTableTurned } from './framePlacement'
@@ -19,6 +19,8 @@ import { piecesOf } from './pieces'
 import { replaceBead } from './projectBead'
 import { boxesMeet, coversOf, frameBoxesOf, layerUnder } from './sheets'
 import type { Project } from './project'
+import { decodeProject, encodeProject } from './projectEncoding'
+import { normalizeProject } from './storedProject'
 import type { TablePoint } from './table'
 import { frameIdIn } from '../testUtils/frameId'
 import { withLayers } from '../testUtils/layerFields'
@@ -36,39 +38,39 @@ function turnedFrame(): Project {
 }
 
 describe('a Frame stays where it lies on the Table when the Canvas is edited (ticket 1237)', () => {
-  const placeOf = (project: Project) => {
+  const lieOf = (project: Project) => {
     const { centre, angle } = frameOf(project)!
     return { centre: { ...centre }, angle }
   }
   const before = turnedFrame()
-  const same = placeOf(before)
+  const same = lieOf(before)
 
   it('keeps a quarter turn that is not 0', () => {
     expect(same.angle).toBe(90)
   })
 
   it('is unmoved by the Canvas changing Technique', () => {
-    expect(placeOf(changeCanvasWeave(before, { technique: 'brick' }))).toEqual(same)
-    expect(placeOf(changeCanvasWeave(before, { technique: 'loom' }))).toEqual(same)
+    expect(lieOf(changeCanvasWeave(before, { technique: 'brick' }))).toEqual(same)
+    expect(lieOf(changeCanvasWeave(before, { technique: 'loom' }))).toEqual(same)
   })
 
   it('is unmoved by the Canvas changing its Drop', () => {
     const dropped = changeCanvasWeave(before, { techniqueSettings: { peyoteDrop: 2 } })
     expect(dropped).not.toBe(before)
-    expect(placeOf(dropped)).toEqual(same)
+    expect(lieOf(dropped)).toEqual(same)
   })
 
   it('is unmoved by the Canvas changing its Bead', () => {
     const other = findBead('toho-round-11-0')
     const changed = replaceBead(before, other ?? { ...findBead('toho-cube-1.5mm')!, id: 'x', widthMm: 2, heightMm: 2 }, 'canvas')
     expect(changed).not.toBe(before)
-    expect(placeOf(changed)).toEqual(same)
+    expect(lieOf(changed)).toEqual(same)
   })
 
   it('is unmoved by Delete all', () => {
     const cleared = deleteAll(before)
     expect(cleared).not.toBe(before)
-    expect(placeOf(cleared)).toEqual(same)
+    expect(lieOf(cleared)).toEqual(same)
     expect(frameById(cleared, frameIdIn(cleared))!.angle).toBe(90)
   })
 })
@@ -85,28 +87,29 @@ describe('a move on the Table (ticket 1237)', () => {
     expect(now.y).toBeCloseTo(was.y + 0.41, 9)
   })
 
-  it('stops at the last place allowed, its sheet touching the other sheet, not meeting it', () => {
-    const [own, other] = [frameBoxesOf(project, second)!, frameBoxesOf(project, first)!]
+  /** What no other Frame's may overlap: five positions on every side (ticket 1558). */
+  const roomOf = (of: Project, ref: FrameRef) => roomBoxOf(frameBoxesOf(of, ref)!)
+
+  it('stops at the last place allowed, five positions of each from the other, not meeting it', () => {
+    const other = roomOf(project, first)
     // Straight left, far past the first Frame at the same height.
     const home = withFrameCentre(project, { x: frameById(project, second)!.centre.x, y: frameById(project, first)!.centre.y }, second)
     const delta = { x: -500, y: 0 }
     const allowed = stoppedMoveAt(home, second, delta)
     expect(allowed.y).toBeCloseTo(0, 9)
-    const homeOwn = frameBoxesOf(home, second)!
-    expect(allowed.x).toBeCloseTo(other.sheet.right - homeOwn.sheet.left, 9)
-    expect(own).toBeDefined()
-    // A move that would end inside the first Frame's sheet.
+    expect(allowed.x).toBeCloseTo(other.right - roomOf(home, second).left, 9)
+    // A move that would end inside the first Frame's margin.
     const result = changeFrame(home, { move: { x: allowed.x - 3, y: 0 } }, second)
     if (result.kind !== 'changed') throw new Error('expected a change')
-    const [a, b] = [frameBoxesOf(result.project, second)!, frameBoxesOf(result.project, first)!]
-    expect(a.sheet.left).toBeCloseTo(b.sheet.right, 9)
-    expect(boxesMeet(a.sheet, b.sheet)).toBe(false)
+    const [a, b] = [roomOf(result.project, second), roomOf(result.project, first)]
+    expect(a.left).toBeCloseTo(b.right, 9)
+    expect(boxesMeet(a, b)).toBe(false)
     expect(frameMet(result.project, second)).toBeUndefined()
   })
 
-  it('lets sheets that only touch stay clear, and meets when they overlap', () => {
-    const edge = frameBoxesOf(project, first)!.sheet
-    const half = (frameBoxesOf(project, second)!.sheet.right - frameBoxesOf(project, second)!.sheet.left) / 2
+  it('lets margins that only touch stay clear, and meets when they overlap', () => {
+    const edge = roomOf(project, first)
+    const half = (roomOf(project, second).right - roomOf(project, second).left) / 2
     const y = frameById(project, first)!.centre.y
     const touching = withFrameCentre(project, { x: edge.right + half, y }, second)
     expect(frameMet(touching, second)).toBeUndefined()
@@ -137,10 +140,10 @@ describe('a move on the Table (ticket 1237)', () => {
       expect(centreOf(moved, second).y).toBeCloseTo(at.y, 9)
     })
 
-    it('lands on the nearest side of the Frame it was dropped on, touching its sheet, the rest as it was', () => {
-      const other = frameBoxesOf(project, first)!.sheet
+    it('lands on the nearest side of the Frame it was dropped on, touching its margin, the rest as it was', () => {
+      const other = roomOf(project, first)
       const moved = landed(project, { x: centreOf(project, first).x + 5, y: centreOf(project, first).y + 0.5 })
-      const own = frameBoxesOf(moved, second)!.sheet
+      const own = roomOf(moved, second)
       expect(own.left).toBeCloseTo(other.right, 9)
       expect(centreOf(moved, second).y).toBeCloseTo(centreOf(project, first).y + 0.5, 9)
       expect(frameMet(moved, second)).toBeUndefined()
@@ -149,8 +152,8 @@ describe('a move on the Table (ticket 1237)', () => {
     })
 
     it('changes nothing where the nearest free place is where it started', () => {
-      const other = frameBoxesOf(project, first)!.sheet
-      const half = (frameBoxesOf(project, second)!.sheet.right - frameBoxesOf(project, second)!.sheet.left) / 2
+      const other = roomOf(project, first)
+      const half = (roomOf(project, second).right - roomOf(project, second).left) / 2
       const beside = withFrameCentre(project, { x: other.right + half, y: centreOf(project, first).y }, second)
       expect(dropped(beside, { x: other.right + half - 1, y: centreOf(project, first).y })).toEqual({ kind: 'unchanged', project: beside })
     })
@@ -163,7 +166,7 @@ describe('a move on the Table (ticket 1237)', () => {
         return made.kind === 'changed' ? made.project : of
       }],
       ['four Frames', (of: Project) => [1, 2].reduce((all, at) => {
-        const place = changeFrame(all, { make: { row: 0, column: 12 * at, rows: 6, columns: 4 } }, frameIdOf({ id: `more-${at}` }))
+        const place = changeFrame(all, { make: { row: 0, column: 14 * at, rows: 6, columns: 4 } }, frameIdOf({ id: `more-${at}` }))
         return place.kind === 'changed' ? place.project : all
       }, withFrameCentre(of, { x: 200, y: 200 }, second))],
     ])('lands clear of every other with %s', (name, laid) => {
@@ -176,6 +179,38 @@ describe('a move on the Table (ticket 1237)', () => {
 
   it('goes the whole way where nothing is in its path', () => {
     expect(stoppedMoveAt(project, second, { x: 5, y: 5 })).toEqual({ x: 5, y: 5 })
+  })
+})
+
+describe('Frames saved closer than five positions each (ticket 1558)', () => {
+  // 8 of their own positions apart, side by side: where the app put them while the margin was four all round.
+  const saved = twoFrames({ row: 0, column: 12 })
+  const first = firstOf(saved)
+  const gap = (project: Project) => (frameBoxesOf(project, SECOND)!.frame.left - frameBoxesOf(project, first)!.frame.right) / BEAD
+  const moved = (from: Project, x: number, y = 0) => {
+    const result = changeFrame(from, { move: { x: x * BEAD, y: y * BEAD } }, SECOND)
+    return result.kind === 'refused' ? undefined : result.project
+  }
+
+  it('open with nothing moved', () => {
+    expect(gap(saved)).toBe(8)
+    expect(framesOf(normalizeProject(decodeProject(encodeProject(saved)))).map(({ centre }) => centre)).toEqual(framesOf(saved).map(({ centre }) => centre))
+  })
+
+  it('come no closer, slide along each other, and once further apart keep five each', () => {
+    expect(gap(moved(saved, -3)!)).toBeCloseTo(8, 9)
+    expect(frameById(moved(saved, 0, 2)!, SECOND)!.centre.y).toBeCloseTo(frameById(saved, SECOND)!.centre.y + 2 * BEAD, 9)
+    const apart = moved(saved, 6)!
+    expect(gap(apart)).toBeCloseTo(14, 9)
+    expect(gap(moved(apart, -6)!)).toBeCloseTo(10, 9)
+  })
+
+  it('may turn and grow away from each other, and not towards', () => {
+    const grown = (set: Rect) => changeFrame(saved, { set }, SECOND)
+    expect(grown({ row: 0, column: 0, rows: 6, columns: 6 }).kind).toBe('changed')
+    expect(grown({ row: 0, column: -2, rows: 6, columns: 6 }).kind).toBe('unchanged')
+    // 6 rows by 4 columns: on its side it reaches a bead further each way.
+    expect(rotateFrame(saved, SECOND)).toBeUndefined()
   })
 })
 
@@ -193,11 +228,26 @@ describe('what lies under a sheet (ticket 1237)', () => {
   const project = withLayers(base, { beads: canvasBeads, frame: { row: 10, column: 10, rows: 6, columns: 4, beads: {}, technique: 'loom' } })
   const frame = frameIdIn(project)
 
+  it('has its fifth position on the side on top as seen, at the nearest quarter turn of the Table (ticket 1558)', () => {
+    const sides = (turned: Project) => {
+      const { row, column, rows, columns } = coversOf(turned)[0]!.sheet
+      return { top: 10 - row, left: 10 - column, bottom: row + rows - 16, right: column + columns - 14 }
+    }
+    const four = { top: 4, left: 4, bottom: 4, right: 4 }
+    expect(sides(project)).toEqual({ ...four, top: 5 })
+    // Clockwise, the left side comes to the top.
+    expect(sides(withTableTurned(project, 90))).toEqual({ ...four, left: 5 })
+    expect(sides(withTableTurned(project, 180))).toEqual({ ...four, bottom: 5 })
+    expect(sides(withTableTurned(project, 270))).toEqual({ ...four, right: 5 })
+    expect(sides(withTableTurned(project, 44))).toEqual({ ...four, top: 5 })
+    expect(sides(withTableTurned(project, 46))).toEqual({ ...four, left: 5 })
+  })
+
   it('reads the covered Canvas positions from the centre-in-rectangle test', () => {
     const [cover] = coversOf(project)
     expect(cover!.ref).toBe(frame)
     expect(cover!.frame).toEqual({ row: 10, column: 10, rows: 6, columns: 4 })
-    expect(cover!.sheet).toEqual({ row: 6, column: 6, rows: 14, columns: 12 })
+    expect(cover!.sheet).toEqual({ row: 5, column: 6, rows: 15, columns: 12 })
   })
 
   it('hides and does not count a Canvas bead under any sheet', () => {
@@ -245,8 +295,8 @@ describe('a new Frame lands at the nearest free spot (ticket 1237)', () => {
     expect(frameMet(project, SECOND)).toBe(firstOf(project))
     const landed = landedClear(project, SECOND)
     expect(frameMet(landed, SECOND)).toBeUndefined()
-    const [a, b] = [frameBoxesOf(landed, SECOND)!.sheet, frameBoxesOf(landed, firstOf(landed))!.sheet]
-    // Sheets touch: nearest free spot, not a spot further off.
+    const [a, b] = [roomBoxOf(frameBoxesOf(landed, SECOND)!), roomBoxOf(frameBoxesOf(landed, firstOf(landed))!)]
+    // Margins touch: nearest free spot, not a spot further off.
     const gap = Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom)
     expect(gap).toBeCloseTo(0, 6)
   })

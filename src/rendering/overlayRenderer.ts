@@ -94,7 +94,7 @@ export interface OverlayInput {
   frameEditing?: { touch: boolean; tooltip: string; hot?: HandleId }
   /** From 0 to 1: it fades in while the Frame is set, moved or resized, and after a refused press. */
   marginOutline?: number
-  /** In positions out from the Frame: wider when zoomed out. Defaults to `MARGIN`. */
+  /** As the surface's own (`RenderInput`). Defaults to `MARGIN`. */
   margin?: number
   /** By hex, when Letters is on: the current row's lifted beads carry theirs, as the base layer's do. */
   letters?: Readonly<Record<string, string>>

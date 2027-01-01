@@ -2,7 +2,7 @@ import { frameIdIn, FRAME_ID } from '../testUtils/frameId'
 import { describe, expect, it } from 'vitest'
 import { colorAt, withColors, type Rect } from './canvas'
 import { keepAllowedEdits } from './allowedEdits'
-import { beadsShown, coverOf, inMargin, MARGIN, mayPlace, selectionAllowed, trimToAllowed, withMargin } from './margin'
+import { beadsShown, coverOf, inMargin, MARGIN, MARGIN_TOP, mayPlace, selectionAllowed, trimToAllowed, withMargin } from './margin'
 import { createProject } from './createProject'
 import { withFrameCentre } from './framePlacement'
 import type { GridPosition } from './grid'
@@ -93,7 +93,8 @@ describe('mayPlace (ticket 501)', () => {
     const framed = withFrame(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' }), { row: 10, column: 10, rows: 4, columns: 6 }, frameIdIn(createProject({ technique: 'loom', beadId: 'toho-cube-1.5mm' })))
     expect(mayPlace(framed, { row: 9, column: 10 })).toBe(false)
     expect(mayPlace(framed, { row: 10, column: 10 })).toBe(true)
-    expect(mayPlace(framed, { row: 10 - MARGIN - 1, column: 10 })).toBe(true)
+    expect(mayPlace(framed, { row: 10 - MARGIN_TOP, column: 10 })).toBe(false)
+    expect(mayPlace(framed, { row: 10 - MARGIN_TOP - 1, column: 10 })).toBe(true)
   })
 })
 

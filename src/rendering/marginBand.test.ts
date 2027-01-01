@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MARGIN_PX } from './marginSizes'
-import { BAND_ORDER, bandNameRoom, bandRowWidth, bandTools, type BandToolId } from './marginBand'
+import { BAND_ORDER, bandRowWidth, bandTools, type BandToolId } from './marginBand'
 
 const ALL: readonly BandToolId[] = BAND_ORDER
 const deps = (room: number, over: Partial<Parameters<typeof bandTools>[0]> = {}) => ({ tools: ALL, room, touch: false, ...over })
@@ -41,38 +40,5 @@ describe('which Frame tools stand on the band (MarginSheet card, ticket 1195)', 
 
   it('has none where not even the menu button alone fits', () => {
     expect(bandTools(deps(bandRowWidth([], true, false) - 1))).toBeUndefined()
-  })
-})
-
-describe('the Frame\'s name after Expand (MarginSheet card, The chips)', () => {
-  it('counts at its least beside Expand, kept clear on both sides of the centred Move bar', () => {
-    expect(bandRowWidth([], true, false, true) - bandRowWidth([], true, false)).toBe(2 * (MARGIN_PX.nameGap.mouse + MARGIN_PX.nameLeast))
-  })
-
-  it('keeps room for the unfold chevron beside it, so folded details can be brought back', () => {
-    expect(bandRowWidth([], true, false, true, true) - bandRowWidth([], true, false, true)).toBe(2 * (MARGIN_PX.gap + MARGIN_PX.tab))
-    for (let room = 0; room <= 700; room++) {
-      const fit = bandTools(deps(room, { name: true, unfold: true }))
-      if (fit?.named) expect(bandNameRoom(room, false)).toBeGreaterThanOrEqual(MARGIN_PX.nameLeast + MARGIN_PX.gap + MARGIN_PX.tab)
-    }
-  })
-
-  it('leaves every tool where the tools\' side is already the wider one', () => {
-    const room = bandRowWidth(ALL, true, false)
-    expect(bandTools(deps(room, { name: true }))).toEqual({ onBand: ALL, overflow: [], named: true })
-  })
-
-  it('is left out of a band too narrow for it, which keeps its tools', () => {
-    const narrow = bandTools(deps(bandRowWidth([], true, false), { name: true }))
-    expect(narrow).toMatchObject({ onBand: [] })
-    expect(narrow?.named).toBeUndefined()
-  })
-
-  it('has at least its least room wherever it is on the band, by either pointer', () => {
-    for (const touch of [false, true])
-      for (let room = 0; room <= 700; room++) {
-        const fit = bandTools(deps(room, { touch, name: true }))
-        if (fit?.named) expect(bandNameRoom(room, touch)).toBeGreaterThanOrEqual(MARGIN_PX.nameLeast)
-      }
   })
 })

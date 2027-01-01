@@ -68,8 +68,8 @@ describe('each Frame keeps its own margin (ticket 1218)', () => {
     const strip = rawPaint(project, Array.from({ length: 9 }, (_, i) => ({ row: 12, column: 18 + i })), RED)
     const drawn = keepAllowedEdits(project, strip)
     const turned = keepAllowedEdits(drawn, rotateSelection(drawn, { top: 12, left: 18, rows: 1, columns: 9 }).project)
-    expect(colorAt(beadsOfLayer(turned, 'canvas'), 15, 22)).toBe(RED)
-    expect(colorAt(beadsOfLayer(turned, 'canvas'), 16, 22)).toBeNull()
+    expect(colorAt(beadsOfLayer(turned, 'canvas'), 14, 22)).toBe(RED)
+    expect(colorAt(beadsOfLayer(turned, 'canvas'), 15, 22)).toBeNull()
   })
 
   it('lets Erase through in either margin', () => {
@@ -81,7 +81,7 @@ describe('each Frame keeps its own margin (ticket 1218)', () => {
   it('keeps a Selection out of either margin, trimming it clear of both', () => {
     const footprints = coversOf(project)
     expect(selectionAllowed(footprints, { top: 17, left: 22, rows: 1, columns: 1 })).toBe(false)
-    expect(trimToAllowed(footprints, { top: 4, left: 4, rows: 16, columns: 16 }, { row: 12, column: 12 })).toEqual({ top: 4, left: 8, rows: 12, columns: 12 })
+    expect(trimToAllowed(footprints, { top: 4, left: 4, rows: 16, columns: 16 }, { row: 12, column: 12 })).toEqual({ top: 4, left: 8, rows: 11, columns: 12 })
     expect(trimToAllowed(footprints, { top: 4, left: 4, rows: 16, columns: 16 }, inSecond)).toBeUndefined()
     const pieced = withLayers(project, { beads: withColors({}, [{ ...inSecond, color: RED }]) })
     expect(pieceSelectionOnLayer(pieced, inSecond)).toBeUndefined()
@@ -98,7 +98,7 @@ describe('Frames never meet (spec 1214, ticket 1218)', () => {
     const project = twoFrames()
     expect(frameMet(project, SECOND)).toBeUndefined()
     const moved = changed(changeFrame(project, { move: { x: -20 * BEAD, y: -20 * BEAD } }, SECOND))
-    expect(placeOf(moved, SECOND)).toMatchObject({ row: 12, column: 12 })
+    expect(placeOf(moved, SECOND)).toMatchObject({ row: 14, column: 14 })
     expect(frameMet(moved, SECOND)).toBeUndefined()
     expect(changeFrame(moved, { move: { x: -BEAD, y: -BEAD } }, SECOND).kind).toBe('unchanged')
     // A move that stays clear is taken whole.
@@ -108,12 +108,12 @@ describe('Frames never meet (spec 1214, ticket 1218)', () => {
   it('stops a resize at the last size clear of the other Frame', () => {
     const project = twoFrames()
     const grown = changed(changeFrame(project, { set: { row: -10, column: -10, rows: 16, columns: 14 } }, SECOND))
-    expect(placeOf(grown, SECOND)).toEqual({ row: 12, column: 12, rows: 14, columns: 12 })
+    expect(placeOf(grown, SECOND)).toEqual({ row: 14, column: 14, rows: 12, columns: 10 })
     expect(frameById(grown, firstOf(project))).toEqual(frameById(project, firstOf(project)))
   })
 
   it('leaves a Frame unturned where Rotate Frame would bring it into the other margin', () => {
-    // A tall strip whose margin clears the first Frame's by two: turned across, it would lie over it.
+    // A tall strip whose margin just clears the first Frame's: turned across, it would lie over it.
     const project = twoFrames({ row: 0, column: 14 }, { rows: 20, columns: 2 })
     expect(frameMet(project, SECOND)).toBeUndefined()
     expect(rotateFrame(project, SECOND)).toBeUndefined()
