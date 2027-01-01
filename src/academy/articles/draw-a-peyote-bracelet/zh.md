@@ -57,7 +57,7 @@ order: 20
 
 5. 点击边框上的 :icon[export] **导出**。
 
-::picture[](peyote-frame-zh-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
+::picture[](peyote-frame-zh-{theme}.webp){circle 5@65.2,16.7,5.5,7.5}
 
 接下来[导出图样](/academy/print-the-pattern/)，打印出来，或以 .png、.pdf 或 .openbeads 分享。.pdf 里还列出了[你需要多少珠子](/academy/beads-needed/)。
 

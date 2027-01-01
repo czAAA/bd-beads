@@ -57,7 +57,7 @@ Na siatce [edytora](/app/) leży na boku, jeden koralik w każdej komórce. Nić
 
 5. Naciśnij :icon[export] **Eksport** na ramce.
 
-::picture[](peyote-frame-pl-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
+::picture[](peyote-frame-pl-{theme}.webp){circle 5@65.2,16.7,5.5,7.5}
 
 Teraz [wyeksportuj wzór](/academy/print-the-pattern/), żeby go wydrukować albo udostępnić jako .png, .pdf lub .openbeads. W .pdf jest też lista, [ile koralików potrzebujesz](/academy/beads-needed/).
 

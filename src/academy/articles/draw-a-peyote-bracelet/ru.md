@@ -57,7 +57,7 @@ order: 20
 
 5. Нажмите :icon[export] **Экспорт** на рамке.
 
-::picture[](peyote-frame-ru-{theme}.webp){circle 5@65.2,20.3,5.5,7.5}
+::picture[](peyote-frame-ru-{theme}.webp){circle 5@65.2,16.7,5.5,7.5}
 
 Дальше [экспортируйте схему](/academy/print-the-pattern/), чтобы распечатать её или поделиться ею в .png, .pdf или .openbeads. В .pdf есть и список, [сколько бисера нужно](/academy/beads-needed/).
 
