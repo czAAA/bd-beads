@@ -179,6 +179,22 @@ A window led by touch and small on its shorter side, either way up. The same lay
 - **Frame tools** is a bottom sheet, `--margin-phone-clear` short of the screen's top at most; on its side a sheet from the right (`--margin-phone-sheet`). It is a modal dialog with the facts, a line each, the tools as the popover's tiles, and Beads needed with Letters.
 - The Pattern is never turned to fit the screen better.
 
+### Expanded on an iPad
+
+Approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1562.
+
+Any touch screen larger than a phone's, either way up. It takes the top line's place; the rest above holds.
+
+- **No Canvas strip and no top line.** Two groups stand in the sheet's top corners. Every control is `--margin-phone-gutter` square (44px), `radius-md`, with no surface, one more trigger of today's action.
+- **Top left:** Back to the Canvas, Undo, Redo: a column beside a long Frame, a row over a wide one.
+- **Top right:** zoom in, zoom out, Fit (the strip's), a divider, Language as the globe alone, **···**.
+- **The seven Frame tools** are in sight, in the popover's order (Mirror, Rotate, Edit Frame, Export, Shelf, Margin color, Remove). Beside a long Frame they are its tiles at the foot of Beads needed's column, which scrolls above them. Over a wide Frame, and one with Beads needed under it, they are icons in the row after Redo, a divider before the first and before Remove. Remove is as quiet as the rest. One that is on or open shows it, and its popover opens beside it.
+- **···** opens a popover (248px) with the facts, a line each, opening their editors as on the phone's sheet, the size too: name, maker, Technique, size, Bead. Where the save ring would show it has the dot of the strip's Project, hidden while open, and the popover starts with a **Save** row (SaveReminder card).
+- **Gone** until Back to the Canvas: all else on the strip, and the save ring.
+- **Nothing covers** a bead, a number or the Frame's line, zoomed in too; an open popover may. No two controls overlap. The fit counts nothing at the top beside a long Frame, and the 48px row over a wide one.
+- **Beads needed** beside a long Frame: BeadsNeeded card. **The needle:** BeadBoard card.
+- **Tab order:** Back to the Canvas, Undo, Redo, the tools in the row, zoom, Language, **···**, Beads needed, the tiles, Row progress. The popover gives focus back to **···**.
+
 ## Sizes and input
 
 - On a coarse pointer every control on the sheet has a `touch-target` hit area at the sheet's own scale, and none overlaps another in the band, so fewer tools fit than with a mouse. Strip buttons are as tall and only as wide as drawn.
