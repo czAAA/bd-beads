@@ -18,7 +18,7 @@ import { easeStandard } from '../../rendering/rowMotion'
 import { shortestPan } from '../../rendering/shortestPan'
 import { visibleBeadsInSpace } from '../../rendering/projectRenderer'
 import { OPEN_SPACE } from '../../rendering/space'
-import { surfaceView, type Region, type Scroll, type SurfaceView } from '../../rendering/surfaceView'
+import { beadPitchPx, surfaceView, type Region, type Scroll, type SurfaceView } from '../../rendering/surfaceView'
 import { CELL_SIZE_PX, type Size } from '../../rendering/cellSize'
 import { drawingScrollOf, originTurnedAbout, tableScrollOf, tableTurnView } from '../../rendering/tableTurnView'
 import type { FlowDeps } from '../shell/flowDeps'
@@ -191,8 +191,7 @@ export function useCanvasView(
 
   /** The Frame's bead's longer step at zoom 1, in px. */
   function pitchAtFull(surface: SurfaceView, frame: FrameRef): number {
-    const { column, row } = surface.beadStep(frame)
-    return Math.max(Math.hypot(column.x, column.y), Math.hypot(row.x, row.y)) / surface.zoom
+    return beadPitchPx(surface, frame) / surface.zoom
   }
 
   /** Never under 100%, so a Frame whose beads are larger than LARGEST_FIT_BEAD_PX may still fit at full size. */

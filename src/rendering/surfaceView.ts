@@ -280,6 +280,12 @@ export interface SurfaceView {
   gridDirection(x: number, y: number, layer?: ViewLayer): Scroll
 }
 
+/** The longer of a bead's two steps on screen. */
+export function beadPitchPx(surface: SurfaceView, layer: ViewLayer): number {
+  const { column, row } = surface.beadStep(layer)
+  return Math.max(Math.hypot(column.x, column.y), Math.hypot(row.x, row.y))
+}
+
 /** In a layer's grid space, with the half bead a shifted row adds on the right. */
 export function gridBox(weave: Weave, box: Rect): Region {
   const cell = cellSizePx(weave.technique, weave.cell)

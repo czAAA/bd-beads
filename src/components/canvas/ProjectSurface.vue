@@ -320,7 +320,7 @@ const rulersIn = (view: SurfaceView, project: Project = props.project, ref: Fram
   const first = ref === primary.value
   const look = first ? sheetLook.value : sheetLookOf(project, ref)
   const expanded = first ? props.expanded : undefined
-  return rulerLayout(project, view, { fontPx: rulerFontPx(), numbers: props.showRulers ?? true, ...look, expanded: !!expanded, expandedFontPx: expanded?.fontPx, pin: expanded?.chrome, pieces: pieces.value }, ref)
+  return rulerLayout(project, view, { fontPx: rulerFontPx(), numbers: props.showRulers ?? true, ...look, expanded: !!expanded, expandedFontPx: expanded?.fontPx, needleByBead: expanded?.corners, pin: expanded?.chrome, pieces: pieces.value }, ref)
 }
 const rulers = computed(() => rulersIn(surface.value))
 const frameRulers = computed(() => rulersIn(frameSurface.value, frameProject.value))

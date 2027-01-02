@@ -241,6 +241,25 @@ describe('useFrameExpand (ticket 1169)', () => {
     stop()
   })
 
+  it('gives a wide Frame on a tablet the room its smaller needle frees, and a needle whole again zoomed in its own (ticket 1563)', () => {
+    const sides = ({ expand }: ReturnType<typeof setup>) => expand.content.value!.numbers
+    const [mouse, tablet, phone] = [setup(framed(60, 12)), setup(framed(60, 12), true), setup(framed(60, 12), true, true)]
+    for (const { expand } of [mouse, tablet, phone]) expand.toggle()
+
+    const at = tablet.view.zoom.value
+    const room = tablet.expand.room(at, pitchOf(at))
+    const spare = 1000 - room.left - room.right - beadsOnScreen(framed(60, 12), at, { x: 0, y: 0 }).width
+    // Under a percent of zoom, 12px of its 60 beads.
+    expect(spare >= 0 && spare < 12.1, `${spare}px`).toBe(true)
+    expect(sides(tablet).right).toBeLessThan(sides(mouse).right!)
+    expect(sides(tablet).left).toBeLessThan(sides(mouse).left)
+    expect(sides(phone).right).toBe(sides(mouse).right)
+
+    tablet.view.setZoom(2)
+    expect(sides(tablet)).toEqual(sides(mouse))
+    for (const { stop } of [mouse, tablet, phone]) stop()
+  })
+
   it('makes the numbers about 40% of the bead pitch, 12px to 28px, held while zooming (ticket 1194)', () => {
     const { view, expand, stop } = setup(framed(5, 5))
     expand.toggle()

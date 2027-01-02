@@ -108,6 +108,28 @@ describe('the needle at the current row (ticket 1512)', () => {
     expect(viewOf(project, { expanded: true, expandedFontPx: 24 }, 2).layout.needle!.scale).toBe(1)
   })
 
+  it('follows the bead on a tablet\'s expanded sheet, from a sideways Frame\'s share up to whole (ticket 1563)', () => {
+    // 20px a bead at zoom 1.
+    for (const [zoom, scale] of [[0.3, 0.53], [0.79, 15.8 / 28], [1, 20 / 28], [1.4, 1], [3, 1]] as const) {
+      for (const quarterTurns of [0, 1]) {
+        const { layout } = viewOf(painted('loom', 4, 6, { quarterTurns }), { expanded: true, needleByBead: true }, zoom)
+        expect(layout.needle!.scale, `${zoom}, ${quarterTurns} turns`).toBeCloseTo(scale)
+      }
+    }
+  })
+
+  it.each(['loom', 'peyote', 'brick'] as const)('covers no number at any of those sizes on %s, whichever end the row starts from, and none steps aside (ticket 1563)', (technique) => {
+    for (const quarterTurns of [0, 1]) {
+      const project = painted(technique, 12, 8, { quarterTurns })
+      for (const zoom of [0.3, 0.6, 0.79, 1, 1.2, 1.5, 3]) {
+        const layouts = [3, 4].map((pass) => viewOf(moveToRow(project, pass, frameIdIn(project)), { expanded: true, expandedFontPx: 12, needleByBead: true }, zoom).layout)
+        for (const layout of layouts) expect(covered(layout), `${zoom}, ${quarterTurns} turns`).toEqual([])
+        const line = (layout: RulerLayout) => Math.max(...rowNumbers(layout).map((label) => (quarterTurns ? label.y + label.height / 2 : label.x + label.width / 2)))
+        expect(line(layouts[1]!), `${zoom}, ${quarterTurns} turns`).toBeCloseTo(line(layouts[0]!))
+      }
+    }
+  })
+
   it('is not drawn with the row marks hidden, on a bare sheet, on the Homepage\'s cuff or by a Piece\'s rulers', () => {
     const project = painted('loom', 4, 6)
     for (const layout of [viewOf(painted('loom', 4, 6, { rowMarks: false })).layout, viewOf(project, { sheet: 'bare' }).layout, viewOf(project, { needle: false }).layout]) {

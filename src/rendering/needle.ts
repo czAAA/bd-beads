@@ -9,6 +9,15 @@ type Point = { x: number; y: number }
 export const NEEDLE_PX = { off: 2, body: 24, reach: 32, halfWidth: 5, thread: 1.75, edge: 1.25, eyeSlit: 1.2 } as const
 /** Between the end of the thread and a row number. */
 const NUMBER_ROOM_PX = 3
+/** Of its size, the needle over or under a sheet's Frame lying sideways: the band there is too low for the whole of it. */
+export const SIDEWAYS_NEEDLE_SHARE = 0.53
+/** The bead pitch on screen a tablet's expanded needle is whole from. */
+const WHOLE_NEEDLE_PITCH_PX = 28
+
+/** Of a tablet's expanded needle, which follows the bead. */
+export function needleScaleAt(pitch: number): number {
+  return Math.min(1, Math.max(SIDEWAYS_NEEDLE_SHARE, pitch / WHOLE_NEEDLE_PITCH_PX))
+}
 
 export interface Needle {
   tip: Point

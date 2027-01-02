@@ -717,6 +717,14 @@ describe('frameNumberBands', () => {
     expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 50.1, top: 10, right: expect.closeTo(26.1) })
   })
 
+  it('counts the needle\'s room at its scale, on both sides (ticket 1563)', () => {
+    const frame = subject({ row: 0, column: 0, rows: 120, columns: 30 })
+    const [whole, half] = [1, 0.5].map((scale) => frameNumberBands(frame, 10, frameIdIn(frame), scale))
+    // Half of the 2px off, the needle's 32px and, on the left, the 3px to the numbers.
+    expect(whole!.left - half!.left).toBeCloseTo(18.5)
+    expect(whole!.right! - half!.right!).toBeCloseTo(17)
+  })
+
   it('keeps no room for a needle where the row marks are hidden (ticket 1512)', () => {
     const hidden = bareProject({ technique: 'loom', beads: {}, frame: { row: 0, column: 0, rows: 120, columns: 30, technique: 'loom', beads: {}, rowMarks: false } })
     expect(frameNumberBands(hidden, 10, frameIdIn(hidden))).toEqual({ left: 18, top: 10 })
