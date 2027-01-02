@@ -256,7 +256,7 @@ describe('useFrameExpand (ticket 1169)', () => {
     expect(sides(phone).right).toBe(sides(mouse).right)
 
     tablet.view.setZoom(2)
-    expect(sides(tablet)).toEqual(sides(mouse))
+    expect(sides(tablet).left).toBe(sides(mouse).left)
     for (const { stop } of [mouse, tablet, phone]) stop()
   })
 

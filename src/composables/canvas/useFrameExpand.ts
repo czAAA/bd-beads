@@ -7,7 +7,6 @@ import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
 import { addedInsets, cornerBeside, expandedForm, expandedRound, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
-import { needleScaleAt } from '../../rendering/needle'
 import { frameNumberBands } from '../../rendering/rulers'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { cellSizePx } from '../../rendering/cellSize'
@@ -75,7 +74,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     const cell = cellSizePx(weave.technique, weave.cell)
     const sidesAt = (zoom: number) => {
       const pitch = zoom * Math.max(cell.width, cell.height)
-      const numbers = frameNumberBands(project, expandedNumberPx(pitch), frame, needleScaleFor(pitch))
+      const numbers = frameNumberBands(project, expandedNumberPx(pitch), frame, needlePitch(pitch))
       return sidesPast(zoom, { compact: deps.compact.value, numbers })
     }
     return expandedForm(frameShapeAsSeen(project, frame), deps.viewport.value, parts.value, sidesAt)
@@ -89,20 +88,20 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   const fitPitches = () => MARGIN_PX.expanded.fit[deps.phone?.value || deps.touch?.value ? 'touch' : 'mouse']
 
   const tablet = computed(() => !!deps.touch?.value && !deps.phone?.value)
-  /** On a tablet it follows the bead, its room with it. */
-  const needleScaleFor = (pitch: number) => (tablet.value ? needleScaleAt(pitch) : 1)
+  /** What a tablet's needle follows, its room with it. */
+  const needlePitch = (pitch: number) => (tablet.value ? pitch : undefined)
 
   const content = computed<ExpandedContent | undefined>(() => {
     const project = deps.currentProject()
     if (!expanded.value || !project) return undefined
     // The fit's own while the view glides to it, so the glide asks for no other fit.
     const pitch = deps.isAtFit.value ? fitPitch.value : (fitPitch.value * deps.zoom.value) / fitZoom.value
-    return contentAt(project, expandedNumberPx(fitPitch.value), needleScaleFor(pitch))
+    return contentAt(project, expandedNumberPx(fitPitch.value), needlePitch(pitch))
   })
 
-  function contentAt(project: Project, fontPx: number, needleScale: number): ExpandedContent {
+  function contentAt(project: Project, fontPx: number, needle: number | undefined): ExpandedContent {
     const compact = !!phone.value || deps.compact.value
-    const numbers = frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project), needleScale)
+    const numbers = frameNumberBands(project, fontPx, expandedFrame.value ?? firstFrameId(project), needle)
     const shared = { compact, form: form.value, phone: phone.value, numbers, fontPx }
     if (!form.value) return { ...shared, ...taken.value }
     const chrome = expandedWindow(form.value, parts.value, expandedSides({ compact, numbers }))
@@ -112,7 +111,7 @@ export function useFrameExpand(deps: FrameExpandDeps) {
   /** Taken from each side of the drawing area, past the Frame's beads: the top line or a tablet's controls, Row
    * progress, the numbers and the room kept for the Tool pill and Beads needed. */
   function room(zoom: number, pitch: number): Insets {
-    const { chrome, ...content } = contentAt(deps.currentProject()!, expandedNumberPx(pitch), needleScaleFor(pitch))
+    const { chrome, ...content } = contentAt(deps.currentProject()!, expandedNumberPx(pitch), needlePitch(pitch))
     return addedInsets(chrome, sidesPast(zoom, content))
   }
 

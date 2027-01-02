@@ -793,8 +793,8 @@ function needleLayout(project: RuledProject, surface: SurfaceView, ref: FrameRef
 
 /** At `fontPx`: an expanded Frame's slim sheet is as wide there as its numbers. A Frame seen turned a quarter (not by the
  * Canvas) numbers columns on the left, rows on top. None for a Custom frame but one in parts. `right` or `bottom`: the
- * needle's room past the rows' far end, where a row may start, while row marks show. */
-export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef, needleScale = 1): { left: number; top: number; right?: number; bottom?: number } {
+ * needle's room past the rows' far end, where a row may start, while row marks show; `needlePitch` is the bead's on screen on a tablet, whose needle follows it. */
+export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef, needlePitch?: number): { left: number; top: number; right?: number; bottom?: number } {
   const frame = frameById(project, ref)
   if (!frame) return { left: 0, top: 0 }
   const parts = partsOf(project, ref)?.all ?? []
@@ -809,9 +809,11 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const atFull = rulerScale(1, fontPx)
   const marked = rowMarksOn(project, ref) && rowProgressOn(project, ref)
   const raise = rowEdgePx(frameWeave(project, ref), 1)
+  const needleScale = needlePitch === undefined ? 1 : needleScaleAt(needlePitch)
   const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
-  // The sheet's edge lies within the inset, and would cut the thread's end off.
-  const farEnd = Math.max(0, raise + (NEEDLE_PX.off + NEEDLE_PX.reach) * needleScale - frameOutsetPx(1) - (MARGIN_PX.expanded.inset.full - MARGIN_PX.expanded.edge))
+  // The sheet's edge lies within the inset: on a tablet, whose wide Frames reach it, it would cut the thread's end off.
+  const inset = MARGIN_PX.expanded.inset.full - (needlePitch === undefined ? 0 : MARGIN_PX.expanded.edge)
+  const farEnd = Math.max(0, raise + (NEEDLE_PX.off + NEEDLE_PX.reach) * needleScale - frameOutsetPx(1) - inset)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   const bands = across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }
