@@ -8,9 +8,11 @@ build and fix phases, and by the lead session before it builds or fixes anything
 `canvas.html` is drawn as a dark page you scroll, in the feel of the save-reminder mockups
 (`$UX/save-reminder-mockups.html`, `$UX` being `$D`'s parent folder): a serif title, the question as the lede,
 lowercase mono section labels, a section per question under a long rule, and that question's options **stacked as
-rows**: each option's letter, name, idea, trade-off and state switches, then its live mockup at the page's width, then
-the next option. A canvas that asks several things puts each question's options in its own `<section data-group>`, so a
-section holds only the alternatives to that one question. Text sits in the flow above its mockup and never lies over it.
+rows**: each option's letter, name, idea and trade-off, then its state switches, then its live mockup at the page's
+width, then the next option. The state switches stick under the bar, with the option's letter, while that option's
+mockup scrolls; at the next option, its own take the place. A canvas that asks several things puts each question's
+options in its own `<section data-group>`, so a section holds only the alternatives to that one question. Text sits in
+the flow above its mockup and never lies over it; only the stuck switches do.
 
 Edit, in place:
 - **`canvas.html`**: the whole canvas is its `<main id="canvas">`. `data-title`, `data-question`, `data-sizes`,

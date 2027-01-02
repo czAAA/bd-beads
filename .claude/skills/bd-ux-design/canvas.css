@@ -51,15 +51,22 @@ button, select, textarea { font: inherit; color: inherit; }
 .dc-group { margin-top: 56px; padding-top: var(--space-16); border-top: 1px solid var(--line); }
 .dc-group h2 { margin: 0; color: var(--muted); font: var(--type-label); text-transform: lowercase; overflow-wrap: anywhere; }
 .dc-group > .dc-lede { margin-top: var(--space-8); }
-.dc-option { margin-top: var(--space-32); scroll-margin-top: calc(var(--bar-h, 52px) + var(--space-16)); }
+.dc-option { margin-top: var(--space-32); }
+.dc-option, .dc-row { scroll-margin-top: calc(var(--bar-h, 52px) + var(--space-16)); }
 .dc-row[hidden] { display: none; }
-.dc-label { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-12) var(--space-24); margin-bottom: var(--space-12); }
-.dc-label-text { flex: 1 1 520px; min-width: 0; max-width: 900px; }
+.dc-label-text { max-width: 900px; }
 .dc-label h3 { display: flex; align-items: baseline; gap: var(--space-10); margin: 0 0 var(--space-4); font: var(--type-title); overflow-wrap: anywhere; }
 .dc-letter { color: var(--accent); font: var(--type-label); }
 .dc-label p { margin: 0; color: var(--body); overflow-wrap: anywhere; }
 .dc-tradeoff { margin-top: var(--space-4) !important; color: var(--muted) !important; font: var(--type-small); }
 .dc-tradeoff span { font: var(--type-meta-small); }
+
+/* An option's letter and states */
+.dc-states {
+  position: sticky; top: var(--bar-h, 52px); z-index: 3; display: flex; align-items: center; gap: var(--space-12);
+  padding: var(--space-8) 0; background: var(--page-ground);
+}
+.dc-states .dc-seg { min-width: 0; }
 
 /* The mockup: drawn at the page's width, never above 100% */
 .dc-board { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--canvas); }
