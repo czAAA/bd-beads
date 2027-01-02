@@ -105,14 +105,15 @@
           h('div', { class: 'dc-label-text' },
             h('h3', {}, option.short !== option.name ? h('span', { class: 'dc-letter' }, option.short) : null, option.short !== option.name ? option.name.slice(option.short.length + 3) : option.name),
             option.idea && h('p', {}, option.idea),
-            option.tradeoff && h('p', { class: 'dc-tradeoff' }, h('span', {}, 'trade-off '), option.tradeoff)),
-          board.chips)
+            option.tradeoff && h('p', { class: 'dc-tradeoff' }, h('span', {}, 'trade-off '), option.tradeoff)))
+        // Inside the row, not the label: a sticky part stays only as long as its parent, so the row's end hands over to the next option.
+        board.strip = h('div', { class: 'dc-states' }, h('span', { class: 'dc-letter', 'aria-hidden': 'true' }, option.short), board.chips)
         board.frame = h('iframe', { src: board.src + hashOf(board), title: board.name, width: board.width, height: board.height })
         board.pins = h('div', { class: 'dc-pins' })
         board.catcher = h('div', { class: 'dc-catch', onclick: (event) => compose(board, event) })
         board.layer = h('div', { class: 'dc-layer', style: `width:${board.width}px;height:${board.height}px` }, board.frame, board.catcher, board.pins)
         board.el = h('div', { class: 'dc-board', 'data-board': board.id }, h('span', { class: 'dc-size' }, `${board.size} ${board.width}×${board.height}`), board.layer)
-        board.wrap = h('div', { class: 'dc-row', 'data-size': board.size }, board.label, board.el)
+        board.wrap = h('div', { class: 'dc-row', 'data-size': board.size }, board.label, board.strip, board.el)
         option.el.append(board.wrap)
       }
       group.section.append(option.el)
@@ -348,6 +349,7 @@
       for (const other of texts.slice(i + 1)) if (hit(box, other.el.getBoundingClientRect())) found.push(`${text.name} lies over ${other.name}`)
       for (const el of text.el.querySelectorAll('*')) if (el.scrollWidth > el.clientWidth + 1) found.push(`${text.name}: text wider than its box`)
     })
+    for (const board of shown) if (board.strip.scrollWidth > board.strip.clientWidth + 1) found.push(`states of ${board.id}: wider than the page`)
     return [...new Set(found)]
   }
   if (window.EventSource && !/[?&]static\b/.test(location.search)) {
