@@ -27,6 +27,15 @@ const project = {
 }
 const corners: SheetCorners = { canUndo: true, canRedo: true, zoomPercent: 120, unsaved: 1240, undo: () => {}, redo: () => {}, zoomIn: () => {}, zoomOut: () => {}, fit: () => {}, save: () => {}, reportTranslation: () => {} }
 
+/** What opens each fact's editor in the popover of ···, and the editor. */
+const EDITORS = [
+  ['[data-testid="margin-frame-name-edit"]', '[data-testid="margin-frame-name-form"]'],
+  ['[data-testid="margin-maker-edit"]', '[data-testid="margin-maker-form"]'],
+  ['[data-testid="margin-technique-picker"] button', '[role="menu"]'],
+  ['[data-testid="margin-size-edit"]', '.margin-size-fact__sizing'],
+  ['[data-testid="margin-bead-change"]', '[data-testid="margin-bead-popover"]'],
+] as const
+
 const form = ref<ExpandedForm>('wide')
 const sheet = inShell(
   defineComponent({
@@ -81,7 +90,7 @@ describe('a tablet’s controls on the expanded sheet (ticket 1562)', () => {
     expect(tiles.filter((top) => Math.abs(top - tiles[0]!) < 1)).toHaveLength(across)
   })
 
-  it.each([...new Set([...FIT_LOCALES, ...LOCALES])])('fit what they open in %s: Language’s list, the facts and the size’s editor', async (locale) => {
+  it.each([...new Set([...FIT_LOCALES, ...LOCALES])])('fit what they open in %s: Language’s list, the facts and every fact’s editor', async (locale) => {
     form.value = 'long'
     const found: Record<string, string[]> = {}
     await mountAt(sheet, {}, { locale, width: 744 })
@@ -94,8 +103,16 @@ describe('a tablet’s controls on the expanded sheet (ticket 1562)', () => {
     await press(get('margin-frame-tools'))
     const popover = get('margin-facts-popover')
     await check('the facts')
-    await press(popover.querySelector<HTMLElement>('[data-testid="margin-size-edit"]')!)
-    await check('the size')
+    for (const [button, editor] of EDITORS) {
+      await press(popover.querySelector<HTMLElement>(button)!)
+      const box = document.querySelector(editor)?.getBoundingClientRect()
+      if (!box?.width || box.left < 0 || box.right > window.innerWidth) found[`${editor} on the screen`] = [JSON.stringify(box)]
+      await check(editor)
+      // A form's own Escape, or a second press on what opened the list.
+      if (document.querySelector(editor)?.matches('form, [popover]')) document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      else await press(popover.querySelector<HTMLElement>(button)!)
+      await nextTick()
+    }
     if (popover.scrollWidth > popover.clientWidth) found.popover = [`runs ${popover.scrollWidth - popover.clientWidth}px past its side`]
     expect(found).toEqual({})
   })

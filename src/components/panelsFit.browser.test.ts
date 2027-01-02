@@ -65,7 +65,6 @@ const unfoldProjectExport = async (root: HTMLElement): Promise<void> => {
   root.querySelector<HTMLElement>('[data-testid="project-export"]')?.click()
 }
 
-/** The expanded Frame's sheet (ticket 1260) over a drawing area of 900px. */
 const expandedSheet = (project: Project, form: ExpandedForm = 'wide'): Component =>
   defineComponent({
     setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginExpanded, { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, form })]),

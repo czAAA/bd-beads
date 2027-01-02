@@ -11,7 +11,6 @@ import MarginColorPopover from './MarginColorPopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import type { FrameActions } from './frameActions'
 
-// The expanded sheet's Frame tools: a row of icons, or the popover's tiles.
 const props = defineProps<{
   project: Project
   frame: FrameId

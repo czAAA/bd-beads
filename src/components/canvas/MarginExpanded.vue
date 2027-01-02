@@ -129,7 +129,6 @@ const paperCut = computed(() => {
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${left}px ${y}, ${x} ${y}, ${x} ${top}px, ${left}px ${top}px)`
 })
 
-/** Beside a long Frame on a tablet, the tools are tiles at the foot of Beads needed's column. */
 const tiled = computed(() => !!props.corners && props.form === 'long')
 
 /** Beads needed: one column beside a long Frame, else at the foot, growing up as far as the Frame or its pill. */
@@ -306,7 +305,6 @@ onBeforeUnmount(() => {
   height: calc(var(--touch-target) + 2 * var(--panel-row-two-line-touch) + 2 * var(--panel-row-touch) + var(--space-16));
 }
 
-/* On a tablet, its three switches one a line. */
 .margin-expanded--tiled .margin-expanded__legend-gauge {
   width: calc(var(--legend-column-touch) + 2 * var(--space-8));
 }
