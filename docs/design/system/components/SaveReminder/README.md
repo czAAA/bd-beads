@@ -5,6 +5,7 @@ The browser keeps the work but can clear it; a Project file stays. The ring says
 ## Look
 
 - **Ring:** under the Canvas strip at the drawing area's top right (`--save-ring-inset-top`, `--save-ring-inset-right`), its right edge on Export's, as tall as the strip's buttons (`--strip-item-height`). The Tool pill's material, since it floats over the drawing: `elevated`, 1px `line`, `radius-full`, `elevation-2`. The `save` icon in `accent-strong`, alone. It stays still while the canvas pans, zooms or turns.
+- **On an iPad's expanded Frame** (approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1562) there is no ring and no label. A dot on **···** and its Save row stand for them from the threshold until a save, with no wait to dock. The count is the button's description, said once as the dot comes.
 - **Label:** a pill of the same material hanging under the ring, over the drawing, so it covers no strip control: the action (`tab`, `ink`) and the count in words (`meta-small`, `muted`). A bare "+89" would read as beads not saved.
 - **High contrast:** `ink` icon, 2px `line-strong` edges.
 - **Stacking:** `z-chrome`: over the beads, Frame, margin sheet and rulers, under the Selection bar, panels, toasts and dialogs.

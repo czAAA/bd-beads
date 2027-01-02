@@ -64,6 +64,7 @@ Lines are `marker` with a case color (`markerCase` in the renderer's theme: near
 - Counts, numbers and tabs give way to the bead under the pointer, which shows what a press would make it, and to Replace color, whose dimmed row shows Letters.
 - **A Star's face bead** can start two groups: it carries the other's count, and says the first of its two order numbers, so a round's numbers skip the beads on the back.
 - **The needle** stands outside the row at its first painted bead, pointing the way the row goes. On loom it starts at the right, against the Word chart, as do counts and order. It covers no bead of the row, but lies over empty positions the row starts with. It scales with the margin sheet and is smaller on a Frame lying sideways. None once every row is done or on a bare sheet; the Homepage's cuff has no needle, counts or order.
+- **On an iPad's expanded Frame** (approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1563) the needle's scale is the bead's pitch on screen over 28px, from 0.53 to 1. Its room, on both sides, is the fitted bead's at that scale, so nothing steps sideways. Its press area stays.
 - **Show the thread:** a press on the needle runs a thread through the row; its way, speed and end are in [Row progress](../../interaction-and-motion.md). It lies over the outline and numbers. **Clear the thread** takes the needle's place and stays inside the view where the needle runs past its edge. A Selection's or the Frame's own handles win the press there.
 
 ## Zoomed out and moving

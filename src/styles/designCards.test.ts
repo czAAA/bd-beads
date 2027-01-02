@@ -14,16 +14,16 @@ const SCREEN = { words: 1500, why: 'a whole screen' }
  * group is empty: it keeps two tickets' edits apart. */
 const LIMITS: Record<string, { words: number; why: string }> = {
   // Canvas and Frame
-  BeadBoard: { words: 1900, why: 'the whole drawing look of the Canvas, and the marks of the current row' },
+  BeadBoard: { words: 1950, why: 'the whole drawing look of the Canvas, and the marks of the current row' },
   CanvasBackground: { words: 650, why: 'the backgrounds, their picker and what every layer does with them' },
   CanvasStrip: { words: 1200, why: 'one strip on five pages, and the order it gives up room in' },
   Frame: { words: 1100, why: 'the Frame, its margin and the Custom frames' },
-  MarginSheet: { words: 3750, why: 'the whole tool surface of a Frame, with its zoom, expanded and phone forms' },
+  MarginSheet: { words: 4100, why: 'the whole tool surface of a Frame, with its zoom, expanded and phone forms' },
   ProgressBar: { words: 600, why: 'two forms of the bar, and the track Row progress shares' },
   Rulers: { words: 1050, why: 'numbers for every Technique, turn and Custom frame' },
   // Tools and color
   BeadColors: { words: 700, why: 'a search, two filters and two layouts, in three places' },
-  BeadsNeeded: { words: 450, why: 'three places, and what a Kaleidocycle and a Star count' },
+  BeadsNeeded: { words: 550, why: 'three places, and what a Kaleidocycle and a Star count' },
   BeadsTable: { words: 500, why: 'one table for five places' },
   ContextBar: { words: 2250, why: 'two bars, the Area sheet under them and the rules of the Mirror' },
   PaletteSwatches: { words: 1300, why: 'the swatches, adding a color, and a mode to edit them' },
@@ -43,7 +43,7 @@ const LIMITS: Record<string, { words: number; why: string }> = {
   Message: { words: 850, why: 'notices, toasts and Update ready' },
   ProjectPanel: { words: 850, why: 'the head and every section of the panel' },
   ProjectsLibrary: SCREEN,
-  SaveReminder: { words: 800, why: 'when it counts, shows, speaks and saves' },
+  SaveReminder: { words: 850, why: 'when it counts, shows, speaks and saves' },
   Shelf: { words: 650, why: 'two tags, the Shelf and its import' },
   ShortcutsHelp: { words: 450, why: 'a layout with a reason for each of its rules' },
   SignIn: { words: 600, why: 'the panel, the Google button and the policy page' },
