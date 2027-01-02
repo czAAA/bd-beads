@@ -810,7 +810,8 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const marked = rowMarksOn(project, ref) && rowProgressOn(project, ref)
   const raise = rowEdgePx(frameWeave(project, ref), 1)
   const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
-  const farEnd = Math.max(0, raise + (NEEDLE_PX.off + NEEDLE_PX.reach) * needleScale - frameOutsetPx(1) - MARGIN_PX.expanded.inset.full)
+  // The sheet's edge lies within the inset, and would cut the thread's end off.
+  const farEnd = Math.max(0, raise + (NEEDLE_PX.off + NEEDLE_PX.reach) * needleScale - frameOutsetPx(1) - (MARGIN_PX.expanded.inset.full - MARGIN_PX.expanded.edge))
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   const bands = across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }

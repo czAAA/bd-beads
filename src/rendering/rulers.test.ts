@@ -714,7 +714,7 @@ describe('frameNumberBands', () => {
   }
 
   it('is the widest row number on the left and a column number\'s height on top (ticket 1169)', () => {
-    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 50.1, top: 10, right: expect.closeTo(26.1) })
+    expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 50.1, top: 10, right: expect.closeTo(30.1) })
   })
 
   it('counts the needle\'s room at its scale, on both sides (ticket 1563)', () => {
@@ -731,16 +731,16 @@ describe('frameNumberBands', () => {
   })
 
   it('numbers the columns on the left and the rows on top on a Frame seen turned a quarter', () => {
-    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 42.1, bottom: expect.closeTo(26.1) })
+    expect(turnedBands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 12, top: 42.1, bottom: expect.closeTo(30.1) })
   })
 
   it('does not follow the Canvas turned alone: the Frame\'s own turn is what is seen (spec 1234)', () => {
     const upright = subject({ row: 0, column: 0, rows: 120, columns: 30 })
-    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 50.1, top: 10, right: expect.closeTo(26.1) })
+    expect(frameNumberBands(turnCanvasTo(upright, 90), 10, frameIdIn(upright))).toEqual({ left: 50.1, top: 10, right: expect.closeTo(30.1) })
   })
 
   it('takes a turned three-digit column number\'s length on top', () => {
-    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 38.1, top: 18, right: expect.closeTo(26.1) })
+    expect(bands({ row: 0, column: 0, rows: 9, columns: 150 })).toEqual({ left: 38.1, top: 18, right: expect.closeTo(30.1) })
   })
 
   it('is none without a Frame', () => {
@@ -968,7 +968,7 @@ describe('a Fringe earring\'s rulers (ticket 1371)', () => {
     const made = earring('brick', { ...settings, fringeLength: 12 })
     const ref = frameIdIn(made)
     // Two digits down the fringe, one line across the strands.
-    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 44.1, top: 10, right: expect.closeTo(26.1) })
-    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 42.1, bottom: expect.closeTo(26.1) })
+    expect(frameNumberBands(made, 10, ref)).toEqual({ left: 44.1, top: 10, right: expect.closeTo(30.1) })
+    expect(frameNumberBands(rotateFrame(made, ref)!, 10, ref)).toEqual({ left: 6, top: 42.1, bottom: expect.closeTo(30.1) })
   })
 })
