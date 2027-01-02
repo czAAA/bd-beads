@@ -96,6 +96,7 @@
   --found-swatch: 20px; /* FoundColorRow card: the picture and matched color swatches. */
   --beads-table-layer: 1; /* BeadsTable card: the heading and the Total, over the rows that scroll under them. */
   --legend-column: 16rem; /* BeadsNeeded card, On the expanded sheet: its column beside a long Frame. */
+  --legend-column-touch: 13rem; /* BeadsNeeded card, On the expanded sheet: the same on a tablet. */
   --filter-swatch: 24px; /* BeadColors card: a family swatch in the Color filter. */
   --filter-chip-height: 28px; /* BeadColors card: a line of the Finish filter list. */
   --filter-check: 14px; /* BeadColors card: a Finish line's check box. */

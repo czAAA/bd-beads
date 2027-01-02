@@ -6,10 +6,12 @@ import type { Project } from '../../domain/project'
 import { useI18n } from '../../i18n/useI18n'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import IconButton from '../ui/IconButton.vue'
+import FrameToolTiles from './FrameToolTiles.vue'
 import MarginColorPopover from './MarginColorPopover.vue'
 import type { FrameToolItem } from './framePopoverTools'
 import type { FrameActions } from './frameActions'
 
+// The expanded sheet's Frame tools: a row of icons, or the popover's tiles.
 const props = defineProps<{
   project: Project
   frame: FrameId
@@ -18,6 +20,7 @@ const props = defineProps<{
   deps: ReturnType<typeof controlDeps>
   editing: boolean
   exportOpen?: boolean
+  tiles?: boolean
 }>()
 
 const { t } = useI18n()
@@ -30,10 +33,9 @@ const TEST_IDS = { mirror: 'margin-mirror-frame', rotate: 'margin-rotate-frame',
 
 const buttons = computed(() =>
   props.items.map((item) => ({
-    item,
+    ...item,
     testid: TEST_IDS[item.id as keyof typeof TEST_IDS],
     label: item.id === 'mirror' && item.checked ? t.value.mirror.mirrorOff : undefined,
-    pressed: item.id === 'mirror' ? !!item.checked : undefined,
     selected: item.id === 'edit' ? props.editing : item.id === 'export' ? !!props.exportOpen : item.id === 'color' ? colorOpen.value : undefined,
     popup: item.id === 'color' ? colorOpen.value : undefined,
   })),
@@ -47,24 +49,28 @@ function press(item: FrameToolItem) {
 </script>
 
 <template>
-  <div ref="rootEl" class="margin-top-tools" role="group" :aria-label="t.frame.margin.frameTools" data-testid="margin-top-tools">
-    <template v-for="button in buttons" :key="button.item.id">
-      <span v-if="button.item.id === 'remove'" class="margin-top-tools__divider" aria-hidden="true" />
+  <div v-if="tiles" ref="rootEl" data-testid="margin-tool-tiles">
+    <FrameToolTiles :items="buttons" :deps="deps" :frame="frame" on-sheet @tool="press" />
+    <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="frame" :actions="actions" :anchor="colorButton" @close="colorOpen = false" />
+  </div>
+  <div v-else ref="rootEl" class="margin-top-tools" role="group" :aria-label="t.frame.margin.frameTools" data-testid="margin-top-tools">
+    <template v-for="button in buttons" :key="button.id">
+      <span v-if="button.id === 'remove'" class="margin-top-tools__divider" aria-hidden="true" />
       <IconButton
         variant="plain"
         class="margin-top-tools__tool"
-        :class="{ 'margin-top-tools__mirror--on': button.pressed, 'margin-top-tools__remove': button.item.id === 'remove' }"
+        :class="{ 'margin-top-tools__mirror--on': button.checked, 'margin-top-tools__remove': button.id === 'remove' }"
         :icon-size="MARGIN_PX.icon.full"
-        :action="button.item.action"
+        :action="button.action"
         :deps="deps"
         :label="button.label"
-        :pressed="button.pressed"
+        :pressed="button.checked"
         :selected="button.selected"
-        :aria-haspopup="button.item.id === 'color' ? 'dialog' : undefined"
+        :aria-haspopup="button.id === 'color' ? 'dialog' : undefined"
         :aria-expanded="button.popup"
         :data-frame="frame"
         :data-testid="button.testid"
-        @click="press(button.item)"
+        @click="press(button)"
       />
     </template>
     <MarginColorPopover v-if="colorOpen && colorButton" :project="project" :frame="frame" :actions="actions" :anchor="colorButton" @close="colorOpen = false" />
@@ -77,14 +83,7 @@ function press(item: FrameToolItem) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-4);
-}
-
-/* 28px buttons, their 44px hit areas side by side and never over each other. */
-@media (pointer: coarse) {
-  .margin-top-tools {
-    gap: calc(var(--touch-target) - var(--margin-tool));
-  }
+  gap: var(--margin-tools-gap, var(--space-4));
 }
 
 .margin-top-tools :deep(.icon-btn-wrap) {
@@ -92,9 +91,9 @@ function press(item: FrameToolItem) {
 }
 
 .margin-top-tools :deep(.icon-btn) {
-  width: var(--margin-tool);
-  height: var(--margin-tool);
-  border-radius: var(--radius-md);
+  width: var(--margin-tools-box, var(--margin-tool));
+  height: var(--margin-tools-box, var(--margin-tool));
+  border-radius: var(--margin-tools-radius, var(--radius-md));
 }
 
 .margin-top-tools :deep(.icon-btn:not(.icon-btn--selected):hover) {
@@ -119,6 +118,7 @@ function press(item: FrameToolItem) {
   flex: none;
   width: 1px;
   height: var(--space-24);
+  margin-inline: var(--margin-tools-divider, 0);
   background: var(--margin-line);
 }
 </style>

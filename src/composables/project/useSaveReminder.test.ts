@@ -9,10 +9,11 @@ beforeEach(() => {
   vi.setSystemTime(100 * STALE_FILE_MS)
 })
 
-async function setup(options: { since?: SinceFile; persisted?: boolean; createdAt?: number } = {}) {
+async function setup(options: { since?: SinceFile; persisted?: boolean; createdAt?: number; ringless?: boolean } = {}) {
   const project = ref<{ id: string; createdAt: number } | undefined>({ id: 'a', createdAt: options.createdAt ?? Date.now() })
   const since = ref<SinceFile>(options.since ?? { beads: 0 })
   const busy = ref(false)
+  const ringless = ref(options.ringless ?? false)
   const announce = vi.fn()
   const scope = effectScope()
   const ring = scope.run(() =>
@@ -22,6 +23,7 @@ async function setup(options: { since?: SinceFile; persisted?: boolean; createdA
       persistentStorage: { persisted: async () => options.persisted ?? false, persist: async () => {}, estimate: async () => undefined },
       busy: () => busy.value,
       announce,
+      ringless: () => ringless.value,
     }),
   )!
   await vi.advanceTimersByTimeAsync(0)
@@ -140,6 +142,25 @@ describe('useSaveReminder', () => {
     await nextTick()
 
     expect(ring.shown.value).toBe(false)
+  })
+
+  it('without a ring, on a tablet’s expanded sheet, says the count once as the dot comes and opens no label (ticket 1562)', async () => {
+    const { ring, land, announce } = await setup({ ringless: true })
+    await land(150)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect([ring.shown.value, ring.labelOpen.value]).toEqual([true, false])
+    expect(announce).toHaveBeenCalledExactlyOnceWith(150)
+
+    await land(260)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(ring.labelOpen.value).toBe(false)
+    expect(announce).toHaveBeenCalledTimes(1)
+
+    await land(0)
+    expect(ring.shown.value).toBe(false)
+    await land(160)
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(announce).toHaveBeenCalledTimes(2)
   })
 
   describe('docking (ticket 1192)', () => {

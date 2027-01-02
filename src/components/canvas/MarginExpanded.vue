@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { controlDeps } from '../../composables/shell/controlRegistry'
 import type { RowPress } from '../../composables/project/useRowOps'
 import { ownLength } from '../../composables/ui/cssZoom'
-import { useMediaQuery } from '../../composables/ui/useMediaQuery'
 import { replacingFrom, useReplaceColor } from '../../composables/palette/useReplaceColorFlow'
 import { useElementSize } from '../../composables/ui/useElementSize'
 import type { FrameId } from '../../domain/grid'
@@ -13,11 +12,14 @@ import { NO_PARTS, type ExpandedForm, type ExpandedParts } from '../../rendering
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import MarginBeadsNeeded from './MarginBeadsNeeded.vue'
+import MarginCorners from './MarginCorners.vue'
 import MarginFoot from './MarginFoot.vue'
+import MarginTools from './MarginTools.vue'
 import MarginTopLine from './MarginTopLine.vue'
 import { handBackExpandFocus } from './expandFocus'
 import { useFrameTools } from './frameTools'
 import type { FrameActions } from './frameActions'
+import type { SheetCorners } from './sheetCorners'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
@@ -28,7 +30,7 @@ const props = defineProps<{
   rowHighlight?: boolean
   rowPress?: RowPress
   mirrorOnFrame?: boolean
-  /** The Frame's settings popover is asked to open: everything it holds is already here. */
+  /** The Frame's settings popover is asked to open: everything it holds is already here, on a tablet behind ···. */
   popoverAsked?: boolean
   /** The save ring stands at the sheet's top-right: the top line ends left of it. */
   underRing?: boolean
@@ -41,6 +43,8 @@ const props = defineProps<{
   /** The Frame as it is seen, its numbers and needle with it, in the drawing area's px. */
   frameBox?: PillRect
   exportOpen?: boolean
+  /** On a tablet, in place of the top line. */
+  corners?: SheetCorners
 }>()
 
 const emit = defineEmits<{
@@ -49,13 +53,12 @@ const emit = defineEmits<{
   parts: [parts: ExpandedParts]
 }>()
 
-const coarse = useMediaQuery('(pointer: coarse)')
 const canvas = useCanvasBackground(() => props.project)
-const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame }))
+const deps = computed(() => controlDeps({ activeProject: () => props.project, frame: () => props.frame, canUndo: () => !!props.corners?.canUndo, canRedo: () => !!props.corners?.canRedo }))
 const tools = useFrameTools(() => props.project, () => props.frame, {
   mirrorOn: () => !!props.mirrorOnFrame,
   actions: () => props.actions,
-  // Export's panel and Margin color's popover are the top line's buttons' own.
+  // Export's panel and Margin color's popover are the tools' buttons' own.
   openExport: () => {},
   openColor: () => {},
 })
@@ -65,6 +68,10 @@ const named = computed(() => canvas.margin.titleBlock.value)
 
 const rootEl = ref<HTMLElement>()
 const topEl = ref<HTMLElement>()
+/** A tablet's row of controls, as tall over a wide Frame whether it stands there now or not. */
+const rowGaugeEl = ref<HTMLElement>()
+const columnGaugeEl = ref<HTMLElement>()
+const tilesEl = ref<HTMLElement>()
 const footEl = ref<HTMLElement>()
 const beadsContentEl = ref<HTMLElement>()
 /** Its sizes are the tokens' the script needs in px: the pill's thickness, the legend's column and least height. */
@@ -72,6 +79,8 @@ const gaugeEl = ref<HTMLElement>()
 const pillGaugeEl = ref<HTMLElement>()
 const rootSize = useElementSize(rootEl)
 const topSize = useElementSize(topEl, { box: 'border-box' })
+const rowGaugeSize = useElementSize(rowGaugeEl)
+const tilesSize = useElementSize(tilesEl, { box: 'border-box' })
 const footSize = useElementSize(footEl)
 const beadsSize = useElementSize(beadsContentEl, { box: 'border-box' })
 
@@ -80,10 +89,11 @@ const parts = ref<ExpandedParts>(NO_PARTS)
 const toolsLeft = ref<number>()
 
 watch(
-  [rootSize.width, rootSize.height, topSize.height, footSize.height, beadsSize.height, () => props.form, () => props.pillEdge],
+  [rootSize.width, rootSize.height, topSize.height, rowGaugeSize.height, footSize.height, beadsSize.height, () => props.form, () => props.pillEdge],
   () => {
     const root = rootEl.value
-    const top = topEl.value
+    const top = topEl.value ?? rowGaugeEl.value
+    const column = columnGaugeEl.value
     const foot = footEl.value
     const gauge = gaugeEl.value
     const beads = beadsContentEl.value
@@ -93,6 +103,7 @@ watch(
     const around = 2 * beads.offsetTop
     parts.value = {
       top: top.offsetTop + top.offsetHeight,
+      ...(column ? { corner: { width: column.offsetWidth, height: column.offsetHeight } } : {}),
       bottom: root.clientHeight - foot.offsetTop,
       column: gauge.offsetWidth,
       // One line of it, however many it wraps to in the column: its place must not change what its place goes by.
@@ -106,8 +117,7 @@ watch(
   },
   { flush: 'post' },
 )
-/** The sheet's edge lies this far inside the drawing area. */
-const EDGE = 4
+const EDGE = MARGIN_PX.expanded.edge
 
 /** Paper all round the window, so no bead shows past it and none is pressed there. */
 const paperCut = computed(() => {
@@ -117,6 +127,9 @@ const paperCut = computed(() => {
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${left}px ${y}, ${x} ${y}, ${x} ${top}px, ${left}px ${top}px)`
 })
 
+/** Beside a long Frame on a tablet, the tools are tiles at the foot of Beads needed's column. */
+const tiled = computed(() => !!props.corners && props.form === 'long')
+
 /** Beads needed: one column beside a long Frame, else at the foot, growing up as far as the Frame or its pill. */
 const beadsPlace = computed(() => {
   const { top, bottom, column, legend, pill } = parts.value
@@ -124,6 +137,9 @@ const beadsPlace = computed(() => {
   const { width, height } = { width: rootSize.width.value, height: rootSize.height.value }
   const box = props.frameBox
   const under = (side: PillPosition) => (props.pillEdge === side ? pill + pillGap : 0)
+  if (tiled.value) {
+    return { top: `${top}px`, bottom: `${bottom + tilesSize.height.value}px`, right: `${EDGE}px`, width: `${column}px` }
+  }
   if (props.form === 'long') {
     // Its own padding (space-8) lies left of the icon.
     const icons = toolsLeft.value === undefined ? 0 : width - EDGE - toolsLeft.value + 2 * EDGE
@@ -137,9 +153,12 @@ const beadsPlace = computed(() => {
 
 watch(
   () => props.popoverAsked,
-  (asked) => asked && emit('popover-opened'),
+  (asked) => asked && !props.corners && emit('popover-opened'),
   { immediate: true },
 )
+
+// Turned, a tablet's Export button goes, its panel with it.
+watch(tiled, () => props.corners && props.exportOpen && props.actions.openExport('margin-export'))
 
 /** How far the Replace color strip its Beads needed opened reaches up each part's place: the part ends above it. */
 const replaceColor = useReplaceColor()
@@ -165,13 +184,30 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="rootEl" class="margin-expanded" :class="`margin-expanded--${form}`" :style="style" :data-frame="frame" data-testid="margin-expanded">
+  <div ref="rootEl" class="margin-expanded" :class="[`margin-expanded--${form}`, { 'margin-expanded--tiled': tiled }]" :style="style" :data-frame="frame" data-testid="margin-expanded">
     <div class="margin-expanded__paper" :style="{ clipPath: paperCut }" />
     <!-- The window itself, which takes no press: they go through to the beads. -->
     <div class="margin-expanded__window" :style="window && { top: `${window.top}px`, right: `${window.right}px`, bottom: `${window.bottom}px`, left: `${window.left}px` }" data-testid="margin-expanded-window" />
     <span ref="gaugeEl" class="margin-expanded__legend-gauge" aria-hidden="true" />
     <span ref="pillGaugeEl" class="margin-expanded__pill-gauge" aria-hidden="true" />
-    <div ref="topEl" class="margin-expanded__top" :class="{ 'margin-expanded__top--under-ring': underRing }">
+    <template v-if="corners">
+      <span ref="rowGaugeEl" class="margin-expanded__row-gauge" aria-hidden="true" />
+      <span ref="columnGaugeEl" class="margin-expanded__column-gauge" aria-hidden="true" />
+      <MarginCorners
+        :project="project"
+        :frame="frame"
+        :actions="actions"
+        :items="tools.items.value"
+        :deps="deps"
+        :corners="corners"
+        :column="tiled"
+        :editing="editing"
+        :export-open="exportOpen"
+        :popover-asked="popoverAsked"
+        @popover-opened="emit('popover-opened')"
+      />
+    </template>
+    <div v-else ref="topEl" class="margin-expanded__top" :class="{ 'margin-expanded__top--under-ring': underRing }">
       <MarginTopLine
         :project="project"
         :frame="frame"
@@ -179,7 +215,6 @@ onBeforeUnmount(() => {
         :items="tools.items.value"
         :deps="deps"
         :named="named"
-        :touch="coarse"
         :editing="editing"
         :export-open="exportOpen"
       />
@@ -188,6 +223,9 @@ onBeforeUnmount(() => {
       <div ref="beadsContentEl">
         <MarginBeadsNeeded :project="project" :frame="frame" :actions="actions" foldable />
       </div>
+    </div>
+    <div v-if="tiled" ref="tilesEl" class="margin-expanded__tiles" :style="{ right: `${EDGE}px`, bottom: `${parts.bottom}px`, width: `${parts.column}px` }">
+      <MarginTools :project="project" :frame="frame" :actions="actions" :items="tools.items.value" :deps="deps" :editing="editing" :export-open="exportOpen" tiles />
     </div>
     <div ref="footEl" class="margin-expanded__progress">
       <MarginFoot
@@ -234,6 +272,7 @@ onBeforeUnmount(() => {
 .margin-expanded__paper,
 .margin-expanded__top,
 .margin-expanded__beads,
+.margin-expanded__tiles,
 .margin-expanded__progress {
   position: absolute;
   box-sizing: border-box;
@@ -252,7 +291,9 @@ onBeforeUnmount(() => {
 }
 
 .margin-expanded__legend-gauge,
-.margin-expanded__pill-gauge {
+.margin-expanded__pill-gauge,
+.margin-expanded__row-gauge,
+.margin-expanded__column-gauge {
   position: absolute;
   visibility: hidden;
 }
@@ -260,6 +301,44 @@ onBeforeUnmount(() => {
 .margin-expanded__legend-gauge {
   width: calc(var(--legend-column) + 2 * var(--space-8));
   height: calc(var(--touch-target) + 2 * var(--panel-row-two-line-touch) + 2 * var(--panel-row-touch) + var(--space-16));
+}
+
+/* On a tablet, its three switches one a line. */
+.margin-expanded--tiled .margin-expanded__legend-gauge {
+  width: calc(var(--legend-column-touch) + 2 * var(--space-8));
+}
+
+.margin-expanded--tiled .margin-expanded__beads :deep(:is(.panel-section__end, .margin-beads__switches)) {
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+}
+
+.margin-expanded--tiled .margin-expanded__beads :deep(.margin-beads__switch) {
+  justify-content: space-between;
+}
+
+.margin-expanded__tiles {
+  padding: var(--space-8);
+}
+
+.margin-expanded__row-gauge {
+  top: var(--space-4);
+  height: var(--margin-phone-gutter);
+}
+
+/* The tools' second row, as MarginCorners has it. */
+@media (max-width: 743px) {
+  .margin-expanded__row-gauge {
+    height: calc(2 * var(--margin-phone-gutter));
+  }
+}
+
+.margin-expanded__column-gauge {
+  width: calc(var(--space-8) + var(--margin-phone-gutter));
+  height: calc(var(--space-4) + 3 * var(--margin-phone-gutter));
 }
 
 /* The pill and its line. */

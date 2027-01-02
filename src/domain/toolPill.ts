@@ -118,12 +118,15 @@ export function expandedPattern(frame: PillRect, numbers: { left: number; top: n
   return { left: left - round.left, top: top - round.top, width: across(frame.left + frame.width + (numbers.right ?? 0)) - left, height: down(frame.top + frame.height + (numbers.bottom ?? 0)) - top }
 }
 
-/** On its side, centred along it, `gap` away, never closer than `edge` to the end of the box it docks round. */
-export function pillBeside(position: PillPosition, pattern: PillRect, pill: { width: number; height: number }, area: { width: number; height: number }, gap: number, edge: number): { left: number; top: number } {
-  const inside = (value: number, extent: number, limit: number) => Math.max(edge, Math.min(value, limit - extent - edge))
+/** On its side, centred along it, `gap` away, never closer than `edge` to the end of the box it docks round, nor over
+ * the controls in that box's top-left `corner`. */
+export function pillBeside(position: PillPosition, pattern: PillRect, pill: { width: number; height: number }, area: { width: number; height: number }, gap: number, edge: number, corner = { width: 0, height: 0 }): { left: number; top: number } {
+  const inside = (value: number, extent: number, limit: number, from = 0) => Math.max(edge + from, Math.min(value, limit - extent - edge))
   const left = position === 'left' ? pattern.left - gap - pill.width : position === 'right' ? pattern.left + pattern.width + gap : pattern.left + (pattern.width - pill.width) / 2
   const top = position === 'top' ? pattern.top - gap - pill.height : position === 'bottom' ? pattern.top + pattern.height + gap : pattern.top + (pattern.height - pill.height) / 2
-  return { left: inside(left, pill.width, area.width), top: inside(top, pill.height, area.height) }
+  const x = inside(left, pill.width, area.width, position === 'top' ? corner.width : 0)
+  const under = position === 'left' && x < corner.width ? corner.height : 0
+  return { left: x, top: inside(top, pill.height, area.height, under) }
 }
 
 /** Where a dragged pill snaps on release. */

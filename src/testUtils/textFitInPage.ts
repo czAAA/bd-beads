@@ -24,6 +24,8 @@ const MORE_LINES: [string, number][] = [
   ['.bead-quantities__tooltip', 99],
   ['[role="tooltip"]', 99],
   ['.save-ring__count', 99],
+  ['.margin-more__save', 2],
+  ['.panel-picker__footer', 3],
 ]
 
 /** Artwork or the scrolling drawing, meant to be wider than the box. */

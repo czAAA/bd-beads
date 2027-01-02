@@ -14,6 +14,10 @@ export interface ExpandedContent {
   form?: ExpandedForm
   /** None off a phone. */
   phone?: PhoneLayout
+  /** On a tablet: the Canvas strip and the top line are away, and the controls stand in the paper's corners. */
+  corners?: boolean
+  /** What they take of the top-left corner beside a long Frame, which the Tool pill keeps clear of. */
+  corner?: Size
   chrome: Insets
   round: Insets
   numbers: { left: number; top: number; right?: number; bottom?: number }
@@ -25,9 +29,11 @@ export type ExpandedForm = 'wide' | 'long' | 'stacked'
 
 /** The sheet's fixed parts as measured, in screen px: the top line, Row progress, the Tool pill's thickness and its
  * place, and Beads needed: its `column`'s width beside a Frame, the height kept for it under one (`legend`), and that
- * height folded (`heading`). */
+ * height folded (`heading`). A tablet's controls are a row at the `top` over a wide or stacked Frame, and beside a long
+ * one a `corner` column. */
 export interface ExpandedParts {
   top: number
+  corner?: Size
   bottom: number
   column: number
   heading: number
@@ -78,13 +84,26 @@ export function expandedForm(frame: Size, area: Size, parts: ExpandedParts, side
 /** The window the Frame's rows are seen in, its numbers' room (`sides`) counted: each side less only what stands
  * there. */
 export function expandedWindow(form: ExpandedForm, parts: ExpandedParts, sides: Insets): Insets {
+  const corner = cornerBeside(form, parts)
   const { pillGap, pillEdge, legendGap } = MARGIN_PX.expanded
   const pill = (side: PillPosition) => (parts.position === side ? parts.pill + pillGap + pillEdge : 0)
   const need: Insets = { top: sides.top + pill('top'), right: sides.right + pill('right'), bottom: sides.bottom + pill('bottom'), left: sides.left + pill('left') }
+  if (corner) need.left = Math.max(need.left, sides.left + corner.width)
   if (form === 'long') need.right += parts.column
   // The gap is the Tool pill's, whose own place is between a wide Frame and the legend.
   else need.bottom += parts.legend + (form === 'wide' ? legendGap : 0)
-  return { top: parts.top + need.top - sides.top, right: need.right - sides.right, bottom: parts.bottom + need.bottom - sides.bottom, left: need.left - sides.left }
+  return { top: (corner ? MARGIN_PX.expanded.edge : parts.top) + need.top - sides.top, right: need.right - sides.right, bottom: parts.bottom + need.bottom - sides.bottom, left: need.left - sides.left }
+}
+
+/** Beside a long Frame a tablet's controls leave the top free. */
+export function cornerBeside(form: ExpandedForm, { corner }: ExpandedParts): Size | undefined {
+  return form === 'long' ? corner : undefined
+}
+
+/** The box the Tool pill docks in: over Row progress, under the top line, and on a tablet left of Beads needed. */
+export function expandedRound(form: ExpandedForm, parts: ExpandedParts): Insets {
+  const beside = cornerBeside(form, parts)
+  return { top: beside ? 0 : parts.top, right: beside ? parts.column : 0, bottom: parts.bottom, left: 0 }
 }
 
 export interface PhoneLayout {

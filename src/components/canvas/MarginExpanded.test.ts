@@ -1,5 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fakeMatchMedia } from '../../testUtils/fakeMatchMedia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import MarginExpanded from './MarginExpanded.vue'
@@ -9,6 +8,8 @@ import { addedColorId } from '../../domain/palette'
 import { setPalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
 import type { ExpandedForm } from '../../rendering/expandedSheet'
+import { MAX_ZOOM_PERCENT } from '../../domain/grid'
+import type { SheetCorners } from './sheetCorners'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
@@ -45,10 +46,6 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
   beforeEach(() => {
     document.body.innerHTML = ''
   })
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it.each(['wide', 'stacked'] as const)('stands Beads needed on Row progress under a %s Frame, capped where it would reach the Frame or the Tool pill (tickets 1549, 1559)', async (form) => {
     const wrapper = laid(form, { window: { top: 60, right: 20, bottom: 70, left: 30 } })
     await nextTick()
@@ -64,7 +61,7 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     expect((wrapper.get('.margin-expanded__paper').element as HTMLElement).style.clipPath).toContain('26px 56px')
   })
 
-  it('has the same top line over a long and a wide Frame, with a mouse and on touch', async () => {
+  it('has the same top line over a long and a wide Frame, with a mouse', async () => {
     for (const wrapper of [mountSheet(), laid('long'), laid('wide')]) {
       const words = top(wrapper).text()
       for (const word of ['Sun band', 'Loom', '≈', 'TOHO Cube 1.5mm']) expect(words, word).toContain(word)
@@ -92,13 +89,6 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     await press(wrapper, 'margin-size-edit')
     expect(sheetPopover('margin-size-popover')).toBeNull()
     expect(actionCalls(wrapper, 'settleSettings')).toHaveLength(1)
-  })
-
-  it('shows the size as plain text on touch', () => {
-    vi.stubGlobal('matchMedia', fakeMatchMedia({ '(pointer: coarse)': true }).matchMedia)
-    const wrapper = laid('long')
-    expect(has(wrapper, 'margin-size-edit')).toBe(false)
-    expect(control(wrapper, 'margin-size').text()).toBe('8 × 60')
   })
 
   it('opens the name, the Technique and the Bead from their own words', async () => {
@@ -189,5 +179,130 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
 
   it('answers a popover asked for, everything it holds being on the sheet', () => {
     expect(mountSheet({ popoverAsked: true }).emitted('popover-opened')).toHaveLength(1)
+  })
+})
+
+describe('on a tablet, in place of the top line (MarginSheet card, Expanded on an iPad; ticket 1562)', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  const cornersOf = (over: Partial<SheetCorners> = {}): SheetCorners => ({
+    canUndo: true,
+    canRedo: true,
+    zoomPercent: 120,
+    undo: vi.fn(),
+    redo: vi.fn(),
+    zoomIn: vi.fn(),
+    zoomOut: vi.fn(),
+    fit: vi.fn(),
+    save: vi.fn(),
+    reportTranslation: vi.fn(),
+    ...over,
+  })
+  const TOOLS = ['margin-mirror-frame', 'margin-rotate-frame', 'frame-edit-toggle', 'margin-export', 'margin-add-to-shelf', 'margin-color', 'frame-chrome-remove']
+  const order = (wrapper: ReturnType<typeof mountSheet>) => wrapper.findAll('button').map((button) => button.attributes('data-testid') ?? button.element.closest('[data-testid]')?.getAttribute('data-testid'))
+
+  it('takes Tab through the corners, the tools in the row over a wide Frame, then Beads needed', () => {
+    for (const form of ['wide', 'stacked'] as const) {
+      const wrapper = laid(form, { corners: cornersOf() })
+      expect(has(wrapper, 'margin-top-line')).toBe(false)
+      expect(has(wrapper, 'margin-tool-tiles')).toBe(false)
+      const ids = order(wrapper)
+      expect(ids.slice(0, 15), form).toEqual(['margin-expand-frame', 'margin-corner-undo', 'margin-corner-redo', ...TOOLS, 'margin-corner-zoom-in', 'margin-corner-zoom-out', 'margin-corner-fit', 'margin-corner-language', 'margin-frame-tools'])
+      wrapper.unmount()
+    }
+  })
+
+  it('has them as tiles after Beads needed beside a long one, before Row progress', () => {
+    const ids = order(laid('long', { corners: cornersOf() }))
+    expect(ids.slice(0, 8)).toEqual(['margin-expand-frame', 'margin-corner-undo', 'margin-corner-redo', 'margin-corner-zoom-in', 'margin-corner-zoom-out', 'margin-corner-fit', 'margin-corner-language', 'margin-frame-tools'])
+    const at = ids.indexOf('margin-mirror-frame')
+    expect(ids.slice(at, at + 7)).toEqual(TOOLS)
+    expect(ids.indexOf('bead-order')).toBeLessThan(at)
+  })
+
+  it('runs the strip’s own actions, each off with its reason', async () => {
+    const corners = cornersOf()
+    const wrapper = laid('wide', { corners })
+    for (const [id, act] of [['undo', corners.undo], ['redo', corners.redo], ['zoom-in', corners.zoomIn], ['zoom-out', corners.zoomOut], ['fit', corners.fit]] as const) {
+      await press(wrapper, `margin-corner-${id}`)
+      expect(act, id).toHaveBeenCalledTimes(1)
+    }
+    await press(wrapper, 'margin-expand-frame')
+    expect(actionCalls(wrapper, 'toggleExpand')).toHaveLength(1)
+    await wrapper.setProps({ corners: cornersOf({ canUndo: false, canRedo: false, zoomPercent: MAX_ZOOM_PERCENT }) })
+    for (const id of ['undo', 'redo', 'zoom-in']) expect(control(wrapper, `margin-corner-${id}`).attributes('aria-disabled'), id).toBe('true')
+    expect(control(wrapper, 'margin-corner-zoom-out').attributes('aria-disabled')).toBeUndefined()
+  })
+
+  it.each(['wide', 'long'] as const)('runs the same seven tools over or beside a %s Frame', async (form) => {
+    const wrapper = laid(form, { corners: cornersOf() })
+    for (const id of TOOLS) await press(wrapper, id)
+    expect((['mirror', 'rotate', 'toggleEdit', 'addToShelf', 'remove'] as const).map((action) => actionCalls(wrapper, action).length)).toEqual([1, 1, 1, 1, 1])
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-export']])
+    expect(sheetPopover('margin-color-popover')).not.toBeNull()
+    expect(control(wrapper, 'margin-color').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('shows a tile on or open', () => {
+    const wrapper = laid('long', { corners: cornersOf(), mirrorOnFrame: true, editing: true, exportOpen: true })
+    expect(control(wrapper, 'margin-mirror-frame').attributes('aria-pressed')).toBe('true')
+    expect(control(wrapper, 'margin-mirror-frame').attributes('aria-label')).toBe('Mirror off')
+    for (const id of ['frame-edit-toggle', 'margin-export']) expect(control(wrapper, id).classes(), id).toContain('frame-popover__tile--open')
+  })
+
+  it('has the facts behind ···, a line each with the size’s own editor, with Name and size on the margin off too', async () => {
+    useCanvasBackground().margin.setTitleBlock(false)
+    const wrapper = laid('long', { corners: cornersOf() })
+    expect(has(wrapper, 'margin-save-dot')).toBe(false)
+    const more = control(wrapper, 'margin-frame-tools')
+    expect(more.attributes('aria-describedby')).toBeUndefined()
+    await more.trigger('click')
+    await nextTick()
+    const popover = sheetPopover('margin-facts-popover')!
+    for (const word of ['Sun band', 'Loom', '8 × 60', 'TOHO Cube 1.5mm']) expect(popover.textContent, word).toContain(word)
+    expect(popover.querySelector('[data-testid="margin-save-project-file"]')).toBeNull()
+    popover.querySelector<HTMLElement>('[data-testid="margin-size-edit"]')!.click()
+    await nextTick()
+    expect(popover.querySelector('input')).not.toBeNull()
+  })
+
+  it('has a dot and a Save row while beads wait for a Project file, the count the button’s description', async () => {
+    const corners = cornersOf({ unsaved: 240 })
+    const wrapper = laid('wide', { corners })
+    const more = control(wrapper, 'margin-frame-tools')
+    expect(has(wrapper, 'margin-save-dot')).toBe(true)
+    expect(document.getElementById(more.attributes('aria-describedby')!)!.textContent).toContain('240')
+    await more.trigger('click')
+    await nextTick()
+    expect(has(wrapper, 'margin-save-dot')).toBe(false)
+    const save = sheetPopover('margin-save-project-file') as HTMLElement
+    expect(sheetPopover('margin-facts-popover')!.querySelector('button')).toBe(save)
+    save.click()
+    await nextTick()
+    expect(corners.save).toHaveBeenCalledTimes(1)
+    expect(sheetPopover('margin-facts-popover')).toBeNull()
+    await wrapper.setProps({ corners: cornersOf() })
+    expect(has(wrapper, 'margin-save-dot')).toBe(false)
+  })
+
+  it('opens ··· where the Frame’s settings are asked for', async () => {
+    const wrapper = laid('long', { corners: cornersOf(), popoverAsked: true })
+    await nextTick()
+    expect(wrapper.emitted('popover-opened')).toHaveLength(1)
+    expect(sheetPopover('margin-facts-popover')).not.toBeNull()
+  })
+
+  it('has no zoom and no Language in the Homepage’s demo', () => {
+    const wrapper = laid('wide', { corners: cornersOf({ zoomPercent: undefined }) })
+    for (const id of ['margin-corner-zoom-in', 'margin-corner-fit', 'margin-corner-language']) expect(has(wrapper, id), id).toBe(false)
+    expect(has(wrapper, 'margin-corner-undo')).toBe(true)
+  })
+
+  it('closes Export’s panel as a turn takes its button away', async () => {
+    const wrapper = laid('long', { corners: cornersOf(), exportOpen: true })
+    await wrapper.setProps({ form: 'wide' })
+    expect(actionCalls(wrapper, 'openExport')).toEqual([['margin-export']])
   })
 })

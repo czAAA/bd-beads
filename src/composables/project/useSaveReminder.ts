@@ -10,6 +10,8 @@ export interface SaveReminderDeps {
   busy: () => boolean
   /** Said once each time the label opens, in the polite live region. */
   announce: (beads: number) => void
+  /** Nowhere for the ring to stand: a dot says it, which opens no label and is announced once, as it comes. */
+  ringless?: () => boolean
   now?: () => number
 }
 
@@ -65,8 +67,9 @@ export function useSaveReminder(deps: SaveReminderDeps) {
       return
     }
     if (deps.busy()) return
+    if (pendingLabel && !deps.ringless?.()) openLabel()
+    else if (pendingAppear) deps.announce(deps.since().beads)
     if (pendingAppear) shown.value = true
-    if (pendingLabel) openLabel()
     pendingAppear = pendingLabel = false
   }
 

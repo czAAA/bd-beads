@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createProject } from '../domain/createProject'
 import { frameIdIn } from '../testUtils/frameId'
-import { carryAlong, restAlong, expandedForm, expandedSides, expandedWindow, expandedZoom, frameShapeAsSeen, phoneLayout, lookAlong, runsOn, type ExpandedParts } from './expandedSheet'
+import { carryAlong, restAlong, expandedForm, expandedRound, expandedSides, expandedWindow, expandedZoom, frameShapeAsSeen, phoneLayout, lookAlong, runsOn, type ExpandedParts } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -153,6 +153,28 @@ describe('expandedWindow (tickets 1500, 1559)', () => {
 
   it('takes the same height for the legend under a long Frame, with no gap for a pill that stands on its left', () => {
     expect(room('stacked', 'left')).toEqual({ top: 17, bottom: 256, left: 84, right: 6 })
+  })
+})
+
+describe('a tablet’s controls in the corners (MarginSheet card, Expanded on an iPad; ticket 1562)', () => {
+  const parts = { top: 48, corner: { width: 52, height: 136 }, bottom: 46, column: 252, heading: 40, legend: 250, pill: 50 }
+  const sides = { top: 17, right: 28, bottom: 6, left: 22 }
+
+  it('leaves the top of a long Frame free but for the sheet’s edge, its controls a column on the left', () => {
+    expect(expandedWindow('long', { ...parts, position: 'right' }, sides)).toEqual({ top: 4, bottom: 46, left: 52, right: 314 })
+    // The pill on the left takes more than the column, and both are not counted.
+    expect(expandedWindow('long', { ...parts, position: 'left' }, sides).left).toBe(62)
+  })
+
+  it('takes the row of controls from the top of a wide and a stacked one, and nothing from their left', () => {
+    for (const form of ['wide', 'stacked'] as const) expect(expandedWindow(form, { ...parts, position: 'bottom' }, sides), form).toMatchObject({ top: 48, left: 0 })
+  })
+
+  it('docks the Tool pill left of Beads needed beside a long Frame, and under the row over a wide one', () => {
+    expect(expandedRound('long', parts)).toEqual({ top: 0, right: 252, bottom: 46, left: 0 })
+    expect(expandedRound('wide', parts)).toEqual({ top: 48, right: 0, bottom: 46, left: 0 })
+    // With a mouse the top line stands over both.
+    expect(expandedRound('long', { ...parts, corner: undefined })).toEqual({ top: 48, right: 0, bottom: 46, left: 0 })
   })
 })
 

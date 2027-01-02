@@ -5,7 +5,7 @@ import type { Project } from '../../domain/project'
 import { rowProgressOf } from '../../domain/rowProgress'
 import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
-import { addedInsets, expandedForm, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
+import { addedInsets, cornerBeside, expandedForm, expandedRound, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
 import { frameNumberBands } from '../../rendering/rulers'
 import { MARGIN_PX } from '../../rendering/marginSizes'
@@ -97,11 +97,11 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     const shared = { compact, form: form.value, phone: phone.value, numbers, fontPx }
     if (!form.value) return { ...shared, ...taken.value }
     const chrome = expandedWindow(form.value, parts.value, expandedSides({ compact, numbers }))
-    return { ...shared, chrome, round: { top: parts.value.top, right: 0, bottom: parts.value.bottom, left: 0 } }
+    return { ...shared, corners: !!deps.touch?.value, corner: cornerBeside(form.value, parts.value), chrome, round: expandedRound(form.value, parts.value) }
   }
 
-  /** Taken from each side of the drawing area, past the Frame's beads: the top line, Row progress, the numbers and
-   * the room kept for the Tool pill and Beads needed. */
+  /** Taken from each side of the drawing area, past the Frame's beads: the top line or a tablet's controls, Row
+   * progress, the numbers and the room kept for the Tool pill and Beads needed. */
   function room(zoom: number, pitch: number): Insets {
     const { chrome, ...content } = contentAt(deps.currentProject()!, expandedNumberPx(pitch))
     return addedInsets(chrome, sidesPast(zoom, content))
