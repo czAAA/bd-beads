@@ -886,6 +886,7 @@ const drawingStyle = computed(() => {
             :form="canvasView.expandedFrame === id ? canvasView.expandedContent?.form : undefined"
             :window="canvasView.expandedFrame === id ? canvasView.expandedContent?.chrome : undefined"
             :frame-box="canvasView.expandedFrame === id ? expandedPatternBox : undefined"
+            :pill-box="canvasView.expandedFrame === id && sheetCorners ? pillRect : undefined"
             :corners="canvasView.expandedFrame === id ? sheetCorners : undefined"
             :popover-asked="frameFlow.popoverAsked === id"
             :layout="canvasView.expandedFrame === id ? expandedPhone : undefined"

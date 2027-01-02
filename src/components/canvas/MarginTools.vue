@@ -93,7 +93,7 @@ function press(item: FrameToolItem) {
 .margin-top-tools :deep(.icon-btn) {
   width: var(--margin-tools-box, var(--margin-tool));
   height: var(--margin-tools-box, var(--margin-tool));
-  border-radius: var(--margin-tools-radius, var(--radius-md));
+  border-radius: calc(var(--radius-md) + var(--margin-tools-inset, 0px));
 }
 
 .margin-top-tools :deep(.icon-btn:not(.icon-btn--selected):hover) {

@@ -27,10 +27,9 @@ export interface ExpandedContent {
 /** A wide Frame has Beads needed under it, a long one beside it, or under it (`stacked`) where that draws it larger. */
 export type ExpandedForm = 'wide' | 'long' | 'stacked'
 
-/** The sheet's fixed parts as measured, in screen px: the top line, Row progress, the Tool pill's thickness and its
- * place, and Beads needed: its `column`'s width beside a Frame, the height kept for it under one (`legend`), and that
- * height folded (`heading`). A tablet's controls are a row at the `top` over a wide or stacked Frame, and beside a long
- * one a `corner` column. */
+/** The sheet's fixed parts as measured, in screen px. Of Beads needed: its `column`'s width beside a Frame, the height
+ * kept for it under one (`legend`), and that height folded (`heading`). `top` is the top line, or a tablet's row of
+ * controls over a wide or stacked Frame; beside a long one they are the `corner` column. */
 export interface ExpandedParts {
   top: number
   corner?: Size
@@ -100,10 +99,12 @@ export function cornerBeside(form: ExpandedForm, { corner }: ExpandedParts): Siz
   return form === 'long' ? corner : undefined
 }
 
-/** The box the Tool pill docks in: over Row progress, under the top line, and on a tablet left of Beads needed. */
+/** The box the Tool pill docks in: over Row progress, under the top line, and on a tablet clear of Beads needed: left
+ * of its column, and over its least height at a side of a wide or stacked Frame. */
 export function expandedRound(form: ExpandedForm, parts: ExpandedParts): Insets {
   const beside = cornerBeside(form, parts)
-  return { top: beside ? 0 : parts.top, right: beside ? parts.column : 0, bottom: parts.bottom, left: 0 }
+  const atSide = !!parts.corner && !beside && (parts.position === 'left' || parts.position === 'right')
+  return { top: beside ? 0 : parts.top, right: beside ? parts.column : 0, bottom: parts.bottom + (atSide ? parts.legend : 0), left: 0 }
 }
 
 export interface PhoneLayout {

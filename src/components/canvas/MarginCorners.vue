@@ -79,7 +79,7 @@ const controls = {
 .margin-corners {
   --margin-tools-box: var(--margin-phone-gutter);
   --margin-tools-gap: 0;
-  --margin-tools-radius: calc(var(--radius-md) + var(--space-4));
+  --margin-tools-inset: var(--space-4);
   --margin-tools-divider: var(--space-8);
   pointer-events: auto;
 }
@@ -125,8 +125,8 @@ const controls = {
   height: var(--margin-tools-box);
   padding: 0;
   background-clip: padding-box;
-  border: var(--space-4) solid transparent;
-  border-radius: var(--margin-tools-radius);
+  border: var(--margin-tools-inset) solid transparent;
+  border-radius: calc(var(--radius-md) + var(--margin-tools-inset));
 }
 
 /* The box is the whole hit area, so no two overlap. */

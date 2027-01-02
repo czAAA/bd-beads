@@ -173,6 +173,8 @@ describe('a tablet’s controls in the corners (MarginSheet card, Expanded on an
   it('docks the Tool pill left of Beads needed beside a long Frame, and under the row over a wide one', () => {
     expect(expandedRound('long', parts)).toEqual({ top: 0, right: 252, bottom: 46, left: 0 })
     expect(expandedRound('wide', parts)).toEqual({ top: 48, right: 0, bottom: 46, left: 0 })
+    // At a side of a wide one it ends over Beads needed.
+    expect(expandedRound('wide', { ...parts, position: 'right' })).toEqual({ top: 48, right: 0, bottom: 296, left: 0 })
     // With a mouse the top line stands over both.
     expect(expandedRound('long', { ...parts, corner: undefined })).toEqual({ top: 48, right: 0, bottom: 46, left: 0 })
   })

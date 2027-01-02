@@ -42,6 +42,8 @@ const props = defineProps<{
   window?: Insets
   /** The Frame as it is seen, its numbers and needle with it, in the drawing area's px. */
   frameBox?: PillRect
+  /** The Tool pill as it stands, in the same px: a tablet's Beads needed grows no further than its end. */
+  pillBox?: PillRect
   exportOpen?: boolean
   /** On a tablet, in place of the top line. */
   corners?: SheetCorners
@@ -147,7 +149,8 @@ const beadsPlace = computed(() => {
     return { top: `${top}px`, bottom: `${bottom}px`, right: `${EDGE}px`, width: `${Math.max(column, Math.min(icons, free))}px` }
   }
   const frameEnd = box ? box.top + box.height : height - (props.window?.bottom ?? 0)
-  const most = Math.max(legend, height - bottom - frameEnd - under('bottom') - legendGap)
+  const pillEnd = props.corners && props.pillBox && (props.pillEdge === 'left' || props.pillEdge === 'right') ? props.pillBox.top + props.pillBox.height : 0
+  const most = Math.max(legend, height - bottom - Math.max(frameEnd + under('bottom'), pillEnd) - legendGap)
   return { left: `${EDGE}px`, right: `${EDGE}px`, bottom: `${bottom}px`, maxHeight: `calc(${most}px + var(--replace-cover, 0px))` }
 })
 

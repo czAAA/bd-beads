@@ -16,7 +16,7 @@ const SHAPES: Record<string, FixtureOptions> = {
 const expand = async (page: Page) => {
   // A long Frame's sheet is bare at its fit, its button under the Canvas strip: pressed by script.
   await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
-  await expect(page.getByTestId('margin-corners')).toBeVisible()
+  await expect(page.getByTestId('margin-corner-undo')).toBeVisible()
   await settle(page)
 }
 
@@ -26,7 +26,8 @@ const faults = (page: Page, filled = false) =>
   page.evaluate((filled) => {
     const named = (el: Element) => (el as HTMLElement).dataset.testid ?? el.className
     const controls = [...document.querySelectorAll('[data-testid="margin-corners"] button, [data-testid="margin-tool-tiles"] button')].map((el) => ({ name: named(el), box: el.getBoundingClientRect(), control: true }))
-    const others = ['tool-pill', 'bead-quantities', 'margin-foot'].map((id) => ({ name: id, box: document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(), control: false }))
+    // Beads needed by the box it scrolls in.
+    const others = ['[data-testid="tool-pill"]', '.margin-expanded__beads', '[data-testid="margin-foot"]'].map((name) => ({ name, box: document.querySelector(name)!.getBoundingClientRect(), control: false }))
     const over = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
     const rows = document.querySelector('[data-testid="margin-expanded-window"]')!.getBoundingClientRect()
     const found = controls.length === 15 ? [] : [`${controls.length} controls`]
@@ -34,7 +35,7 @@ const faults = (page: Page, filled = false) =>
     for (const [at, { name, box, control }] of all.entries()) {
       if (control && (box.width < 43.5 || box.height < 43.5)) found.push(`${name} is ${box.width} x ${box.height}`)
       if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) found.push(`${name} is out of sight`)
-      if ((control || (filled && name === 'tool-pill')) && over(box, rows)) found.push(`${name} over the Frame`)
+      if ((control || (filled && name.includes('tool-pill'))) && over(box, rows)) found.push(`${name} over the Frame: ${[box.left, box.top, box.right, box.bottom].map(Math.round)} on ${[rows.left, rows.top, rows.right, rows.bottom].map(Math.round)}`)
       for (const other of all.slice(at + 1)) if (over(box, other.box)) found.push(`${name} over ${other.name}`)
     }
     return found
@@ -54,11 +55,14 @@ for (const [name, [long, short]] of Object.entries(IPADS)) {
           await page.locator('[data-testid="bead-quantities"] button[aria-expanded]').dispatchEvent('click')
           await settle(page)
           expect(await faults(page), 'Beads needed open').toEqual([])
-          for (let press = 0; press < 5; press += 1) await page.getByTestId('margin-corner-zoom-in').tap()
+          const zoomIn = page.getByTestId('margin-corner-zoom-in')
+          for (let press = 0; press < 40 && (await zoomIn.getAttribute('aria-disabled')) !== 'true'; press += 1) await zoomIn.tap()
           for (const edge of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) {
             await page.getByTestId('tool-pill-grip').press(edge)
             await settle(page)
-            expect(await faults(page, true), `zoomed in, the pill by ${edge}`).toEqual([])
+            // The wide Frame's 24 rows never fill an upright window: over or under them the pill stands in it.
+            const filled = shape !== 'wide' || edge === 'ArrowLeft' || edge === 'ArrowRight'
+            expect(await faults(page, filled), `zoomed in, the pill by ${edge}`).toEqual([])
           }
         })
       }
@@ -78,7 +82,10 @@ test.describe('the Canvas strip away', () => {
     const leave = {
       back: () => page.getByTestId('margin-expand-frame').tap(),
       escape: () => page.keyboard.press('Escape'),
-      remove: () => page.getByTestId('frame-chrome-remove').tap(),
+      remove: async () => {
+        await page.getByTestId('frame-chrome-remove').tap()
+        await page.getByTestId('confirm-modal-confirm').tap()
+      },
     }
     for (const [how, go] of Object.entries(leave)) {
       await expand(page)
@@ -88,13 +95,16 @@ test.describe('the Canvas strip away', () => {
       await expect(page.getByTestId('margin-expanded'), how).toHaveCount(0)
       await expect(strip, how).toBeVisible()
       await settle(page)
-      expect(await zoom(), how).toBe(before)
+      // With no Frame's margin to show, the fit is a closer one.
+      if (how !== 'remove') expect(await zoom(), how).toBe(before)
     }
   })
 
   test('has the dot and Save on ··· while work waits for a Project file, no ring, and its focus back as ··· closes', async ({ page }) => {
     const project = fixtureProject({ technique: 'loom', columns: 24, rows: 40 })
     await page.addInitScript((id) => localStorage.getItem('openbeads:since-file') ?? localStorage.setItem('openbeads:since-file', JSON.stringify({ [id]: { beads: 1234 } })), project.id)
+    // A download, not the browser's own save window, which no check can answer.
+    await page.addInitScript(() => delete (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker)
     await openApp(page, [project])
     await expect(page.getByTestId('save-ring')).toBeVisible()
     await expand(page)
