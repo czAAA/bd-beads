@@ -39,7 +39,7 @@ describe('ProgressMoves (ticket 0788)', () => {
     expect(next).not.toContain('app-button--primary')
   })
 
-  it('is the one pair in the Row progress strip and in a bar of steps: Back quiet, the forward button primary, both `sm`', () => {
+  it('pairs Back with a primary forward button, both `sm`: Back a row is `secondary` on the strip (ticket 1560), Back quiet in a bar of steps', () => {
     const project = moveToRow(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 15, height: 30, unit: 'mm' } }), 1, frameIdIn(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 15, height: 30, unit: 'mm' } })))
     const editor = mount(RowProgressControls, { props: { project, frame: frameIdIn(project), testid: 'strip' } })
     const steps = mount(StepBar, {
@@ -54,8 +54,9 @@ describe('ProgressMoves (ticket 0788)', () => {
         testid: 'steps',
       },
     })
-    const looks = (wrapper: typeof editor | typeof steps) => [['previous', 'back'], ['next', 'next']].map(([strip, step]) => wrapper.get(`[data-testid$="-${wrapper === editor ? strip : step}"]`).classes().filter((name) => /^app-button--(text|primary|sm)$/.test(name)).sort())
-    expect(looks(editor)).toEqual(looks(steps))
-    expect(looks(editor)).toHaveLength(2)
+    const looks = (wrapper: typeof editor | typeof steps) => [['previous', 'back'], ['next', 'next']].map(([strip, step]) => wrapper.get(`[data-testid$="-${wrapper === editor ? strip : step}"]`).classes().filter((name) => /^app-button--(text|secondary|primary|sm)$/.test(name)).sort())
+    const forward = ['app-button--primary', 'app-button--sm']
+    expect(looks(editor)).toEqual([['app-button--secondary', 'app-button--sm'], forward])
+    expect(looks(steps)).toEqual([['app-button--sm', 'app-button--text'], forward])
   })
 })
