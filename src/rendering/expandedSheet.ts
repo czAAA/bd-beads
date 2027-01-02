@@ -1,11 +1,9 @@
-import { nearestQuarterTurn } from '../domain/canvasOrientation'
 import type { FrameId } from '../domain/grid'
-import { orientationOf } from '../domain/layerRecord'
-import { canvasWeave } from '../domain/layerWeave'
+import { cellWidthMm } from '../domain/layerWeave'
 import type { Project } from '../domain/project'
-import { coversOf } from '../domain/sheets'
+import { frameBoxesOf } from '../domain/sheets'
 import type { Insets, PillPosition } from '../domain/toolPill'
-import { cellSizePx, type Size } from './cellSize'
+import { CELL_SIZE_PX, type Size } from './cellSize'
 import { MARGIN_PX } from './marginSizes'
 
 /** Screen px. `chrome` is the sides of the window the expanded Frame's rows are seen in (its numbers inside it),
@@ -22,20 +20,23 @@ export interface ExpandedContent {
   fontPx: number
 }
 
-/** A wide Frame has Beads needed under it, a long one beside it, and under it where the window is narrow. */
+/** A wide Frame has Beads needed under it, a long one beside it, or under it (`stacked`) where that draws it larger. */
 export type ExpandedForm = 'wide' | 'long' | 'stacked'
 
 /** The sheet's fixed parts as measured, in screen px: the top line, Row progress, the Tool pill's thickness and its
- * place, and Beads needed's column width beside a long Frame, else the height kept for it under the Frame. */
+ * place, and Beads needed: its `column`'s width beside a Frame, the height kept for it under one (`legend`), and that
+ * height folded (`heading`). */
 export interface ExpandedParts {
   top: number
   bottom: number
+  column: number
+  heading: number
   legend: number
   pill: number
   position?: PillPosition
 }
 
-export const NO_PARTS: ExpandedParts = { top: 0, bottom: 0, legend: 0, pill: 0 }
+export const NO_PARTS: ExpandedParts = { top: 0, bottom: 0, column: 0, heading: 0, legend: 0, pill: 0 }
 
 export function expandedSides({ compact, numbers }: Pick<ExpandedContent, 'compact' | 'numbers'>): Insets {
   const inset = MARGIN_PX.expanded.inset[compact ? 'compact' : 'full']
@@ -52,25 +53,37 @@ export function expandedZoom({ across, down, wide, least, reading }: { across: n
   return whole >= least ? whole : Math.max(whole, Math.min(wide ? down : across, reading))
 }
 
-/** Narrower than this, Beads needed goes under a long Frame too. */
-const BESIDE_PX = 960
+/** Beads needed goes under a long Frame where the whole Frame is drawn larger than this many times for it. */
+const UNDER_GAIN = 1.05
+/** The sides' numbers grow with the bead, so a zoom is worked out in passes. */
+const WHOLE_ZOOM_PASSES = 4
 
-/** Wide where the Frame is wider for its height than the room between the top line and Row progress. */
-export function expandedForm(frame: Size, area: Size): ExpandedForm {
+/** Wide where the Frame is wider for its height than the room between the top line and Row progress. `sidesAt` is the
+ * room round its beads at a zoom; `frame` is its size at zoom 1. Beads needed counts as folded, and the Frame at the
+ * size it fits whole, whatever it opens at. */
+export function expandedForm(frame: Size, area: Size, parts: ExpandedParts, sidesAt: (zoom: number) => Insets): ExpandedForm {
   if (frame.width * (area.height - MARGIN_PX.expanded.fixed) > frame.height * area.width) return 'wide'
-  return area.width < BESIDE_PX ? 'stacked' : 'long'
+  const whole = (form: ExpandedForm) => {
+    let zoom = 1
+    for (let pass = 0; pass < WHOLE_ZOOM_PASSES; pass += 1) {
+      const sides = sidesAt(zoom)
+      const room = areaInside(area, addedInsets(expandedWindow(form, { ...parts, legend: parts.heading }, sides), sides))
+      zoom = Math.min(room.width / frame.width, room.height / frame.height)
+    }
+    return zoom
+  }
+  return whole('stacked') > UNDER_GAIN * whole('long') ? 'stacked' : 'long'
 }
 
-/** The window the Frame's rows are seen in, its numbers' room (`sides`) counted. A wide Frame has all the height
- * between the top line and Beads needed; a long one stands in the middle across. */
+/** The window the Frame's rows are seen in, its numbers' room (`sides`) counted: each side less only what stands
+ * there. */
 export function expandedWindow(form: ExpandedForm, parts: ExpandedParts, sides: Insets): Insets {
   const { pillGap, pillEdge, legendGap } = MARGIN_PX.expanded
   const pill = (side: PillPosition) => (parts.position === side ? parts.pill + pillGap + pillEdge : 0)
   const need: Insets = { top: sides.top + pill('top'), right: sides.right + pill('right'), bottom: sides.bottom + pill('bottom'), left: sides.left + pill('left') }
-  if (form === 'long') need.right += parts.legend
-  if (form === 'stacked') need.bottom += parts.legend
-  if (form === 'wide') need.bottom += legendGap + parts.legend
-  else need.left = need.right = Math.max(need.left, need.right)
+  if (form === 'long') need.right += parts.column
+  // The gap is the Tool pill's, whose own place is between a wide Frame and the legend.
+  else need.bottom += parts.legend + (form === 'wide' ? legendGap : 0)
   return { top: parts.top + need.top - sides.top, right: need.right - sides.right, bottom: parts.bottom + need.bottom - sides.bottom, left: need.left - sides.left }
 }
 
@@ -100,20 +113,21 @@ export function phoneLayout(frame: Size, area: Size, { most, least, reading }: P
   return { sideways, bar: row > sides ? 'row' : 'sides' }
 }
 
-/** In Canvas positions, turned with the Table. */
+/** Its own beads on screen at zoom 1, not the Canvas positions under them, which a staggered Technique counts a bead
+ * wider. */
 export function frameShapeAsSeen(project: Project, ref: FrameId): Size {
-  const footprint = coversOf(project).find((cover) => cover.ref === ref)?.frame
-  if (!footprint) return { width: 1, height: 1 }
-  const weave = canvasWeave(project)
-  const cell = cellSizePx(weave.technique, weave.cell)
-  const size = { width: footprint.columns * cell.width, height: footprint.rows * cell.height }
-  return nearestQuarterTurn(orientationOf(project) ?? 0) % 180 === 0 ? size : { width: size.height, height: size.width }
+  const box = frameBoxesOf(project, ref)?.frame
+  if (!box) return { width: 1, height: 1 }
+  const perMm = CELL_SIZE_PX / cellWidthMm(project, 'canvas')
+  return { width: (box.right - box.left) * perMm, height: (box.bottom - box.top) * perMm }
 }
 
 export interface ExpandedAxis {
   start: number
   length: number
   room: { start: number; end: number }
+  /** Where the Frame's middle stands while its room lets it; the room's own middle where none is given. */
+  middle?: number
 }
 
 export function runsOn({ length, room }: ExpandedAxis): boolean {
@@ -127,10 +141,11 @@ export function carryAlong({ start, length, room }: ExpandedAxis, by: number): n
   return Math.max(least, Math.min(most, by))
 }
 
-/** Centred in its room where it fits, else with no gap left at either end. */
+/** In the middle where it fits there, else as near it as its room lets it; with no gap left at either end where it is
+ * longer than its room. */
 export function restAlong(axis: ExpandedAxis): number {
-  const { start, length, room } = axis
-  if (!runsOn(axis)) return (room.start + room.end - length) / 2 - start
+  const { start, length, room, middle = (room.start + room.end) / 2 } = axis
+  if (!runsOn(axis)) return Math.max(room.start, Math.min(room.end - length, middle - length / 2)) - start
   return Math.min(room.start, Math.max(room.end - length, start)) - start
 }
 
@@ -139,6 +154,10 @@ export function restAlong(axis: ExpandedAxis): number {
 export function lookAlong(axis: ExpandedAxis, fraction: number): number {
   const middle = (axis.room.start + axis.room.end) / 2
   return carryAlong(axis, middle - (axis.start + fraction * axis.length))
+}
+
+export function addedInsets(a: Insets, b: Insets): Insets {
+  return { top: a.top + b.top, right: a.right + b.right, bottom: a.bottom + b.bottom, left: a.left + b.left }
 }
 
 export function areaInside(viewport: Size, insets: Insets): Size {

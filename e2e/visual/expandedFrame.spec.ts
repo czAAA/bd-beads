@@ -42,7 +42,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 }
 
 // The top line in narrow windows (ticket 1498): under 960px the facts take a second row, a long name and maker are cut
-// first, and no two of its buttons lie over each other, on touch at their 44px.
+// first, and no two of its buttons' hit areas lie over each other.
 const TOP_LINES = { mouse: { width: 800, height: 1000 }, touch: { width: 1024, height: 1366 }, 'small touch': { width: 744, height: 1133 } } as const
 
 for (const [name, viewport] of Object.entries(TOP_LINES)) {
@@ -58,21 +58,28 @@ for (const [name, viewport] of Object.entries(TOP_LINES)) {
       const line = page.getByTestId('margin-top-line')
       await expect(line).toBeVisible()
       await settle(page)
-      // On touch a button is pressed over 44px at least, centred on what is drawn.
-      const boxes = await line.locator('button').evaluateAll(
-        (buttons, least) =>
-          buttons.map((button) => {
-            const { x, y, width, height } = button.getBoundingClientRect()
-            const [wide, tall] = [Math.max(width, least), Math.max(height, least)]
-            return { x: x - (wide - width) / 2, y: y - (tall - height) / 2, width: wide, height: tall }
-          }),
-        hasTouch ? 44 : 0,
+      // On touch a button is pressed over its `::before`, where it draws one.
+      const boxes = await line.locator('button').evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect()
+          const [own, hit] = [getComputedStyle(button), getComputedStyle(button, '::before')]
+          if (hit.content === 'none' || hit.position !== 'absolute') return { x, y, width, height }
+          const moved = new DOMMatrix(hit.transform === 'none' ? undefined : hit.transform)
+          const [left, top] = [parseFloat(own.borderLeftWidth) + parseFloat(hit.left) + moved.e, parseFloat(own.borderTopWidth) + parseFloat(hit.top) + moved.f]
+          return { x: x + left, y: y + top, width: parseFloat(hit.width), height: parseFloat(hit.height) }
+        }),
       )
       for (const [at, box] of boxes.entries()) {
         for (const other of boxes.slice(at + 1)) expect(box.x < other.x + other.width - 0.5 && other.x < box.x + box.width - 0.5 && box.y < other.y + other.height - 0.5 && other.y < box.y + box.height - 0.5).toBe(false)
       }
-      const [facts, back] = [(await page.getByTestId('margin-top-facts').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
-      expect(facts.y >= back.y + back.height - 1).toBe(viewport.width < 960)
+      const [fact, back] = [(await page.getByTestId('margin-technique-picker').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
+      expect(fact.y >= back.y + back.height - 1).toBe(viewport.width < 960)
+      if (name === 'small touch') {
+        // The two rows' hit areas meet, with no dead strip between them.
+        const middle = (back.y + back.height + fact.y) / 2
+        const [above, below] = [boxes.filter((box) => box.y < middle - 2), boxes.filter((box) => box.y >= middle - 2)]
+        expect(Math.abs(Math.min(...below.map((box) => box.y)) - Math.max(...above.map((box) => box.y + box.height)))).toBeLessThan(1)
+      }
       // Whole, the Technique; cut, the name.
       const cut = (testid: string) => page.getByTestId(testid).evaluate((el) => el.scrollWidth > el.clientWidth)
       expect(await page.getByTestId('margin-technique-picker').locator('.margin-chip__text').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false)

@@ -56,8 +56,10 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
       <span class="panel-section__row" :class="{ 'panel-section__row--kept': keepSummary, 'panel-section__row--end': $slots.end, 'panel-section__header--closed': !open }">
         <span class="panel-section__label panel-section__label--short" aria-hidden="true">{{ label }}</span>
         <span v-if="$slots.info" class="panel-section__info"><slot name="info" /></span>
-        <span v-if="(summary || $slots.summary) && summaryShown" class="panel-section__summary" :class="{ 'panel-section__summary--kept': keepSummary, 'panel-section__summary--end': !$slots.end }" aria-hidden="true"><slot name="summary">{{ summary }}</slot></span>
-        <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open, 'panel-section__chevron--end': !$slots.end && (!summaryShown || !summary) }" aria-hidden="true" />
+        <span class="panel-section__told">
+          <span v-if="(summary || $slots.summary) && summaryShown" class="panel-section__summary" :class="{ 'panel-section__summary--kept': keepSummary, 'panel-section__summary--end': !$slots.end }" aria-hidden="true"><slot name="summary">{{ summary }}</slot></span>
+          <AppIcon :name="open ? 'chevron-down' : 'chevron-left'" :size="14" class="panel-section__chevron" :class="{ 'panel-section__chevron--closed': !open, 'panel-section__chevron--end': !$slots.end && (!summaryShown || !summary) }" aria-hidden="true" />
+        </span>
         <span v-if="$slots.end" class="panel-section__end panel-section__end--live"><slot name="end" /></span>
       </span>
     </h3>
@@ -96,6 +98,18 @@ const summaryShown = computed(() => !open.value || props.keepSummary)
 
 .panel-section__row--end {
   flex-wrap: wrap;
+}
+
+.panel-section__told {
+  display: contents;
+}
+
+/* The chevron never wraps to a line without the summary. */
+.panel-section__row--end .panel-section__told {
+  display: inline-flex;
+  gap: var(--space-8);
+  align-items: center;
+  min-width: 0;
 }
 
 .panel-section__end--live {

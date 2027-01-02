@@ -27,7 +27,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="margin-top-line" data-testid="margin-top-line">
+  <div class="margin-top-line" :class="{ 'margin-top-line--facts': named }" data-testid="margin-top-line">
     <IconButton class="margin-top-line__back" variant="plain" icon="collapse-frame" :label="t.frame.backToCanvas" tooltip data-testid="margin-expand-frame" @click="actions.toggleExpand()" />
     <MarginTopFacts v-if="named" class="margin-top-line__facts" :project="project" :frame="frame" :actions="actions" :touch="touch" />
     <MarginTopTools class="margin-top-line__tools" :project="project" :frame="frame" :actions="actions" :items="items" :deps="deps" :editing="editing" :export-open="exportOpen" />
@@ -46,8 +46,7 @@ const { t } = useI18n()
   flex: none;
 }
 
-.margin-top-line__back :deep(.icon-btn),
-.margin-top-line > :deep(.margin-top-line__back.icon-btn) {
+.margin-top-line :deep(.margin-top-line__back.icon-btn) {
   width: var(--margin-tool);
   height: var(--margin-tool);
   border-radius: var(--radius-md);
@@ -78,10 +77,16 @@ const { t } = useI18n()
   }
 }
 
-/* The second row clears the 44px hit areas reaching under the first row's smaller buttons. */
+/* As close as on the Canvas's sheet: the buttons' hit areas end half way to the facts', which reach up to them. */
 @media (max-width: 959.98px) and (pointer: coarse) {
   .margin-top-line {
-    row-gap: var(--space-8);
+    row-gap: var(--space-2);
+  }
+
+  .margin-top-line--facts :deep(.icon-btn)::before {
+    inset: calc((var(--margin-tool) - var(--touch-target)) / 2) auto calc(-0.5 * var(--space-2)) 50%;
+    height: auto;
+    transform: translateX(-50%);
   }
 }
 </style>

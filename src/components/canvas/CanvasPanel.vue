@@ -415,6 +415,12 @@ const pillPattern = computed(() => {
   const numbers = { left: content.numbers.left ? sides.left - inset : 0, top: content.numbers.top ? sides.top - MARGIN_PX.expanded.numbers : 0, right: sides.right - inset, bottom: sides.bottom - inset }
   return expandedPattern(frame, numbers, content.chrome, content.round, { width: drawingSize.width.value, height: drawingSize.height.value })
 })
+/** The same in the drawing area: the needle past a row's end is the Frame's too. */
+const expandedPatternBox = computed(() => {
+  const round = canvasView.expandedContent?.round
+  const pattern = pillPattern.value
+  return round && pattern && { ...pattern, left: pattern.left + round.left, top: pattern.top + round.top }
+})
 /** As it last measured itself, in the box it docks round. */
 const pillPlaced = ref<PillRect>()
 /** The Selection bar and a Fit on the Canvas keep clear of it; an expanded Frame's sheet keeps its place for it
@@ -858,7 +864,7 @@ const drawingStyle = computed(() => {
             :pill-edge="canvasView.expandedFrame === id ? shownPillPosition : undefined"
             :form="canvasView.expandedFrame === id ? canvasView.expandedContent?.form : undefined"
             :window="canvasView.expandedFrame === id ? canvasView.expandedContent?.chrome : undefined"
-            :frame-box="canvasView.expandedFrame === id ? expandedFrameBox : undefined"
+            :frame-box="canvasView.expandedFrame === id ? expandedPatternBox : undefined"
             :popover-asked="frameFlow.popoverAsked === id"
             :layout="canvasView.expandedFrame === id ? expandedPhone : undefined"
             :pill-width="canvasView.expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"

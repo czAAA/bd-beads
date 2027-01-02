@@ -8,9 +8,11 @@ import { MAX_ZOOM } from '../../domain/grid'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { coversOf } from '../../domain/sheets'
 import type { FrameRef } from '../../domain/grid'
-import { canvasOf } from '../../domain/layerRecord'
+import { withFrameCentre } from '../../domain/framePlacement'
+import { canvasOf, frameById } from '../../domain/layerRecord'
 import type { Project } from '../../domain/project'
 import { NO_INSETS } from '../../domain/toolPill'
+import { frameCentreIn } from '../../rendering/framePin'
 import { OPEN_SPACE } from '../../rendering/space'
 import { surfaceView } from '../../rendering/surfaceView'
 import { withLayers } from '../../testUtils/layerFields'
@@ -34,7 +36,7 @@ function setup(project: Project, touch = false, phone = false) {
   const covered = () => ({ top: 0, right: 0, bottom: 0, left: 120 })
   const scope = effectScope()
   const { view, expand } = scope.run(() => {
-    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedFitPitches: () => made!.fitPitches(), expandedMostPitch: () => (made?.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), fitted: (pitch, at) => fitted(pitch, at) })
+    const view = useCanvasView(() => current.value, viewport, { covered, expanded: () => room?.(), expandedFrame: () => made?.expandedFrame.value, expandedFitPitches: () => made!.fitPitches(), expandedMostPitch: () => (made?.phone.value ? MARGIN_PX.expanded.phone.mostPitch : undefined), expandedMiddle: () => made?.middle.value, fitted: (pitch, at) => fitted(pitch, at) })
     const expand = useFrameExpand({ currentProject: () => current.value, viewport, zoom: view.zoom, scroll: view.scroll, isAtFit: view.isAtFit, orientation: view.orientation, compact, touch: ref(touch), phone: ref(phone), fit: view.fit, showView: view.showView, followPass: view.followPass })
     made = expand
     room = () => (expand.expanded.value ? expand.room : undefined)
@@ -93,11 +95,11 @@ describe('useFrameExpand (ticket 1169)', () => {
   })
 
   it('gives a wide Frame all the height between the top line and Beads needed, standing in its middle; a long one stands in the sheet\'s middle', () => {
-    const parts = { top: 50, bottom: 60, legend: 272, pill: 50 }
+    const parts = { top: 50, bottom: 60, column: 272, heading: 40, legend: 100, pill: 50 }
     for (const [columns, rows, position] of [[12, 60, 'left'], [60, 3, 'bottom']] as const) {
       const { view, expand, stop } = setup(framed(columns, rows))
       expand.toggle()
-      expand.measuredParts({ ...parts, legend: rows > columns ? 272 : 100, position })
+      expand.measuredParts({ ...parts, position })
       view.fit()
       const beads = beadsOnScreen(framed(columns, rows), view.zoom.value, view.scroll.value)
       const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
@@ -109,6 +111,72 @@ describe('useFrameExpand (ticket 1169)', () => {
       }
       stop()
     }
+  })
+
+  describe('a Frame that does not fit in the middle of the sheet (ticket 1559)', () => {
+    /** As wide as the room the pill and Beads needed beside it leave. */
+    const squarish = () => framed(26, 20)
+    const parts = { top: 50, bottom: 60, column: 272, heading: 40, legend: 40, pill: 50, position: 'left' } as const
+
+    it('touches the edge of its free room, and rests there again after a pan, and a zoom in and back out', () => {
+      fakeTimers()
+      const { view, expand, stop } = setup(squarish(), true)
+      expand.toggle()
+      expand.measuredParts(parts)
+      view.fit()
+      expect(expand.form.value).toBe('long')
+      const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+      const beads = beadsOnScreen(squarish(), view.zoom.value, view.scroll.value)
+      expect(beads.x + beads.width).toBeCloseTo(1000 - room.right, 0)
+      expect(beads.x + beads.width / 2).toBeLessThan(490)
+      const fitted = { zoom: view.zoom.value, x: view.scroll.value.x, y: view.scroll.value.y }
+      view.panBy(-80, 40)
+      view.setZoom(fitted.zoom * 1.6, { x: 200, y: 200 })
+      vi.advanceTimersByTime(2000)
+      view.setZoom(fitted.zoom, { x: 700, y: 400 })
+      vi.advanceTimersByTime(2000)
+      expect(view.scroll.value.x).toBeCloseTo(fitted.x, 0)
+      expect(view.scroll.value.y).toBeCloseTo(fitted.y, 0)
+      stop()
+    })
+
+    it('keeps Beads needed in its place as it opens and folds, the Frame fitted again', async () => {
+      fakeTimers()
+      const measure = async (legend: number) => {
+        expand.measuredParts({ ...parts, legend })
+        await nextTick()
+        vi.advanceTimersByTime(1000)
+      }
+      const { view, viewport, expand, stop } = setup(framed(26, 40), true)
+      viewport.value = { width: 1000, height: 1300 }
+      expand.toggle()
+      await measure(40)
+      expect(expand.form.value).toBe('stacked')
+      const folded = view.zoom.value
+      await measure(250)
+      expect(expand.form.value).toBe('stacked')
+      expect(view.zoom.value).toBeLessThan(folded)
+      await measure(40)
+      expect(view.zoom.value).toBe(folded)
+      stop()
+    })
+
+    it('goes by where the Frame lies, between the Canvas’s beads too', () => {
+      const even = framed(12, 20)
+      const { x, y } = frameById(even, frameIdIn(even))!.centre
+      const project = withFrameCentre(even, { x: x + 0.6, y: y + 0.6 }, frameIdIn(even))
+      const { view, expand, stop } = setup(project, true)
+      expand.toggle()
+      expand.measuredParts({ ...parts, column: 100 })
+      view.fit()
+      const { technique, cell } = canvasOf(project)
+      const surface = surfaceView({ space: OPEN_SPACE, technique, cell, rotation: 0, zoom: view.zoom.value, scroll: view.scroll.value, viewport: { width: 1000, height: 600 } })
+      const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
+      const centre = frameCentreIn(project, surface, frameIdIn(project))
+      expect(centre.x).toBeCloseTo(500, 0)
+      expect(centre.y).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
+      stop()
+    })
   })
 
   it('opens a Frame whose rows run past its room at their start, not their middle', () => {
@@ -198,9 +266,7 @@ describe('useFrameExpand (ticket 1169)', () => {
     await nextTick()
     expect(view.isAtFit.value).toBe(true)
     const beads = beadsOnScreen(framed(20, 12), view.zoom.value, view.scroll.value)
-    const room = expand.room(view.zoom.value, pitchOf(view.zoom.value))
-    // Centred in the room the sheet leaves.
-    expect(beads.x + beads.width / 2).toBeCloseTo(room.left + (1400 - room.left - room.right) / 2, 0)
+    expect(beads.x + beads.width / 2).toBeCloseTo(700, 0)
     stop()
   })
 
@@ -209,7 +275,7 @@ describe('useFrameExpand (ticket 1169)', () => {
     expand.toggle()
     await nextTick()
     const wide = view.zoom.value
-    expand.measuredParts({ top: 40, bottom: 40, legend: 300, pill: 50 })
+    expand.measuredParts({ top: 40, bottom: 40, column: 300, heading: 40, legend: 300, pill: 50 })
     await nextTick()
     expect(view.zoom.value).toBeLessThan(wide)
     stop()
@@ -362,7 +428,8 @@ describe('useFrameExpand (ticket 1169)', () => {
       expect(expand.expanded.value).toBe(true)
       expect(view.zoom.value).toBeLessThan(fit)
       const { room, beads } = seen(made, project)
-      expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+      // In the sheet's middle, or as near it as the numbers on its left let it.
+      expect(beads.x).toBeCloseTo(Math.max(room.left, 500 - beads.width / 2), 0)
       expect(beads.y + beads.height / 2).toBeCloseTo((room.top + 600 - room.bottom) / 2, 0)
       stop()
     })
@@ -383,7 +450,8 @@ describe('useFrameExpand (ticket 1169)', () => {
       expect(view.zoom.value).toBeLessThan(fit)
       expect(view.scroll.value).not.toEqual(held)
       const { room, beads } = seen(made, project)
-      expect(beads.x + beads.width / 2).toBeCloseTo((room.left + 1000 - room.right) / 2, 0)
+      // In the sheet's middle, or as near it as the numbers on its left let it.
+      expect(beads.x).toBeCloseTo(Math.max(room.left, 500 - beads.width / 2), 0)
       stop()
     })
 

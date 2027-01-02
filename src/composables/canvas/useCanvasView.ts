@@ -10,7 +10,7 @@ import type { KeptView } from '../../domain/keptView'
 import type { OpeningView } from '../../domain/openingAddress'
 import type { Project } from '../../domain/project'
 import { DEFAULT_TECHNIQUE } from '../../domain/weave'
-import { areaInside, carryAlong, expandedZoom, lookAlong, restAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
+import { areaInside, carryAlong, expandedZoom, frameShapeAsSeen, lookAlong, restAlong, runsOn, type ExpandedAxis } from '../../rendering/expandedSheet'
 import { currentPassRegion } from '../../rendering/passRegion'
 import { frameCentreIn, frameMiddleIn, frameRotation } from '../../rendering/framePin'
 import { INTO_VIEW_MS, SNAP_MS } from '../../rendering/gestureView'
@@ -99,6 +99,8 @@ export interface CanvasViewOptions {
   /** The largest bead pitch on screen the expanded fit goes to, in px; a phone's sheet has one. */
   expandedMostPitch?: () => number | undefined
   expandedFrame?: () => FrameId | undefined
+  /** In px across the viewport: where the expanded Frame's middle stands while its room lets it, else its room's. */
+  expandedMiddle?: () => number | undefined
   /** Hands out the expanded fit's bead pitch on screen, in px: the sheet's numbers grow with it. */
   fitted?: (pitch: number, zoom: number) => void
 }
@@ -215,8 +217,8 @@ export function useCanvasView(
     return stepZoom(zoom.value, direction)
   }
 
-  /** Along a way the expanded Frame fits its room it is centred there; along one it runs past, no gap is left at
-   * either end. */
+  /** Where the fit would put it along a way the expanded Frame fits its room; along one it runs past, no gap is left
+   * at either end. */
   function settleExpandedZoom(): void {
     if (pinching) return
     const axes = shownAxes()
@@ -238,28 +240,32 @@ export function useCanvasView(
   /** What the Tool pill covers on the Canvas is left out: its place is the sheet's to count. */
   function expandedAt(project: Project, sheetRoom: (zoom: number, pitch: number) => Insets) {
     const frame = options.expandedFrame?.() ?? firstFrameId(project)
-    const footprint = coversOf(project).find((cover) => cover.ref === frame)?.frame
-    if (!footprint) return undefined
+    if (!frameById(project, frame)) return undefined
+    const shape = frameShapeAsSeen(project, frame)
     const full = pitchAtFull(surfaceOf(project, scroll.value, viewport.value, zoom.value, frame), frame)
     const room = (at: number): Insets => sheetRoom(at, full * at)
-    return { frame, footprint, full, room }
+    return { frame, shape, full, room }
   }
 
-  function axisOf(project: Project, footprint: Rect, insets: Insets, way: 'x' | 'y', at: Scroll, atZoom: number): ExpandedAxis {
-    const beads = surfaceOf(project, at, viewport.value, atZoom).beadBox(footprint, 'canvas')
+  /** A Frame may lie between the Canvas's beads, so it goes by its own centre and size. */
+  function beadsAlong(project: Project, { frame, shape }: { frame: FrameId; shape: Size }, way: 'x' | 'y', at: Scroll, atZoom: number): { start: number; length: number } {
+    const length = atZoom * (way === 'x' ? shape.width : shape.height)
+    return { start: frameCentreIn(project, surfaceOf(project, at, viewport.value, atZoom), frame)[way] - length / 2, length }
+  }
+
+  function axisOf(project: Project, seen: { frame: FrameId; shape: Size }, insets: Insets, way: 'x' | 'y', at: Scroll, atZoom: number): ExpandedAxis {
+    const beads = beadsAlong(project, seen, way, at, atZoom)
     return way === 'x'
-      ? { start: beads.x, length: beads.width, room: { start: insets.left, end: viewport.value.width - insets.right } }
-      : { start: beads.y, length: beads.height, room: { start: insets.top, end: viewport.value.height - insets.bottom } }
+      ? { ...beads, room: { start: insets.left, end: viewport.value.width - insets.right }, middle: options.expandedMiddle?.() }
+      : { ...beads, room: { start: insets.top, end: viewport.value.height - insets.bottom } }
   }
 
   /** 0 to 1: where the current pass stands, the first before a row is done. The start along a way the passes run. */
-  function passAlong(project: Project, ref: FrameRef, footprint: Rect, way: 'x' | 'y', atZoom: number): number {
-    if (!frameById(project, ref)) return 0
-    const surface = surfaceOf(project, scroll.value, viewport.value, atZoom, ref)
-    const pass = currentPassRegion(project, surface, ref)
-    const beads = surface.beadBox(footprint, 'canvas')
+  function passAlong(project: Project, seen: { frame: FrameId; shape: Size }, way: 'x' | 'y', atZoom: number): number {
+    const pass = currentPassRegion(project, surfaceOf(project, scroll.value, viewport.value, atZoom, seen.frame), seen.frame)
     if (!pass) return 0
-    const [from, length, start, whole] = way === 'x' ? [pass.x, pass.width, beads.x, beads.width] : [pass.y, pass.height, beads.y, beads.height]
+    const { start, length: whole } = beadsAlong(project, seen, way, scroll.value, atZoom)
+    const [from, length] = way === 'x' ? [pass.x, pass.width] : [pass.y, pass.height]
     return length > whole / 2 ? 0 : (from + length / 2 - start) / whole
   }
 
@@ -268,15 +274,13 @@ export function useCanvasView(
   function expandedFit(project: Project, sheetRoom: (zoom: number, pitch: number) => Insets): ShownView | undefined {
     const expanded = expandedAt(project, sheetRoom)
     if (!expanded) return undefined
-    const { frame, footprint, full, room } = expanded
+    const { frame, shape, full, room } = expanded
     const zooms = (insets: Insets) => {
       const area = areaInside(viewport.value, insets)
-      const surface = (size: Size) => surfaceOf(project, scroll.value, size, zoom.value, frame).zoomToFit(footprint, { width: 0, height: 0 }, 'canvas', Infinity)
-      return { across: surface({ width: area.width, height: Number.MAX_SAFE_INTEGER }), down: surface({ width: Number.MAX_SAFE_INTEGER, height: area.height }) }
+      return { across: area.width / shape.width, down: area.height / shape.height }
     }
     // The Frame's own two sides, not the room's: the short one caps the reading size.
-    const box = surfaceOf(project, scroll.value, viewport.value, zoom.value, frame).beadBox(footprint, 'canvas')
-    const wide = box.width >= box.height
+    const wide = shape.width >= shape.height
     const { least, reading } = options.expandedFitPitches?.() ?? { least: 0, reading: 0 }
     const most = (options.expandedMostPitch?.() ?? Infinity) / full
     // A phone, and a zoom out to the whole Frame, show it however long it is, past the usual floor.
@@ -305,12 +309,15 @@ export function useCanvasView(
     expandedFitZoom = at
     const { across, down } = zooms(insets)
     expandedWholeZoom = rounded(Math.min(across, down), PHONE_MIN_ZOOM)
-    const centred = surfaceOf(project, scroll.value, areaInside(viewport.value, insets), at).scrollToCentre(footprint, 'canvas')
-    const to = { x: centred.x - insets.left, y: centred.y - insets.top }
-    rowsAxis = (['y', 'x'] as const).find((way) => runsOn(axisOf(project, footprint, insets, way, to, at)))
+    const centre = frameCentreIn(project, surfaceOf(project, { x: 0, y: 0 }, viewport.value, at), frame)
+    const area = areaInside(viewport.value, insets)
+    const to = { x: centre.x - insets.left - area.width / 2, y: centre.y - insets.top - area.height / 2 }
+    const along = (way: 'x' | 'y') => axisOf(project, expanded, insets, way, to, at)
+    for (const way of ['x', 'y'] as const) to[way] -= restAlong(along(way))
+    rowsAxis = (['y', 'x'] as const).find((way) => runsOn(along(way)))
     if (rowsAxis) {
-      lookingAt ??= passAlong(project, frame, footprint, rowsAxis, at)
-      to[rowsAxis] -= lookAlong(axisOf(project, footprint, insets, rowsAxis, to, at), lookingAt)
+      lookingAt ??= passAlong(project, expanded, rowsAxis, at)
+      to[rowsAxis] -= lookAlong(along(rowsAxis), lookingAt)
     }
     return { zoom: at, scroll: to }
   }
@@ -407,7 +414,7 @@ export function useCanvasView(
     const expanded = project && room && expandedAt(project, room)
     if (!project || !expanded) return undefined
     const insets = expanded.room(zoom.value)
-    const along = (way: 'x' | 'y') => axisOf(project, expanded.footprint, insets, way, scroll.value, zoom.value)
+    const along = (way: 'x' | 'y') => axisOf(project, expanded, insets, way, scroll.value, zoom.value)
     return { x: along('x'), y: along('y') }
   }
 
