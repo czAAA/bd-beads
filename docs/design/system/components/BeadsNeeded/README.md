@@ -19,5 +19,5 @@ A section with the BeadsTable card's table, in the ··· Frame popover, on the 
 - **Heading line:** **Letters**, **Color counts** and **Bead order** (BeadBoard card) at its end, on a line of their own under it where they don't fit.
 - **Under a Frame** the section stands on Row progress and grows up to the Frame, or to the Tool pill under it. It runs across the sheet in as many blocks as fit, and scrolls where there are more rows than room, never shorter than two rows with the heading and Total.
 - **Beside a long Frame** it is one column, at least `--legend-column` wide. When it goes under one: MarginSheet card.
-- **On an iPad's expanded Frame** (approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1562) the column beside a long Frame is 252px (13rem + 2 × `space-8`). The three switches stand one a line under the heading, names on the heading's left edge, switches in one column. Under a wide Frame they stay in the heading's line.
+- **On an iPad's expanded Frame** the column beside a long Frame is 252px (`--legend-column-touch` + 2 × `space-8`). The three switches stand one a line under the heading, names on the heading's left edge, switches in one column. Under a wide Frame they stay in the heading's line.
 - **On a phone** a line of discs and counts stands in its place; a press opens the Frame tools sheet at the table (MarginSheet card).

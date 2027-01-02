@@ -26,6 +26,8 @@ const props = defineProps<{
   /** No visible label, `label` in the Tooltip, and ←/→ left to the toolbar's own stepping (↓, Enter or Space open
    * it). */
   toolbar?: boolean
+  /** In a toolbar: the icon alone, the value in the button's name only. */
+  iconOnly?: boolean
   info?: { label: string; body: string; testid: string }
   /** A quiet link under the options: picking it closes the list and emits `footer`. */
   footer?: { label: string; testid: string }
@@ -53,7 +55,7 @@ const shown = computed(() => chosen.value?.shortLabel ?? chosen.value?.label ?? 
  * EN, English". */
 const buttonName = computed(() => {
   const value = chosen.value?.label ?? ''
-  return props.chipIcon || value.includes(shown.value) ? `${props.label}: ${value}` : `${props.label}: ${shown.value}, ${value}`
+  return props.chipIcon || props.iconOnly || value.includes(shown.value) ? `${props.label}: ${value}` : `${props.label}: ${shown.value}, ${value}`
 })
 
 function items(): HTMLElement[] {
@@ -175,8 +177,10 @@ function onListKeydown(event: KeyboardEvent) {
         <template v-else>
           <AppIcon v-if="toolbar && icon" class="panel-picker__lead" :name="icon" :size="18" />
           <AppIcon v-if="chosen?.icon" :name="chosen.icon" :size="14" />
-          <span class="panel-picker__value" :lang="chosen?.lang">{{ shown }}</span>
-          <AppIcon class="panel-picker__chevron" name="chevron-down" :size="12" />
+          <template v-if="!iconOnly">
+            <span class="panel-picker__value" :lang="chosen?.lang">{{ shown }}</span>
+            <AppIcon class="panel-picker__chevron" name="chevron-down" :size="12" />
+          </template>
         </template>
       </button>
     </component>

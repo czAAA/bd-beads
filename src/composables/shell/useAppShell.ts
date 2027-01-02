@@ -957,6 +957,7 @@ function wireAppShell(services: Services, options: ShellOptions) {
     persistentStorage: services.persistentStorage,
     busy: () => strokeMode.value !== null || hasOpenLayer(scope) || dialogs.open.value !== undefined || openPanel.value !== null,
     announce: (beads) => announce(fillBlanks(t.value.saveReminder.announce, { count: groupThousands(beads, locale.value) })),
+    ringless: () => !!canvasView.expandedContent.value?.corners,
   })
 
   const closePage = () => (appPage.page.value === 'library' ? appPage.leave() : convertImage.onClose())

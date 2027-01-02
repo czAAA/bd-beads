@@ -41,52 +41,25 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   }
 }
 
-// The top line in narrow windows (ticket 1498): under 960px the facts take a second row, a long name and maker are cut
-// first, and no two of its buttons' hit areas lie over each other.
-const TOP_LINES = { mouse: { width: 800, height: 1000 }, touch: { width: 1024, height: 1366 }, 'small touch': { width: 744, height: 1133 } } as const
-
-for (const [name, viewport] of Object.entries(TOP_LINES)) {
-  const hasTouch = name !== 'mouse'
-  test.describe(`the top line with ${name}`, () => {
-    test.use({ viewport, hasTouch })
-
-    test('has no button over another, and cuts a long name before anything else', async ({ page }) => {
-      const base = fixtureProject({ technique: 'peyote', columns: 60, rows: 14 })
-      const layers = base.layers.map((layer, at) => (at ? { ...layer, name: 'Anniversary bracelet for Aleksandra' } : layer))
-      await openApp(page, [{ ...base, layers, makerName: 'Aleksandra Konstantinopolskaya' } as Project])
-      await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
-      const line = page.getByTestId('margin-top-line')
-      await expect(line).toBeVisible()
-      await settle(page)
-      // On touch a button is pressed over its `::before`, where it draws one.
-      const boxes = await line.locator('button').evaluateAll((buttons) =>
-        buttons.map((button) => {
-          const { x, y, width, height } = button.getBoundingClientRect()
-          const [own, hit] = [getComputedStyle(button), getComputedStyle(button, '::before')]
-          if (hit.content === 'none' || hit.position !== 'absolute') return { x, y, width, height }
-          const moved = new DOMMatrix(hit.transform === 'none' ? undefined : hit.transform)
-          const [left, top] = [parseFloat(own.borderLeftWidth) + parseFloat(hit.left) + moved.e, parseFloat(own.borderTopWidth) + parseFloat(hit.top) + moved.f]
-          return { x: x + left, y: y + top, width: parseFloat(hit.width), height: parseFloat(hit.height) }
-        }),
-      )
-      for (const [at, box] of boxes.entries()) {
-        for (const other of boxes.slice(at + 1)) expect(box.x < other.x + other.width - 0.5 && other.x < box.x + box.width - 0.5 && box.y < other.y + other.height - 0.5 && other.y < box.y + box.height - 0.5).toBe(false)
-      }
-      const [fact, back] = [(await page.getByTestId('margin-technique-picker').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
-      expect(fact.y >= back.y + back.height - 1).toBe(viewport.width < 960)
-      if (name === 'small touch') {
-        // The two rows' hit areas meet, with no dead strip between them.
-        const middle = (back.y + back.height + fact.y) / 2
-        const [above, below] = [boxes.filter((box) => box.y < middle - 2), boxes.filter((box) => box.y >= middle - 2)]
-        expect(Math.abs(Math.min(...below.map((box) => box.y)) - Math.max(...above.map((box) => box.y + box.height)))).toBeLessThan(1)
-      }
-      // Whole, the Technique; cut, the name.
-      const cut = (testid: string) => page.getByTestId(testid).evaluate((el) => el.scrollWidth > el.clientWidth)
-      expect(await page.getByTestId('margin-technique-picker').locator('.margin-chip__text').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false)
-      if (name !== 'mouse') expect(await cut('margin-frame-name')).toBe(true)
-    })
-  })
-}
+// The top line in a narrow window (ticket 1498): under 960px the facts take a second row, and no two of its buttons'
+// hit areas lie over each other.
+test('the top line in a narrow window has no button over another, its facts on a row of their own', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 1000 })
+  const base = fixtureProject({ technique: 'peyote', columns: 60, rows: 14 })
+  const layers = base.layers.map((layer, at) => (at ? { ...layer, name: 'Anniversary bracelet for Aleksandra' } : layer))
+  await openApp(page, [{ ...base, layers, makerName: 'Aleksandra Konstantinopolskaya' } as Project])
+  await page.getByTestId('margin-expand-frame').or(page.getByTestId('margin-handle-expand-frame')).first().dispatchEvent('click')
+  const line = page.getByTestId('margin-top-line')
+  await expect(line).toBeVisible()
+  await settle(page)
+  const boxes = await line.locator('button').evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect()).map(({ x, y, width, height }) => ({ x, y, width, height })))
+  for (const [at, box] of boxes.entries()) {
+    for (const other of boxes.slice(at + 1)) expect(box.x < other.x + other.width - 0.5 && other.x < box.x + box.width - 0.5 && box.y < other.y + other.height - 0.5 && other.y < box.y + box.height - 0.5).toBe(false)
+  }
+  const [fact, back] = [(await page.getByTestId('margin-technique-picker').boundingBox())!, (await page.getByTestId('margin-expand-frame').boundingBox())!]
+  expect(fact.y).toBeGreaterThanOrEqual(back.y + back.height - 1)
+  expect(await page.getByTestId('margin-technique-picker').locator('.margin-chip__text').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(false)
+})
 
 for (const [size, viewport] of Object.entries(SIZES)) {
   test(`the Tool pill's four places stand round the expanded Frame on ${size}, and a drop beside it moves it over`, async ({ page }) => {
@@ -156,7 +129,7 @@ for (const [name, { viewport, shape, side, orientation }] of Object.entries(TABL
         await expect(page).toHaveScreenshot(`expanded-tablet-${name}-pill-left.png`, { maxDiffPixelRatio: 0.002 })
       }
       if (name === 'tall' || name === 'wide') {
-        const zoomIn = page.getByTestId('zoom-in')
+        const zoomIn = page.getByTestId('margin-corner-zoom-in')
         for (let press = 0; press < 6; press += 1) await zoomIn.tap()
         await settle(page)
         await expect(page).toHaveScreenshot(`expanded-tablet-${name}-zoomed.png`, { maxDiffPixelRatio: 0.002 })

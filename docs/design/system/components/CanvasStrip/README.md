@@ -57,7 +57,7 @@ Only then do the tools between Undo · Redo and Language scroll; Undo, Redo, Lan
 
 ## Sizes and input
 
-- The strip shows at every width. **Over an expanded Frame on a phone it is hidden** (MarginSheet card, Expanded on a phone). Approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1562 hides it over one on an iPad too (Expanded on an iPad).
+- The strip shows at every width. **Over an expanded Frame on a phone or an iPad it is hidden** (MarginSheet card, Expanded on a phone, Expanded on an iPad).
 - Under 1024px a Project opened from the library says its name once in a toast, as the strip may not show it (Message card).
 
 ## Accessibility

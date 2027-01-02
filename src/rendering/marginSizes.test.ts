@@ -51,6 +51,7 @@ const MIRROR: Record<string, { token: string } | { css: string } | { none: strin
   'expanded.pillGap': { token: 'space-8' },
   'expanded.pillEdge': { token: 'space-4' },
   'expanded.legendGap': { token: 'space-8' },
+  'expanded.edge': { token: 'space-4' },
   'expanded.phone.gutter': { css: '--margin-phone-gutter' },
   'expanded.phone.footSideways': { none: 'about what the foot takes on its side, which the corner buttons’ layout is chosen by' },
   'expanded.phone.numbers.left': { none: 'about what the row numbers take, which the layout is chosen by' },

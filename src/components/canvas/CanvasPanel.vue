@@ -16,6 +16,7 @@ import ReplaceColorStrip from '../palette/ReplaceColorStrip.vue'
 import ToolPill from '../tools/ToolPill.vue'
 import MarginPhone from './MarginPhone.vue'
 import MarginExpanded from './MarginExpanded.vue'
+import type { SheetCorners } from './sheetCorners'
 import MarginSheet from './MarginSheet.vue'
 import type { FrameActions } from './frameActions'
 import EmptyCanvas from './EmptyCanvas.vue'
@@ -355,8 +356,27 @@ const expandedPillOwn = computed<PillPosition>(() => {
   const form = canvasView.expandedContent?.form
   return form ? (form === 'wide' ? 'bottom' : 'left') : toolPill.toolPillPosition
 })
-/** None off a phone: there the Canvas strip is hidden meanwhile and the pill is held in the sheet's foot. */
+/** None off a phone: there the pill is held in the sheet's foot. */
 const expandedPhone = computed(() => canvasView.expandedContent?.phone)
+/** On a phone and a tablet the sheet has the strip's controls it needs. */
+const stripAway = computed(() => !!expandedPhone.value || !!canvasView.expandedContent?.corners)
+const sheetCorners = computed<SheetCorners | undefined>(() =>
+  canvasView.expandedContent?.corners
+    ? {
+        canUndo: undoHistory.canUndo,
+        canRedo: undoHistory.canRedo,
+        zoomPercent: demo ? undefined : canvasView.stripZoomPercent,
+        unsaved: !demo && saveReminder.shown ? sinceFile.current.beads : undefined,
+        undo: selectModes.onUndo,
+        redo: undoHistory.onRedo,
+        zoomIn: canvasView.zoomIn,
+        zoomOut: canvasView.zoomOut,
+        fit: fitFlow.onFit,
+        save: exportFlow.onSave,
+        reportTranslation: () => feedback.onOpenFeedback('translation'),
+      }
+    : undefined,
+)
 const sheetPart = (id: unknown) => (canvasView.expandedFrame !== id ? MarginSheet : expandedPhone.value ? MarginPhone : MarginExpanded)
 /** Bound once: a new object each render would draw the sheet's parts again with every pan. */
 const boundActions: Record<FrameId, FrameActions> = {}
@@ -448,7 +468,7 @@ const selectionLayerStyle = computed(() => {
 /** No beads and no Frame, as even an empty Frame is a start on the Pattern. Never in the Homepage's demo: nothing
  * shows there that the tour didn't make. */
 const emptyProject = computed(() => !demo && !!activeProject.value && !frameOf(activeProject.value) && !hasProjectBeads(activeProject.value))
-const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveReminder.onCanvas)
+const ringShown = computed(() => !demo && onEditor.value && !!activeProject.value && saveReminder.onCanvas && !sheetCorners.value)
 const drawingStyle = computed(() => {
   const color = canvasBackground.background.value?.color
   if (!color) return undefined
@@ -460,12 +480,12 @@ const drawingStyle = computed(() => {
   <div class="app-shell__canvas-column">
     <div
       class="app-shell__canvas"
-      :style="expandedPhone && { '--phone-foot': `${canvasView.expandedContent!.chrome.bottom}px` }"
-      :class="[{ 'app-shell__canvas--pan': spacePan.spaceHeld, 'app-shell__canvas--panning': spacePan.panning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`]"
+      :style="stripAway && { '--phone-foot': `${canvasView.expandedContent!.chrome.bottom}px` }"
+      :class="[{ 'app-shell__canvas--pan': spacePan.spaceHeld, 'app-shell__canvas--panning': spacePan.panning }, expandedPhone && `app-shell__canvas--phone-${expandedPhone.bar}`, sheetCorners && 'app-shell__canvas--corners']"
       data-testid="app-canvas"
     >
       <CanvasStrip
-        v-show="!expandedPhone"
+        v-show="!stripAway"
         class="app-shell__canvas-strip"
         :page="appPage.page"
         :demo="demo"
@@ -720,6 +740,7 @@ const drawingStyle = computed(() => {
             @select-custom-color="onSelectCustomColor"
             :style="pillInsetStyle"
             :beside="pillPattern"
+            :corner="canvasView.expandedContent?.corner"
             @rect="onPillRect"
           />
           <!-- In the app shell: over the bars, outside the canvas's zoom, never clipped by the canvas box. -->
@@ -865,6 +886,8 @@ const drawingStyle = computed(() => {
             :form="canvasView.expandedFrame === id ? canvasView.expandedContent?.form : undefined"
             :window="canvasView.expandedFrame === id ? canvasView.expandedContent?.chrome : undefined"
             :frame-box="canvasView.expandedFrame === id ? expandedPatternBox : undefined"
+            :pill-box="canvasView.expandedFrame === id && sheetCorners ? pillRect : undefined"
+            :corners="canvasView.expandedFrame === id ? sheetCorners : undefined"
             :popover-asked="frameFlow.popoverAsked === id"
             :layout="canvasView.expandedFrame === id ? expandedPhone : undefined"
             :pill-width="canvasView.expandedFrame === id && expandedPhone ? pillPlaced?.width : undefined"
@@ -926,8 +949,9 @@ const drawingStyle = computed(() => {
   grid-row: 1;
 }
 
-/* An expanded Frame on a phone has no strip: the toasts start under its corner buttons and the save ring stands
-   under them. */
+/* An expanded Frame on a phone or a tablet has no strip: the toasts start under its corner buttons and the save ring
+   stands under them. */
+.app-shell__canvas--corners,
 .app-shell__canvas--phone-row {
   --strip-height: var(--margin-phone-gutter);
 }
@@ -942,6 +966,7 @@ const drawingStyle = computed(() => {
 }
 
 /* So none covers the Tool pill or Row progress. */
+.app-shell__canvas--corners :deep(.toast-region),
 .app-shell__canvas--phone-row :deep(.toast-region),
 .app-shell__canvas--phone-sides :deep(.toast-region) {
   bottom: calc(var(--phone-foot) + var(--bar-bottom-inset, 0px) + var(--space-8));

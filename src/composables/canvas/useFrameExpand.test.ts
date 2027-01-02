@@ -113,6 +113,18 @@ describe('useFrameExpand (ticket 1169)', () => {
     }
   })
 
+  it('on a tablet takes nothing over a long Frame for the controls beside it, and their row over a wide one (ticket 1562)', () => {
+    const parts = { top: 48, bottom: 60, column: 252, heading: 40, legend: 100, pill: 50, corner: { width: 48, height: 136 }, position: 'left' } as const
+    for (const [columns, rows, top] of [[12, 60, 0], [60, 12, 48]] as const) {
+      const { expand, stop } = setup(framed(columns, rows), true)
+      expand.toggle()
+      expand.measuredParts(parts)
+      expect(expand.content.value?.chrome.top, `${columns} x ${rows}`).toBe(top || MARGIN_PX.expanded.edge)
+      expect(expand.content.value?.round?.top, `${columns} x ${rows}`).toBe(top)
+      stop()
+    }
+  })
+
   describe('a Frame that does not fit in the middle of the sheet (ticket 1559)', () => {
     /** As wide as the room the pill and Beads needed beside it leave. */
     const squarish = () => framed(26, 20)

@@ -35,6 +35,8 @@ const props = withDefaults(defineProps<{
   /** The expanded Frame and its numbers, in the layer's px: the pill stands against it, and its places while dragged
    * stand round it. */
   beside?: PillRect
+  /** Controls stand in the layer's top-left corner: the pill keeps clear of them, shorter where it must. */
+  corner?: { width: number; height: number }
   colorHex?: string
   colorName?: string
   /** Newest first, the chosen one left out. */
@@ -189,18 +191,24 @@ function zoneStyle(edge: PillPosition) {
   const { pillGap, pillEdge } = MARGIN_PX.expanded
   const long = (room: number) => Math.min(5 * thickness, room - 2 * pillGap)
   const size = isVerticalPill(edge) ? { width: thickness, height: long(layerSize.height.value) } : { width: long(layerSize.width.value), height: thickness }
-  const { left, top } = pillBeside(edge, props.beside, size, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
+  const { left, top } = pillBeside(edge, props.beside, size, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge, props.corner)
   return { left: `${left}px`, top: `${top}px`, width: `${size.width}px`, height: `${size.height}px`, right: 'auto', bottom: 'auto', transform: 'none' }
 }
+const cornerRoom = computed(() => {
+  const { corner, position } = props
+  if (!corner || (position !== 'left' && position !== 'top')) return undefined
+  const around = 2 * MARGIN_PX.expanded.pillGap
+  return position === 'left' ? { maxHeight: `calc(100% - ${corner.height + around}px)` } : { maxWidth: `calc(100% - ${corner.width + around}px)` }
+})
 const pillStyle = computed(() => {
   if (drag.dragging.value) return { left: `${drag.corner.value.left}px`, top: `${drag.corner.value.top}px` }
   if (!props.beside || !pillSize.width.value) return undefined
   const { pillGap, pillEdge } = MARGIN_PX.expanded
-  const { left, top } = pillBeside(props.position, props.beside, { width: pillSize.width.value, height: pillSize.height.value }, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge)
-  return { left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', transform: 'none' }
+  const { left, top } = pillBeside(props.position, props.beside, { width: pillSize.width.value, height: pillSize.height.value }, { width: layerSize.width.value, height: layerSize.height.value }, pillGap, pillEdge, props.corner)
+  return { ...cornerRoom.value, left: `${left}px`, top: `${top}px`, right: 'auto', bottom: 'auto', transform: 'none' }
 })
 watch(
-  [layerSize.width, layerSize.height, () => props.position, () => props.recentsInPill.length, () => props.hasClipboard, () => props.pasteArmed, () => props.colorHex === undefined, drag.dragging],
+  [layerSize.width, layerSize.height, () => props.position, () => props.recentsInPill.length, () => props.hasClipboard, () => props.pasteArmed, () => props.colorHex === undefined, () => props.corner, drag.dragging],
   () => void probeRoom(),
   { immediate: true, flush: 'post' },
 )

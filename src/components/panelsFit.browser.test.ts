@@ -65,7 +65,6 @@ const unfoldProjectExport = async (root: HTMLElement): Promise<void> => {
   root.querySelector<HTMLElement>('[data-testid="project-export"]')?.click()
 }
 
-/** The expanded Frame's sheet (ticket 1260) over a drawing area of a tablet's height. */
 const expandedSheet = (project: Project, form: ExpandedForm = 'wide'): Component =>
   defineComponent({
     setup: () => () => h('div', { style: { position: 'relative', height: '900px' } }, [h(MarginExpanded, { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, form })]),
@@ -107,8 +106,8 @@ const unfoldFrames = (root: HTMLElement): void => {
 
 const CASES: FitCase[] = [
   ['Expanded sheet (mouse)', expandedSheet(painted), {}],
-  ['Expanded sheet (tablet, tall)', expandedSheet(painted, 'long'), {}],
-  ['Expanded sheet (tablet, wide)', expandedSheet(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 80, height: 8, unit: 'beads' } }), 'wide'), {}],
+  ['Expanded sheet (desktop, tall)', expandedSheet(painted, 'long'), {}],
+  ['Expanded sheet (desktop, wide)', expandedSheet(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 80, height: 8, unit: 'beads' } }), 'wide'), {}],
   ['CanvasStrip', CanvasStrip, { project, rulers: true, referenceImage: 'shown', canUndo: true, canRedo: true, zoomPercent: 125 }],
   ['CanvasStrip (in its shell)', inShell(CanvasStrip, { project, rulers: true, referenceImage: 'shown', canUndo: true, canRedo: true, zoomPercent: 125 }), {}],
   // Menu's widest Subpanel (ticket 1159): `panel-width-wide`, or the window less its gutters, less the panel's edges.

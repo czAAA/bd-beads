@@ -104,6 +104,16 @@ describe('the pill against a tablet’s expanded Frame (ticket 1277)', () => {
     expect(pillBeside('bottom', filling, { width: 400, height: 56 }, area, 8, 4)).toEqual({ left: 300, top: 940 })
   })
 
+  it('keeps clear of the controls in the box’s top-left corner (ticket 1562)', () => {
+    const corner = { width: 52, height: 136 }
+    const filling = { left: 0, top: 0, width: 440, height: 500 }
+    const small = { width: 440, height: 500 }
+    expect(pillBeside('top', filling, { width: 400, height: 56 }, small, 8, 4, corner)).toEqual({ left: 56, top: 4 })
+    expect(pillBeside('left', filling, { width: 56, height: 400 }, small, 8, 4, corner)).toEqual({ left: 4, top: 140 })
+    // Clear of the column sideways already, it stays centred.
+    expect(pillBeside('left', { left: 200, top: 0, width: 240, height: 500 }, { width: 56, height: 400 }, small, 8, 4, corner)).toEqual({ left: 136, top: 50 })
+  })
+
   it('counts the Frame’s numbers, cut to the window its rows are seen in, in the pill’s box', () => {
     const window = { left: 270, top: 4, right: 54, bottom: 60 }
     const round = { left: 208, top: 4, right: 54, bottom: 60 }

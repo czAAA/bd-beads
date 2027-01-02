@@ -127,7 +127,7 @@ The band turns with the Frame at once and the view does not scroll, so the butto
 
 ## Expand the Frame
 
-For weaving from the screen: the Frame as large as the room round it allows. One layout with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
+For weaving from the screen: the Frame as large as the room round it allows. Its forms are a wide Frame, a long one, an iPad and a phone.
 
 - **The button** is the band's first; while expanded it is **Back to the Canvas**. Its name changes with the state, so there is no `aria-pressed`. Each change is announced.
 - **The Frame is all there is:** nothing of the Canvas or another Frame is drawn, at any zoom. A Selection off the Frame is let go. Drawing on the Frame is as ever.
@@ -136,10 +136,10 @@ For weaving from the screen: the Frame as large as the room round it allows. One
 
 ### The top line
 
-One row: Back to the Canvas in the corner, the facts as one sentence, the tools at the right end. In a window under 960px the facts take a second row, on touch as close under the first as on the Canvas's sheet.
+One row: Back to the Canvas in the corner, the facts as one sentence, the tools at the right end. In a window under 960px the facts take a second row.
 
 - **Facts:** the name (`--margin-roomy-name`, `ink`), the maker, the Technique with its settings, the size, the estimated size and the Bead, `type-small` `muted`, no chips, one pencil at the end.
-- **Each part is its own button** and opens its editor, the Bead's with Brand, Type and Size in a popover (`--margin-bead-popover`), where a pick asks first; on hover its words turn `ink` and are underlined. The estimated size is always plain text, and on touch the size too, as Edit Frame changes it there.
+- **Each part is its own button** and opens its editor, the Bead's with Brand, Type and Size in a popover (`--margin-bead-popover`), where a pick asks first; on hover its words turn `ink` and are underlined. The estimated size is plain text.
 - **Short of room** the estimated size goes, then the name and maker are cut, then the Bead. The Technique and size stay whole.
 - **Tools** are the band's own buttons. Export and Margin color open under theirs; nothing unfolds in place.
 - **The save ring,** while shown, stands at the sheet's top-right, and the tools end left of it.
@@ -181,15 +181,13 @@ A window led by touch and small on its shorter side, either way up. The same lay
 
 ### Expanded on an iPad
 
-Approved 2027-01-02 (ticket 1561), not yet in the app: ticket 1562.
-
 Any touch screen larger than a phone's, either way up. It takes the top line's place; the rest above holds.
 
 - **No Canvas strip and no top line.** Two groups stand in the sheet's top corners. Every control is `--margin-phone-gutter` square (44px), `radius-md`, with no surface, one more trigger of today's action.
 - **Top left:** Back to the Canvas, Undo, Redo: a column beside a long Frame, a row over a wide one.
 - **Top right:** zoom in, zoom out, Fit (the strip's), a divider, Language as the globe alone, **···**.
-- **The seven Frame tools** are in sight, in the popover's order (Mirror, Rotate, Edit Frame, Export, Shelf, Margin color, Remove). Beside a long Frame they are its tiles at the foot of Beads needed's column, which scrolls above them. Over a wide Frame, and one with Beads needed under it, they are icons in the row after Redo, a divider before the first and before Remove. Remove is as quiet as the rest. One that is on or open shows it, and its popover opens beside it.
-- **···** opens a popover (248px) with the facts, a line each, opening their editors as on the phone's sheet, the size too: name, maker, Technique, size, Bead. Where the save ring would show it has the dot of the strip's Project, hidden while open, and the popover starts with a **Save** row (SaveReminder card).
+- **The seven Frame tools** are in sight, in the popover's order (Mirror, Rotate, Edit Frame, Export, Shelf, Margin color, Remove). Beside a long Frame they are its tiles at the foot of Beads needed's column, which scrolls above them, two across where a language's word needs it. Over a wide Frame, and one with Beads needed under it, they are icons in the row after Redo, a divider before the first and before Remove; in a window under 744px they take a second row. Remove is as quiet as the rest. One that is on or open shows it, and its popover opens beside it.
+- **···** opens a popover (248px) with the facts, a line each, opening their editors as on the phone's sheet, the size too: name, maker, Technique, size, Bead, with Name and size off too. Where the save ring would show it has the dot of the strip's Project, hidden while open, and the popover starts with a **Save** row (SaveReminder card).
 - **Gone** until Back to the Canvas: all else on the strip, and the save ring.
 - **Nothing covers** a bead, a number or the Frame's line, zoomed in too; an open popover may. No two controls overlap. The fit counts nothing at the top beside a long Frame, and the 48px row over a wide one.
 - **Beads needed** beside a long Frame: BeadsNeeded card. **The needle:** BeadBoard card.
@@ -202,7 +200,7 @@ Any touch screen larger than a phone's, either way up. It takes the top line's p
 
 ## Accessibility
 
-- **Tab order:** Expand the Frame, each chip, the Move bar (arrows move the Frame, with Shift resize it), the tools as one stop, then Row progress as one stop. Expanded: Back to the Canvas, the facts, the tools, Beads needed, Row progress.
+- **Tab order:** Expand the Frame, each chip, the Move bar (arrows move the Frame, with Shift resize it), the tools as one stop, then Row progress as one stop. Expanded with a mouse: Back to the Canvas, the facts, the tools, Beads needed, Row progress.
 - Focus goes with Expand the Frame to Back to the Canvas and back, and to **···** when its popover closes.
 - Edit Frame, Mirror and Show row marks are `aria-pressed`. The copy of Rotate Frame is `aria-hidden` with no Tab stop; each turn is announced once.
 - Each step of Row progress is announced once, in the counter's words.
