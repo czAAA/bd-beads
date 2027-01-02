@@ -67,7 +67,17 @@ The one place Row progress is kept: **Back a row** (`secondary`, its arrow alone
 - **Reset progress** always asks, is no Undo step, and is off until a row is done.
 - **Show row marks** only hides the marks: the counter, the keys, the track and the lock go on. It is the Frame's setting, saved with the Project, and no Undo step. While the marks are hidden it is filled `accent`, so they are not forgotten.
 - **Short of room,** in this order: the counter shortens, the track goes, Back a row's words, Row done's words. Back a row, the two icons and Row done are never dropped. Where even those don't fit, or the sheet is bare, there is no strip, as a Frame that small is not being woven from; the keys still work.
+- **On a touch screen larger than a phone's,** the buttons are as [below](#on-a-touch-screen). Desktop, phone and the Homepage keep today's strip.
 - **On the Homepage** the Welcome cuff and the demo show the same strip. The cuff's keeps its own paper, has no Reset progress or Show row marks, and leaves Enter to the page.
+
+### On a touch screen
+
+The sheet on the Canvas, on any touch screen larger than a phone's. Approved 2027-01-02 (ticket 1564), not yet in the app: ticket 1565.
+
+- The strip is 34px and **Back a row** and **Row done** stand at its two ends, at the sheet's own scale: 32px tall, 112px and 132px wide, `radius-sm`, words alone with no arrow, each with a 44px hit area.
+- **Reset progress** and **Show row marks** are 40px wide. The counter is at least 132px, so nothing shifts from row to row.
+- **Short of room,** in the order above, each button becomes its arrow alone, 52px (Back a row) and 64px (Row done) wide.
+- Row done stays the only filled `accent` button.
 
 ### One way to weave
 
@@ -188,16 +198,28 @@ Any touch screen larger than a phone's, either way up. It takes the top line's p
 - **No Canvas strip and no top line.** Two groups stand in the sheet's top corners. Every control is `--margin-phone-gutter` square (44px), `radius-md`, with no surface, one more trigger of today's action.
 - **Top left:** Back to the Canvas, Undo, Redo: a column beside a long Frame, a row over a wide one.
 - **Top right:** zoom in, zoom out, Fit (the strip's), a divider, Language as the globe alone, **···**.
-- **The seven Frame tools** are in sight, in the popover's order (Mirror, Rotate, Edit Frame, Export, Shelf, Margin color, Remove). Beside a long Frame they are its tiles at the foot of Beads needed's column, which scrolls above them. Over a wide Frame, and one with Beads needed under it, they are icons in the row after Redo, a divider before the first and before Remove. Remove is as quiet as the rest. One that is on or open shows it, and its popover opens beside it.
+- **The seven Frame tools** are in sight, in the popover's order (Mirror, Rotate, Edit Frame, Export, Shelf, Margin color, Remove). Beside a long Frame they are its tiles near the foot of Beads needed's column, which scrolls above them ([Row progress](#row-progress-on-an-expanded-ipad) stands at the foot). Over a wide Frame, and one with Beads needed under it, they are icons in the row after Redo, a divider before the first and before Remove. Remove is as quiet as the rest. One that is on or open shows it, and its popover opens beside it.
 - **···** opens a popover (248px) with the facts, a line each, opening their editors as on the phone's sheet, the size too: name, maker, Technique, size, Bead. Where the save ring would show it has the dot of the strip's Project, hidden while open, and the popover starts with a **Save** row (SaveReminder card).
 - **Gone** until Back to the Canvas: all else on the strip, and the save ring.
 - **Nothing covers** a bead, a number or the Frame's line, zoomed in too; an open popover may. No two controls overlap. The fit counts nothing at the top beside a long Frame, and the 48px row over a wide one.
 - **Beads needed** beside a long Frame: BeadsNeeded card. **The needle:** BeadBoard card.
 - **Tab order:** Back to the Canvas, Undo, Redo, the tools in the row, zoom, Language, **···**, Beads needed, the tiles, Row progress. The popover gives focus back to **···**.
 
+#### Row progress on an expanded iPad
+
+Approved 2027-01-02 (ticket 1564), not yet in the app: ticket 1566, built with 1562 and 1563.
+
+- **The strip is its track alone,** 8px, across the bottom. The rest stands with Beads needed, and the fit counts the 8px.
+- **Beside a long Frame:** a block at the foot of Beads needed's column, 252px, under the tools' tiles, a hairline between. First line, 44px: the counter, then Reset progress and Show row marks (44px square) at the right. Second: **Back a row**, a 56px square with its arrow alone, and **Row done** filling the rest, 56px tall, its words alone. Beads needed scrolls above tiles and block.
+- **Under a wide Frame:** one line with Beads needed's heading and switches, after a divider: counter, Reset progress, Show row marks, Back a row (44px square, its arrow alone), Row done (160 × 44px).
+- **Where that line doesn't fit** (an upright iPad, a mini, a long counter), and where Beads needed stands under a long Frame, Row progress takes a 44px line of its own under Beads needed's, above the track.
+- **The counter** is at least 132px, and takes its short form where its words don't fit.
+- **No arrow on Row done:** the current row's rim, needle and ruler pill already show which row is next. Back a row's arrow still points as the rows lie on screen.
+- Buttons are `radius-md`. Row done stays the only filled `accent` button. Tab order is unchanged, Row progress last.
+
 ## Sizes and input
 
-- On a coarse pointer every control on the sheet has a `touch-target` hit area at the sheet's own scale, and none overlaps another in the band, so fewer tools fit than with a mouse. Strip buttons are as tall and only as wide as drawn.
+- On a coarse pointer every control on the sheet has a `touch-target` hit area at the sheet's own scale, and none overlaps another in the band, so fewer tools fit than with a mouse. Strip buttons are as tall and only as wide as drawn (on a touch screen larger than a phone's: [Row progress](#on-a-touch-screen)).
 - Bare, the three stand higher on touch, so a finger on the Frame's first row reaches the bead.
 
 ## Accessibility
