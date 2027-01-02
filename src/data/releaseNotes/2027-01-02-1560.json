@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-02",
+  "kind": "changed",
+  "line": {
+    "en": "Back a row is a grey button, no longer bare text",
+    "be": "«Назад на рад» цяпер шэрая кнопка, а не проста тэкст",
+    "es": "Atrás una fila es ahora un botón gris, ya no un texto suelto",
+    "pl": "Rząd wstecz to teraz szary przycisk, a nie sam tekst",
+    "ru": "«Назад на ряд» теперь серая кнопка, а не просто текст",
+    "uk": "«Назад на ряд» тепер сіра кнопка, а не просто текст",
+    "zh": "“退回一行”现在是灰色按钮，不再只是文字"
+  }
+}

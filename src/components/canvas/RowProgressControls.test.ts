@@ -90,9 +90,9 @@ describe('Row progress strip', () => {
     expect(atEnd.get(id('next')).attributes('aria-disabled')).toBe('true')
   })
 
-  it('names Row done as the one filled button and Back a row as a quiet one, each with an arrow (tickets 411, 0788)', () => {
+  it('names Row done as the one filled button and Back a row as a secondary one, each with an arrow (tickets 411, 0788)', () => {
     const wrapper = strip(at(makeProject(), 4))
-    expect(wrapper.get(id('previous')).classes()).toEqual(expect.arrayContaining(['app-button--text', 'app-button--sm']))
+    expect(wrapper.get(id('previous')).classes()).toEqual(expect.arrayContaining(['app-button--secondary', 'app-button--sm']))
     expect(wrapper.get(id('next')).classes()).toEqual(expect.arrayContaining(['app-button--primary', 'app-button--sm']))
     expect(wrapper.get(id('previous')).text()).toBe(ru.rowProgress.previousButton)
     expect(wrapper.get(id('next')).text()).toBe(ru.rowProgress.nextButton)
