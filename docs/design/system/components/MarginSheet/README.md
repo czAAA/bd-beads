@@ -58,7 +58,7 @@ At the bottom-left as seen, upright at every turn, straight on the paper with no
 
 ## Row progress strip
 
-The one place Row progress is kept: **Back a row** (quiet), the **counter**, the **track** (ProgressBar card, The track), **Reset progress**, **Show row marks** and **Row done**, primary and the only filled button. It is `--margin-strip` tall.
+The one place Row progress is kept: **Back a row** (`secondary`, its arrow alone too), the **counter**, the **track** (ProgressBar card, The track), **Reset progress**, **Show row marks** and **Row done**, primary and the only filled button. It is `--margin-strip` tall.
 
 - **Counter:** the row by the number its ruler and the printed chart give it. Peyote's first strand and a Drop's rows woven together are named together. A Custom frame names its round, part or strand. After the last pass it says the Pattern is done, with a check, so the end can't be read as the last row.
 - **Track:** never narrower than `--margin-track`; its whole groove shows, with a `switch-off` edge.

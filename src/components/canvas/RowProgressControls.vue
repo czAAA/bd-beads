@@ -97,7 +97,7 @@ const arrowDone = computed(() => props.drop >= 3)
     <!-- Back a row stays to the last: its words go before it does, leaving its arrow. -->
     <IconButton
       v-if="item === 'back' && arrowBack"
-      variant="plain"
+      variant="secondary"
       :action="actions.notDone"
       :label="t.rowProgress.previousButton"
       icon="arrow-up"
@@ -109,7 +109,7 @@ const arrowDone = computed(() => props.drop >= 3)
     />
     <AppButton
       v-else-if="item === 'back'"
-      variant="text"
+      variant="secondary"
       size="sm"
       class="row-progress__back"
       :class="`row-progress__arrow--${arrowTurn}`"
@@ -307,6 +307,14 @@ const arrowDone = computed(() => props.drop >= 3)
   border-radius: var(--radius-full);
 }
 
+/* Its grey face is drawn inside the 44px box too, the edge as an inset line. */
+.row-progress--phone :deep(.icon-btn.row-progress__back) {
+  background-clip: padding-box;
+  border: var(--space-8) solid transparent;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--button-line);
+}
+
 .row-progress__track.row-progress__track--edge {
   width: auto;
   --track-height: var(--margin-phone-track);
@@ -365,14 +373,6 @@ const arrowDone = computed(() => props.drop >= 3)
 .row-progress :deep(.app-button) {
   height: var(--margin-done-compact);
   border-radius: var(--margin-border-radius);
-}
-
-.row-progress :deep(.app-button--text) {
-  font: var(--type-control);
-}
-
-.row-progress--strip :deep(.row-progress__back) {
-  color: var(--body);
 }
 
 /* Filled `accent`, so hidden row marks are easy to find; hover keeps it. */
