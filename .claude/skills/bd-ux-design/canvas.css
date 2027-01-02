@@ -67,13 +67,10 @@ button, select, textarea { font: inherit; color: inherit; }
   padding: var(--space-8) 0; background: var(--page-ground);
 }
 .dc-states .dc-seg { min-width: 0; }
+.dc-size { flex: none; margin-left: auto; color: var(--faint); font: var(--type-meta-tiny); }
 
 /* The mockup: drawn at the page's width, never above 100% */
 .dc-board { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--canvas); }
-.dc-size {
-  position: absolute; right: var(--space-8); bottom: var(--space-8); z-index: 2; padding: 0 var(--space-6); border-radius: var(--radius-xs);
-  background: var(--surface); color: var(--faint); font: var(--type-meta-tiny); pointer-events: none;
-}
 .dc-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .dc-layer iframe { display: block; width: 100%; height: 100%; border: 0; }
 

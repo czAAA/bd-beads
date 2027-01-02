@@ -107,12 +107,13 @@
             option.idea && h('p', {}, option.idea),
             option.tradeoff && h('p', { class: 'dc-tradeoff' }, h('span', {}, 'trade-off '), option.tradeoff)))
         // Inside the row, not the label: a sticky part stays only as long as its parent, so the row's end hands over to the next option.
-        board.strip = h('div', { class: 'dc-states' }, h('span', { class: 'dc-letter', 'aria-hidden': 'true' }, option.short), board.chips)
+        board.strip = h('div', { class: 'dc-states' }, h('span', { class: 'dc-letter', 'aria-hidden': 'true' }, option.short), board.chips,
+          h('span', { class: 'dc-size' }, `${board.size} ${board.width}×${board.height}`))
         board.frame = h('iframe', { src: board.src + hashOf(board), title: board.name, width: board.width, height: board.height })
         board.pins = h('div', { class: 'dc-pins' })
         board.catcher = h('div', { class: 'dc-catch', onclick: (event) => compose(board, event) })
         board.layer = h('div', { class: 'dc-layer', style: `width:${board.width}px;height:${board.height}px` }, board.frame, board.catcher, board.pins)
-        board.el = h('div', { class: 'dc-board', 'data-board': board.id }, h('span', { class: 'dc-size' }, `${board.size} ${board.width}×${board.height}`), board.layer)
+        board.el = h('div', { class: 'dc-board', 'data-board': board.id }, board.layer)
         board.wrap = h('div', { class: 'dc-row', 'data-size': board.size }, board.label, board.strip, board.el)
         option.el.append(board.wrap)
       }
