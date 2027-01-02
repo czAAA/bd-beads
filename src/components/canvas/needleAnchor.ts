@@ -7,7 +7,7 @@ export interface NeedleAnchor {
   x: number
   y: number
   length: number
-  /** Of its full size: a small sheet's is smaller. */
+  /** Of its full size: a small sheet's is smaller, and a tablet's expanded one's with small beads. */
   scale: number
   /** Clockwise from pointing right. */
   degrees: number

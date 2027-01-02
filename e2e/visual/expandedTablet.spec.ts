@@ -70,6 +70,29 @@ for (const [name, [long, short]] of Object.entries(IPADS)) {
   }
 }
 
+// The sizes signed off for it (BeadBoard card, Current row marks; ticket 1563), of a bead 20px at 100%.
+for (const [way, viewport, percent, scale] of [
+  ['upright', { width: 1024, height: 1366 }, '79', 15.8 / 28],
+  ['sideways', { width: 1366, height: 1024 }, '106', 21.2 / 28],
+] as const) {
+  test.describe(`a wide Frame on a 13-inch iPad ${way}`, () => {
+    test.use({ viewport, hasTouch: true, deviceScaleFactor: 2 })
+
+    test('has a needle that follows the bead, which a finger presses for the thread and back', async ({ page }) => {
+      await openApp(page, [fixtureProject(SHAPES.wide!)])
+      await expand(page)
+      expect(await page.getByTestId('canvas-strip-zoom').getAttribute('data-zoom-percent')).toBe(percent)
+      const needle = page.getByTestId('row-needle')
+      const drawn = await needle.evaluate((el) => Number(el.closest<HTMLElement>('.row-needle')!.style.getPropertyValue('--needle-scale')))
+      expect(drawn).toBeCloseTo(scale)
+      for (const name of ['Clear the thread', 'Show the thread']) {
+        await needle.tap()
+        await expect(needle).toHaveAccessibleName(name)
+      }
+    })
+  })
+}
+
 test.describe('the Canvas strip away', () => {
   test.use({ viewport: { width: 1194, height: 834 }, hasTouch: true })
 

@@ -12,12 +12,12 @@ import { canvasWeave, frameScale as frameBeadScale, frameWeave } from '../domain
 import { hasGuides, type Selection } from '../domain/selection'
 import type { MarginForm } from './marginForm'
 import { frameOutsetPx, rulerScale, type RulerScale } from './rulerScale'
-import { NEEDLE_PX, needleCovers, needleEnd, needleRoom, type Needle, type NumberLine } from './needle'
+import { NEEDLE_PX, needleCovers, needleEnd, needleRoom, needleScaleAt, SIDEWAYS_NEEDLE_SHARE, type Needle, type NumberLine } from './needle'
 import { ruledPieces, type RuledPieces } from './ruledPieces'
 import { CELL_SIZE_PX, cellSizePx } from './cellSize'
 import { frameGeometryOf } from '../domain/frameGeometryOf'
 import type { LoopPart, PartGrid, PartGrids } from '../domain/partGrid'
-import { gridBox, beadStepPx, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
+import { beadPitchPx, gridBox, beadStepPx, type Region, type SurfaceView, type ViewLayer } from './surfaceView'
 import { type Layered, frameById, rowMarksOn } from '../domain/layerRecord'
 import { frameRowOrder, rowProgressOf, rowProgressOn } from '../domain/rowProgress'
 import { rowLabel, type RowMark } from '../domain/rowNumbers'
@@ -48,8 +48,6 @@ export const ENDS_ONLY_BELOW_ZOOM = 0.5
 const NUMBER_CLEAR_PX = 3
 /** Shorter than this a line from a number is left out. */
 const NUMBER_LINE_LEAST_PX = 3
-/** Of its size, the needle over or under a sheet's Frame lying sideways: the band there is too low for the whole of it. */
-const SIDEWAYS_NEEDLE_SHARE = 0.53
 
 // A stepped number this close to the last one, in beads, is left out so the two never touch.
 const NEAR_LAST_BEADS = 2
@@ -261,6 +259,8 @@ export interface RulerLayoutOptions {
   expandedFontPx?: number
   /** False where no needle stands and no number makes room for one: the Homepage's cuff. */
   needle?: false
+  /** On a tablet's expanded sheet, whose needle follows the bead. */
+  needleByBead?: boolean
   /** Where the expanded Frame's room starts on the left and top, in viewport px: numbers its rows would carry past
    * there stay at it, over a header that hides the beads under them. The first and last numbers drawn are those
    * inside the room. */
@@ -613,7 +613,7 @@ function loopNumbers(candidates: readonly Numbered[], step: number, inView: (lab
 }
 
 // `surface` must be a Canvas view; drawing and picking read this one value. A 0 by 0 viewport has no edge to cut at.
-export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontPx, numbers, sheet = 'full', sheetScale, expanded = false, expandedFontPx, pin, pieces: given, needle: needled }: RulerLayoutOptions, ref: FrameRef): RulerLayout {
+export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontPx, numbers, sheet = 'full', sheetScale, expanded = false, expandedFontPx, pin, pieces: given, needle: needled, needleByBead }: RulerLayoutOptions, ref: FrameRef): RulerLayout {
   const pieces = given ?? ruledPieces(undefined, project, { numbers, stroking: false })
   const measured = surface.viewport.width > 0 && surface.viewport.height > 0
   const viewport = measured ? surface.viewport : { width: Infinity, height: Infinity }
@@ -679,7 +679,7 @@ export function rulerLayout(project: RuledProject, surface: SurfaceView, { fontP
   const passMark = expanded || sheet !== 'bare'
   const marked = needled !== false && passMark && rowMarksOn(project, ref) && rowProgressOn(project, ref)
   // Expanded, the sheet is at 1.
-  const needleScale = expanded ? 1 : (sheetScale ?? 1)
+  const needleScale = needleByBead ? needleScaleAt(beadPitchPx(surface, ref)) : expanded ? 1 : (sheetScale ?? 1)
   const raise = frame ? rowEdgePx(frameWeave(project, ref), surface.zoom * frameBeadScale(project, ref)) : 0
   // Held while row marks show, the last row done too, so the numbers never step in as the rows go.
   const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameScale.frameOutset, gap: frameScale.gap }) : 0
@@ -793,8 +793,8 @@ function needleLayout(project: RuledProject, surface: SurfaceView, ref: FrameRef
 
 /** At `fontPx`: an expanded Frame's slim sheet is as wide there as its numbers. A Frame seen turned a quarter (not by the
  * Canvas) numbers columns on the left, rows on top. None for a Custom frame but one in parts. `right` or `bottom`: the
- * needle's room past the rows' far end, where a row may start, while row marks show. */
-export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef): { left: number; top: number; right?: number; bottom?: number } {
+ * needle's room past the rows' far end, where a row may start, while row marks show; `needlePitch` is the bead's on screen on a tablet, whose needle follows it. */
+export function frameNumberBands(project: RuledProject, fontPx: number, ref: FrameRef, needlePitch?: number): { left: number; top: number; right?: number; bottom?: number } {
   const frame = frameById(project, ref)
   if (!frame) return { left: 0, top: 0 }
   const parts = partsOf(project, ref)?.all ?? []
@@ -809,8 +809,11 @@ export function frameNumberBands(project: RuledProject, fontPx: number, ref: Fra
   const atFull = rulerScale(1, fontPx)
   const marked = rowMarksOn(project, ref) && rowProgressOn(project, ref)
   const raise = rowEdgePx(frameWeave(project, ref), 1)
-  const room = marked ? needleRoom({ scale: 1, raise, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
-  const farEnd = Math.max(0, raise + NEEDLE_PX.off + NEEDLE_PX.reach - frameOutsetPx(1) - MARGIN_PX.expanded.inset.full)
+  const needleScale = needlePitch === undefined ? 1 : needleScaleAt(needlePitch)
+  const room = marked ? needleRoom({ scale: needleScale, raise, outset: frameOutsetPx(1), gap: atFull.gap }) : 0
+  // The sheet's edge lies within the inset: on a tablet, whose wide Frames reach it, it would cut the thread's end off.
+  const inset = MARGIN_PX.expanded.inset.full - (needlePitch === undefined ? 0 : MARGIN_PX.expanded.edge)
+  const farEnd = Math.max(0, raise + (NEEDLE_PX.off + NEEDLE_PX.reach) * needleScale - frameOutsetPx(1) - inset)
   const columnSizes = [labelBox(String(Math.min(columns, TURNED_FROM - 1)), false, fontPx), ...(columns >= TURNED_FROM ? [labelBox(String(columns), true, fontPx)] : [])]
   const column = { width: Math.max(...columnSizes.map((size) => size.width)), height: Math.max(...columnSizes.map((size) => size.height)) }
   const bands = across ? { left: column.width, top: numbersBand.height + room } : { left: numbersBand.width + room, top: column.height }

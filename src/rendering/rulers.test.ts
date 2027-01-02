@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { withColors, type Rect } from '../domain/canvas'
 import type { Rotation } from '../domain/grid'
 import type { Technique } from '../domain/weave'
+import { MARGIN_PX } from './marginSizes'
 import type { MarginForm } from './marginForm'
 import { frameNumberBands, rulerLayout, type RulerDot, type RulerLabel } from './rulers'
 import { OPEN_SPACE } from './space'
@@ -715,6 +716,15 @@ describe('frameNumberBands', () => {
 
   it('is the widest row number on the left and a column number\'s height on top (ticket 1169)', () => {
     expect(bands({ row: 0, column: 0, rows: 120, columns: 30 })).toEqual({ left: 50.1, top: 10, right: expect.closeTo(26.1) })
+  })
+
+  it('counts a tablet\'s needle at the bead\'s scale on both sides, its far end clear of the sheet\'s edge (ticket 1563)', () => {
+    const frame = subject({ row: 0, column: 0, rows: 120, columns: 30 })
+    const [whole, small] = [28, 21].map((pitch) => frameNumberBands(frame, 10, frameIdIn(frame), pitch))
+    expect(whole).toEqual({ left: 50.1, top: 10, right: expect.closeTo(26.1 + MARGIN_PX.expanded.edge) })
+    // A quarter of the 2px off, the needle's 32px and, on the left, the 3px to the numbers.
+    expect(whole!.left - small!.left).toBeCloseTo(9.25)
+    expect(whole!.right! - small!.right!).toBeCloseTo(8.5)
   })
 
   it('keeps no room for a needle where the row marks are hidden (ticket 1512)', () => {
