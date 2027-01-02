@@ -5,7 +5,7 @@ import type { Project } from '../../domain/project'
 import { rowProgressOf } from '../../domain/rowProgress'
 import { NO_INSETS, sameInsets, type Insets } from '../../domain/toolPill'
 import type { Size } from '../../rendering/cellSize'
-import { expandedForm, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
+import { addedInsets, expandedForm, expandedSides, expandedWindow, frameShapeAsSeen, NO_PARTS, phoneLayout, type ExpandedContent, type ExpandedParts } from '../../rendering/expandedSheet'
 import { expandedNumberPx, frameOutsetPx } from '../../rendering/rulerScale'
 import { frameNumberBands } from '../../rendering/rulers'
 import { MARGIN_PX } from '../../rendering/marginSizes'
@@ -70,8 +70,18 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     const project = deps.currentProject()
     const frame = expandedFrame.value
     if (!project || !frame || deps.phone?.value) return undefined
-    return expandedForm(frameShapeAsSeen(project, frame), deps.viewport.value)
+    const weave = canvasWeave(project)
+    const cell = cellSizePx(weave.technique, weave.cell)
+    const sidesAt = (zoom: number) => {
+      const numbers = frameNumberBands(project, expandedNumberPx(zoom * Math.max(cell.width, cell.height)), frame)
+      return sidesPast(zoom, { compact: deps.compact.value, numbers })
+    }
+    return expandedForm(frameShapeAsSeen(project, frame), deps.viewport.value, parts.value, sidesAt)
   })
+
+  /** In px across the drawing area: where the expanded Frame stands side to side while its room lets it. A phone's
+   * stands in the middle of its room. */
+  const middle = computed(() => (form.value ? deps.viewport.value.width / 2 : undefined))
 
   /** A phone is led by touch. */
   const fitPitches = () => MARGIN_PX.expanded.fit[deps.phone?.value || deps.touch?.value ? 'touch' : 'mouse']
@@ -94,9 +104,12 @@ export function useFrameExpand(deps: FrameExpandDeps) {
    * the room kept for the Tool pill and Beads needed. */
   function room(zoom: number, pitch: number): Insets {
     const { chrome, ...content } = contentAt(deps.currentProject()!, expandedNumberPx(pitch))
-    const sides = expandedSides(content)
+    return addedInsets(chrome, sidesPast(zoom, content))
+  }
+
+  function sidesPast(zoom: number, content: Pick<ExpandedContent, 'compact' | 'numbers'>): Insets {
     const past = frameOutsetPx(zoom)
-    return { top: chrome.top + sides.top + past, right: chrome.right + sides.right + past, bottom: chrome.bottom + sides.bottom + past, left: chrome.left + sides.left + past }
+    return addedInsets(expandedSides(content), { top: past, right: past, bottom: past, left: past })
   }
 
   /** Returns whether it is now expanded. Pressed on another Frame's sheet while one is expanded, it goes back first
@@ -179,5 +192,5 @@ export function useFrameExpand(deps: FrameExpandDeps) {
     fitZoom.value = zoom
   }
 
-  return { expanded, expandedFrame, form, phone, content, room, fitPitches, toggle, collapse, measured, measuredParts, fitted }
+  return { expanded, expandedFrame, form, middle, phone, content, room, fitPitches, toggle, collapse, measured, measuredParts, fitted }
 }

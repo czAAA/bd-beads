@@ -214,6 +214,19 @@ const shows = computed((): Record<'estimate' | 'maker' | 'bead' | 'size' | 'name
   }
 }
 
+/* On a row of their own they are as tall as on the Canvas's sheet, the hit areas reaching past them; the padding keeps
+   those inside the scrolling box, and the margins take it back. */
+@media (max-width: 959.98px) and (pointer: coarse) {
+  .margin-top-facts--expanded {
+    margin-block: calc(-1 * var(--space-4)) calc(-1 * var(--space-8));
+    padding-bottom: calc((var(--touch-target) - var(--margin-tool-compact)) / 2);
+  }
+
+  .margin-top-facts--expanded :deep(button.ui-control.margin-chip) {
+    height: var(--margin-tool-compact);
+  }
+}
+
 @media (max-width: 1200px) {
   .margin-top-facts--expanded .margin-top-facts__estimate {
     display: none;
@@ -261,6 +274,15 @@ const shows = computed((): Record<'estimate' | 'maker' | 'bead' | 'size' | 'name
 @media (pointer: coarse) {
   .margin-top-facts--sheet :deep(button.ui-control.margin-chip)::before {
     /* Out from inside the chip's own 1px border. */
+    inset: calc(-0.5 * var(--space-2) - 1px) calc(-0.5 * var(--space-6)) calc((var(--margin-tool-compact) - var(--touch-target)) / 2);
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 959.98px) and (pointer: coarse) {
+  .margin-top-facts--expanded :deep(button.ui-control.margin-chip)::before {
     inset: calc(-0.5 * var(--space-2) - 1px) calc(-0.5 * var(--space-6)) calc((var(--margin-tool-compact) - var(--touch-target)) / 2);
     width: auto;
     height: auto;

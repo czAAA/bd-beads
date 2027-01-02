@@ -33,7 +33,7 @@ Here the list stays in sight while you weave.
 ::picture[](beads-expanded-en-{theme}.webp){circle 2@0.5,71.7,99,23.9}
 
 1. Press :icon[expand-frame] **Expand the Frame**, in the Frame's top left corner.
-2. **Beads needed** starts folded: under a wide pattern, beside a long one. Press its heading to open it.
+2. **Beads needed** starts folded, under the pattern or beside it, wherever that leaves the beads larger. Press its heading to open it.
 
 ### In the PDF
 

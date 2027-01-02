@@ -17,6 +17,6 @@ A section with the BeadsTable card's table, in the ··· Frame popover, on the 
 
 - **Folding:** the heading folds the table. Folded at first, kept per device. Not on a phone.
 - **Heading line:** **Letters**, **Color counts** and **Bead order** (BeadBoard card) at its end, on a line of their own under it where they don't fit.
-- **Under a wide Frame** the section stands on Row progress and grows up to the Tool pill. It runs across the sheet in as many blocks as fit, and scrolls where there are more rows than room, never shorter than two rows with the heading and Total.
-- **Beside a long Frame** it is one column, at least `--legend-column` wide. On a narrow window it goes under a long Frame too.
+- **Under a Frame** the section stands on Row progress and grows up to the Frame, or to the Tool pill under it. It runs across the sheet in as many blocks as fit, and scrolls where there are more rows than room, never shorter than two rows with the heading and Total.
+- **Beside a long Frame** it is one column, at least `--legend-column` wide. When it goes under one: MarginSheet card.
 - **On a phone** a line of discs and counts stands in its place; a press opens the Frame tools sheet at the table (MarginSheet card).

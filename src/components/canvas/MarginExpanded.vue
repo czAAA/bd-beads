@@ -9,7 +9,7 @@ import { useElementSize } from '../../composables/ui/useElementSize'
 import type { FrameId } from '../../domain/grid'
 import type { Project } from '../../domain/project'
 import { NO_INSETS, type Insets, type PillPosition, type PillRect } from '../../domain/toolPill'
-import { expandedForm, frameShapeAsSeen, type ExpandedForm, type ExpandedParts } from '../../rendering/expandedSheet'
+import { NO_PARTS, type ExpandedForm, type ExpandedParts } from '../../rendering/expandedSheet'
 import { MARGIN_PX } from '../../rendering/marginSizes'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import MarginBeadsNeeded from './MarginBeadsNeeded.vue'
@@ -34,11 +34,11 @@ const props = defineProps<{
   underRing?: boolean
   /** The Tool pill's side of the Frame, whose room the fit counts. */
   pillEdge?: PillPosition
-  /** As the fit has it; the sheet's own where none is given. */
-  form?: ExpandedForm
+  /** As the fit has it. */
+  form: ExpandedForm
   /** The window the Frame's rows are seen in, left bare in the paper. */
   window?: Insets
-  /** The Frame as it is seen, in the drawing area's px. */
+  /** The Frame as it is seen, its numbers and needle with it, in the drawing area's px. */
   frameBox?: PillRect
   exportOpen?: boolean
 }>()
@@ -75,14 +75,12 @@ const topSize = useElementSize(topEl, { box: 'border-box' })
 const footSize = useElementSize(footEl)
 const beadsSize = useElementSize(beadsContentEl, { box: 'border-box' })
 
-const form = computed<ExpandedForm>(() => props.form ?? expandedForm(frameShapeAsSeen(props.project, props.frame), { width: rootSize.width.value, height: rootSize.height.value }))
-
-const parts = ref<ExpandedParts>({ top: 0, bottom: 0, legend: 0, pill: 0 })
+const parts = ref<ExpandedParts>(NO_PARTS)
 /** Where the top line's first tool icon starts: the column beside a long Frame grows no further. */
 const toolsLeft = ref<number>()
 
 watch(
-  [rootSize.width, rootSize.height, topSize.height, footSize.height, beadsSize.height, form, () => props.pillEdge],
+  [rootSize.width, rootSize.height, topSize.height, footSize.height, beadsSize.height, () => props.form, () => props.pillEdge],
   () => {
     const root = rootEl.value
     const top = topEl.value
@@ -92,13 +90,15 @@ watch(
     if (!root || !top || !foot || !gauge || !beads || !root.clientWidth) return
     const icon = root.querySelector('.margin-top-tools svg')
     toolsLeft.value = icon ? ownLength(root, icon.getBoundingClientRect().left - root.getBoundingClientRect().left) : undefined
-    // Beside: the column. Under: what the table holds, at least its headings, two rows and the Total where it holds as much.
-    const held = beads.offsetHeight + 2 * beads.offsetTop
-    const most = form.value === 'stacked' ? Math.max(gauge.offsetHeight, root.clientHeight * STACKED_SHARE) : gauge.offsetHeight
+    const around = 2 * beads.offsetTop
     parts.value = {
       top: top.offsetTop + top.offsetHeight,
       bottom: root.clientHeight - foot.offsetTop,
-      legend: form.value === 'long' ? gauge.offsetWidth : Math.min(held, most),
+      column: gauge.offsetWidth,
+      // One line of it, however many it wraps to in the column: its place must not change what its place goes by.
+      heading: (beads.querySelector<HTMLElement>('.margin-beads__switch')?.offsetHeight ?? 0) + around,
+      // What the table holds, at most its headings, two rows and the Total: it grows from there into spare room.
+      legend: Math.min(beads.offsetHeight + around, gauge.offsetHeight),
       pill: pillGaugeEl.value?.offsetWidth ?? 0,
       position: props.pillEdge,
     }
@@ -108,8 +108,6 @@ watch(
 )
 /** The sheet's edge lies this far inside the drawing area. */
 const EDGE = 4
-/** Of the height: the most Beads needed takes under a long Frame in a narrow window. */
-const STACKED_SHARE = 0.4
 
 /** Paper all round the window, so no bead shows past it and none is pressed there. */
 const paperCut = computed(() => {
@@ -119,26 +117,22 @@ const paperCut = computed(() => {
   return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${left}px ${top}px, ${left}px ${y}, ${x} ${y}, ${x} ${top}px, ${left}px ${top}px)`
 })
 
-/** Beads needed: at the foot under a wide Frame, growing up as far as its pill; one column beside a long one; along
- * the foot when narrow. */
+/** Beads needed: one column beside a long Frame, else at the foot, growing up as far as the Frame or its pill. */
 const beadsPlace = computed(() => {
-  const { top, bottom, legend, pill } = parts.value
+  const { top, bottom, column, legend, pill } = parts.value
   const { pillGap, legendGap } = MARGIN_PX.expanded
   const { width, height } = { width: rootSize.width.value, height: rootSize.height.value }
   const box = props.frameBox
   const under = (side: PillPosition) => (props.pillEdge === side ? pill + pillGap : 0)
-  if (form.value === 'long') {
+  if (props.form === 'long') {
     // Its own padding (space-8) lies left of the icon.
     const icons = toolsLeft.value === undefined ? 0 : width - EDGE - toolsLeft.value + 2 * EDGE
     const free = box ? width - EDGE - (box.left + box.width + (under('right') || pillGap)) : 0
-    return { top: `${top}px`, bottom: `${bottom}px`, right: `${EDGE}px`, width: `${Math.max(legend, Math.min(icons, free))}px` }
+    return { top: `${top}px`, bottom: `${bottom}px`, right: `${EDGE}px`, width: `${Math.max(column, Math.min(icons, free))}px` }
   }
-  const sides = { left: `${EDGE}px`, right: `${EDGE}px`, bottom: `${bottom}px` }
-  if (form.value === 'stacked') return { ...sides, height: `${legend}px` }
-  const window = props.window ?? NO_INSETS
-  const frameEnd = box ? Math.min(height - window.bottom, Math.max(window.top, box.top + box.height)) : height - window.bottom
+  const frameEnd = box ? box.top + box.height : height - (props.window?.bottom ?? 0)
   const most = Math.max(legend, height - bottom - frameEnd - under('bottom') - legendGap)
-  return { ...sides, maxHeight: `calc(${most}px + var(--replace-cover, 0px))` }
+  return { left: `${EDGE}px`, right: `${EDGE}px`, bottom: `${bottom}px`, maxHeight: `calc(${most}px + var(--replace-cover, 0px))` }
 })
 
 watch(
@@ -297,11 +291,6 @@ onBeforeUnmount(() => {
 .margin-expanded--long .margin-expanded__beads {
   --beads-table-bottom: calc(-1 * var(--space-8));
   padding-bottom: var(--space-8);
-}
-
-/* Up by what the Replace color strip covers, so the table keeps its height over it. */
-.margin-expanded--stacked .margin-expanded__beads {
-  margin-top: calc(-1 * var(--replace-cover, 0px));
 }
 
 .margin-expanded__progress {

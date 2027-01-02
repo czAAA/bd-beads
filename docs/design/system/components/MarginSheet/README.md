@@ -127,7 +127,7 @@ The band turns with the Frame at once and the view does not scroll, so the butto
 
 ## Expand the Frame
 
-For weaving from the screen: the Frame at a size that reads, in the middle of the sheet. One layout with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
+For weaving from the screen: the Frame as large as the room round it allows. One layout with a mouse or on touch, in three forms: a wide Frame, a long Frame and a phone.
 
 - **The button** is the band's first; while expanded it is **Back to the Canvas**. Its name changes with the state, so there is no `aria-pressed`. Each change is announced.
 - **The Frame is all there is:** nothing of the Canvas or another Frame is drawn, at any zoom. A Selection off the Frame is let go. Drawing on the Frame is as ever.
@@ -136,7 +136,7 @@ For weaving from the screen: the Frame at a size that reads, in the middle of th
 
 ### The top line
 
-One row: Back to the Canvas in the corner, the facts as one sentence, the tools at the right end. In a narrower sheet the facts take a second row.
+One row: Back to the Canvas in the corner, the facts as one sentence, the tools at the right end. In a window under 960px the facts take a second row, on touch as close under the first as on the Canvas's sheet.
 
 - **Facts:** the name (`--margin-roomy-name`, `ink`), the maker, the Technique with its settings, the size, the estimated size and the Bead, `type-small` `muted`, no chips, one pencil at the end.
 - **Each part is its own button** and opens its editor, the Bead's with Brand, Type and Size in a popover (`--margin-bead-popover`), where a pick asks first; on hover its words turn `ink` and are underlined. The estimated size is always plain text, and on touch the size too, as Edit Frame changes it there.
@@ -147,10 +147,11 @@ One row: Back to the Canvas in the corner, the facts as one sentence, the tools 
 
 ### Wide and long Frames
 
-A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. The Frame is centred, not the group it makes with its numbers, the Tool pill or the table. Beads needed is the shared table with every color (BeadsNeeded card, On the expanded sheet). A press on its heading folds it to the heading (name, total, switches), folded on a first visit and kept per device; a wide Frame's fit takes the room freed.
+A Frame is **wide** where it is wider for its height than the sheet's room, else **long**. Beads needed is the shared table with every color (BeadsNeeded card, On the expanded sheet). A press on its heading folds it to the heading (name, total, switches), folded on a first visit and kept per device; the fit takes the room freed.
 
-- **Wide:** centred between the top line and the table, which stands at the foot on Row progress, the Tool pill under the Frame. The table scrolls what doesn't fit.
-- **Long:** as tall as the room, the Tool pill upright on its left and the table a column (`--legend-column` at least) at the sheet's right edge. In a narrower sheet the table goes under it, 40% of the height at most.
+- **Wide:** the table stands at the foot on Row progress, the Tool pill between it and the Frame. The table scrolls what doesn't fit.
+- **Long:** the Tool pill stands upright on its left, and the table is a column (`--legend-column` at least) at the sheet's right edge. Where the whole Frame would be more than 5% larger with the table, folded, under it, the table goes there, and opening it never moves it.
+- **Centring:** side to side the Frame stands in the middle of the sheet, or only as far from it as it must; up and down in the middle of its room.
 
 ### The Tool pill
 
@@ -158,7 +159,7 @@ The pill (ToolPill card) goes to the free side whatever its Canvas edge: under a
 
 ### Fit and moves
 
-- **Fit:** the whole Frame where its beads are still large enough to weave by (`MARGIN_PX.expanded.fit`, `least`). Else it opens at the reading size (`reading`, never more than its short way holds) with the current pass in view, and runs on along its long way. The least is smaller on touch, held closer.
+- **Fit** counts on each side only what stands there. It shows the whole Frame where its beads are still large enough to weave by (`MARGIN_PX.expanded.fit`, `least`). Else it opens at the reading size (`reading`, never more than its short way holds) with the current pass in view, and runs on along its long way. The least is smaller on touch, held closer.
 - **Moves:** a drag, wheel or two-finger pan scrolls the Frame inside its room and stops at its ends; a way it fits whole doesn't move. Zoom goes out as far as the whole Frame, and in to twice the fit or the Canvas's own ceiling, whichever is more. The strip's Fit goes back to how it opened. A twist doesn't turn the Canvas.
 - **Row done keeps the current pass in view** here, unlike on the Canvas.
 - **Zoomed in** the Frame grows until it meets the closest part. Where it runs off its room its line is not drawn, and the numbers stay at the window's edge over the beads passing under. No press or stroke on the paper reaches a bead hidden there.

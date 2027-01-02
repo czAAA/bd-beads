@@ -8,6 +8,7 @@ import { moveToRow } from '../../domain/rowProgress'
 import { addedColorId } from '../../domain/palette'
 import { setPalette } from '../../domain/paletteEdits'
 import type { Project } from '../../domain/project'
+import type { ExpandedForm } from '../../rendering/expandedSheet'
 import { useCanvasBackground } from '../../theme/useCanvasBackground'
 import { frameIdIn } from '../../testUtils/frameId'
 import { withLayers } from '../../testUtils/layerFields'
@@ -18,14 +19,16 @@ beforeEach(() => {
   useCanvasBackground().margin.setTitleBlock(true)
 })
 
+type Props = InstanceType<typeof MarginExpanded>['$props']
+
 function framed(columns = 40, rows = 11): Project {
   const bare = withLayers(createProject({ technique: 'loom', beadId: 'toho/cube/1.5mm', size: { width: 10, height: 10, unit: 'beads' } }), { frame: { technique: 'loom', row: 0, column: 0, rows, columns, beads: {}, name: 'Sun band' } })
   return paintAt(setPalette(bare, [addedColorId('#c83737')]), [{ row: 0, column: 0 }], '#c83737')
 }
 
-function mountSheet(props: Partial<InstanceType<typeof MarginExpanded>['$props']> = {}) {
+function mountSheet(props: Partial<Props> = {}) {
   const project = props.project ?? framed()
-  return mount(MarginExpanded, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, ...props }, attachTo: document.body })
+  return mount(MarginExpanded, { props: { project, frame: frameIdIn(project), actions: spyFrameActions(), editing: false, form: 'wide', ...props }, attachTo: document.body })
 }
 const control = (wrapper: ReturnType<typeof mountSheet>, testid: string) => wrapper.get(`[data-testid="${testid}"]`)
 const has = (wrapper: ReturnType<typeof mountSheet>, testid: string) => wrapper.find(`[data-testid="${testid}"]`).exists()
@@ -34,7 +37,7 @@ const press = async (wrapper: ReturnType<typeof mountSheet>, testid: string) => 
   await nextTick()
 }
 
-const laid = (form: 'long' | 'wide', props: Partial<InstanceType<typeof MarginExpanded>['$props']> = {}) => mountSheet({ form, project: form === 'long' ? framed(8, 60) : framed(80, 11), ...props })
+const laid = (form: ExpandedForm, props: Partial<Props> = {}) => mountSheet({ form, project: form === 'wide' ? framed(80, 11) : framed(8, 60), ...props })
 const top = (wrapper: ReturnType<typeof mountSheet>) => control(wrapper, 'margin-top-line')
 const sheetPopover = (testid: string) => document.querySelector(`[data-testid="${testid}"]`)
 
@@ -46,11 +49,11 @@ describe('the expanded sheet (MarginSheet card, Expand the Frame; ticket 1498)',
     vi.unstubAllGlobals()
   })
 
-  it('stands Beads needed on Row progress under a wide Frame, capped where it would reach the Tool pill (ticket 1549)', async () => {
-    const wrapper = laid('wide', { window: { top: 60, right: 20, bottom: 70, left: 30 } })
+  it.each(['wide', 'stacked'] as const)('stands Beads needed on Row progress under a %s Frame, capped where it would reach the Frame or the Tool pill (tickets 1549, 1559)', async (form) => {
+    const wrapper = laid(form, { window: { top: 60, right: 20, bottom: 70, left: 30 } })
     await nextTick()
     const place = (wrapper.get('.margin-expanded__beads').element as HTMLElement).style
-    expect(place.top).toBe('')
+    expect([place.top, place.height]).toEqual(['', ''])
     expect(place.bottom).toBe('0px')
     expect(place.maxHeight).toContain('px')
   })

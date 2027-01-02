@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { carryAlong, restAlong, expandedForm, expandedSides, expandedWindow, expandedZoom, phoneLayout, lookAlong, runsOn } from './expandedSheet'
+import { createProject } from '../domain/createProject'
+import { frameIdIn } from '../testUtils/frameId'
+import { carryAlong, restAlong, expandedForm, expandedSides, expandedWindow, expandedZoom, frameShapeAsSeen, phoneLayout, lookAlong, runsOn, type ExpandedParts } from './expandedSheet'
 
 describe('expandedSides', () => {
   it('holds the numbers on the top and the left, 3px off the line (MarginSheet card, Expand the Frame)', () => {
@@ -71,6 +73,12 @@ describe('restAlong', () => {
     expect(restAlong({ start: 0, length: 200, room })).toBe(200)
   })
 
+  it('stands a Frame in the middle of the sheet where it fits there, else moves it from there only as far as it must (ticket 1559)', () => {
+    expect(restAlong({ start: 0, length: 200, room, middle: 320 })).toBe(220)
+    expect(restAlong({ start: 0, length: 300, room, middle: 400 })).toBe(200)
+    expect(restAlong({ start: 0, length: 300, room, middle: 200 })).toBe(100)
+  })
+
   it('leaves no gap at either end of a Frame that runs past its room, else leaves it where it is', () => {
     expect(restAlong({ start: 150, length: 600, room })).toBe(-50)
     expect(restAlong({ start: -200, length: 600, room })).toBe(100)
@@ -78,24 +86,49 @@ describe('restAlong', () => {
   })
 })
 
-describe('the expanded sheet’s form (MarginSheet card, Wide and long Frames; ticket 1500)', () => {
+describe('the expanded sheet’s form (MarginSheet card, Wide and long Frames; tickets 1500, 1559)', () => {
   const landscape = { width: 1366, height: 983 }
+  const parts = { top: 50, bottom: 60, column: 272, heading: 40, legend: 40, pill: 50, position: 'left' } as const
+  const form = (frame: { width: number; height: number }, area: { width: number; height: number }, measured: ExpandedParts = parts) => expandedForm(frame, area, measured, () => ({ top: 0, right: 0, bottom: 0, left: 0 }))
 
   it('is wide where the Frame is wider for its height than the room between the top line and Row progress', () => {
-    expect(expandedForm({ width: 200, height: 12 }, landscape)).toBe('wide')
-    expect(expandedForm({ width: 24, height: 70 }, landscape)).toBe('long')
-    expect(expandedForm({ width: 160, height: 100 }, landscape)).toBe('wide')
-    expect(expandedForm({ width: 150, height: 100 }, landscape)).toBe('long')
+    expect(form({ width: 200, height: 12 }, landscape)).toBe('wide')
+    expect(form({ width: 24, height: 70 }, landscape)).toBe('long')
+    expect(form({ width: 160, height: 100 }, landscape)).toBe('wide')
+    expect(form({ width: 150, height: 100 }, landscape)).not.toBe('wide')
   })
 
-  it('puts Beads needed under a long Frame too in a window under 960px', () => {
-    expect(expandedForm({ width: 12, height: 200 }, { width: 960, height: 1060 })).toBe('long')
-    expect(expandedForm({ width: 12, height: 200 }, { width: 959, height: 1060 })).toBe('stacked')
+  it('puts Beads needed under a long Frame only where the whole Frame is drawn more than 5% larger for it', () => {
+    // The height left is 1000 beside and 960 under; the width 600 beside and 872 under.
+    const area = { width: 934, height: 1110 }
+    expect(form({ width: 60, height: 100 }, area)).toBe('long')
+    // 600 / 63 = 9.52 beside, 960 / 96.5 = 9.95 under: 4.5% larger.
+    expect(form({ width: 63, height: 96.5 }, area)).toBe('long')
+    // 600 / 64 = 9.38 beside, 9.95 under: 6.1% larger.
+    expect(form({ width: 64, height: 96.5 }, area)).toBe('stacked')
+  })
+
+  it('goes by the folded height, so opening Beads needed never moves it', () => {
+    const area = { width: 934, height: 1110 }
+    expect(form({ width: 64, height: 96.5 }, area, { ...parts, legend: 250 })).toBe('stacked')
+    expect(form({ width: 60, height: 100 }, area, { ...parts, legend: 250 })).toBe('long')
   })
 })
 
-describe('expandedWindow (ticket 1500)', () => {
-  const parts = { top: 50, bottom: 60, legend: 270, pill: 50 }
+describe('frameShapeAsSeen', () => {
+  it('is as wide as the Frame’s own beads, its stagger half a bead more (ticket 1559)', () => {
+    const shape = (technique: 'loom' | 'brick') => {
+      const project = createProject({ technique, beadId: 'toho-cube-1.5mm', size: { width: 11, height: 22, unit: 'beads' } })
+      return frameShapeAsSeen(project, frameIdIn(project))
+    }
+    expect(shape('loom').width).toBeCloseTo(11 * 20)
+    expect(shape('brick').width).toBeCloseTo(11.5 * 20)
+    expect(shape('brick').height).toBeCloseTo(22 * 20)
+  })
+})
+
+describe('expandedWindow (tickets 1500, 1559)', () => {
+  const parts = { top: 50, bottom: 60, column: 270, heading: 40, legend: 250, pill: 50 }
   const sides = { top: 17, right: 6, bottom: 6, left: 22 }
   /** The room for the beads: the window less what the numbers take in it. */
   const room = (form: 'wide' | 'long' | 'stacked', position: 'left' | 'right' | 'bottom' | 'top') => {
@@ -103,22 +136,23 @@ describe('expandedWindow (ticket 1500)', () => {
     return { top: window.top + sides.top - parts.top, right: window.right + sides.right, bottom: window.bottom + sides.bottom - parts.bottom, left: window.left + sides.left }
   }
 
-  it('keeps the same room left and right of a long Frame, the column or the pill taking the more', () => {
-    expect(room('long', 'left')).toMatchObject({ left: 276, right: 276 })
-    expect(room('long', 'right')).toMatchObject({ left: 338, right: 338 })
+  it('takes from each side of a long Frame only what stands there', () => {
+    // 22 + 50 + 8 + 4 for the pill; 6 and the column's 270.
+    expect(room('long', 'left')).toEqual({ top: 17, bottom: 6, left: 84, right: 276 })
+    expect(room('long', 'right')).toEqual({ top: 17, bottom: 6, left: 22, right: 338 })
   })
 
   it('gives a wide one the height between the top line and Beads needed: the pill, 8px and the legend under it', () => {
-    // 6 + 50 + 8 + 4 for the pill, 8 and the legend's 270.
-    expect(room('wide', 'bottom')).toEqual({ top: 17, bottom: 346, left: 22, right: 6 })
+    // 6 + 50 + 8 + 4 for the pill, 8 and the legend's 250.
+    expect(room('wide', 'bottom')).toEqual({ top: 17, bottom: 326, left: 22, right: 6 })
   })
 
   it('counts a pill moved to a side', () => {
-    expect(room('wide', 'left')).toEqual({ top: 17, bottom: 284, left: 84, right: 6 })
+    expect(room('wide', 'left')).toEqual({ top: 17, bottom: 264, left: 84, right: 6 })
   })
 
-  it('gives the legend under a long Frame the foot alone', () => {
-    expect(room('stacked', 'left')).toEqual({ top: 17, bottom: 276, left: 84, right: 84 })
+  it('takes the same height for the legend under a long Frame, with no gap for a pill that stands on its left', () => {
+    expect(room('stacked', 'left')).toEqual({ top: 17, bottom: 256, left: 84, right: 6 })
   })
 })
 
