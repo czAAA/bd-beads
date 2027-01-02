@@ -308,7 +308,7 @@ const arrowDone = computed(() => props.drop >= 3)
 }
 
 /* Its grey face is drawn inside the 44px box too, the edge as an inset line. */
-.row-progress--phone :deep(.icon-btn.row-progress__back) {
+.row-progress.row-progress--phone :deep(.icon-btn.icon-btn--secondary.row-progress__back) {
   background-clip: padding-box;
   border: var(--space-8) solid transparent;
   border-radius: var(--radius-full);
@@ -364,7 +364,8 @@ const arrowDone = computed(() => props.drop >= 3)
   border-radius: var(--margin-border-radius);
 }
 
-.row-progress :deep(.icon-btn:hover),
+/* Not Back a row, which keeps its own `secondary` fill and hover. */
+.row-progress :deep(.icon-btn:not(.row-progress__back):hover),
 .row-progress :deep(.icon-btn[aria-expanded='true']) {
   color: var(--ink);
   background: color-mix(in srgb, var(--ink) 10%, transparent);

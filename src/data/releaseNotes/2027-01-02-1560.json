@@ -2,12 +2,12 @@
   "date": "2027-01-02",
   "kind": "changed",
   "line": {
-    "en": "Back a row is a grey button beside Row done, no longer bare text",
-    "be": "«Назад на рад» цяпер шэрая кнопка побач з «Рад гатовы», а не проста тэкст",
-    "es": "Atrás una fila es ahora un botón gris junto a Fila terminada, ya no un texto suelto",
-    "pl": "Rząd wstecz to teraz szary przycisk obok Rząd gotowy, a nie sam tekst",
-    "ru": "«Назад на ряд» теперь серая кнопка рядом с «Ряд готов», а не просто текст",
-    "uk": "«Назад на ряд» тепер сіра кнопка поруч із «Ряд готовий», а не просто текст",
-    "zh": "“退回一行”现在是“行已完成”旁的灰色按钮，不再只是文字"
+    "en": "Back a row is a grey button, no longer bare text",
+    "be": "«Назад на рад» цяпер шэрая кнопка, а не проста тэкст",
+    "es": "Atrás una fila es ahora un botón gris, ya no un texto suelto",
+    "pl": "Rząd wstecz to teraz szary przycisk, a nie sam tekst",
+    "ru": "«Назад на ряд» теперь серая кнопка, а не просто текст",
+    "uk": "«Назад на ряд» тепер сіра кнопка, а не просто текст",
+    "zh": "“退回一行”现在是灰色按钮，不再只是文字"
   }
 }
